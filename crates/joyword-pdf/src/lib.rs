@@ -39,8 +39,10 @@ use joyword_fonts::FaceRef;
 use joyword_geom::Rect;
 use joyword_layout::display::Paint;
 use joyword_layout::display::{DisplayOptions, Draw, ItemDisplay, Stroke as LineStyle};
+#[cfg(test)]
+use joyword_layout::layout;
 use joyword_layout::para::{ClKind, LineEnd};
-use joyword_layout::{DocLayout, LayoutCache, LayoutOptions, NumeralMode, Page, Placed, layout};
+use joyword_layout::{DocLayout, LayoutCache, LayoutOptions, NumeralMode, Page, Placed};
 use joyword_metafile::{Picture, PlacedItem};
 use joyword_model::graphic::GraphicKind;
 use joyword_model::para::{InlineObject, ShapeKind};

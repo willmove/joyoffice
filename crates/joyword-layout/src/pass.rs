@@ -571,8 +571,11 @@ fn draw_running_stories(
 ) {
     ctx.track_totals = false;
     if headers_footers_refer_to_pages(ctx.doc) {
-        let marks = bookmark_pages(ctx.doc, pages, sections);
-        ctx.fields.bookmarks_key = marks_key(&marks);
+        let mut marks = bookmark_pages(ctx.doc, pages, sections);
+        for (name, &page) in ctx.fields.bookmark_pages.iter() {
+            marks.entry(name.clone()).or_insert(page);
+        }
+        ctx.fields.bookmarks_key = marks_key(&marks, &ctx.fields.missing_bookmarks);
         ctx.fields.bookmark_pages = Arc::new(marks);
     }
     headers_footers(ctx, pages, sections, totals);
@@ -671,7 +674,10 @@ pub(crate) fn layout_pass(
     doc: &Document,
     cache: &mut LayoutCache,
     opts: &LayoutOptions,
-    note_pages: &HashMap<u32, usize>,
+    (note_pages, references): (
+        &HashMap<u32, usize>,
+        Option<&crate::page_refs::ResolvedPageReferences>,
+    ),
     (totals, may_repeat): (&Totals, bool),
     (early, may_rewrap): (&EarlyFloats, bool),
     origin: super::PageOrigin<'_>,
@@ -679,6 +685,11 @@ pub(crate) fn layout_pass(
     reset_cache(doc, cache, opts);
     cache.list_starts.clear();
     let mut ctx = new_ctx(doc, cache, opts, (note_pages, totals), origin.endnotes);
+    if let Some(references) = references {
+        ctx.fields.bookmarks_key = references.key;
+        ctx.fields.bookmark_pages = Arc::clone(&references.pages);
+        ctx.fields.missing_bookmarks = Arc::clone(&references.missing);
+    }
     if let Some(seed) = origin.list_seed {
         ctx.counters.clone_from(seed);
     }

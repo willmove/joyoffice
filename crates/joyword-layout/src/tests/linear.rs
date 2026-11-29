@@ -94,6 +94,78 @@ fn proof_text_walks_the_runs_once() {
     });
 }
 
+#[test]
+fn placing_objects_in_one_paragraph_over_many_pages_takes_linear_work() {
+    use joyword_model::para::{Float, LINE_BREAK, Wrap};
+
+    let document = |lines: usize| {
+        let text = format!(
+            "{}last line",
+            format!("Line of text{LINE_BREAK}").repeat(lines)
+        );
+        let mut doc = Document::new();
+        doc.para_mut(StoryRef::Body, &Path::top(0))
+            .unwrap()
+            .insert_text(0, &text, &CharProps::default())
+            .unwrap();
+        doc.last_section.page_h = 216.0;
+        doc.last_section.margin_top = 24.0;
+        doc.last_section.margin_bottom = 24.0;
+        let anchor = Pos::body(0, text.len());
+        for (name, wrap, hidden) in [
+            ("inline", Wrap::Inline, false),
+            ("hidden", Wrap::Inline, true),
+            ("floating", Wrap::BehindText, false),
+        ] {
+            doc.insert_object(
+                &anchor,
+                InlineObject::Image {
+                    media: name.into(),
+                    w: 12.0,
+                    h: 12.0,
+                    alt: String::new(),
+                    float: Float {
+                        wrap,
+                        ..Default::default()
+                    },
+                    crop: [0.0; 4],
+                    ole: None,
+                },
+                &CharProps {
+                    hidden: hidden.then_some(true),
+                    ..Default::default()
+                },
+            )
+            .unwrap();
+        }
+        doc
+    };
+    let opts = LayoutOptions::default();
+    let result = lay(&document(80), &opts);
+    assert!(result.pages.len() > 3);
+    // Inline images are painted as line clusters. Both kinds have an object hit region.
+    let objects: Vec<_> = result
+        .pages
+        .iter()
+        .enumerate()
+        .flat_map(|(page, layout)| {
+            layout.items.iter().filter_map(move |item| match item {
+                Placed::Object { wrap, .. } => Some((page, *wrap)),
+                _ => None,
+            })
+        })
+        .collect();
+    assert_eq!(
+        objects,
+        [
+            (0, Wrap::BehindText),
+            (result.pages.len() - 1, Wrap::Inline)
+        ]
+    );
+
+    assert_layout_linear("drawing placement across pages", 80, document, &opts);
+}
+
 /// A right-to-left paragraph whose one line holds `n` hidden letters: caret offsets with no width.
 fn bidi_hidden(n: usize) -> Document {
     let head = "سلام ";

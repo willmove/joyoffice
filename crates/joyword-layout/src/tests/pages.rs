@@ -452,6 +452,78 @@ fn caret_in_a_continued_footnote_is_found_on_its_page() {
     }
 }
 
+#[test]
+fn output_page_references_use_displayed_numbers_and_leave_cached_results_alone() {
+    use joyword_model::section::NumFormat;
+    let mut doc = Document::from_text("References: \nTarget bookmark");
+    let field = |instr: &str, result: &str, locked| InlineObject::Field {
+        instr: instr.into(),
+        result: result.into(),
+        locked,
+        dirty: false,
+        code: false,
+        form: String::new(),
+    };
+    let refs = doc.para_mut(StoryRef::Body, &Path::top(0)).unwrap();
+    refs.section = Some(Box::new(SectionProps::default()));
+    for (instr, result, locked) in [
+        ("PAGEREF Target", "91", false),
+        (r"PAGEREF Target \* Arabic", "92", false),
+        ("PAGEREF Target", "93", true),
+        ("PAGEREF Missing", "94", false),
+        (r"PAGEREF Target \p", "below", false),
+    ] {
+        refs.insert_object(
+            refs.len(),
+            field(instr, result, locked),
+            &Default::default(),
+        )
+        .unwrap();
+        refs.insert_text(refs.len(), " ", &Default::default())
+            .unwrap();
+    }
+    doc.last_section.start = SectionStart::NextPage;
+    doc.last_section.page_num_format = NumFormat::LowerRoman;
+    doc.last_section.page_num_start = Some(4);
+    doc.insert_object(
+        &Pos::body(1, 0),
+        InlineObject::BookmarkStart {
+            name: "Target".into(),
+        },
+        &Default::default(),
+    )
+    .unwrap();
+
+    let shown = |layout: DocLayout| {
+        layout.pages[0]
+            .items
+            .iter()
+            .find_map(|item| match item {
+                Placed::Lines {
+                    story: StoryRef::Body,
+                    para,
+                    ..
+                } => Some(
+                    para.shown
+                        .iter()
+                        .map(|entry| entry.1.clone())
+                        .collect::<Vec<_>>(),
+                ),
+                _ => None,
+            })
+            .unwrap()
+    };
+    let mut cache = LayoutCache::new();
+    let opts = LayoutOptions::default();
+    let saved = ["91", "92", "93", "94", "below"];
+    assert_eq!(shown(layout(&doc, &mut cache, &opts)), saved);
+    assert_eq!(
+        shown(layout_for_output(&doc, &mut cache, &opts)),
+        ["iv", "4", "93", "Error! Bookmark not defined.", "below"]
+    );
+    assert_eq!(shown(layout(&doc, &mut cache, &opts)), saved);
+}
+
 /// A letter per section, each restarting its page numbers, with "Page X of Y" in its footer
 /// where Y is a `PAGEREF` to a bookmark at the letter's end (how mail-merged letters count their
 /// own pages). The footer shows each letter's last page, not the file's stale result.
@@ -776,6 +848,8 @@ fn page_references_in_footer_text_boxes_are_resolved() {
         box_text(&l, footer_box)
     );
     assert_eq!(box_text(&l, body_box), ["9"]);
+    let output = layout_for_output(&d, &mut LayoutCache::new(), &LayoutOptions::default());
+    assert_eq!(box_text(&output, body_box), ["2"]);
 }
 
 #[test]

@@ -557,7 +557,6 @@ pub(crate) struct ObjFrame<'a> {
     pub(crate) col: (f32, f32),
     pub(crate) para_y: f32,
     /// A table's character formatting under the paragraph's (see `left_out_objects`).
-    pub(crate) table_chr: Option<&'a CharProps>,
     /// Floats placed on the page from a header or footer cell (by object index, in page
     /// coordinates): their items go to [`Ctx::pin`].
     pub(crate) pinned: Option<&'a HashMap<usize, Rect>>,
@@ -608,6 +607,9 @@ pub(crate) fn place_objects(ctx: &mut Ctx, req: &ObjectPlacement) -> (Vec<Placed
         floats,
         depth,
     } = *req;
+    if p.objects.is_empty() {
+        return (Vec::new(), Vec::new());
+    }
     // Each object's items (behind the text, in front), with its stacking order: drawn lowest
     // first once all are placed, as Word stacks floating objects by `relativeHeight`, not by
     // their order in the paragraph. Inline objects and objects without one keep their order.
@@ -618,28 +620,21 @@ pub(crate) fn place_objects(ctx: &mut Ctx, req: &ObjectPlacement) -> (Vec<Placed
     let Some(fl) = pl.lines.get(l0) else {
         return (Vec::new(), Vec::new());
     };
-    // Objects left out of the layout (hidden, or deleted in the final text) aren't placed.
-    let left_out = left_out_objects(
-        ctx.doc,
-        p,
-        at.table_chr,
-        ctx.opts.show_hidden,
-        ctx.hide_deleted,
-    );
     // A floating object belongs to its paragraph, not to its line: Word puts it on the page the
     // paragraph starts on (a cover page is a paragraph holding a page break and then the text
     // box with the title; the box stays on the cover). So the paragraph's first piece places
     // every floating object, whichever of its lines holds the anchor, and later pieces none;
     // inline objects go with their own line.
     let first = l0 == 0;
-    for li in 0..pl.lines.len() {
-        let in_piece = (l0..l1).contains(&li);
-        if !in_piece && !first {
-            continue;
-        }
-        let Some(line) = pl.lines.get(li) else {
-            continue;
-        };
+    let end = if first {
+        pl.lines.len()
+    } else {
+        l1.min(pl.lines.len())
+    };
+    for li in l0..end {
+        crate::work::steps(1);
+        let line = &pl.lines[li];
+        let in_piece = li < l1;
         for k in line.c0..line.c1 {
             let Some(c) = pl.clusters.get(k) else {
                 continue;
@@ -647,13 +642,11 @@ pub(crate) fn place_objects(ctx: &mut Ctx, req: &ObjectPlacement) -> (Vec<Placed
             let para::ClKind::Object(oi) = c.kind else {
                 continue;
             };
-            if left_out(oi) {
-                continue;
-            }
             let Some(obj) = p.objects.get(oi) else {
                 continue;
             };
-            let Some((w, h, float)) = obj.frame() else {
+            // Shaping already turns hidden or deleted text into marker clusters.
+            let Some((w, h, float)) = obj.frame().filter(|(_, _, float)| !float.hidden) else {
                 continue;
             };
             let floating = float.wrap != Wrap::Inline;

@@ -234,6 +234,7 @@ impl Session {
         let opts = LayoutOptions {
             view: ViewMode::Print,
             comment_balloons: markup && self.prefs.markup.comments,
+            hide_deleted: !markup && !self.view.show_markup,
             numeral: self
                 .view
                 .numeral
@@ -242,7 +243,7 @@ impl Session {
             filepath: Some(Arc::from(fn_path.as_str())),
             ..Default::default()
         };
-        Arc::new(joyword_layout::layout(
+        Arc::new(joyword_layout::layout_for_output(
             &self.doc,
             &mut LayoutCache::new(),
             &opts,

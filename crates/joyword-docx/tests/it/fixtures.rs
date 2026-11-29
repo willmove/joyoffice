@@ -60,6 +60,46 @@ fn read_body(body: &str) -> Document {
     joyword_docx::read(&docx(body, &[], &[])).unwrap()
 }
 
+#[test]
+fn section_line_numbers_require_a_positive_count_by() {
+    for count in [
+        "",
+        r#"w:countBy="0""#,
+        r#"w:countBy="-1""#,
+        r#"w:countBy="bad""#,
+    ] {
+        let doc = read_body(&format!(
+            r#"<w:p><w:r><w:t>Body</w:t></w:r></w:p>
+                <w:sectPr><w:lnNumType {count} w:start="6" w:distance="240"
+                    w:restart="continuous"/></w:sectPr>"#
+        ));
+        assert!(doc.last_section.line_numbers.is_none(), "{count}");
+    }
+
+    let doc = read_body(
+        r#"<w:p><w:r><w:t>Body</w:t></w:r></w:p>
+            <w:sectPr><w:lnNumType w:countBy="5" w:start="6" w:distance="240"
+                w:restart="continuous"/></w:sectPr>"#,
+    );
+    let numbering = doc.last_section.line_numbers.as_ref().unwrap();
+    assert_eq!(numbering.count_by, 5);
+    assert_eq!(numbering.start, 7);
+    assert_eq!(numbering.distance, 12.0);
+    assert_eq!(
+        numbering.restart,
+        joyword_model::section::LineNumberRestart::Continuous
+    );
+    let saved = joyword_docx::write(&doc).unwrap();
+    assert_eq!(
+        joyword_docx::read(&saved)
+            .unwrap()
+            .last_section
+            .line_numbers
+            .as_ref(),
+        Some(numbering)
+    );
+}
+
 /// Markup compatibility replaces an AlternateContent wrapper with one selected branch,
 /// including where a table expects rows or cells (ECMA-376 Part 3).
 #[test]

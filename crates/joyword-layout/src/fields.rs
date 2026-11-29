@@ -1,6 +1,6 @@
 //! Field results computed at layout time (page numbers) and note numbering.
 
-use std::collections::HashMap;
+use std::collections::{BTreeSet, HashMap};
 use std::sync::Arc;
 
 use joyword_model::section::NumFormat;
@@ -26,10 +26,11 @@ pub struct FieldCtx {
     /// Body paragraphs for STYLEREF fields in headers and footers, and where the page being
     /// drawn is among them (set only while laying out headers and footers that need it).
     pub styleref: Option<(Arc<crate::styleref::StyleIndex>, crate::styleref::At)>,
-    /// Where the body's bookmarks start, for `PAGEREF` in headers and footers: known once the
-    /// body is paginated, empty while it is.
+    /// Where bookmarks start, supplied by a completed pagination pass.
     pub bookmark_pages: Arc<BookmarkPages>,
-    /// A key for caches standing for `bookmark_pages` (0 when it's empty).
+    /// Output references to names that do not exist anywhere in the document.
+    pub missing_bookmarks: Arc<BTreeSet<String>>,
+    /// A key for caches standing for the reference results (0 when both sets are empty).
     pub bookmarks_key: u64,
     /// Where a paragraph runs onto later pages: from text offset `.0` on, its fields are on page
     /// `.1` (ascending offsets). Empty except during the layout of a body paragraph split across
@@ -334,10 +335,18 @@ pub fn field_text_on(instr: &str, result: &str, ctx: &FieldCtx, page: u32) -> (S
             field_number(instr, fmt.unwrap_or(NumFormat::Decimal), ctx.section),
             true,
         ),
-        "PAGEREF" => match pageref_page(instr, ctx) {
-            Some((n, page_format)) => (field_number(instr, fmt.unwrap_or(page_format), n), true),
-            None => (result.to_string(), false),
-        },
+        "PAGEREF" => {
+            let Some(target) = page_reference_target(instr) else {
+                return (result.to_string(), false);
+            };
+            if let Some(&(n, page_format)) = ctx.bookmark_pages.get(target) {
+                (field_number(instr, fmt.unwrap_or(page_format), n), true)
+            } else if ctx.missing_bookmarks.contains(target) {
+                ("Error! Bookmark not defined.".into(), false)
+            } else {
+                (result.to_string(), false)
+            }
+        }
         "TITLE" if result.is_empty() => (apply_case_switch(instr, ctx.title.to_string()), false),
         "AUTHOR" if result.is_empty() => (apply_case_switch(instr, ctx.author.to_string()), false),
         "FILENAME" if result.is_empty() => {
@@ -360,10 +369,13 @@ pub fn field_text_on(instr: &str, result: &str, ctx: &FieldCtx, page: u32) -> (S
     }
 }
 
-/// Extract the bookmark target from a `PAGEREF` instruction.
-fn pageref_target(instr: &str) -> Option<&str> {
+/// Extract the bookmark name of a numeric page reference. Relative references (\p) keep their cached text.
+pub(crate) fn page_reference_target(instr: &str) -> Option<&str> {
     let mut parts = instr.split_whitespace();
     let name = parts.next()?;
+    if !name.trim_start_matches('=').eq_ignore_ascii_case("PAGEREF") || has_switch(instr, 'p') {
+        return None;
+    }
     let after_name = &instr[instr.find(name)? + name.len()..];
     let trimmed = after_name.trim_start();
     if let Some(rest) = trimmed.strip_prefix('"') {
@@ -378,16 +390,6 @@ fn pageref_target(instr: &str) -> Option<&str> {
         return Some(target);
     }
     None
-}
-
-/// The page a `PAGEREF` field's bookmark starts on, when known (see
-/// [`FieldCtx::bookmark_pages`]) and the field shows its number (`\p` shows "above" or "below").
-fn pageref_page(instr: &str, ctx: &FieldCtx) -> Option<(u32, NumFormat)> {
-    let target = pageref_target(instr)?;
-    if has_switch(instr, 'p') {
-        return None;
-    }
-    ctx.bookmark_pages.get(target).copied()
 }
 
 /// Whether `instr` has the one-letter switch `\sw`, also run together with another (`\p\h`).

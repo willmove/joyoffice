@@ -2,6 +2,10 @@
 
 2026-11-27 UOS Desktop 25 Professional x86_64：源码 `d68bb22b` 的 Debug 桌面／CLI 构建、fmt、严格 Clippy 和 **4,222 项测试**通过，另有 2 项忽略。搜狗中文选词／取消／历史／保存重开通过；DDE 原生另存取消、不支持扩展名拒绝、有效 DOCX 副本独立读回及原件散列保持通过。复杂分页、打印和完整平台条件仍按各任务验收。[本轮证据与范围](../../joyoffice/validation/20261127-uos-native-refactor/README.md)
 
+2026-11-26：DOCX 分节只在行号间隔为正时启用行号。PDF、打印和整页图片以实际分页解析未锁定的数字 PAGEREF，编辑会话保留存储结果。跨页单段的绘图放置仅遍历本段片所在行，首个段片处理整段浮动锚点。按 ECMA-376 §17.6.8、Microsoft Word 字段输出说明及上游案例在现有模型与分页路径上实现。[行号说明](https://learn.microsoft.com/en-us/openspecs/office_standards/ms-oe376/7b579d67-5dd6-4e60-b176-31b8157addd0) · [打印字段说明](https://support.microsoft.com/en-us/word/some-fields-are-updated-while-other-fields-are-not) · [行号案例](https://github.com/storytold/wordcraft/pull/6231) · [页码案例](https://github.com/storytold/wordcraft/pull/5129) · [长段落案例](https://github.com/storytold/wordcraft/pull/6759)
+
+Windows x64 的 `cargo xtask check joyword` 通过格式检查、严格 Clippy 和 4,187 项测试，2 项既有忽略，0 失败。原生 PDF 打印预览和选页验证通过。CLI 的 PDF 与 PDF/A-2b 独立读回核对了正文页码及因页码变宽而移动后的书签，源 DOCX 散列一致。跨页绘图回归的输入规模扩大 8 倍时，布局工作计数从 1,369 增至 10,889。其他平台和物理出纸待验。
+
 2026-11-24：工作区与内部精确版本约束统一为 0.3.0；拉齐三产品全六平台发布包格式（新增 macOS DMG、Linux DEB 与 Linux ZIP），Linux x86_64/ARM64 切换至 Debian 10（glibc 2.28）基线与 xz 压缩 DEB 以兼容 UOS 20/25（含 ARM64）。[发布规则与平台扩展](../../joyoffice/RELEASE-PLATFORMS.md)
 
 2026-11-23 UOS 25 x86_64：源码 `22036e02` 的产品检查 **4,211 通过、2 项既有忽略、0 失败**，fmt、严格 Clippy 与 Debug 桌面／CLI 构建通过。分节边界／绘图重锚 14 步与完整分页对照、69 页两版 PDF 像素及 DOCX 读回、原生插入／撤销／重做均通过；校对 485、规则 12、语言包存储 22 项及实际安装／替换／卸载和固定发行荷兰语包通过。六应用依赖闭包无 `craft-*`；默认搜狗中文模式的选词、取消、历史及保存重开通过。旧功能、正式打印、完整平台与发行矩阵保持开放。[本轮证据](../../joyoffice/validation/20261123-uos-refactor/README.md)

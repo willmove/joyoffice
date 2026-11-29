@@ -14,9 +14,9 @@ impl Reader {
         if scene.options.display.marks
             || self.engine().view.read_mode
             || self.engine().view.mode != joyword_layout::ViewMode::Print
+            || joyword_layout::has_output_page_references(&scene.doc)
         {
-            // Printing always uses page layout. Reading, Web, outline, draft and
-            // formatting marks can all change the screen's pagination.
+            // Output uses print pagination and resolves page references after it settles.
             scene.layout = self
                 .engine()
                 .export_layout_with(scene.options.display.markup);
@@ -256,6 +256,62 @@ mod tests {
         assert_eq!(job.pages, [1]);
         assert!(job.pdf(true)?.starts_with(b"%PDF-"));
         assert_eq!(reader.engine().rev(), version);
+        Ok(())
+    }
+
+    #[test]
+    fn printing_resolves_body_page_references_without_editing_the_session() -> Result<(), String> {
+        use joyword_engine::doc::{Document, InlineObject, Path, Pos, StoryRef};
+        use joyword_layout::{DocLayout, Placed};
+
+        let mut doc = Document::from_text("See page \nTarget");
+        doc.insert_object(
+            &Pos::body(0, "See page ".len()),
+            InlineObject::Field {
+                instr: "PAGEREF Target".into(),
+                result: "99".into(),
+                locked: false,
+                dirty: false,
+                code: false,
+                form: String::new(),
+            },
+            &Default::default(),
+        )
+        .map_err(|err| err.to_string())?;
+        doc.para_mut(StoryRef::Body, &Path::top(1))
+            .map_err(|err| err.to_string())?
+            .props
+            .page_break_before = Some(true);
+        doc.insert_object(
+            &Pos::body(1, 0),
+            InlineObject::BookmarkStart {
+                name: "Target".into(),
+            },
+            &Default::default(),
+        )
+        .map_err(|err| err.to_string())?;
+        let bytes = joyword_docx::write(&doc).map_err(|err| err.to_string())?;
+        let reader = Reader::from_bytes("Page reference", &bytes, &AtomicBool::new(false))?;
+        let field_results = |layout: &DocLayout| {
+            layout.pages[0]
+                .items
+                .iter()
+                .filter_map(|item| match item {
+                    Placed::Lines { para, .. } => Some(&para.shown),
+                    _ => None,
+                })
+                .flatten()
+                .map(|entry| entry.1.clone())
+                .collect::<Vec<_>>()
+        };
+        let revision = reader.engine().rev();
+        assert_eq!(field_results(reader.geometry()), ["99"]);
+        let job = reader.print_job("1")?;
+        assert_eq!(job.pages, [0]);
+        assert_eq!(field_results(&job.scene.layout), ["2"]);
+        assert!(job.pdf(false)?.starts_with(b"%PDF-"));
+        assert_eq!(field_results(reader.geometry()), ["99"]);
+        assert_eq!(reader.engine().rev(), revision);
         Ok(())
     }
 

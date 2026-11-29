@@ -57,6 +57,7 @@ pub mod hyphenation;
 mod incremental;
 mod notes;
 mod page;
+mod page_refs;
 mod pass;
 mod placed;
 mod table_flow;
@@ -368,8 +369,29 @@ impl DocLayout {
     }
 }
 
-/// Lay out the whole document.
+/// Lay out the whole document for editing.
 pub fn layout(doc: &Document, cache: &mut LayoutCache, opts: &LayoutOptions) -> DocLayout {
+    layout_document(doc, cache, opts, None)
+}
+
+pub use page_refs::has_output_page_references;
+
+/// Lay out a document for print or export, resolving page references without editing the document.
+pub fn layout_for_output(
+    doc: &Document,
+    cache: &mut LayoutCache,
+    opts: &LayoutOptions,
+) -> DocLayout {
+    let references = page_refs::PageReferences::collect(doc);
+    layout_document(doc, cache, opts, references.as_ref())
+}
+
+fn layout_document(
+    doc: &Document,
+    cache: &mut LayoutCache,
+    opts: &LayoutOptions,
+    output_references: Option<&page_refs::PageReferences>,
+) -> DocLayout {
     let endnotes = notes::Endnotes::collect(doc, opts.hides_deleted(StoryRef::Body));
     layout_at(
         doc,
@@ -377,6 +399,7 @@ pub fn layout(doc: &Document, cache: &mut LayoutCache, opts: &LayoutOptions) -> 
         opts,
         PageOrigin {
             endnotes: endnotes.as_ref(),
+            output_references,
             ..PageOrigin::default()
         },
     )
@@ -390,11 +413,15 @@ pub(crate) struct PageOrigin<'a> {
     preceding_lines: u32,
     outside_pages: u32,
     endnotes: Option<&'a notes::Endnotes>,
+    output_references: Option<&'a page_refs::PageReferences>,
     list_seed: Option<&'a Counters>,
     capture_list_starts: bool,
     /// The trailing paragraph of the next section proves the exit but is not its actual end.
     trailing_sentinel: bool,
 }
+
+/// Bound the relayouts after updated references shift the page of a bookmark.
+const MAX_PAGE_REFERENCE_PASSES: usize = 3;
 
 /// A section fragment starts on an existing physical sheet even when its
 /// displayed page number has been restarted.
@@ -418,12 +445,14 @@ fn layout_at(
     totals.pages = totals.pages.saturating_add(origin.outside_pages);
     let mut passes = 0;
     let (mut early, mut rewraps) = (EarlyFloats::new(), 0);
+    let mut resolved = None;
+    let mut reference_passes = 0;
     let mut l = loop {
         match layout_pass(
             doc,
             cache,
             opts,
-            &note_pages,
+            (&note_pages, resolved.as_ref()),
             (&totals, passes < MAX_TOTAL_PASSES),
             (&early, rewraps < MAX_REWRAP_PASSES),
             origin,
@@ -443,6 +472,25 @@ fn layout_at(
                     if placed != note_pages {
                         note_pages = placed;
                         note_passes += 1;
+                        continue;
+                    }
+                }
+                // A changed result can wrap its line and move its own target. Give the totals,
+                // notes and float positions a fresh budget each time the reference map changes.
+                if let Some(references) = origin.output_references
+                    && reference_passes < MAX_PAGE_REFERENCE_PASSES
+                {
+                    let found = references.resolve(doc, &l);
+                    let changed = resolved
+                        .as_ref()
+                        .map_or(found.key != 0, |old| old != &found);
+                    if changed {
+                        resolved = Some(found);
+                        reference_passes += 1;
+                        passes = 0;
+                        note_passes = 1;
+                        early = EarlyFloats::new();
+                        rewraps = 0;
                         continue;
                     }
                 }

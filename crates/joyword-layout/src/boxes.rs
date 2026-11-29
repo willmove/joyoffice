@@ -418,7 +418,6 @@ pub(crate) fn layout_box(ctx: &mut Ctx, input: BoxInput<'_>) -> BoxLayout {
                         page: frame,
                         col: (0.0, width),
                         para_y: para_top,
-                        table_chr: table.map(|t| &t.chr),
                         pinned: Some(&pinned),
                     };
                     let (back, front) = place_objects(

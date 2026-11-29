@@ -488,6 +488,7 @@ impl<'a> Shaped<'a> {
             instr,
             result,
             code,
+            locked,
             ..
         } = o
         else {
@@ -516,6 +517,9 @@ impl<'a> Shaped<'a> {
                 slot.end,
                 &Arc::new(shaded),
             );
+        } else if *locked && crate::fields::field_name(instr) == "PAGEREF" {
+            self.b
+                .shape_atomic(result, slot.start, slot.end, &linked(rc, instr));
         } else {
             self.field_result(cx, (instr, result), slot, rc);
         }

@@ -307,6 +307,7 @@ impl Window {
             .checked_sub(self.pages.len() + usize::from(self.next_section.is_some()))?;
         let origin = crate::PageOrigin {
             endnotes,
+            output_references: None,
             list_seed: list_starts.get(self.first_section),
             capture_list_starts: !list_starts.is_empty() && self.next_section.is_some(),
             trailing_sentinel: self.next_section.is_some(),

@@ -8,6 +8,53 @@ use joyword_model::{
 
 use crate::*;
 
+#[test]
+fn pdf_resolves_a_page_reference_to_a_page_outside_the_export_range() {
+    let mut doc = Document::from_text("See page \nDestination");
+    let reference = joyword_model::Pos::body(0, "See page ".len());
+    doc.insert_object(
+        &reference,
+        InlineObject::Field {
+            instr: "PAGEREF Destination".into(),
+            result: "99".into(),
+            locked: false,
+            dirty: false,
+            code: false,
+            form: String::new(),
+        },
+        &CharProps::default(),
+    )
+    .unwrap();
+    doc.para_mut(joyword_model::StoryRef::Body, &joyword_model::Path::top(1))
+        .unwrap()
+        .props
+        .page_break_before = Some(true);
+    doc.insert_object(
+        &joyword_model::Pos::body(1, 0),
+        InlineObject::BookmarkStart {
+            name: "Destination".into(),
+        },
+        &CharProps::default(),
+    )
+    .unwrap();
+
+    let pdf = export(
+        &doc,
+        &PdfOptions {
+            pages: Some(vec![0]),
+            ..Default::default()
+        },
+    )
+    .unwrap();
+    let text = extract_text(&pdf);
+    assert_eq!(text.len(), 1);
+    assert_eq!(squash(&text[0]), "See page 2");
+    assert!(matches!(
+        doc.para_at(&reference).and_then(|p| p.object_at(reference.off)),
+        Some(InlineObject::Field { result, .. }) if result == "99"
+    ));
+}
+
 /// Verify preset lines and connectors emit the requested PDF line-cap operator.
 #[test]
 fn shape_line_caps_reach_pdf_content() {

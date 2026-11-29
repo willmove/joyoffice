@@ -325,13 +325,16 @@ pub(crate) fn bookmark_pages(
 }
 
 /// A key for caches standing for `marks` (0 for none).
-pub(crate) fn marks_key(marks: &fields::BookmarkPages) -> u64 {
-    if marks.is_empty() {
+pub(crate) fn marks_key(
+    marks: &fields::BookmarkPages,
+    missing: &std::collections::BTreeSet<String>,
+) -> u64 {
+    if marks.is_empty() && missing.is_empty() {
         return 0;
     }
     let mut v: Vec<_> = marks.iter().collect();
     v.sort_by(|a, b| a.0.cmp(b.0));
-    hash_of(&v)
+    hash_of(&(v, missing)).max(1)
 }
 
 pub(crate) fn headers_footers(

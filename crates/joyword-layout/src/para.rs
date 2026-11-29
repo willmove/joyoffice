@@ -245,22 +245,31 @@ impl ParaLayout {
     }
     /// The line holding offset `off` (a position at a wrap point belongs to the next line).
     pub fn line_of(&self, off: usize) -> usize {
-        for (i, l) in self.lines.iter().enumerate() {
-            let next_start = self.lines.get(i + 1).map(|n| n.start);
-            match next_start {
-                Some(ns) if off < ns => return i,
-                Some(_) => {}
-                None => return i,
-            }
-            if matches!(
-                l.end,
-                LineEnd::LineBreak | LineEnd::PageBreak | LineEnd::ColumnBreak
-            ) && off < l.stop
-            {
-                return i;
+        for line in 1..self.lines.len() {
+            if off < self.line_offset_boundary(line) {
+                return line - 1;
             }
         }
         self.lines.len().saturating_sub(1)
+    }
+
+    /// The byte boundary before a line, including an explicit break on the preceding line.
+    pub(crate) fn line_offset_boundary(&self, line: usize) -> usize {
+        if line == 0 {
+            return 0;
+        }
+        let Some(next) = self.lines.get(line) else {
+            return usize::MAX;
+        };
+        let previous = &self.lines[line - 1];
+        if matches!(
+            previous.end,
+            LineEnd::LineBreak | LineEnd::PageBreak | LineEnd::ColumnBreak
+        ) {
+            next.start.max(previous.stop)
+        } else {
+            next.start
+        }
     }
     /// Caret x on a bidirectional line: the leading edge of the cluster after `off` (the right
     /// edge of right-to-left text), except where `off` leaves an embedded run (the cluster before

@@ -74,7 +74,7 @@ pub fn render_png(
         numeral: opts.numeral,
         ..Default::default()
     };
-    let l = joyword_layout::layout(doc, &mut joyword_layout::LayoutCache::new(), &lo);
+    let l = joyword_layout::layout_for_output(doc, &mut joyword_layout::LayoutCache::new(), &lo);
     let p = l
         .pages
         .get(page)

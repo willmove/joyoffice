@@ -665,7 +665,6 @@ impl<'a> Flow<'a> {
             }),
             col: (x, self.width),
             para_y: if pb.web { y } else { self.anchor_y },
-            table_chr: None,
             pinned: None,
         };
         let (behind, front) = place_objects(
@@ -1124,7 +1123,6 @@ pub(crate) fn place_outline_para(
         }),
         col: (x, width),
         para_y: y,
-        table_chr: None,
         pinned: None,
     };
     let (behind, front) = place_objects(

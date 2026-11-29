@@ -9,7 +9,7 @@ use joyword_fonts::{FileFace, file_digest};
 use joyword_layout::{
     DocLayout, LayoutCache, LayoutOptions,
     display::{DisplayOptions, Draw, page_display},
-    layout,
+    layout_for_output,
 };
 use joyword_render::{RenderOptions, Rendered, render_page};
 use std::path::Path;
@@ -32,7 +32,7 @@ impl FixedVisual {
             .ok_or("input must be a regular file of at most 32 MiB")?;
         let package = crate::reader::verified_package(&bytes)?;
         let document = open_verified_docx("input.docx", &bytes, package)?;
-        let layout = layout(
+        let layout = layout_for_output(
             &document,
             &mut LayoutCache::new(),
             &LayoutOptions {

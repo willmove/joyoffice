@@ -4,8 +4,9 @@ use super::options::{PdfError, PdfOptions};
 use super::paint::{clamp_side, ok};
 use super::{
     DocLayout, Document, HashMap, HashSet, KrillaError, LayoutCache, LayoutOptions, Page,
-    PageSettings, Size, Transform, WriteError, Writer, krilla, layout, write,
+    PageSettings, Size, Transform, WriteError, Writer, krilla, write,
 };
+use joyword_layout::layout_for_output;
 
 /// Lay out `doc` and write it as PDF. Without markup the layout is the final text: tracked
 /// deletions are left out, as in Word's "No Markup" view. With `comments` each page carries the
@@ -40,7 +41,7 @@ fn export_document(
             numeral: opts.numeral,
             ..Default::default()
         };
-        let lay = layout(doc, &mut LayoutCache::new(), &lo);
+        let lay = layout_for_output(doc, &mut LayoutCache::new(), &lo);
         export_layout_inner(doc, &lay, opts, fixed)
     })
 }

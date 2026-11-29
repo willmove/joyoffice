@@ -1046,10 +1046,14 @@ pub fn sectpr(e: &El) -> (SectionProps, Vec<HfRef>) {
                     s.page_num_start.is_none() && s.page_num_format == NumFormat::Decimal;
             }
             "w:lnNumType" => {
-                let mut l = LineNumbering::default();
-                if let Some(v) = k.attr("w:countBy").and_then(u32_of) {
-                    l.count_by = v.clamp(1, 100);
-                }
+                // Word leaves line numbering off without a positive interval.
+                let Some(interval) = k.attr("w:countBy").and_then(u32_of).filter(|n| *n > 0) else {
+                    continue;
+                };
+                let mut l = LineNumbering {
+                    count_by: interval.min(100),
+                    ..LineNumbering::default()
+                };
                 if let Some(v) = k.attr("w:start").and_then(int) {
                     l.start = (v.clamp(0, 32_767) + 1) as u32;
                 }
