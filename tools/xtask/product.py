@@ -183,7 +183,12 @@ def main(argv=None):
     options = (["--release"] if args.release else []) + (["--target", args.target] if args.target else [])
     if args.validation:
         options += ["--features", VALIDATION_FEATURES[args.product]]
-    if args.product == "joydeck" and sys.platform == "darwin" and args.command in {"build", "run"}:
+    if (
+        args.product == "joydeck"
+        and sys.platform == "darwin"
+        and "target_directory" in data
+        and args.command in {"build", "run", "check", "test"}
+    ):
         target = args.target or os.environ.get("CARGO_BUILD_TARGET")
         if target is None or target in {"aarch64-apple-darwin", "x86_64-apple-darwin"}:
             output = Path(data["target_directory"])

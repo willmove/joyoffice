@@ -2,7 +2,7 @@
 //! 1. Design tab built-in theme & variant application + PPTX preserving round-trip
 //! 2. Expanded shape preset catalog (insert, switch, open-shape stroke, PPTX round-trip)
 //! 3. Presenter View slide preview rendering
-//! 4. Linux FFmpeg embedded video/audio inspection, playback, seek & slideshow compositing
+//! 4. Native / FFmpeg embedded video/audio inspection, playback, seek & slideshow compositing
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 
 use joydeck_engine::{Command, ContentAction, Origin, Session};
@@ -283,15 +283,22 @@ fn embedded_video_inspect_play_seek_and_composite() {
     let mp4_path = repo_root().join("tests/fixtures/joydeck/media/original-h264-aac.mp4");
     let info = match inspect(&mp4_path) {
         Ok(v) => v,
-        Err(e) if e.contains("requires ffmpeg") || e.contains("requires ffprobe") => {
-            // Skip cleanly on environments without ffmpeg/ffprobe installed.
+        Err(e)
+            if e.contains("requires ffmpeg")
+                || e.contains("requires ffprobe")
+                || e.contains("missing adapter") =>
+        {
+            // Skip cleanly on environments without a built native helper or ffmpeg/ffprobe installed.
             return;
         }
         Err(e) => panic!("unexpected inspect error: {e}"),
     };
     assert_eq!(info["ready"], true);
     assert_eq!(info["video"], true);
+    assert_eq!(info["audio"], true);
     assert!(info["duration"].as_f64().unwrap_or(0.0) > 0.1);
+    #[cfg(target_os = "macos")]
+    assert_eq!(info["backend"], "macOS AVFoundation");
 
     let bytes = std::fs::read(&mp4_path).unwrap();
     let mut player = MediaPlayer::new(&bytes, "mp4").unwrap();
@@ -318,23 +325,52 @@ fn embedded_video_inspect_play_seek_and_composite() {
     assert_eq!(frame.bgra.len(), (frame.width * frame.height * 4) as usize);
     assert!(frame.bgra.iter().any(|&b| b != 0));
 
-    let st_seek = player
-        .control(json!({"command": "seek", "seconds": 0.5}))
-        .unwrap();
-    assert!(st_seek["seconds"].as_f64().unwrap_or(0.0) >= 0.45);
-
     let st_pause = player.control(json!({"command": "pause"})).unwrap();
     assert_eq!(st_pause["paused"], true);
+
+    let st_seek0 = player
+        .control(json!({"command": "seek", "seconds": 0.0}))
+        .unwrap();
+    assert!(st_seek0["seconds"].as_f64().unwrap_or(1.0) <= 0.1);
+    let frame_at_start = player
+        .frame()
+        .unwrap()
+        .expect("expected decoded frame at 0.0s");
+
+    let st_seek = player
+        .control(json!({"command": "seek", "seconds": 1.0}))
+        .unwrap();
+    assert!(st_seek["seconds"].as_f64().unwrap_or(0.0) >= 0.9);
+    let frame_after_seek = player
+        .frame()
+        .unwrap()
+        .expect("expected decoded frame after seek");
+    assert_ne!(
+        frame_at_start.bgra, frame_after_seek.bgra,
+        "expected seek to update decoded video frame"
+    );
     drop(player);
 
-    // Also test audio-only MP3 fixture
-    let mp3_path = repo_root().join("tests/fixtures/joydeck/media/original-tone.mp3");
-    let mp3_info = inspect(&mp3_path).unwrap();
-    assert_eq!(mp3_info["ready"], true);
-    assert_eq!(mp3_info["audio"], true);
-    assert_eq!(mp3_info["video"], false);
+    // Corrupt embedded bytes must fail cleanly rather than hanging or panicking.
+    assert!(MediaPlayer::new(b"not a valid mp4 payload", "mp4").is_err());
+
+    // Also test audio-only fixtures (MP3, WAV, M4A)
+    for (fixture, expect_audio) in [
+        ("original-tone.mp3", true),
+        ("original-tone.wav", true),
+        ("original-tone.m4a", true),
+    ] {
+        let audio_path = repo_root()
+            .join("tests/fixtures/joydeck/media")
+            .join(fixture);
+        let audio_info = inspect(&audio_path).unwrap();
+        assert_eq!(audio_info["ready"], true, "{fixture}");
+        assert_eq!(audio_info["audio"], expect_audio, "{fixture}");
+        assert_eq!(audio_info["video"], false, "{fixture}");
+    }
 
     // End-to-end slideshow Media::composite on delivery-media.pptx slide 0
+    assert!(!Control::default().muted);
     let deck_path = repo_root().join("tests/fixtures/joydeck/r6-r7/delivery-media.pptx");
     let deck_bytes = std::fs::read(&deck_path).unwrap();
     let model = Arc::new(joydeck_pptx::import(&deck_bytes).unwrap());

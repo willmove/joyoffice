@@ -69,17 +69,19 @@ def main():
     for values in [['--pages','0'],['--dpi','301'],['--scale','nan'],['--format','jpeg','--transparent']]:
         dest=work/f'invalid-{len(records)}';run(['export',public,'--output',dest,*values],1);assert not dest.exists()
     existing=work/'existing.pdf';existing.write_bytes(b'keep');run(['export',public,'--output',existing],1);assert existing.read_bytes()==b'keep'
-    # The native helper is available on Windows. Other platforms can use the
-    # FFmpeg backend; match its PATH and fallback-directory discovery.
+    # Native media helpers are available on Windows and macOS. Other platforms
+    # use the FFmpeg backend; match its PATH and fallback-directory discovery.
     search_dirs = [*os.get_exec_path(), '/usr/bin', '/usr/local/bin', '/bin']
     media_tools = all(
         any((Path(folder) / name).is_file() for folder in search_dirs)
         for name in ('ffprobe', 'ffmpeg')
     )
-    if sys.platform=='win32' or media_tools:
+    if sys.platform in {'win32', 'darwin'} or media_tools:
         probe=json.loads(run(['media-inspect',source/'original-h264-aac.mp4']))
         assert probe['ready'] and probe['video']
-        if sys.platform.startswith('linux'):
+        if sys.platform == 'darwin':
+            assert probe['backend'] == 'macOS AVFoundation' and probe['audio'] and probe['duration'] > 0
+        elif sys.platform.startswith('linux'):
             assert probe['backend'] == 'Linux FFmpeg' and probe['audio'] and probe['duration'] > 0
     else:
         run(['media-inspect',source/'original-h264-aac.mp4'],1)

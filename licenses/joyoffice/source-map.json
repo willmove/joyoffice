@@ -74,12 +74,13 @@
     "source_path": "scripts/joydeck/package-native.py",
     "target_path": "scripts/joydeck/package-native.py",
     "source_sha256": "a4ae844b6c2488524872bc69e418673dce6cd1599530447e9efc54ab6be1398e",
-    "adapted_sha256": "8e00997eaba2e0961b3672746ac4284d3d11b8653da8ef363c64a572c0c8dd18",
+    "adapted_sha256": "49c98bd4b27f852d77588e4317b0be80950060baf76cebd8d9921d656dd84ad4",
     "local_changes": "adapt product packaging and Cargo artifact discovery; add source checks, selected SBOM and atomic ZIP; LF; R1 rustfmt and bounded reader/CPU-renderer/palette/notes adapters as applicable; R2 editable viewer adapter, background save/recovery, command-driven gestures, coordinate anchoring and close guard; rustfmt; R4/R5 scene/content workspace adaptation; R6/R7 adapter additions and repository rustfmt/LF normalization.; R8 native editor, clipboard or product package version adaptation; R9 host integration and explicit command schema negotiation",
     "r9_ui2_gui_fix": "Include reviewed local platform-adapter source in package fingerprint",
     "unified_version": "Resolve the host workspace package version and render it in the bundled README",
     "macos_document_open": "Declare the public PPTX document type as a macOS Alternate editor.",
     "macos_static_video": "Compile and package the macOS AVFoundation static MP4 helper beside the desktop and CLI binaries.",
+    "macos_media_playback": "Package the macOS AVFoundation embedded media helper inside JoyDeck.app/Contents/MacOS alongside joydeck-video-macos.",
     "dependency_license_report": "Report versioned missing license texts from the packaged SPDX index, including pinned upstream supplements.",
     "p2_qualification": "Allow qualification runs to write separate package evidence without replacing the R9 baseline report.",
     "safety_integration": "Retain host build-dependency identities in cross-target metadata while selecting only the target normal/build tree (6643745c).",
@@ -547,8 +548,9 @@
     "target_path": "crates/joydeck-shell/src/helpers.rs",
     "source_sha256": "bfdaa2a67622fde5309842ae12d7a7be1cb6ef3dabd9efd5e7e45d9ed918e5e5",
     "local_changes": "Owned helper lookup, isolated scratch and kill-on-drop approach adapted to Windows and canonical native paths.; R9: cfg-scoped Windows command mutability",
-    "adapted_sha256": "34fb1797232535967bfc8c8626e1958f5910203177522ab6b5b0527008d71ecb",
-    "macos_static_video": "Discover the bundled macOS video helper while preserving Windows adapter lookup."
+    "adapted_sha256": "332688e8a176d268a8ae89bc4f3faf6ef2edf048509492475623e0f8796e04cf",
+    "macos_static_video": "Discover the bundled macOS video helper while preserving Windows adapter lookup.",
+    "macos_media_playback": "Discover the bundled macOS AVFoundation media helper alongside the executable and Cargo integration test profile directory."
   },
   {
     "source_commit": "a973f75d7d58ab8dd5f05b0e3db5f0c53137d57d",
@@ -556,7 +558,8 @@
     "target_path": "crates/joydeck-shell/src/playback.rs",
     "source_sha256": "bfb3f6a0d1e81134b43c828480ee869442f19f89343befc8c4e266a65cb82824",
     "local_changes": "Private bounded stdio decoder process pattern adapted to Windows WPF, JSON frames, timeout poisoning and owned cleanup.",
-    "adapted_sha256": "ca0617d3886f03b083969611c55199d2f051da50081ab53538740088ef48d758"
+    "adapted_sha256": "895c9029721d1a8639818c787efd9d566a7098ab700cc2d33be9853bee96036e",
+    "macos_media_playback": "Prefer native media helper with accurate missing-adapter/codec errors, m4v support, and macOS Homebrew FFmpeg fallback path."
   },
   {
     "source_commit": "a973f75d7d58ab8dd5f05b0e3db5f0c53137d57d",
@@ -564,7 +567,8 @@
     "target_path": "crates/joydeck-shell/src/show_media.rs",
     "source_sha256": "bfb3f6a0d1e81134b43c828480ee869442f19f89343befc8c4e266a65cb82824",
     "local_changes": "Media clip/clock/control adapter redesigned for new model and Windows BGRA frames; one top-level embedded clip per page.",
-    "adapted_sha256": "f7a9ba9443244fc9ccf61bc84e307701eec50232204f92d6069d65cf91091ef0"
+    "adapted_sha256": "4173150d2a634cd3df93f6d60e4311d81e15c6d9fcfeddc9c011bfbf12a7dd29",
+    "macos_media_playback": "Enable slideshow media audio by default (unmuted) while preserving mute toggle control."
   },
   {
     "source_commit": "a973f75d7d58ab8dd5f05b0e3db5f0c53137d57d",

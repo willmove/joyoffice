@@ -7,23 +7,30 @@ pub fn find(kind: &str) -> Result<PathBuf, String> {
     }
     let suffix = if cfg!(target_os = "windows") {
         "windows.exe"
-    } else if cfg!(target_os = "macos") && kind == "video" {
+    } else if cfg!(target_os = "macos") && matches!(kind, "video" | "media") {
         "macos"
     } else {
         return Err(format!("{kind} adapter is unavailable on this platform"));
     };
     let exe = std::env::current_exe().map_err(|e| e.to_string())?;
-    let path = exe
-        .parent()
-        .ok_or("executable directory missing")?
-        .join(format!("joydeck-{kind}-{suffix}"));
-    if !path.is_file() {
-        return Err(format!(
-            "missing adapter {}: build native helpers or use the complete development package",
-            path.display()
-        ));
+    let parent = exe.parent().ok_or("executable directory missing")?;
+    let name = format!("joydeck-{kind}-{suffix}");
+    let path = parent.join(&name);
+    if path.is_file() {
+        return Ok(path);
     }
-    Ok(path)
+    if parent.file_name() == Some(std::ffi::OsStr::new("deps"))
+        && let Some(profile_dir) = parent.parent()
+    {
+        let sibling = profile_dir.join(&name);
+        if sibling.is_file() {
+            return Ok(sibling);
+        }
+    }
+    Err(format!(
+        "missing adapter {}: build native helpers or use the complete development package",
+        path.display()
+    ))
 }
 pub fn command(path: impl AsRef<std::ffi::OsStr>) -> Command {
     let command = Command::new(path);

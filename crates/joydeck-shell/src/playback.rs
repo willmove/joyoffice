@@ -452,7 +452,7 @@ impl FfmpegBackend {
             "durationKnown": duration_known,
             "audio": has_audio,
             "video": has_video,
-            "backend": "Linux FFmpeg"
+            "backend": if cfg!(target_os = "linux") { "Linux FFmpeg" } else { "FFmpeg" }
         });
         let backend = Self {
             ffmpeg,
@@ -702,29 +702,48 @@ impl Drop for FfmpegBackend {
 
 impl Player {
     pub fn new(bytes: &[u8], extension: &str) -> Result<Self, String> {
+        let extension = extension.to_ascii_lowercase();
         if bytes.is_empty()
             || bytes.len() > MAX_MEDIA_BYTES
-            || !["mp4", "mov", "wmv", "mp3", "wav", "wma", "m4a"].contains(&extension)
+            || !["mp4", "mov", "m4v", "wmv", "mp3", "wav", "wma", "m4a"]
+                .contains(&extension.as_str())
         {
             return Err("unsupported/oversize local media".into());
         }
         let scratch = Scratch::new()?;
         let file = scratch.0.join(format!("media.{extension}"));
         std::fs::write(&file, bytes).map_err(|e| e.to_string())?;
-        if let Ok(helper) = helpers::find("media") {
-            let (backend, info) = HelperBackend::new(helper, &file)?;
-            return Ok(Self {
-                backend: Backend::Helper(backend),
-                info,
-                _scratch: scratch,
-            });
+        match helpers::find("media") {
+            Ok(helper) => match HelperBackend::new(helper, &file) {
+                Ok((backend, info)) => Ok(Self {
+                    backend: Backend::Helper(backend),
+                    info,
+                    _scratch: scratch,
+                }),
+                Err(helper_err) => match FfmpegBackend::new(file) {
+                    Ok((backend, info)) => Ok(Self {
+                        backend: Backend::Ffmpeg(Box::new(backend)),
+                        info,
+                        _scratch: scratch,
+                    }),
+                    Err(_) => Err(helper_err),
+                },
+            },
+            Err(helper_err) => match FfmpegBackend::new(file) {
+                Ok((backend, info)) => Ok(Self {
+                    backend: Backend::Ffmpeg(Box::new(backend)),
+                    info,
+                    _scratch: scratch,
+                }),
+                Err(ffmpeg_err) => {
+                    if cfg!(any(target_os = "windows", target_os = "macos")) {
+                        Err(helper_err)
+                    } else {
+                        Err(ffmpeg_err)
+                    }
+                }
+            },
         }
-        let (backend, info) = FfmpegBackend::new(file)?;
-        Ok(Self {
-            backend: Backend::Ffmpeg(Box::new(backend)),
-            info,
-            _scratch: scratch,
-        })
     }
 
     pub fn control(&mut self, value: Value) -> Result<Value, String> {
@@ -775,7 +794,11 @@ fn find_tool(name: &str) -> Option<PathBuf> {
             }
         }
     }
-    for dir in ["/usr/bin", "/usr/local/bin", "/bin"] {
+    #[cfg(target_os = "macos")]
+    let fallback_dirs = ["/opt/homebrew/bin", "/usr/local/bin", "/usr/bin", "/bin"];
+    #[cfg(not(target_os = "macos"))]
+    let fallback_dirs = ["/usr/bin", "/usr/local/bin", "/bin"];
+    for dir in fallback_dirs {
         let candidate = Path::new(dir).join(name);
         if candidate.is_file() {
             return Some(candidate);

@@ -165,6 +165,7 @@ def main():
         shutil.copy2(output / 'joydeck-cli', contents / 'MacOS/joydeck-cli')
         shutil.copy2(output / 'joydeck', contents / 'MacOS/JoyDeck')
         shutil.copy2(output / 'joydeck-video-macos', contents / 'MacOS/joydeck-video-macos')
+        shutil.copy2(output / 'joydeck-media-macos', contents / 'MacOS/joydeck-media-macos')
         (contents / 'Info.plist').write_bytes(plistlib.dumps({
             'CFBundleExecutable': 'JoyDeck',
             'CFBundleIdentifier': 'dev.joyoffice.joydeck',

@@ -154,6 +154,16 @@ class ProductRouting(unittest.TestCase):
         self.assertEqual(cli, ['cargo', 'run', '--locked', '-p', 'joydeck-cli',
                                '--target', target, '--', 'capabilities'])
 
+    def test_macos_deck_test_builds_native_helpers(self):
+        data = {**graph(), 'target_directory': self.root / 'target'}
+        with patch.object(product.sys, 'platform', 'darwin'), \
+                patch.object(product, 'metadata', return_value=data), patch.object(product, 'run') as run:
+            product.main(['test', 'joydeck'])
+        helper, cargo_test = [call.args[0] for call in run.call_args_list]
+        self.assertEqual(helper, [sys.executable, 'scripts/joydeck/build-macos-helpers.py', '--output',
+                                  self.root / 'target' / 'debug'])
+        self.assertEqual(cargo_test[:2], ['cargo', 'test'])
+
     def test_sheet_release_uses_its_own_version_and_tag(self):
         self.assertEqual(product.release_target('joysheet-v0.1.4', root=self.root),
                          {'product': 'joysheet', 'version': '0.1.4', 'tag': 'joysheet-v0.1.4'})

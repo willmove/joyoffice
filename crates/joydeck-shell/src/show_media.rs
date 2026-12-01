@@ -3,20 +3,11 @@ use crate::{playback::Player, show};
 use joydeck_model::{ShapeKind, resolve};
 use serde_json::{Value, json};
 
-#[derive(Clone)]
+#[derive(Clone, Default)]
 pub struct Control {
     pub enabled: Option<bool>,
     pub muted: bool,
     pub seek: Option<(u64, f64)>,
-}
-impl Default for Control {
-    fn default() -> Self {
-        Self {
-            enabled: None,
-            muted: true,
-            seek: None,
-        }
-    }
 }
 #[derive(Default)]
 pub struct Media {
