@@ -327,6 +327,8 @@ fn training_len(n: usize, period: usize) -> usize {
     if n <= 10 { n } else { n - (n * 2 / 5).min(10.max(period * 2).max(n.div_ceil(5))) }
 }
 
+const NEAR_UNIT_LEVEL: Parameters = [0.998, 0.001, 0.0];
+
 const LEVEL_TREND_GAINS: &[Parameters] = &[
     [0.002, 0.001, 0.0],
     [0.1, 0.001, 0.0],
@@ -341,8 +343,8 @@ const LEVEL_TREND_GAINS: &[Parameters] = &[
     [0.75, 0.749, 0.0],
     [0.9, 0.001, 0.0],
     [0.9, 0.899, 0.0],
-    [0.998, 0.001, 0.0],
     [0.998, 0.899, 0.0],
+    NEAR_UNIT_LEVEL,
 ];
 // With few innovations, limit the high-gain search to avoid fitting
 // the drift and level to the same short-lived departure. These candidate
@@ -388,7 +390,11 @@ fn validation_fit(y: &[f64], initial: &State, options: &[Parameters]) -> Paramet
     let mut best_loss = score(&best, &mut scratch);
     for &params in &options[1..] {
         let loss = score(&params, &mut scratch);
-        if loss < best_loss {
+        // A near-unit level with almost no trend damping tracks the latest
+        // innovation closely. Keep the smoother fit unless the validation
+        // loss is materially lower at that boundary.
+        let required = if params == NEAR_UNIT_LEVEL { best_loss * 0.95 } else { best_loss };
+        if loss < required {
             best = params;
             best_loss = loss;
         }

@@ -270,3 +270,15 @@ fn short_seasonal_series_can_follow_a_change_in_level() {
         }
     }
 }
+
+#[test]
+fn near_unit_level_needs_a_clear_validation_advantage() {
+    let values = [-2.0, 5.0, 9.0, 8.4, 3.7, -2.0, 5.5];
+    let times = timeline(values.len());
+    close(ev("FORECAST.ETS.STAT", vec![range(&values), range(&times), n(1.0), n(0.0)]), 0.9);
+    close(ev("FORECAST.ETS", vec![n(8.0), range(&values), range(&times), n(0.0)]), 4.945556413423038);
+    let values = [8.9, 15.4, 14.4, 13.7, 8.1, -0.499999999999998, 0.400000000000002, 7.3, 1.9, 4.3, 1.4, 10.9, 2.4, -1.2, 5.1, 2.4];
+    let times = timeline(values.len());
+    close(ev("FORECAST.ETS.STAT", vec![range(&values), range(&times), n(1.0), n(0.0)]), 0.9);
+    close(ev("FORECAST.ETS", vec![n(17.0), range(&values), range(&times), n(0.0)]), 1.8494896237922418);
+}
