@@ -73,7 +73,7 @@ pub(crate) fn read_geometry(properties: &El, bounds: Option<Xfrm>) -> Option<Geo
             joydeck_geom::pt_to_emu(bounds.h) as f64,
         )
     });
-    let paths = crate::custgeom::read_cust_geom(geometry, width, height);
+    let paths = crate::custom_geometry::read(geometry, [width, height]);
     (!paths.is_empty()).then_some(Geom::Custom { paths })
 }
 
@@ -81,7 +81,7 @@ pub(crate) fn geometry(xml: &mut W, geometry: &Geom) {
     if let Geom::Custom { paths } = geometry
         && !paths.is_empty()
     {
-        crate::custgeom::write_cust_geom(xml, paths);
+        crate::custom_geometry::write(xml, paths);
         return;
     }
     let (name, adjustments) = match geometry {

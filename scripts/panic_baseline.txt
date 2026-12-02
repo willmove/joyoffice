@@ -182,8 +182,6 @@ crates/joydeck-model/src/trendline.rs:798:.expect("linear");
 crates/joydeck-model/src/trendline.rs:803:let quad = poly.fit(&xs, &ys).expect("poly");
 crates/joydeck-model/src/trendline.rs:806:let log = line(TrendlineType::Log).fit(&xs, &ys).expect("log");
 crates/joydeck-model/src/trendline.rs:810:.expect("zero");
-crates/joydeck-pptx/src/custgeom.rs:503:let d = parse(x).unwrap();
-crates/joydeck-pptx/src/custgeom.rs:530:let d = parse(w.s.as_bytes()).unwrap();
 crates/joydeck-pptx/src/dgm.rs:1102:let doc = crate::xml::parse(&xml).unwrap();
 crates/joydeck-pptx/src/dgm.rs:1104:let s = String::from_utf8(xml).unwrap();
 crates/joydeck-pptx/src/dgm.rs:1134:.unwrap()

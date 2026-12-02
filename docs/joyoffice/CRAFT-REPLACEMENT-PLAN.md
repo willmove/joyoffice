@@ -64,6 +64,10 @@ JoyDeck 阶段 5 已复核大半径模糊与低 Alpha 取整，补齐 WMF 4／8 
 
 JoyDeck 阶段 5 已校对模糊扩展和缩小采样，并切换色调滤镜、红眼、锐化和物理字形纹理路径。冻结回归及 7 份 PowerPoint 16 回存通过。双三次边缘、复杂调色和红眼样本、余下生产来源、许可与平台实机继续跟踪。[图像和纹理验收](validation/20261127-craft-stage5-deck-effects-texture/README.md)
 
+2026-12-02 自定义几何从 DeckCraft 导入模块切换到 JoyDeck DrawingML 编解码器，PPTX 输出与渲染共用原生路径解析。冻结样本的自由形状模型与页面像素一致，PowerPoint 16 的四份定向往返通过。[验收记录](validation/20261202-craft-stage5-deck-custom-geometry/README.md)
+
+JoyDeck 已替换图表轴与标签的数字格式解析及输出。190,485 组直接对照和定向图表文稿复验通过，继续审计图表图例和数值标签布局等活跃绘制路径。[数字格式、PowerPoint 和桌面验证](validation/20261202-craft-round1-deck/README.md)
+
 | 剩余范围 | 人周 | 估算依据 |
 | --- | ---: | --- |
 | 阶段 0 其余路径的调用登记与专项基线 | 2–4 | 六个二进制及首批语料已集中冻结。复杂分页、放映与长尾文件需各补调用点、固定输入及预期结果。 |

@@ -52,7 +52,7 @@
       "source_path": "crates/geom/src/lib.rs",
       "source_sha256": "28929d4b6a2f93a402ffb96d4193beaa2b7dc3040ab700e2e70dbb0909e55449",
       "target_path": "crates/joydeck-geom/src/lib.rs",
-      "adapted_sha256": "ea4c89e8fa62fb226039f2dd2cf883594dc582aa9bf919ed4e0efdb24ca3e8b9",
+      "adapted_sha256": "99cfc072cf21520e8866333f8e3ef04573dbd44c64b0d95e3479bd4ab0ab398f",
       "changes": [
         "crate/import namespace deckcraft -> joydeck",
         "LF normalization",
@@ -60,7 +60,8 @@
         "rustfmt using repository Unix newline policy",
         "test-only assertion lint allowances; production no-panic guards retained",
         "Expose fill winding with shared endpoints for native pointer hit testing on rotated shapes.",
-        "Stage 2: retire the imported shape and group transform bodies, keeping the existing Xfrm API on the JoyDeck implementation."
+        "Stage 2: retire the imported shape and group transform bodies, keeping the existing Xfrm API on the JoyDeck implementation.",
+        "Expose the first-party native outline decoder used by PPTX and the renderer."
       ]
     },
     {
@@ -312,7 +313,7 @@
       "source_path": "crates/model/src/lib.rs",
       "source_sha256": "4b5a99b737768e630d877382837063a3f43ca12f9385ee8834e9437ed53b16d2",
       "target_path": "crates/joydeck-model/src/lib.rs",
-      "adapted_sha256": "d3838e93104dc0937cd1108d7b59d3813225263f789fe95631b9553cbf9a3ddf",
+      "adapted_sha256": "47066550a390af4bcea663de0c120285c67a10703b1afd87c9bc95428a79c7ea",
       "changes": [
         "crate/import namespace deckcraft -> joydeck",
         "LF normalization",
@@ -343,12 +344,15 @@
       "source_sha256": "9a2f381bc781cee896ef080754b78e52dfefc4ac996653a82904beaa96b36a50",
       "target_path": "crates/joydeck-model/src/numfmt.rs",
       "adapted_sha256": "e1f989508bbd4c3d0b68539646df158a37dd03b5de8bc450132efa7c38555e62",
+      "retired": true,
+      "last_verified_in": "76192687",
       "changes": [
         "crate/import namespace deckcraft -> joydeck",
         "LF normalization",
         "package description credits origin",
         "rustfmt using repository Unix newline policy",
-        "test-only assertion lint allowances; production no-panic guards retained"
+        "test-only assertion lint allowances; production no-panic guards retained",
+        "The production chart number formatter moved to chart_number.rs. The historical compatibility assertions are retained."
       ]
     },
     {
@@ -1356,12 +1360,13 @@
       "source_path": "crates/render/src/geometry.rs",
       "source_sha256": "4e04a8c04465cbcae66cc013f94fc2e11813cbca78230f3f1080d10abd1e88c6",
       "target_path": "crates/joydeck-render/src/geometry.rs",
-      "adapted_sha256": "f3082c61cd01120a18c0a1b946f7c3014721f410d7b50b06a5fc3accb40169ff",
+      "adapted_sha256": "942b2b5c8719d87d0fdc4738565c3f2cef5db95882d310b18deb3382f5a477ac",
       "changes": [
         "namespace and dependency alignment",
         "test assertion scope",
         "PPTX engine-dependent integration/CFB tests retained for R2 in tests-upstream",
-        "R1: JoyOffice pinned APIs; scoped test/style lint adaptation; rustfmt/LF; see R1 evidence for renderer budgets, font asset replacement and deferred engine integration tests"
+        "R1: JoyOffice pinned APIs; scoped test/style lint adaptation; rustfmt/LF; see R1 evidence for renderer budgets, font asset replacement and deferred engine integration tests",
+        "Use the same first-party custom outline command stream as PPTX export."
       ]
     },
     {
@@ -1822,8 +1827,11 @@
         "PPTX engine-dependent integration/CFB tests retained for R2 in tests-upstream",
         "R1: JoyOffice pinned APIs; scoped test/style lint adaptation; rustfmt/LF; see R1 evidence for renderer budgets, font asset replacement and deferred engine integration tests",
         "Read custom path guides and elliptical arcs through JoyOffice DrawingML and reuse repeated path dimensions.",
-        "Route shape geometry, rich text, diagrams and Office 3-D payloads through the DrawingML exchange codecs."
-      ]
+        "Route shape geometry, rich text, diagrams and Office 3-D payloads through the DrawingML exchange codecs.",
+        "Retire the imported custom geometry codec. JoyDeck's DrawingML reader and writer share the native outline decoder with rendering."
+      ],
+      "retired": true,
+      "last_verified_in": "76192687"
     },
     {
       "source_path": "crates/pptx/src/dgm.rs",
@@ -1842,7 +1850,7 @@
       "source_path": "crates/pptx/src/lib.rs",
       "source_sha256": "7886430c0095c036472d8a84d8b4d2eccf001b0c8660e5c2b43572f6a0f79c1f",
       "target_path": "crates/joydeck-pptx/src/lib.rs",
-      "adapted_sha256": "355aad82ddbf53bb0fb0d75c38e4ed8aade88074f2b0f89eec5f87d369baa53b",
+      "adapted_sha256": "516a13554a5f3c11d7b51a0bf3ee50d59e2a4496a6abc742efe7718f5f485409",
       "changes": [
         "namespace and dependency alignment",
         "test assertion scope",
@@ -1857,7 +1865,8 @@
         "Route object effects and their timing nodes through the PresentationML sequence codec.",
         "Add a standalone OPC relationship codec used by the reader and preserving writeback.",
         "Replace the inherited XML DOM and output with first-party tree and writer modules.",
-        "Register the generated OPC inventory writer and the table style codec."
+        "Register the generated OPC inventory writer and the table style codec.",
+        "Route custom DrawingML geometry through the first-party path codec."
       ],
       "safety_integration": "Register footer import and preservation regression tests (d28049dc)."
     },

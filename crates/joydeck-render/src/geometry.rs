@@ -56,74 +56,9 @@ pub fn shape_geometry(shape: &Shape, w: f64, h: f64) -> Geometry {
     }
 }
 
-/// Parse our custom path syntax (`M x y L x y C … Q … Z`).
+/// Decode the same persisted absolute outline used by PPTX export.
 pub fn parse_path(d: &str) -> BezPath {
-    let mut bp = BezPath::new();
-    let toks: Vec<&str> = d
-        .split(|c: char| c.is_whitespace() || c == ',')
-        .filter(|t| !t.is_empty())
-        .collect();
-    let mut i = 0;
-    let num = |i: usize| {
-        toks.get(i)
-            .and_then(|t| t.parse::<f64>().ok())
-            .filter(|v| v.is_finite())
-    };
-    let mut started = false;
-    while i < toks.len() {
-        let t = toks.get(i).copied().unwrap_or("");
-        match t {
-            "M" => {
-                if let (Some(x), Some(y)) = (num(i + 1), num(i + 2)) {
-                    bp.move_to((x, y));
-                    started = true;
-                }
-                i += 3;
-            }
-            "L" => {
-                if let (Some(x), Some(y)) = (num(i + 1), num(i + 2)) {
-                    if !started {
-                        bp.move_to((x, y));
-                        started = true;
-                    } else {
-                        bp.line_to((x, y));
-                    }
-                }
-                i += 3;
-            }
-            "C" => {
-                if let (Some(a), Some(b), Some(c), Some(d2), Some(e), Some(f)) = (
-                    num(i + 1),
-                    num(i + 2),
-                    num(i + 3),
-                    num(i + 4),
-                    num(i + 5),
-                    num(i + 6),
-                ) && started
-                {
-                    bp.curve_to((a, b), (c, d2), (e, f));
-                }
-                i += 7;
-            }
-            "Q" => {
-                if let (Some(a), Some(b), Some(c), Some(d2)) =
-                    (num(i + 1), num(i + 2), num(i + 3), num(i + 4))
-                    && started
-                {
-                    bp.quad_to((a, b), (c, d2));
-                }
-                i += 5;
-            }
-            "Z" | "z" => {
-                if started {
-                    bp.close_path();
-                }
-                i += 1;
-            }
-            _ => i += 1,
-        }
-    }
-    bp
+    joydeck_geom::custom_path::segments(d).collect()
 }
 
 /// The transform a 3-D camera applies to shape `s` of size `w` x `h` (approximated by the affine

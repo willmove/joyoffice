@@ -20,6 +20,7 @@ pub mod chart;
 pub mod coordinates;
 pub mod defaults;
 pub mod edit;
+#[path = "chart_number.rs"]
 pub mod numfmt;
 pub mod resolve;
 mod shape;
