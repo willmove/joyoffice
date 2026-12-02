@@ -1306,12 +1306,13 @@
       "source_path": "crates/render/src/chartex.rs",
       "source_sha256": "1ffbcce739071c63ddb47cf9fd1c15652c9084ccace55dc3c37a5c99155d2408",
       "target_path": "crates/joydeck-render/src/chartex.rs",
-      "adapted_sha256": "f3bca674bf40279e98c18d6be8881068e1078f9b7e7abc8db8cf0458d8142393",
+      "adapted_sha256": "deed6a754ad1501f977a8a92362e9017dd18456d89ed8325a8a2cbdfd7e8a756",
       "changes": [
         "namespace and dependency alignment",
         "test assertion scope",
         "PPTX engine-dependent integration/CFB tests retained for R2 in tests-upstream",
-        "R1: JoyOffice pinned APIs; scoped test/style lint adaptation; rustfmt/LF; see R1 evidence for renderer budgets, font asset replacement and deferred engine integration tests"
+        "R1: JoyOffice pinned APIs; scoped test/style lint adaptation; rustfmt/LF; see R1 evidence for renderer budgets, font asset replacement and deferred engine integration tests",
+        "JoyDeck chartex/hierarchy.rs lays out treemap rows and sunburst sectors with bounded proportional weights."
       ]
     },
     {

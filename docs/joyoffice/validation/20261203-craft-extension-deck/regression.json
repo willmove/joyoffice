@@ -1,0 +1,218 @@
+{
+  "frozen": "14cbb296",
+  "previous": "387bc36e",
+  "targeted": {
+    "native-treemap": {
+      "layouts": [
+        "treemap"
+      ],
+      "slides": 1,
+      "renderDifferences": [],
+      "preservedAllParts": true,
+      "regeneratedRelationships": true,
+      "inputSha256": "519dd1d789bc9bfcd9358d9a7c40677a5c723dca9fbc975eb56e7539f62953aa"
+    },
+    "edited-hierarchy": {
+      "layouts": [
+        "treemap"
+      ],
+      "slides": 3,
+      "renderDifferences": [],
+      "preservedAllParts": true,
+      "regeneratedRelationships": true,
+      "inputSha256": "5c78ad5cf008ae70671e1672dcf2c4a659327f97eeffd09dc48eaa6da1f19da7"
+    },
+    "sunburst": {
+      "layouts": [
+        "sunburst"
+      ],
+      "slides": 1,
+      "renderDifferences": [
+        {
+          "slide": "slide-0001.png",
+          "pixels": 1,
+          "maxChannel": 3
+        }
+      ],
+      "preservedAllParts": true,
+      "regeneratedRelationships": true,
+      "inputSha256": "9c1a98595f15718907ac1767825491df75a91c9d40e4a27e003afb8bd13fb068"
+    }
+  },
+  "powerpoint": {
+    "version": "16.0.20625.20142",
+    "applicationVersion": "16.0",
+    "candidateCliSha256": "92896e697c2a380f6f69c8edf5040416e9c72821a7df14ed94c17d46f51aa070",
+    "cases": [
+      {
+        "input": "native-treemap/native-treemap-preserve.pptx",
+        "inputSha256": "fe6f4f5554c3f164de36caa6c8a02cff65a7b7e191d04d26f868ff136fc925da",
+        "output": "01-native-treemap-preserve-powerpoint.pptx",
+        "outputSha256": "7631699fafed018e8d7e8925dbfb25b850f4b773dae78e3c0125709ff51c0a44",
+        "slides": [
+          {
+            "id": 256,
+            "shapeTypes": [
+              3
+            ],
+            "effects": 0,
+            "notes": 3,
+            "chartTypes": [
+              117
+            ]
+          }
+        ],
+        "seriesOrderDifference": false
+      },
+      {
+        "input": "native-treemap/native-treemap-regenerate.pptx",
+        "inputSha256": "80e16beadc20fd45275822e62a5a32dca6aa378a2fdab857c20c0de008e69dd8",
+        "output": "02-native-treemap-regenerate-powerpoint.pptx",
+        "outputSha256": "51553c153c373b3a5a3819cb54e066ddc136b7176946b0837aaebc19d8d36a1d",
+        "slides": [
+          {
+            "id": 256,
+            "shapeTypes": [
+              3
+            ],
+            "effects": 0,
+            "notes": 3,
+            "chartTypes": [
+              117
+            ]
+          }
+        ],
+        "seriesOrderDifference": false
+      },
+      {
+        "input": "sunburst/sunburst-preserve.pptx",
+        "inputSha256": "56ba08f3ccbc99b3d30a99e633ce91af5ad8385869c3851a7aa0d4ed60929f6c",
+        "output": "03-sunburst-preserve-powerpoint.pptx",
+        "outputSha256": "dbe7cc7d6773db6a98cf7331ea3db3a531313f5cf6c7c8868c8fe64f55cf79fa",
+        "slides": [
+          {
+            "id": 256,
+            "shapeTypes": [
+              3
+            ],
+            "effects": 0,
+            "notes": 3,
+            "chartTypes": [
+              120
+            ]
+          }
+        ],
+        "seriesOrderDifference": false
+      },
+      {
+        "input": "sunburst/sunburst-regenerate.pptx",
+        "inputSha256": "9fddb877c83916777c550f367741f948d0a664480eee72c7c20356c3b216f7a0",
+        "output": "04-sunburst-regenerate-powerpoint.pptx",
+        "outputSha256": "072e1f19e0e174b8122ce5c48acfb324dd09c64899e158ea4d9400cd221e75b5",
+        "slides": [
+          {
+            "id": 256,
+            "shapeTypes": [
+              3
+            ],
+            "effects": 0,
+            "notes": 3,
+            "chartTypes": [
+              120
+            ]
+          }
+        ],
+        "seriesOrderDifference": false
+      },
+      {
+        "input": "edited-hierarchy/edited-hierarchy-regenerate.pptx",
+        "inputSha256": "cc213cfea50a21fd45b7ab48825f8554f4e99dcef883b39fd59cc1835c746ce2",
+        "output": "01-edited-hierarchy-regenerate-powerpoint.pptx",
+        "outputSha256": "537ba133ef6025c46de2699c03e95eff76f656e392bd824bff2e04f3a431a170",
+        "slides": [
+          {
+            "id": 256,
+            "shapeTypes": [
+              17,
+              17,
+              1,
+              1,
+              1,
+              1,
+              17
+            ],
+            "effects": 0,
+            "notes": 2,
+            "chartTypes": []
+          },
+          {
+            "id": 257,
+            "shapeTypes": [
+              17,
+              17,
+              13,
+              3,
+              17
+            ],
+            "effects": 0,
+            "notes": 2,
+            "chartTypes": [
+              117
+            ]
+          },
+          {
+            "id": 258,
+            "shapeTypes": [
+              17,
+              17,
+              1,
+              6,
+              19,
+              17
+            ],
+            "effects": 0,
+            "notes": 2,
+            "chartTypes": []
+          }
+        ],
+        "seriesOrderDifference": false
+      }
+    ],
+    "priorCliSha256": "44bce44074c7a333f46d40971492d8535d2dc9672234bdfdecfdb3c413da2ed1",
+    "frozenReader": "14cbb296"
+  },
+  "rejectedOriginalFixture": {
+    "original": "5c78ad5cf008ae70671e1672dcf2c4a659327f97eeffd09dc48eaa6da1f19da7",
+    "cases": [
+      {
+        "name": "extended-chart-hierarchy.pptx",
+        "opens": false,
+        "message": "PowerPoint could not open the file."
+      },
+      {
+        "name": "edited-hierarchy-preserve.pptx",
+        "opens": false,
+        "message": "PowerPoint could not open the file."
+      },
+      {
+        "name": "edited-hierarchy-regenerate.pptx",
+        "opens": true
+      }
+    ]
+  },
+  "desktop": {
+    "binarySha256": "3b06c09b65c1d8c312fcb3ec77a652628b4e158b7e964058f5dbe2ed3c16295b",
+    "originalSha256": "072e1f19e0e174b8122ce5c48acfb324dd09c64899e158ea4d9400cd221e75b5",
+    "resultSha256": "55851f93ac4a77ba3f160e0cf8f6a181b4fe9418a79d0fcde3bc6dac53005fbc",
+    "openedSlides": 1,
+    "reopenedSlides": 2,
+    "undoRedo": true,
+    "containedChartAndWorkbook": true
+  },
+  "exchanges": {
+    "samples": 17,
+    "reads": 234,
+    "writes": 100,
+    "exactPairs": 50
+  }
+}
