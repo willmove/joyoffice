@@ -1,0 +1,225 @@
+{
+  "previousAuditSha256": "4ff754e536794c052a1fa6bfc1a3da013ef80f6d385e6638b99e3b447404a524",
+  "supplement": {
+    "af-afrikaans.sml.gz": {
+      "url": "https://downloads.sourceforge.net/project/afrikaansispellsupport/afrikaans.sml.gz",
+      "sha256": "6ee5cea83114a8c2d2a03a18ee018d29e56ab70bed7cacc8dc0bf227f1d0ef63"
+    },
+    "af-original-aff": {
+      "url": "https://downloads.sourceforge.net/project/afrikaansispellsupport/afrikaans.aff",
+      "sha256": "1535d9842d4680f64061c89d2456c32c1e45a70e3af639740f047be27a9d27cd"
+    },
+    "af-original-notice": {
+      "url": "https://downloads.sourceforge.net/project/afrikaansispellsupport/afr_ispell.html",
+      "sha256": "7b5f0f7962175570ce865dc7a0ed8271035a38c2a097a3d91b1c59433b292f96"
+    },
+    "af-woordelys.gz": {
+      "url": "https://downloads.sourceforge.net/project/afrikaansispellsupport/woordelys.gz",
+      "sha256": "c109e4125bfe4dea06f905d260b5161fb0037b03ae8c297c4a73bfa986beac0a"
+    },
+    "clarin-pub-by-notice.html": {
+      "url": "https://www.kielipankki.fi/wp-content/uploads/CLARIN_PUB_BY_en.html",
+      "sha256": "e2a4b5021ee5bea2a374a4d4f17576ed4d7eb4929e17d09c2b94731217ed412e"
+    },
+    "gpl-3.0.txt": {
+      "url": "https://www.gnu.org/licenses/gpl-3.0.txt",
+      "sha256": "3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986"
+    },
+    "hi-affix-source.zip": {
+      "url": "https://github.com/Shreeshrii/hindi-hunspell/tree/a44828e5dc4d49f344c87187ec401f9a4bb56965",
+      "sha256": "36751b01b86af81b053d27b2b4828aad992c3a52c5f173a9ef3bb6f420d5c67a"
+    },
+    "hi-aspell-source.tar.bz2": {
+      "url": "https://ftp.gnu.org/gnu/aspell/dict/hi/aspell6-hi-0.01-0.tar.bz2",
+      "sha256": "274bc69601615a8e685230f641c44ecdd8390563cacb5ea1c3a85cb426ee3932"
+    },
+    "hi-wordlist-source.zip": {
+      "url": "https://github.com/Shreeshrii/hindi-hunspell/tree/0920cbab365c724bb4e04052fdb2d93a49f1988b",
+      "sha256": "76bb6abba700ac1e1ffce8d89230a392d4e28b533304ff8a2e8cdc66bff6ef11"
+    },
+    "ko-author-0.7.92.zip": {
+      "url": "https://github.com/spellcheck-ko/hunspell-dict-ko/releases/tag/0.7.92",
+      "sha256": "bcc160217628ce570b97575bb8853d4ed01808167011a45792a807a10f97d2ee"
+    },
+    "ko-build-0.7.92.zip": {
+      "url": "https://github.com/spellcheck-ko/hunspell-dict-ko/tree/0.7.92",
+      "sha256": "27da349a4f8d20f713e061cf02f9ad805ddabd34c9889d45af58c9c3d6d41481"
+    },
+    "ko-license-fix.patch": {
+      "url": "https://github.com/LibreOffice/dictionaries/commit/8fb8e794237cff49ec212023f96bcdb7d3fbf56c.patch",
+      "sha256": "73c4281c31dbdc76a46e32c57297a9f599ba40bdea4d1aff5e59234c53bf5a96"
+    },
+    "ko-lo-may-diff.patch": {
+      "url": "https://github.com/LibreOffice/dictionaries/commit/fa49c03d49f52ea0efc9adf589ff707433878d53.patch",
+      "sha256": "b7c6a59610a65f6171c2700d7cb57aa21123b0e9d62224399bb25296364fcfa1"
+    },
+    "ko-lo-oct-diff.patch": {
+      "url": "https://github.com/LibreOffice/dictionaries/commit/d0c939181ac181ce6479ae8604ef647055ccf44d.patch",
+      "sha256": "8655447fb44da215043fef0b45d722325ae74a523e7bfd588d728812c181a067"
+    },
+    "ko-prev-notice.txt": {
+      "url": "https://raw.githubusercontent.com/LibreOffice/dictionaries/d154315b75b46b8bf26d4d2b3465064da273b18a/ko_KR/README_ko_KR.txt",
+      "sha256": "88a760ed91075e357ffe4dbe921e4bb764119b0705ecd84b570dfbd802d9dd04"
+    },
+    "nb-2018-24.docx": {
+      "url": "https://repo.clarino.uib.no/xmlui/bitstream/handle/11509/152/dokumentasjon_bm.docx?sequence=3&isAllowed=y",
+      "sha256": "611ca9c2352fee80075d151a3db9983e12c669a059bcf9e3c140612053481978"
+    },
+    "nb-2018-24.tsv": {
+      "url": "https://repo.clarino.uib.no/xmlui/bitstream/handle/11509/152/nye_oppslagsord_Bokm%c3%a5lsordboka_Revisjonsprosjektet.tsv?sequence=1&isAllowed=y",
+      "sha256": "89bb4f6ddf8edfb326269696b4d6cb85820af9337588e55734338399c8ad330a"
+    },
+    "nb-addendum.html": {
+      "url": "https://hdl.handle.net/11509/152",
+      "sha256": "644a13cff7b28032731f213635cb5ec630df123724a5ad49c0ab49b10cce1456"
+    },
+    "nb-nn-lo-readme.txt": {
+      "url": "https://raw.githubusercontent.com/LibreOffice/dictionaries/4f1df64b2e8e14751aa7c2205d170ca016071315/no/README",
+      "sha256": "0fb3b682bbe5fd3fe23a22d26cc7c417115016bb5f40ec4cf5a62aabe6e5c9c9"
+    },
+    "nn-2018-24.docx": {
+      "url": "https://repo.clarino.uib.no/xmlui/bitstream/handle/11509/151/dokumentasjon_nn.docx?sequence=6&isAllowed=y",
+      "sha256": "ff4339510eab0cc7b62b89741d67f6ee0464c613179f2ccfc5f9ea39e0be526e"
+    },
+    "nn-2018-24.tsv": {
+      "url": "https://repo.clarino.uib.no/xmlui/bitstream/handle/11509/151/nye_oppslagsord_Nynorskordboka_Revisjonsprosjektet.tsv?sequence=5&isAllowed=y",
+      "sha256": "dac9f26a45c2fa260b5be772df4fd9911eb41a959c0f7b5e977ac3aefa054ae4"
+    },
+    "nn-addendum.html": {
+      "url": "https://hdl.handle.net/11509/151",
+      "sha256": "ecd6fe68cca39b641afdda7ba3cbf1e3efcccbd1a72d6719970e2cbdc6b16455"
+    },
+    "ordbank-documentation.pdf": {
+      "url": "https://www.nb.no/sbfil/leksikalske_databaser/ordbank/norsk_ordbank.pdf",
+      "sha256": "c4235c6b0242938112d6cc3882a7319197d30ce2acabbd6392dd0b157787f602"
+    },
+    "ordbank-nb-20220201.tar.gz": {
+      "url": "https://www.nb.no/sbfil/leksikalske_databaser/ordbank/20220201_norsk_ordbank_nob_2005.tar.gz",
+      "sha256": "57d91cb3f17b85befa50a3b56fcaed9800ca665b39486fe97b668add914d5f60"
+    },
+    "ordbank-nb-catalogue.html": {
+      "url": "https://www.nb.no/sprakbanken/ressurskatalog/en/oai-nb-no-sbr-5/",
+      "sha256": "56c64b78ae0a9a042316b6bde14114d6acf3bc10cc3b0b1fa9023b961cd0c0c9"
+    },
+    "ordbank-nn-20220201.tar.gz": {
+      "url": "https://www.nb.no/sbfil/leksikalske_databaser/ordbank/20220201_norsk_ordbank_nno_2012.tar.gz",
+      "sha256": "32987494b77c54b5c3890e891b99e35d5a45a16643a5c1820cd5e02fd55b1b8d"
+    },
+    "ordbank-nn-catalogue.html": {
+      "url": "https://www.nb.no/sprakbanken/ressurskatalog/en/oai-nb-no-sbr-41/",
+      "sha256": "3d27e52921f8732431c6796dcb103610bc5e2d135daf527c59c25c1be4857d7b"
+    },
+    "sw-lo-readme.txt": {
+      "url": "https://raw.githubusercontent.com/LibreOffice/dictionaries/4f1df64b2e8e14751aa7c2205d170ca016071315/sw_TZ/README_sw_TZ.txt",
+      "sha256": "dd221d7bf8ad2ea58b701b1c1f6bb2216fe6235a3d452914cc03294e31473e28"
+    }
+  },
+  "packs": {
+    "af": {
+      "status": "upstream",
+      "reason": "The original Ispell wordlist, smaller list, affix and author notes are available. The exact BSD grant for the inherited dictionary and the editable 2024 PuzzleFoundry changes are still needed.",
+      "evidence": [
+        "af-woordelys.gz",
+        "af-afrikaans.sml.gz",
+        "af-original-notice",
+        "af-original-aff"
+      ]
+    },
+    "de": {
+      "status": "upstream",
+      "reason": "Previous round staged a local candidate for this locale. The current production index still points to the pinned upstream archive."
+    },
+    "de-at": {
+      "status": "upstream",
+      "reason": "Previous round staged a local candidate for this locale. The current production index still points to the pinned upstream archive."
+    },
+    "de-ch": {
+      "status": "upstream",
+      "reason": "Previous round staged a local candidate for this locale. The current production index still points to the pinned upstream archive."
+    },
+    "et": {
+      "status": "upstream",
+      "reason": "Previous round staged a local candidate for this locale. The current production index still points to the pinned upstream archive."
+    },
+    "hi": {
+      "status": "upstream",
+      "reason": "The author extension specifies GPLv3, and the exact wordlist, affix and Aspell ancestor were recovered. Stage a separate notice-corrected archive revision so the original checksum remains valid for rollback.",
+      "evidence": [
+        "hi-affix-source.zip",
+        "hi-wordlist-source.zip",
+        "hi-aspell-source.tar.bz2",
+        "gpl-3.0.txt"
+      ]
+    },
+    "ko": {
+      "status": "hosted",
+      "licenceSelection": "GPL-3.0-only",
+      "reason": "The 0.7.92 author's source archive includes the editable word data, build code, credits and per-component licence texts. Its native build produces both identical original spelling files. Two author patches and the LibreOffice GPLv3 notice correction reproduce all three frozen files byte for byte. The original NIKL attribution remains in the source licence.",
+      "supplement": [
+        "ko-build-0.7.92.zip",
+        "ko-author-0.7.92.zip",
+        "ko-prev-notice.txt",
+        "ko-license-fix.patch",
+        "ko-lo-may-diff.patch",
+        "ko-lo-oct-diff.patch"
+      ]
+    },
+    "nb": {
+      "status": "upstream",
+      "reason": "The original February 2022 Ordbanken dump was compared against the frozen pack. The CLARINO 2018–2024 new-headword dataset, documentation and attribution terms are also pinned. The exact combined inflection build and redistribution terms for the separately collected Sprakradet entries need verification.",
+      "evidence": [
+        "ordbank-nb-20220201.tar.gz",
+        "ordbank-documentation.pdf",
+        "nb-nn-lo-readme.txt",
+        "ordbank-nb-catalogue.html",
+        "clarin-pub-by-notice.html",
+        "nb-addendum.html",
+        "nb-2018-24.tsv",
+        "nb-2018-24.docx"
+      ]
+    },
+    "nn": {
+      "status": "upstream",
+      "reason": "The original February 2022 Ordbanken dump was compared against the frozen pack. The CLARINO 2018–2024 new-headword dataset, documentation and attribution terms are also pinned. The exact combined inflection build and redistribution terms for the separately collected Sprakradet entries need verification.",
+      "evidence": [
+        "ordbank-nn-20220201.tar.gz",
+        "ordbank-documentation.pdf",
+        "nb-nn-lo-readme.txt",
+        "ordbank-nn-catalogue.html",
+        "clarin-pub-by-notice.html",
+        "nn-addendum.html",
+        "nn-2018-24.tsv",
+        "nn-2018-24.docx"
+      ]
+    },
+    "pt-pt": {
+      "status": "upstream",
+      "reason": "Previous round staged a local candidate for this locale. The current production index still points to the pinned upstream archive."
+    },
+    "sw": {
+      "status": "upstream",
+      "reason": "The compiler's LGPL notice lists constituent dictionaries. The original TUKI and Kamusi material and the scope of their redistribution grants still need verification.",
+      "evidence": [
+        "sw-lo-readme.txt"
+      ]
+    },
+    "ta": {
+      "status": "upstream",
+      "reason": "Previous round staged a local candidate for this locale. The current production index still points to the pinned upstream archive."
+    },
+    "vi": {
+      "status": "upstream",
+      "reason": "Previous round staged a local candidate for this locale. The current production index still points to the pinned upstream archive."
+    }
+  },
+  "authorRelease": "0.7.92",
+  "authorOutputMatch": {
+    "ko.aff": true,
+    "ko.dic": true
+  },
+  "frozenMembers": {
+    "spelling.aff": "43a984d8f1e2309490b69cfde31832d217a0b31164c67661e293efc096083688",
+    "spelling.dic": "14117a72811ed6a083ed374ceb728b0846a689da6f4dbfe0a84d3b3bce124e80",
+    "LICENCES/README_ko_KR.txt": "e0b13b74b287a71bc668a756fe0d1bcfe5adafb860acab0d81e71593333e1724"
+  }
+}
