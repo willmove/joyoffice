@@ -1,0 +1,164 @@
+{
+  "frozen": "14cbb296",
+  "base": "4408ebf4",
+  "excel": {
+    "productVersion": "16.0.20625.20142",
+    "version": "16.0"
+  },
+  "dateSystems": {
+    "1900": {
+      "principal": {
+        "count": 416,
+        "previousDifferences": 0,
+        "frozenDifferences": 103
+      },
+      "archived": {
+        "count": 1125,
+        "priorDifferences": 39,
+        "remaining": 27,
+        "resolved": 12,
+        "introduced": 0,
+        "differentFromFrozen": 1030,
+        "fallbackReopens": 4,
+        "remainingByFamily": {
+          "stat": 11,
+          "point": 12,
+          "conf": 4
+        }
+      },
+      "fresh": {
+        "count": 38,
+        "priorDifferences": 0,
+        "remaining": 0,
+        "resolved": 0,
+        "introduced": 0,
+        "differentFromFrozen": 33,
+        "fallbackReopens": 0
+      },
+      "freshHoldout": {
+        "count": 1600,
+        "priorDifferences": 133,
+        "remaining": 120,
+        "resolved": 13,
+        "introduced": 0,
+        "differentFromFrozen": 1600,
+        "fallbackReopens": 0
+      },
+      "shortHoldout": {
+        "count": 1104,
+        "priorDifferences": 53,
+        "remaining": 53,
+        "resolved": 0,
+        "introduced": 0,
+        "differentFromFrozen": 1104,
+        "fallbackReopens": 0,
+        "resolvedByLength": {}
+      },
+      "lateShifts": {
+        "count": 768,
+        "priorDifferences": 95,
+        "remaining": 87,
+        "resolved": 8,
+        "introduced": 0,
+        "differentFromFrozen": 768,
+        "fallbackReopens": 0
+      },
+      "independent": {
+        "count": 1400,
+        "priorDifferences": 195,
+        "remaining": 163,
+        "resolved": 32,
+        "introduced": 0,
+        "differentFromFrozen": 1400,
+        "fallbackReopens": 0
+      },
+      "desktop": {
+        "desktop": "722d56cb83f2af26c17a3e7bb91b7bc06f607085418030007138736e84f70cc0",
+        "sourceUnchanged": true,
+        "before": -22.72013151738934,
+        "after": -22.795085419828364,
+        "undoRedo": true,
+        "dateSystem": 1900,
+        "saved": "02072f5b73565f461e7b819539d7c5ca5b4f6a52e67e65b3b18593df7d2e4a50",
+        "freshProcessReadback": true
+      }
+    },
+    "1904": {
+      "principal": {
+        "count": 416,
+        "previousDifferences": 0,
+        "frozenDifferences": 102
+      },
+      "archived": {
+        "count": 1125,
+        "priorDifferences": 39,
+        "remaining": 27,
+        "resolved": 12,
+        "introduced": 0,
+        "differentFromFrozen": 1030,
+        "fallbackReopens": 4,
+        "remainingByFamily": {
+          "stat": 11,
+          "point": 12,
+          "conf": 4
+        }
+      },
+      "fresh": {
+        "count": 38,
+        "priorDifferences": 0,
+        "remaining": 0,
+        "resolved": 0,
+        "introduced": 0,
+        "differentFromFrozen": 33,
+        "fallbackReopens": 0
+      },
+      "freshHoldout": {
+        "count": 1600,
+        "priorDifferences": 133,
+        "remaining": 120,
+        "resolved": 13,
+        "introduced": 0,
+        "differentFromFrozen": 1600,
+        "fallbackReopens": 0
+      },
+      "shortHoldout": {
+        "count": 1104,
+        "priorDifferences": 53,
+        "remaining": 53,
+        "resolved": 0,
+        "introduced": 0,
+        "differentFromFrozen": 1104,
+        "fallbackReopens": 0,
+        "resolvedByLength": {}
+      },
+      "lateShifts": {
+        "count": 768,
+        "priorDifferences": 95,
+        "remaining": 87,
+        "resolved": 8,
+        "introduced": 0,
+        "differentFromFrozen": 768,
+        "fallbackReopens": 0
+      },
+      "independent": {
+        "count": 1400,
+        "priorDifferences": 195,
+        "remaining": 163,
+        "resolved": 32,
+        "introduced": 0,
+        "differentFromFrozen": 1400,
+        "fallbackReopens": 0
+      },
+      "desktop": {
+        "desktop": "722d56cb83f2af26c17a3e7bb91b7bc06f607085418030007138736e84f70cc0",
+        "sourceUnchanged": true,
+        "before": -22.72013151738934,
+        "after": -22.795085419828364,
+        "undoRedo": true,
+        "dateSystem": 1904,
+        "saved": "5cbebabb714a40c3b8a7e997b6a9c5a7d77762d24bd89360ef33bd601ed5d2ea",
+        "freshProcessReadback": true
+      }
+    }
+  }
+}

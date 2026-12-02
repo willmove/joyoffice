@@ -307,3 +307,19 @@ fn a_long_validation_window_can_identify_responsive_trend() {
     close(ev("FORECAST.ETS.STAT", vec![range(&values), range(&dates), n(2.0), n(0.0)]), 0.099);
     close(ev("FORECAST.ETS", vec![n(41.0), range(&values), range(&dates), n(0.0)]), 18.639285113848747);
 }
+
+#[test]
+fn fast_drift_keeps_its_innovations_and_projects_the_end_of_a_long_walk() {
+    let values = [
+        -58, -113, -181, -156, -76, 8, 49, 130, 34, 43, 65, 139, 187, 155, 235, 279, 370, 362, 419, 332, 371, 432, 489, 486, 565, 647, 744, 673, 606,
+        639, 552, 468, 568, 478, 476, 456, 411, 441, 384, 379, 356, 355, 317, 263, 353, 334, 400, 474, 488, 485, 508, 568, 619, 684, 619, 607, 607,
+        558, 617, 697, 692, 730, 799, 736, 690, 764, 724, 729, 770, 693, 643, 733, 654, 570, 537, 447, 543, 632, 574, 477, 526,
+    ]
+    .map(|x| f64::from(x) / 10.0);
+    let dates = timeline(values.len());
+    close(ev("FORECAST.ETS.STAT", vec![range(&values), range(&dates), n(1.0), n(0.0)]), 0.998);
+    close(ev("FORECAST.ETS.STAT", vec![range(&values), range(&dates), n(2.0), n(0.0)]), 0.001);
+    close(ev("FORECAST.ETS.STAT", vec![range(&values), range(&dates), n(7.0), n(0.0)]), 8.530_118_317_691_675);
+    close(ev("FORECAST.ETS", vec![n(82.0), range(&values), range(&dates), n(0.0)]), 53.383_992_773_261_07);
+    close(ev("FORECAST.ETS.CONFINT", vec![n(90.0), range(&values), range(&dates), n(0.95), n(0.0)]), 41.189_558_383_509_6);
+}

@@ -329,6 +329,7 @@ fn training_len(n: usize, period: usize) -> usize {
 
 const NEAR_UNIT_LEVEL: Parameters = [0.998, 0.001, 0.0];
 const RESPONSIVE_TREND: Parameters = [0.998, 0.099, 0.0];
+const FAST_DRIFT: [Parameters; 2] = [[0.998, 0.249, 0.0], [0.998, 0.499, 0.0]];
 
 const LEVEL_TREND_GAINS: &[Parameters] = &[
     [0.002, 0.001, 0.0],
@@ -347,6 +348,8 @@ const LEVEL_TREND_GAINS: &[Parameters] = &[
     [0.998, 0.899, 0.0],
     NEAR_UNIT_LEVEL,
     RESPONSIVE_TREND,
+    FAST_DRIFT[0],
+    FAST_DRIFT[1],
 ];
 // With few innovations, limit the high-gain search to avoid fitting
 // the drift and level to the same short-lived departure. These candidate
@@ -391,6 +394,10 @@ fn validation_fit(y: &[f64], initial: &State, options: &[Parameters]) -> Paramet
     let mut best = options[0];
     let mut best_loss = score(&best, &mut scratch);
     for &params in &options[1..] {
+        let fast_drift = FAST_DRIFT.contains(&params);
+        if fast_drift && (split < 22 || y.len() - split < 10) {
+            continue;
+        }
         // Require a substantial validation window before adding a responsive
         // trend to a fit that preferred a slower level.
         if params == RESPONSIVE_TREND && (split < 15 || y.len() - split < 9 || best == NEAR_UNIT_LEVEL) {
@@ -403,6 +410,7 @@ fn validation_fit(y: &[f64], initial: &State, options: &[Parameters]) -> Paramet
         let required = match params {
             NEAR_UNIT_LEVEL => best_loss * 0.95,
             RESPONSIVE_TREND => best_loss * 0.85,
+            _ if fast_drift => best_loss * 0.95,
             _ => best_loss,
         };
         if loss < required {
@@ -551,11 +559,12 @@ pub(crate) fn fit(y: &[f64], m: usize) -> Fit {
     let errors: Vec<_> = y.iter().copied().enumerate().map(|(i, value)| state.observe(i, value, gains)).collect();
     let mse = errors.iter().map(|error| error * error).sum::<f64>() / y.len().max(1) as f64;
     if m == 0
-        && ((alpha == 0.998 && beta == 0.899) || (beta > 0.001 && sustained_level_shift(y)))
+        && ((alpha == 0.998 && beta == 0.899) || FAST_DRIFT.contains(&params) || (beta > 0.001 && sustained_level_shift(y)))
         && let Some(&last) = y.last()
     {
-        // Reset the projected level and drift after a sustained jump. Keep
-        // the fitted innovations for the historical error statistics.
+        // Rapid drift corrections improve the historical fit but make a
+        // long extrapolation sensitive to the final innovation. Anchor the
+        // prediction on the observed endpoint and use the full-sample drift.
         beta = 0.001;
         state.level = last;
         state.trend = regression(y).1;
