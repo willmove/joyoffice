@@ -372,9 +372,14 @@ const SEASONAL_GAINS: &[Parameters] = &[
     [0.998, 0.099, 0.001],
 ];
 
+fn long_trend_window(len: usize, split: usize) -> bool {
+    split >= 48 && len - split >= 12
+}
+
 fn validation_fit(y: &[f64], initial: &State, options: &[Parameters]) -> Parameters {
     let period = initial.season.len();
     let split = training_len(y.len(), period);
+    let long_trend = period == 0 && long_trend_window(y.len(), split);
     let mut scratch = initial.clone();
     let score = |&params: &Parameters, scratch: &mut State| {
         scratch.level = initial.level;
@@ -398,9 +403,9 @@ fn validation_fit(y: &[f64], initial: &State, options: &[Parameters]) -> Paramet
         if fast_drift && (split < 22 || y.len() - split < 10) {
             continue;
         }
-        // Require a substantial validation window before adding a responsive
-        // trend to a fit that preferred a slower level.
-        if params == RESPONSIVE_TREND && (split < 15 || y.len() - split < 9 || best == NEAR_UNIT_LEVEL) {
+        // With enough training and validation observations, let the held-out
+        // tail distinguish moderate drift from the almost flat trend fit.
+        if params == RESPONSIVE_TREND && !long_trend && (split < 15 || y.len() - split < 9 || best == NEAR_UNIT_LEVEL) {
             continue;
         }
         let loss = score(&params, &mut scratch);
@@ -409,6 +414,7 @@ fn validation_fit(y: &[f64], initial: &State, options: &[Parameters]) -> Paramet
         // loss is materially lower at that boundary.
         let required = match params {
             NEAR_UNIT_LEVEL => best_loss * 0.95,
+            RESPONSIVE_TREND if long_trend => best_loss * 0.95,
             RESPONSIVE_TREND => best_loss * 0.85,
             _ if fast_drift => best_loss * 0.95,
             _ => best_loss,
@@ -558,8 +564,9 @@ pub(crate) fn fit(y: &[f64], m: usize) -> Fit {
     let gains = if projected_history { params } else { short_season_gains(params) };
     let errors: Vec<_> = y.iter().copied().enumerate().map(|(i, value)| state.observe(i, value, gains)).collect();
     let mse = errors.iter().map(|error| error * error).sum::<f64>() / y.len().max(1) as f64;
+    let responsive_long_trend = params == RESPONSIVE_TREND && long_trend_window(y.len(), training_len(y.len(), 0));
     if m == 0
-        && ((alpha == 0.998 && beta == 0.899) || FAST_DRIFT.contains(&params) || (beta > 0.001 && sustained_level_shift(y)))
+        && ((alpha == 0.998 && beta == 0.899) || FAST_DRIFT.contains(&params) || responsive_long_trend || (beta > 0.001 && sustained_level_shift(y)))
         && let Some(&last) = y.last()
     {
         // Rapid drift corrections improve the historical fit but make a
