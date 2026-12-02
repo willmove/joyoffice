@@ -8,14 +8,8 @@ use joydeck_model::text::{Align, Anchor};
 use kurbo::{Affine, BezPath, Point, Rect, Shape as _};
 use vello_cpu::RenderContext;
 
-use crate::chart::{label, series_fill, series_line};
+use crate::chart::{circular_series::RadialAxes, label, series_fill, series_line};
 use crate::color;
-
-/// The point at `frac` of the radius along spoke `i` of `n` (the first spoke points up).
-fn spoke(cen: Point, r: f64, i: usize, n: usize, frac: f64) -> Point {
-    let a = -std::f64::consts::FRAC_PI_2 + std::f64::consts::TAU * i as f64 / n.max(1) as f64;
-    Point::new(cen.x + r * frac * a.cos(), cen.y + r * frac * a.sin())
-}
 
 pub fn draw(
     ctx: &mut RenderContext,
@@ -38,6 +32,7 @@ pub fn draw(
     // Room for the category labels around the outside.
     let r = (area.width().min(area.height()) / 2.0 - base * 1.9).max(base);
     let cen = area.center();
+    let spokes = RadialAxes::new(cen, n);
     let (min, max, step) = c.axis_scale(false, 5).unwrap_or((0.0, 1.0, 0.2));
     let span = crate::chart::positive_span(max - min);
     let ticks = if step > 0.0 {
@@ -53,7 +48,7 @@ pub fn draw(
             let frac = k as f64 / ticks as f64;
             let mut p = BezPath::new();
             for i in 0..n {
-                let q = spoke(cen, r, i, n, frac);
+                let q = spokes.point(r, i, frac);
                 if i == 0 { p.move_to(q) } else { p.line_to(q) }
             }
             p.close_path();
@@ -63,12 +58,12 @@ pub fn draw(
     for i in 0..n {
         let mut p = BezPath::new();
         p.move_to(cen);
-        p.line_to(spoke(cen, r, i, n, 1.0));
+        p.line_to(spokes.point(r, i, 1.0));
         ctx.set_transform(m);
         ctx.set_paint(color(grid_col, 1.0));
         ctx.stroke_path(&p);
         if let Some(name) = c.categories.get(i) {
-            let q = spoke(cen, r + base * 1.3, i, n, 1.0);
+            let q = spokes.point(r + base * 1.3, i, 1.0);
             let w = name.chars().count() as f64 * base * 0.55 + base;
             let align = if (q.x - cen.x).abs() < base {
                 Align::Center
@@ -102,7 +97,7 @@ pub fn draw(
     if !c.y_hidden {
         for k in 0..=ticks {
             let v = min + step * k as f64;
-            let q = spoke(cen, r, 0, n, k as f64 / ticks as f64);
+            let q = spokes.point(r, 0, k as f64 / ticks as f64);
             let t = c.axis_label(false, v);
             let w = t.chars().count() as f64 * base * 0.55 + base * 0.4;
             label(
@@ -131,7 +126,7 @@ pub fn draw(
         let pts: Vec<Point> = (0..n)
             .map(|i| {
                 let v = s.values.get(i).copied().flatten().unwrap_or(min);
-                spoke(cen, r, i, n, ((v - min) / span).clamp(0.0, 1.2))
+                spokes.point(r, i, ((v - min) / span).clamp(0.0, 1.2))
             })
             .collect();
         let mut p = BezPath::new();
@@ -198,16 +193,20 @@ pub fn stock_marks(
     i: usize,
     to_y: &dyn Fn(f64) -> f64,
 ) {
-    let vals: Vec<f64> = c
-        .series
-        .iter()
-        .filter_map(|s| s.values.get(i).copied().flatten())
-        .collect();
-    if vals.len() < 2 {
+    let mut prices = c.series.iter().filter_map(|series| {
+        series
+            .values
+            .get(i)
+            .copied()
+            .flatten()
+            .filter(|value| value.is_finite())
+    });
+    let (Some(first), Some(second)) = (prices.next(), prices.next()) else {
         return;
-    }
-    let hi = vals.iter().copied().fold(f64::MIN, f64::max);
-    let lo = vals.iter().copied().fold(f64::MAX, f64::min);
+    };
+    let (lo, hi) = prices.fold((first.min(second), first.max(second)), |(lo, hi), price| {
+        (lo.min(price), hi.max(price))
+    });
     let ink = Rgba::rgb(0x40, 0x40, 0x40);
     ctx.set_transform(m);
     ctx.set_paint(color(ink, 1.0));

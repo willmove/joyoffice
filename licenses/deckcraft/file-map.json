@@ -1289,7 +1289,7 @@
       "source_path": "crates/render/src/chart.rs",
       "source_sha256": "e38397bb713239f024179b35c7ee404c5d749403f792361769353f8a37e2abd1",
       "target_path": "crates/joydeck-render/src/chart.rs",
-      "adapted_sha256": "bdae2693e28cc7d79a72a6d1fcba68f1e71ddc45111f6953354722c029c88397",
+      "adapted_sha256": "9a57745b68e5fbce34c66eca79f49d6480a68f03d12772ff3e959577254af756",
       "changes": [
         "namespace and dependency alignment",
         "test assertion scope",
@@ -1297,7 +1297,9 @@
         "R1: JoyOffice pinned APIs; scoped test/style lint adaptation; rustfmt/LF; see R1 evidence for renderer budgets, font asset replacement and deferred engine integration tests",
         "JoyDeck stages and paints legends and data captions through chart/plot_labels.rs. The main chart renderer still contains imported plot code.",
         "Coordinates, tick selection and reversal of irregular date categories use JoyDeck chart/date_positions.rs.",
-        "JoyDeck chart/category_bars.rs computes clustered and stacked ranges across multiple value axes."
+        "JoyDeck chart/category_bars.rs computes clustered and stacked ranges across multiple value axes.",
+        "JoyDeck chart/cartesian_series.rs replaces point projection, stacked area baselines and bubble geometry.",
+        "JoyDeck circular_series.rs computes pie and doughnut geometry."
       ]
     },
     {
@@ -1524,12 +1526,13 @@
       "source_path": "crates/render/src/radar.rs",
       "source_sha256": "20b22ed3bf83a07a90d70ffc85e8844dad714ca14eac9488421836705bd2d7d2",
       "target_path": "crates/joydeck-render/src/radar.rs",
-      "adapted_sha256": "deecd9e5dfec318fedd72879fbb2b894d0f9f42f698c2a737b388ced279489cb",
+      "adapted_sha256": "8ce0093d7eaa9afa67b09ad58bd93949d561d3aa79fdadc847818aa202fd75f3",
       "changes": [
         "namespace and dependency alignment",
         "test assertion scope",
         "PPTX engine-dependent integration/CFB tests retained for R2 in tests-upstream",
-        "R1: JoyOffice pinned APIs; scoped test/style lint adaptation; rustfmt/LF; see R1 evidence for renderer budgets, font asset replacement and deferred engine integration tests"
+        "R1: JoyOffice pinned APIs; scoped test/style lint adaptation; rustfmt/LF; see R1 evidence for renderer budgets, font asset replacement and deferred engine integration tests",
+        "JoyDeck uses shared radial axes and a single finite-price pass for stock ranges."
       ]
     },
     {

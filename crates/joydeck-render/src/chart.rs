@@ -15,6 +15,9 @@ use vello_cpu::RenderContext;
 
 use crate::color;
 
+mod cartesian_series;
+pub(crate) mod circular_series;
+use cartesian_series::{SeriesProjection, Stack, largest_bubble};
 mod category_bars;
 use category_bars::BarLayout;
 mod date_positions;
@@ -734,6 +737,8 @@ fn draw_inner(ctx: &mut RenderContext, rctx: &Ctx, c: &Chart, frame: ChartFrame<
             transform: m,
             plot,
             category_count: ncat,
+            horiz,
+            dates: dates.is_some(),
             band,
             slot: &slot,
             to_x: &to_x,
@@ -1220,6 +1225,8 @@ struct LineDrawing<'a, 'ctx> {
     transform: Affine,
     plot: Rect,
     category_count: usize,
+    horiz: bool,
+    dates: bool,
     band: f64,
     slot: &'a dyn Fn(usize) -> Option<f64>,
     to_x: &'a dyn Fn(f64) -> Option<f64>,
@@ -1230,135 +1237,113 @@ struct LineDrawing<'a, 'ctx> {
 }
 
 fn draw_lines(ctx: &mut RenderContext, draw: &mut LineDrawing<'_, '_>) {
-    let c = draw.chart;
-    let rctx = draw.rctx;
-    let m = draw.transform;
-    let plot = draw.plot;
-    let ncat = draw.category_count;
-    let band = draw.band;
-    let slot = draw.slot;
-    let to_x = draw.to_x;
-    let to_axis = draw.to_axis;
-    let zero = draw.zero;
-    let base = draw.base;
-    let err_marks = &mut draw.error_marks;
-    let mut acc = vec![0.0; ncat];
-    for (si, s) in c.series.iter().enumerate() {
-        let kind = c.series_kind(s);
+    let chart = draw.chart;
+    let has_stacked_lines = chart.series.iter().any(|series| {
+        let kind = chart.series_kind(series);
+        kind.stacked() && !kind.is_bar_like()
+    });
+    let mut projection = SeriesProjection {
+        plot: draw.plot,
+        band: draw.band,
+        slot: draw.slot,
+        value_x: draw.to_x,
+        value_axis: draw.to_axis,
+        zero: draw.zero,
+        horizontal: draw.horiz,
+        date_axis: draw.dates,
+        stack: if has_stacked_lines {
+            vec![Stack::default(); draw.category_count]
+        } else {
+            Vec::new()
+        },
+        max_bubble: largest_bubble(chart),
+    };
+    for (i, series) in chart.series.iter().enumerate() {
+        let kind = chart.series_kind(series);
         if kind.is_bar_like() || kind == ChartType::Stock {
             continue;
         }
-        let sec = c.on_secondary(s);
-        let stacked = kind.stacked();
-        let area_kind = matches!(
+        let secondary = chart.on_secondary(series);
+        let area = matches!(
             kind,
             ChartType::Area | ChartType::StackedArea | ChartType::FilledRadar
         );
-        let col = if area_kind {
-            series_fill(rctx, c, si, Some(s))
+        let marks_only = matches!(kind, ChartType::Scatter | ChartType::Bubble);
+        let paint = if area || kind == ChartType::Bubble {
+            series_fill(draw.rctx, chart, i, Some(series))
         } else {
-            series_line(rctx, c, si, s)
+            series_line(draw.rctx, chart, i, series)
         };
-        let series_stats = s
+        let stats = series
             .error_bars
             .as_ref()
-            .map(|_| joydeck_model::chart::SeriesStats::of(&s.values));
-        let mut pts = vec![];
-        for i in 0..ncat {
-            let Some(v) = s.values.get(i).copied().flatten() else {
-                continue;
-            };
-            let v = if stacked {
-                let base_v = acc.get(i).copied().unwrap_or(0.0);
-                if let Some(a) = acc.get_mut(i) {
-                    *a += v;
-                }
-                base_v + v
-            } else {
-                v
-            };
-            let x = match kind {
-                ChartType::Scatter | ChartType::Bubble => {
-                    match (
-                        s.x_values.get(i).copied().flatten().and_then(to_x),
-                        s.x_values.iter().flatten().next(),
-                    ) {
-                        (Some(x), _) => x,
-                        // No x values at all: the points are numbered 1, 2, 3...
-                        (None, None) => {
-                            let Some(x) = to_x(i as f64 + 1.0)
-                                .or_else(|| slot(i).map(|p| plot.x0 + band * (p + 0.5)))
-                            else {
-                                continue;
-                            };
-                            x
-                        }
-                        (None, Some(_)) => continue,
+            .map(|_| joydeck_model::chart::SeriesStats::of(&series.values));
+        for vertices in projection.project(series, kind, secondary) {
+            ctx.set_transform(draw.transform);
+            let points: Vec<_> = vertices.iter().map(|point| point.position).collect();
+            if let Some((error, stats)) = series.error_bars.as_ref().zip(stats.as_ref()) {
+                for vertex in &vertices {
+                    if let Some((lo, hi)) = error.range_in(stats, vertex.index, vertex.value) {
+                        let category = if draw.horiz {
+                            vertex.position.y
+                        } else {
+                            vertex.position.x
+                        };
+                        draw.error_marks.push((
+                            category,
+                            (draw.to_axis)(secondary, lo),
+                            (draw.to_axis)(secondary, hi),
+                            draw.base * 0.4,
+                            error.end_cap,
+                        ));
                     }
                 }
-                _ => {
-                    let Some(category_slot) = slot(i) else {
-                        continue;
-                    };
-                    plot.x0 + band * (category_slot + 0.5)
+            }
+            if area {
+                let mut path = polyline(&points);
+                if kind.stacked() {
+                    for point in vertices.iter().rev() {
+                        path.line_to(point.baseline);
+                    }
+                } else if let (Some(last), Some(first)) = (vertices.last(), vertices.first()) {
+                    path.line_to(last.baseline);
+                    path.line_to(first.baseline);
                 }
-            };
-            if let Some((lo, hi)) = s
-                .error_bars
-                .as_ref()
-                .and_then(|e| series_stats.as_ref().and_then(|st| e.range_in(st, i, v)))
-            {
-                err_marks.push((
-                    x,
-                    to_axis(sec, lo),
-                    to_axis(sec, hi),
-                    base * 0.4,
-                    s.error_bars.as_ref().is_some_and(|e| e.end_cap),
-                ));
+                path.close_path();
+                ctx.set_paint(color(paint, 0.85));
+                ctx.fill_path(&path);
+            } else if !marks_only {
+                let path = if series.smooth && points.len() > 2 {
+                    smooth_path(&points)
+                } else {
+                    polyline(&points)
+                };
+                let width = series
+                    .line
+                    .as_ref()
+                    .and_then(|line| line.width)
+                    .filter(|w| w.is_finite() && *w > 0.0)
+                    .unwrap_or(2.25)
+                    .clamp(0.25, 20.0);
+                ctx.set_paint(color(paint, 1.0));
+                ctx.set_stroke(
+                    kurbo::Stroke::new(width)
+                        .with_join(kurbo::Join::Round)
+                        .with_caps(kurbo::Cap::Round),
+                );
+                ctx.stroke_path(&path);
             }
-            pts.push(Point::new(x, to_axis(sec, v)));
-        }
-        if pts.is_empty() {
-            continue;
-        }
-        let p = if s.smooth && !area_kind && pts.len() > 2 {
-            smooth_path(&pts)
-        } else {
-            polyline(&pts)
-        };
-        ctx.set_transform(m);
-        if area_kind {
-            let mut a = p.clone();
-            if let (Some(l), Some(f)) = (pts.last(), pts.first()) {
-                a.line_to((l.x, zero));
-                a.line_to((f.x, zero));
-                a.close_path();
-            }
-            ctx.set_paint(color(col, 0.85));
-            ctx.fill_path(&a);
-        } else if kind != ChartType::Scatter {
-            let lw = s
-                .line
-                .as_ref()
-                .and_then(|l| l.width)
-                .filter(|w| w.is_finite() && *w > 0.0)
-                .unwrap_or(2.25)
-                .clamp(0.25, 20.0);
-            ctx.set_paint(color(col, 1.0));
-            ctx.set_stroke(
-                kurbo::Stroke::new(lw)
-                    .with_join(kurbo::Join::Round)
-                    .with_caps(kurbo::Cap::Round),
-            );
-            ctx.stroke_path(&p);
-        }
-        if matches!(
-            kind,
-            ChartType::LineMarkers | ChartType::Scatter | ChartType::Bubble
-        ) {
-            ctx.set_paint(color(col, 1.0));
-            for q in &pts {
-                ctx.fill_path(&kurbo::Circle::new(*q, 3.5).to_path(0.1));
+            if marks_only || kind == ChartType::LineMarkers {
+                if kind == ChartType::Bubble {
+                    ctx.push_clip_layer(&draw.plot.to_path(0.1));
+                }
+                ctx.set_paint(color(paint, 1.0));
+                for vertex in &vertices {
+                    ctx.fill_path(&kurbo::Circle::new(vertex.position, vertex.radius).to_path(0.1));
+                }
+                if kind == ChartType::Bubble {
+                    ctx.pop_layer();
+                }
             }
         }
     }
@@ -1546,32 +1531,23 @@ fn draw_pie(
     text_col: Rgba,
 ) {
     let Some(s) = c.series.first() else { return };
-    let vals: Vec<f64> = s.values.iter().map(|v| v.unwrap_or(0.0).max(0.0)).collect();
-    let total: f64 = vals.iter().sum();
-    if total <= 0.0 {
+    let (total, slices) = circular_series::slices(&s.values);
+    if !total.is_finite() || total <= 0.0 {
         return;
     }
     let r = (area.width().min(area.height()) / 2.0) * 0.95;
     let cen = area.center();
-    let mut a0 = -std::f64::consts::FRAC_PI_2;
-    for (i, v) in vals.iter().enumerate() {
-        let sweep = v / total * std::f64::consts::TAU;
-        let mut p = BezPath::new();
-        p.move_to(cen);
-        let arc = kurbo::Arc::new(cen, (r, r), a0, sweep, 0.0);
-        p.line_to(Point::new(cen.x + r * a0.cos(), cen.y + r * a0.sin()));
-        p.extend(arc.append_iter(0.1));
-        p.close_path();
+    for slice in slices {
+        let p = slice.path(cen, r);
         ctx.set_transform(m);
-        let col = pie_slice_solid_color(rctx, c, i);
+        let col = pie_slice_solid_color(rctx, c, slice.index);
         ctx.set_paint(color(col, 1.0));
         ctx.fill_path(&p);
         ctx.set_paint(color(Rgba::WHITE, 1.0));
         ctx.set_stroke(kurbo::Stroke::new(1.0));
         ctx.stroke_path(&p);
-        if let Some(text) = pie_data_label(c, s, *v, total) {
-            let mid = a0 + sweep / 2.0;
-            let lp = Point::new(cen.x + r * 0.65 * mid.cos(), cen.y + r * 0.65 * mid.sin());
+        if let Some(text) = pie_data_label(c, s, slice.value, total) {
+            let lp = slice.label_anchor(cen, r);
             label(
                 ctx,
                 rctx,
@@ -1592,7 +1568,6 @@ fn draw_pie(
                 },
             );
         }
-        a0 += sweep;
     }
     if c.kind == ChartType::Doughnut {
         ctx.set_transform(m);
