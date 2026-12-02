@@ -328,6 +328,7 @@ fn training_len(n: usize, period: usize) -> usize {
 }
 
 const NEAR_UNIT_LEVEL: Parameters = [0.998, 0.001, 0.0];
+const RESPONSIVE_TREND: Parameters = [0.998, 0.099, 0.0];
 
 const LEVEL_TREND_GAINS: &[Parameters] = &[
     [0.002, 0.001, 0.0],
@@ -345,6 +346,7 @@ const LEVEL_TREND_GAINS: &[Parameters] = &[
     [0.9, 0.899, 0.0],
     [0.998, 0.899, 0.0],
     NEAR_UNIT_LEVEL,
+    RESPONSIVE_TREND,
 ];
 // With few innovations, limit the high-gain search to avoid fitting
 // the drift and level to the same short-lived departure. These candidate
@@ -389,17 +391,39 @@ fn validation_fit(y: &[f64], initial: &State, options: &[Parameters]) -> Paramet
     let mut best = options[0];
     let mut best_loss = score(&best, &mut scratch);
     for &params in &options[1..] {
+        // Require a substantial validation window before adding a responsive
+        // trend to a fit that preferred a slower level.
+        if params == RESPONSIVE_TREND && (split < 15 || y.len() - split < 9 || best == NEAR_UNIT_LEVEL) {
+            continue;
+        }
         let loss = score(&params, &mut scratch);
         // A near-unit level with almost no trend damping tracks the latest
         // innovation closely. Keep the smoother fit unless the validation
         // loss is materially lower at that boundary.
-        let required = if params == NEAR_UNIT_LEVEL { best_loss * 0.95 } else { best_loss };
+        let required = match params {
+            NEAR_UNIT_LEVEL => best_loss * 0.95,
+            RESPONSIVE_TREND => best_loss * 0.85,
+            _ => best_loss,
+        };
         if loss < required {
             best = params;
             best_loss = loss;
         }
     }
     best
+}
+
+/// A jump in the validation window is sustained when the old and new ranges
+/// are separated and the observations stay in the new range for several steps.
+fn sustained_level_shift(y: &[f64]) -> bool {
+    let split = training_len(y.len(), 0);
+    let largest_jump = (split.max(1)..y.len().saturating_sub(3)).max_by(|&a, &b| (y[a] - y[a - 1]).abs().total_cmp(&(y[b] - y[b - 1]).abs()));
+    let Some(jump) = largest_jump else { return false };
+    let bounds = |segment: &[f64]| segment.iter().fold((f64::INFINITY, f64::NEG_INFINITY), |(lo, hi), &v| (lo.min(v), hi.max(v)));
+    let (before_lo, before_hi) = bounds(&y[..jump]);
+    let (after_lo, after_hi) = bounds(&y[jump..]);
+    let gap = (after_lo - before_hi).max(before_lo - after_hi);
+    gap > 0.5 * (before_hi - before_lo).max(after_hi - after_lo)
 }
 
 #[derive(Clone, Copy)]
@@ -527,12 +551,11 @@ pub(crate) fn fit(y: &[f64], m: usize) -> Fit {
     let errors: Vec<_> = y.iter().copied().enumerate().map(|(i, value)| state.observe(i, value, gains)).collect();
     let mse = errors.iter().map(|error| error * error).sum::<f64>() / y.len().max(1) as f64;
     if m == 0
-        && alpha == 0.998
-        && beta == 0.899
+        && ((alpha == 0.998 && beta == 0.899) || (beta > 0.001 && sustained_level_shift(y)))
         && let Some(&last) = y.last()
     {
-        // For this high-gain nonseasonal fit Excel uses the observed endpoint
-        // and the least-squares drift, with errors from the fitted innovations.
+        // Reset the projected level and drift after a sustained jump. Keep
+        // the fitted innovations for the historical error statistics.
         beta = 0.001;
         state.level = last;
         state.trend = regression(y).1;

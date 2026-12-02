@@ -282,3 +282,28 @@ fn near_unit_level_needs_a_clear_validation_advantage() {
     close(ev("FORECAST.ETS.STAT", vec![range(&values), range(&times), n(1.0), n(0.0)]), 0.9);
     close(ev("FORECAST.ETS", vec![n(17.0), range(&values), range(&times), n(0.0)]), 1.8494896237922418);
 }
+
+#[test]
+fn trailing_level_shift_retains_the_original_fit_errors() {
+    let values =
+        [-2.5, -3.5, -6.3, 3.6, 0.2, 5.0, -6.7, -3.6, -5.9, 4.0, -5.0, -2.2, 2.1, 6.6, 9.5, -0.1, -1.0, 49.5, 43.0, 44.9, 43.3, 34.8, 48.2, 39.8];
+    let dates = timeline(values.len());
+    close(ev("FORECAST.ETS.STAT", vec![range(&values), range(&dates), n(2.0), n(0.0)]), 0.001);
+    close(ev("FORECAST.ETS", vec![n(25.0), range(&values), range(&dates), n(0.0)]), 42.15986956521737);
+    close(ev("FORECAST.ETS.CONFINT", vec![n(33.0), range(&values), range(&dates), n(0.95), n(0.0)]), 49.362_304_851_821_61);
+    let mut spike = values;
+    spike[18..].fill(3.0);
+    assert!(!sustained_level_shift(&spike));
+}
+
+#[test]
+fn a_long_validation_window_can_identify_responsive_trend() {
+    let values = [
+        4.8053, 8.3218, 12.6465, 5.7417, -3.4223, -11.3756, -20.5688, -27.3334, -18.5709, -12.4355, -18.447, -8.7185, -16.7803, -17.7816, -23.026,
+        -25.7528, -34.4423, -27.7511, -24.574, -27.3125, -35.0972, -29.4142, -34.6229, -24.9928, -17.1221, -12.9414, -7.8696, -9.2273, -0.8658,
+        0.5799, -4.6372, -0.3431, -0.6768, 8.6196, 16.8189, 17.717, 11.2173, 14.6981, 18.7779, 17.0266,
+    ];
+    let dates = timeline(values.len());
+    close(ev("FORECAST.ETS.STAT", vec![range(&values), range(&dates), n(2.0), n(0.0)]), 0.099);
+    close(ev("FORECAST.ETS", vec![n(41.0), range(&values), range(&dates), n(0.0)]), 18.639285113848747);
+}
