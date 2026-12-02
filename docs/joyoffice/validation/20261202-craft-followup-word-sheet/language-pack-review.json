@@ -1,0 +1,209 @@
+{
+  "previousAuditSha256": "4ff754e536794c052a1fa6bfc1a3da013ef80f6d385e6638b99e3b447404a524",
+  "statusMeaning": "hosted denotes a locally staged release candidate; no public asset or bundled index changed.",
+  "supplement": {
+    "af-ispell-project.html": {
+      "url": "https://openoffice.org.za/projects.php?id=4",
+      "sha256": "1cff4d174fc30b66afa5d553937679f55f3ba8002940d77c42636a044113177d"
+    },
+    "af-original-aff": {
+      "url": "https://downloads.sourceforge.net/project/afrikaansispellsupport/afrikaans.aff",
+      "sha256": "1535d9842d4680f64061c89d2456c32c1e45a70e3af639740f047be27a9d27cd"
+    },
+    "af-original-notice": {
+      "url": "https://downloads.sourceforge.net/project/afrikaansispellsupport/afr_ispell.html",
+      "sha256": "7b5f0f7962175570ce865dc7a0ed8271035a38c2a097a3d91b1c59433b292f96"
+    },
+    "aspell6-vi-0.01.1-1.tar.bz2": {
+      "url": "https://ftp.gnu.org/gnu/aspell/dict/vi/aspell6-vi-0.01.1-1.tar.bz2",
+      "sha256": "3cd85d53bb62b0d104cb5c03e142c3bbe1ad64329d7beae057854816dc7e7c17"
+    },
+    "et-ispell-debian.tar.xz": {
+      "url": "https://deb.debian.org/debian/pool/main/i/ispell-et/ispell-et_20030606-32.debian.tar.xz",
+      "sha256": "876bf0f564d6611e7c26c557576f33947535806f76e631f17c8d49cc3a7095ae"
+    },
+    "et-ispell-orig.tar.gz": {
+      "url": "https://deb.debian.org/debian/pool/main/i/ispell-et/ispell-et_20030606.orig.tar.gz",
+      "sha256": "6bd96d5917bb0541f0d12a7c5440a01d10c99c9e4b1b3d5ca900d02734f17bc5"
+    },
+    "hi-affix-source.zip": {
+      "url": "https://github.com/Shreeshrii/hindi-hunspell/tree/a44828e5dc4d49f344c87187ec401f9a4bb56965",
+      "sha256": "9c1cbec0fbb1281e82c6a5393f44a8c471bdd4bf4cc132858cdd2d452d7bcd00"
+    },
+    "hi-aspell-source.tar.bz2": {
+      "url": "https://ftp.gnu.org/gnu/aspell/dict/hi/aspell6-hi-0.01-0.tar.bz2",
+      "sha256": "274bc69601615a8e685230f641c44ecdd8390563cacb5ea1c3a85cb426ee3932"
+    },
+    "hi-wordlist-source.zip": {
+      "url": "https://github.com/Shreeshrii/hindi-hunspell/tree/0920cbab365c724bb4e04052fdb2d93a49f1988b",
+      "sha256": "f938e2e68c1b20aec5fe55113e2af566e9d4ef773d375c3d3fb9ef68abaf86ce"
+    },
+    "ko-lo-may-diff.patch": {
+      "url": "https://github.com/LibreOffice/dictionaries/commit/fa49c03d49f52ea0efc9adf589ff707433878d53.patch",
+      "sha256": "b7c6a59610a65f6171c2700d7cb57aa21123b0e9d62224399bb25296364fcfa1"
+    },
+    "ko-lo-oct-diff.patch": {
+      "url": "https://github.com/LibreOffice/dictionaries/commit/d0c939181ac181ce6479ae8604ef647055ccf44d.patch",
+      "sha256": "8655447fb44da215043fef0b45d722325ae74a523e7bfd588d728812c181a067"
+    },
+    "nb-nn-lo-readme.txt": {
+      "url": "https://raw.githubusercontent.com/LibreOffice/dictionaries/4f1df64b2e8e14751aa7c2205d170ca016071315/no/README",
+      "sha256": "0fb3b682bbe5fd3fe23a22d26cc7c417115016bb5f40ec4cf5a62aabe6e5c9c9"
+    },
+    "pt-lo-licenses.txt": {
+      "url": "https://raw.githubusercontent.com/LibreOffice/dictionaries/4f1df64b2e8e14751aa7c2205d170ca016071315/pt_PT/LICENSES.txt",
+      "sha256": "d2c1cfe2e2dd81c651aec3fda5d1b4b4e7679b9e04f8cdc37586e521837384d1"
+    },
+    "pt-natura-20090309.tar.gz": {
+      "url": "https://natura.di.uminho.pt/download/sources/Dictionaries/hunspell/hunspell-pt_PT-20090309.tar.gz",
+      "sha256": "f659fd9d77b9a39edd48526213cb272df1382f974d32dbc8ad56e4992d01ef5c"
+    },
+    "pt-natura-20091013.tar.gz": {
+      "url": "https://natura.di.uminho.pt/download/sources/Dictionaries/hunspell/hunspell-pt_PT-20091013.tar.gz",
+      "sha256": "1c99052ccd5188ee1cb062306fc95de7f7d1b8822d18b4cefc670357ce8480c8"
+    },
+    "sw-lo-readme.txt": {
+      "url": "https://raw.githubusercontent.com/LibreOffice/dictionaries/4f1df64b2e8e14751aa7c2205d170ca016071315/sw_TZ/README_sw_TZ.txt",
+      "sha256": "dd221d7bf8ad2ea58b701b1c1f6bb2216fe6235a3d452914cc03294e31473e28"
+    },
+    "ta-chromium-aff.base64": {
+      "url": "https://chromium.googlesource.com/chromium/deps/hunspell_dictionaries/+/56a3d9d2b00cc6c417e776ba48643c5056308035/ta_IN.aff?format=TEXT",
+      "sha256": "071524562c54ce334295b5dc2b9e667694ef30c32809432e8a11dd57638ee583"
+    },
+    "ta-chromium-dic.base64": {
+      "url": "https://chromium.googlesource.com/chromium/deps/hunspell_dictionaries/+/56a3d9d2b00cc6c417e776ba48643c5056308035/ta_IN.dic?format=TEXT",
+      "sha256": "f519a25050fd3f0093d92f6549d6f545332e375b6c0ff092e1373f344941513b"
+    },
+    "ta-lo-notice.txt": {
+      "url": "https://raw.githubusercontent.com/LibreOffice/dictionaries/4f1df64b2e8e14751aa7c2205d170ca016071315/ta_IN/COPYING",
+      "sha256": "9fec7edfc79e99b210d43413ac1f309654c8c4c622ee8f51a24a3eb693f92a4e"
+    },
+    "ta-lo-spelling.aff": {
+      "url": "https://raw.githubusercontent.com/LibreOffice/dictionaries/4f1df64b2e8e14751aa7c2205d170ca016071315/ta_IN/ta_IN.aff",
+      "sha256": "e05c53e643a141efc1e9c00c5f6532a6fd8ac547b998e1347aa8aea5817f2e15"
+    },
+    "verify-language-pack-sources.py": {
+      "url": "JoyOffice corresponding source verification",
+      "sha256": "1357f003b5e0e519993a25c30cc08af80d1b9c2869e94284c219b1d759594da6"
+    },
+    "vi-1045.oxt": {
+      "url": "https://extensions.openoffice.org/en/project/vietnamese-spellchecker.html",
+      "sha256": "a118861cd53235f029da9b8e4e8da0cd58d614cdd0981abf87b2bc76799b027c"
+    },
+    "vi-affix-source.zip": {
+      "url": "https://github.com/1ec5/hunspell-vi/tree/ff38d3fed525263a4b3796ab7ad0135cdcfcd0dc",
+      "sha256": "1db37939f3a4aa4860fb83fb6af0e422e835ff8be46c5d7c8f102af6233932fe"
+    },
+    "vi-google-source.zip": {
+      "url": "https://storage.googleapis.com/google-code-archive-source/v2/code.google.com/hunspell-spellcheck-vi/source-archive.zip",
+      "sha256": "4a24c1173cb1b590805d88116d2784768d882b4a30f98175f78cd7f7abe67f04"
+    },
+    "vi-wordlist-source.zip": {
+      "url": "https://github.com/1ec5/hunspell-vi/tree/918d41300153eb8853d8cab0c9a33fea758d5133",
+      "sha256": "f9dd1a50b97afd1ed7c4e084ce15f2f21aebd7a9f4e7cffa66cbe62b1d268a60"
+    }
+  },
+  "packs": {
+    "af": {
+      "status": "upstream",
+      "reason": "Reinier de Vos affix and his Ispell instructions obtained. The BSD grant text applicable to that revision and source for the 2024 PuzzleFoundry edits are still needed.",
+      "evidence": [
+        "af-original-aff",
+        "af-original-notice"
+      ]
+    },
+    "de": {
+      "status": "upstream",
+      "reason": "The Frami publication and license were matched in the prior review. The DE additions to the igerman98 build and their build input still need verification.",
+      "evidence": []
+    },
+    "de-at": {
+      "status": "upstream",
+      "reason": "The Frami AT publication and license were matched. The Austrian variation additions in editable build input still need verification.",
+      "evidence": []
+    },
+    "de-ch": {
+      "status": "upstream",
+      "reason": "The Frami CH publication and license were matched. The Swiss variation additions in editable build input still need verification.",
+      "evidence": []
+    },
+    "et": {
+      "status": "hosted",
+      "licenceSelection": "LGPL-2.1-or-later AND LicenseRef-EKI AND MIT",
+      "reason": "The original 20030606 adaptation archives have the exact Latin-9 spelling pair and include the editable Ispell inputs and the original Institute terms, including the attribution and courtesy request. Carry both the archive notices and the fixed MIT TeX hyphenation notice.",
+      "supplement": [
+        "et-ispell-orig.tar.gz",
+        "et-ispell-debian.tar.xz",
+        "verify-language-pack-sources.py"
+      ]
+    },
+    "hi": {
+      "status": "upstream",
+      "reason": "The exact affix, dictionary and GPLv2 COPYING are reproducible from the author histories. The author extension notice specifies GPLv3, while the frozen pack advertises GPL-2.0-or-later. Resolve the pack-level declaration before publishing the composite.",
+      "evidence": [
+        "hi-affix-source.zip",
+        "hi-wordlist-source.zip",
+        "hi-aspell-source.tar.bz2"
+      ]
+    },
+    "ko": {
+      "status": "upstream",
+      "reason": "The two downstream revision patches were obtained in addition to the prior author source. Reproduction still needs the exact version of the NIKL input for the 2023 patch.",
+      "evidence": [
+        "ko-lo-may-diff.patch",
+        "ko-lo-oct-diff.patch"
+      ]
+    },
+    "nb": {
+      "status": "upstream",
+      "reason": "Ordbanken catalog entries identify dated Bokmal sources and their terms. The actual generator inputs and Sprakradet redistribution terms remain unverified.",
+      "evidence": [
+        "nb-nn-lo-readme.txt"
+      ]
+    },
+    "nn": {
+      "status": "upstream",
+      "reason": "Ordbanken catalog entries identify dated Nynorsk sources and their terms. The actual generator inputs and Sprakradet redistribution terms remain unverified.",
+      "evidence": [
+        "nb-nn-lo-readme.txt"
+      ]
+    },
+    "pt-pt": {
+      "status": "upstream",
+      "reason": "Two author Hunspell archive versions and the attribution were retrieved. Neither archive reproduces the frozen dictionary pair. Identify the exact build and the applicable BSD terms.",
+      "evidence": [
+        "pt-natura-20090309.tar.gz",
+        "pt-natura-20091013.tar.gz",
+        "pt-lo-licenses.txt"
+      ]
+    },
+    "sw": {
+      "status": "upstream",
+      "reason": "The Jambo notice identifies its antecedent wordlists and contributors. Exact TUKI and Kamusi source materials and redistribution terms remain unverified.",
+      "evidence": [
+        "sw-lo-readme.txt"
+      ]
+    },
+    "ta": {
+      "status": "upstream",
+      "reason": "Historic matching affix lineage and LO notice were collected. Exact input provenance and the scope of the GPL/MPL grants still require verification.",
+      "evidence": [
+        "ta-lo-notice.txt",
+        "ta-chromium-aff.base64",
+        "ta-chromium-dic.base64"
+      ]
+    },
+    "vi": {
+      "status": "hosted",
+      "licenceSelection": "GPL-2.0-only",
+      "reason": "The release pair is literally the editable author dictionary and affix at the two recorded revisions. Expanding the author notice template reproduces the fixed release notice. The author archives, GPLv2 release and its Aspell ancestor are available.",
+      "supplement": [
+        "vi-affix-source.zip",
+        "vi-wordlist-source.zip",
+        "vi-1045.oxt",
+        "aspell6-vi-0.01.1-1.tar.bz2",
+        "verify-language-pack-sources.py"
+      ]
+    }
+  }
+}
