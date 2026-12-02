@@ -68,6 +68,20 @@ fn sumproduct_scalar_arguments() {
 }
 
 #[test]
+fn sumproduct_checks_shape_then_cell_and_argument_order() {
+    let error = rf(Value::Error(CellError::Ref));
+    let wide = rf(row(&[1.0, 2.0]));
+    is_err(ev("SUMPRODUCT", vec![error, wide]), CellError::Value);
+
+    let left = rf(arr(vec![vec![nv(0.0), Value::Error(CellError::Ref)]]));
+    let right = rf(arr(vec![vec![Value::Error(NA), Value::Error(Div0)]]));
+    is_err(ev("SUMPRODUCT", vec![left.clone(), right]), NA);
+
+    let right = rf(arr(vec![vec![nv(0.0), Value::Error(Div0)]]));
+    is_err(ev("SUMPRODUCT", vec![left, right]), CellError::Ref);
+}
+
+#[test]
 fn rounding() {
     close(ev2("ROUND", 2.675, 2.0), 2.68);
     close(ev2("ROUND", -1.5, 0.0), -2.0);

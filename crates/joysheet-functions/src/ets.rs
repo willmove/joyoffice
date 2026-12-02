@@ -6,12 +6,17 @@
 //! Excel documents the AAA model and its argument contract. Its parameter
 //! estimation procedure and starting values are implementation-specific.
 
-use joysheet_core::date::{datetime_from_serial, days_in_month_in, serial_from_ymd};
-use joysheet_core::{CellError, DateSystem, Value};
+#[cfg(test)]
+use joysheet_core::DateSystem;
+use joysheet_core::{CellError, Value};
 
 use crate::special::norm_inv;
-use crate::util::{R, arg, as_array, has, num, num_val};
+use crate::util::{R, arg, has, num, num_val};
 use crate::{Arg, Ctx, FnSpec};
+
+mod input;
+pub use input::Timeline;
+use input::{Series, series};
 
 type C<'a> = &'a mut dyn Ctx;
 
@@ -19,8 +24,6 @@ type C<'a> = &'a mut dyn Ctx;
 pub(crate) const MAX_POINTS: usize = 200_000;
 /// Longest seasonality Excel supports (hours in a year).
 pub(crate) const MAX_SEASON: usize = 8_760;
-/// Share of the timeline's points that may be missing.
-const MAX_MISSING: f64 = 0.3;
 /// Seasonally adjusted values the initial level and trend are fitted to.
 const INIT_POINTS: usize = 10;
 const NM_ITERATIONS: usize = 400;
@@ -116,244 +119,6 @@ fn aggregate_arg(a: &[Arg], i: usize) -> R<Aggregate> {
 // ---------------------------------------------------------------------------------------------
 
 /// How timeline values map to point positions (0 = first point).
-#[derive(Clone, Copy, Debug)]
-enum Axis {
-    /// A constant numeric step.
-    Linear { t0: f64, step: f64 },
-    /// Whole-day dates a constant number of calendar months apart, all on the same day of the
-    /// month (`day = Some(d)`) or all on the last day of their month (`day = None`).
-    Months { sys: DateSystem, month0: i64, step: i64, day: Option<u32> },
-}
-
-fn month_parts(sys: DateSystem, t: f64) -> Option<(i64, f64)> {
-    let d = datetime_from_serial(sys, t.floor())?;
-    if d.day == 0 {
-        return None;
-    }
-    Some((i64::from(d.year) * 12 + i64::from(d.month) - 1, f64::from(d.day)))
-}
-
-impl Axis {
-    fn position(&self, t: f64) -> Option<f64> {
-        match *self {
-            Axis::Linear { t0, step } => Some((t - t0) / step),
-            Axis::Months { sys, month0, step, day } => {
-                let d = datetime_from_serial(sys, t.floor())?;
-                if d.day == 0 {
-                    return None;
-                }
-                let month = i64::from(d.year) * 12 + i64::from(d.month) - 1;
-                let dim = f64::from(days_in_month_in(sys, d.year, d.month));
-                if dim <= 0.0 {
-                    return None;
-                }
-                let anchor = day.map_or(dim, |a| f64::from(a).min(dim));
-                let offset = (f64::from(d.day) - anchor + (t - t.floor())) / dim;
-                Some(((month - month0) as f64 + offset) / step as f64)
-            }
-        }
-    }
-}
-
-fn gcd(mut a: i64, mut b: i64) -> i64 {
-    while b != 0 {
-        let r = a % b;
-        a = b;
-        b = r;
-    }
-    a.abs()
-}
-
-/// The axis of sorted, distinct time stamps: a constant step (missing points allowed) or, for
-/// dates, a constant number of calendar months.
-fn detect_axis(times: &[f64], sys: DateSystem) -> R<Axis> {
-    let (Some(&t0), Some(&t1)) = (times.first(), times.get(1)) else { return Err(CellError::Num) };
-    let step = times.windows(2).map(|w| w.get(1).copied().unwrap_or(t1) - w.first().copied().unwrap_or(t0)).fold(f64::INFINITY, f64::min);
-    if step.is_finite() && step > 0.0 {
-        let even = times.windows(2).all(|w| match (w.first(), w.get(1)) {
-            (Some(a), Some(b)) => {
-                let r = (b - a) / step;
-                (r - r.round()).abs() <= 1e-6
-            }
-            _ => true,
-        });
-        if even {
-            return Ok(Axis::Linear { t0, step });
-        }
-    }
-    // Calendar months: whole days on one day of the month (or all month ends).
-    let mut months = Vec::with_capacity(times.len());
-    let mut same_day: Option<u32> = None;
-    let mut all_same = true;
-    let mut all_end = true;
-    for &t in times {
-        if t.fract() != 0.0 {
-            return Err(CellError::Num);
-        }
-        let d = datetime_from_serial(sys, t).ok_or(CellError::Num)?;
-        if d.day == 0 {
-            return Err(CellError::Num);
-        }
-        months.push(i64::from(d.year) * 12 + i64::from(d.month) - 1);
-        match same_day {
-            None => same_day = Some(d.day),
-            Some(x) if x != d.day => all_same = false,
-            _ => {}
-        }
-        if d.day != days_in_month_in(sys, d.year, d.month) {
-            all_end = false;
-        }
-    }
-    let day = if all_same {
-        same_day
-    } else if all_end {
-        None
-    } else {
-        return Err(CellError::Num);
-    };
-    let mut g = 0i64;
-    for w in months.windows(2) {
-        if let (Some(a), Some(b)) = (w.first(), w.get(1)) {
-            let d = b - a;
-            if d <= 0 {
-                return Err(CellError::Num);
-            }
-            g = gcd(g, d);
-        }
-    }
-    let month0 = month_parts(sys, t0).ok_or(CellError::Num)?.0;
-    if g <= 0 {
-        return Err(CellError::Num);
-    }
-    Ok(Axis::Months { sys, month0, step: g, day })
-}
-
-/// An evenly spaced series built from a values/timeline pair.
-#[derive(Clone, Debug)]
-pub(crate) struct Series {
-    pub y: Vec<f64>,
-    axis: Axis,
-    /// The timeline's step in timeline units (the average step for calendar months).
-    pub step: f64,
-}
-
-impl Series {
-    fn position(&self, target: f64) -> R<f64> {
-        let point = self.axis.position(target).ok_or(CellError::Num)?;
-        if !point.is_finite() {
-            return Err(CellError::Num);
-        }
-        Ok(point)
-    }
-
-    /// Position of a time stamp relative to the last point (0 = last point, 1 = next step).
-    pub fn horizon(&self, t: f64) -> R<f64> {
-        Ok(self.position(t)? - (self.y.len() as f64 - 1.0))
-    }
-}
-
-fn aggregate(kind: Aggregate, xs: &mut [f64]) -> Option<f64> {
-    let n = xs.len() as f64;
-    match kind {
-        Aggregate::Count | Aggregate::CountA => Some(n),
-        _ if xs.is_empty() => None,
-        Aggregate::Average => Some(xs.iter().sum::<f64>() / n),
-        Aggregate::Sum => Some(xs.iter().sum()),
-        Aggregate::Max => xs.iter().copied().reduce(f64::max),
-        Aggregate::Min => xs.iter().copied().reduce(f64::min),
-        Aggregate::Median => {
-            xs.sort_by(f64::total_cmp);
-            let k = xs.len() / 2;
-            let hi = xs.get(k).copied()?;
-            if xs.len() % 2 == 1 { Some(hi) } else { Some((xs.get(k.checked_sub(1)?).copied()? + hi) / 2.0) }
-        }
-    }
-}
-
-/// Builds the series: pairs values with time stamps, sorts, aggregates duplicates, checks the
-/// step and completes missing points.
-pub(crate) fn series(values: &Value, timeline: &Value, opts: &Options, sys: DateSystem) -> R<Series> {
-    let va = as_array(values);
-    let ta = as_array(timeline);
-    if va.data.len() != ta.data.len() {
-        return Err(CellError::NA);
-    }
-    if va.data.len() > MAX_POINTS {
-        return Err(CellError::Num);
-    }
-    let mut points: Vec<(f64, Option<f64>)> = Vec::with_capacity(va.data.len());
-    for (t, v) in ta.data.iter().zip(va.data.iter()) {
-        if let Value::Error(e) = t {
-            return Err(*e);
-        }
-        if let Value::Error(e) = v {
-            return Err(*e);
-        }
-        let value = match v {
-            Value::Number(x) => Some(*x),
-            Value::Empty => None,
-            _ => return Err(CellError::Value),
-        };
-        let time = match t {
-            Value::Number(x) if x.is_finite() => *x,
-            // A blank row (no time stamp, no value) is ignored.
-            Value::Empty if value.is_none() => continue,
-            _ => return Err(CellError::Value),
-        };
-        points.push((time, value));
-    }
-    points.sort_by(|a, b| a.0.total_cmp(&b.0));
-    let mut times: Vec<f64> = points.iter().map(|p| p.0).collect();
-    times.dedup();
-    if times.len() < 2 {
-        return Err(CellError::Num);
-    }
-    let axis = detect_axis(&times, sys)?;
-    let (Some(&first), Some(&last)) = (times.first(), times.last()) else { return Err(CellError::Num) };
-    let span = axis.position(last).ok_or(CellError::Num)?.round();
-    if !(span >= 1.0 && span < MAX_POINTS as f64) {
-        return Err(CellError::Num);
-    }
-    let len = span as usize + 1;
-    // Group the (sorted) points by position.
-    let mut slots: Vec<Option<f64>> = vec![None; len];
-    let mut group: Vec<f64> = Vec::new();
-    let mut group_at: Option<usize> = None;
-    let flush = |at: Option<usize>, group: &mut Vec<f64>, slots: &mut Vec<Option<f64>>| {
-        if let Some(i) = at
-            && let Some(s) = slots.get_mut(i)
-        {
-            *s = aggregate(opts.aggregate, group);
-        }
-        group.clear();
-    };
-    for &(t, v) in &points {
-        let p = axis.position(t).ok_or(CellError::Num)?.round();
-        if !(p >= 0.0 && p < len as f64) {
-            return Err(CellError::Num);
-        }
-        let p = p as usize;
-        if group_at != Some(p) {
-            flush(group_at, &mut group, &mut slots);
-            group_at = Some(p);
-        }
-        if let Some(x) = v {
-            group.push(x);
-        }
-    }
-    flush(group_at, &mut group, &mut slots);
-    let known = slots.iter().filter(|s| s.is_some()).count();
-    if known == 0 || (len - known) as f64 > MAX_MISSING * len as f64 {
-        return Err(CellError::Num);
-    }
-    let y = if opts.interpolate { interpolate(&slots) } else { slots.iter().map(|s| s.unwrap_or(0.0)).collect() };
-    let step = match axis {
-        Axis::Linear { step, .. } => step,
-        Axis::Months { .. } => (last - first) / span,
-    };
-    Ok(Series { y, axis, step })
-}
-
 /// Missing points become the straight line between their known neighbours (the nearest known
 /// value at either end).
 fn interpolate(slots: &[Option<f64>]) -> Vec<f64> {
@@ -380,62 +145,6 @@ fn interpolate(slots: &[Option<f64>]) -> Vec<f64> {
         });
     }
     out
-}
-
-/// A timeline's step, for continuing it past its last point (the Forecast Sheet's future rows).
-#[derive(Clone, Copy, Debug)]
-pub struct Timeline {
-    axis: Axis,
-    /// Position of the last time stamp.
-    last: i64,
-}
-
-impl Timeline {
-    /// The step of a set of time stamps (any order, duplicates allowed): a constant numeric step
-    /// (missing points allowed) or, for whole-day dates on one day of the month, calendar months.
-    /// `None` without at least two distinct, finite time stamps or without a constant step.
-    pub fn detect(times: &[f64], sys: DateSystem) -> Option<Timeline> {
-        if times.iter().any(|t| !t.is_finite()) {
-            return None;
-        }
-        let mut sorted = times.to_vec();
-        sorted.sort_by(f64::total_cmp);
-        sorted.dedup();
-        let axis = detect_axis(&sorted, sys).ok()?;
-        let last = axis.position(*sorted.last()?)?.round();
-        // Like the functions, at most 30% of the points may be missing.
-        if !(0.0..MAX_POINTS as f64).contains(&last) || (last + 1.0 - sorted.len() as f64) > MAX_MISSING * (last + 1.0) {
-            return None;
-        }
-        Some(Timeline { axis, last: last as i64 })
-    }
-
-    /// Steps from the last time stamp to `t` (fractional between steps, negative before it).
-    pub fn steps_after_last(&self, t: f64) -> Option<f64> {
-        let p = self.axis.position(t)? - self.last as f64;
-        p.is_finite().then_some(p)
-    }
-
-    /// The time stamp `k` steps after the last one.
-    pub fn after_last(&self, k: u32) -> Option<f64> {
-        let pos = self.last.checked_add(i64::from(k))?;
-        match self.axis {
-            Axis::Linear { t0, step } => {
-                let t = t0 + pos as f64 * step;
-                t.is_finite().then_some(t)
-            }
-            Axis::Months { sys, month0, step, day } => {
-                let month = month0.checked_add(pos.checked_mul(step)?)?;
-                let (y, m) = (month.div_euclid(12), month.rem_euclid(12) + 1);
-                let dim = i64::from(days_in_month_in(sys, i32::try_from(y).ok()?, u32::try_from(m).ok()?));
-                let d = day.map_or(dim, |d| i64::from(d).min(dim));
-                if y < 1900 {
-                    return None;
-                }
-                serial_from_ymd(sys, y, m, d)
-            }
-        }
-    }
 }
 
 /// The fitted line at the first observation and its slope. The observations
