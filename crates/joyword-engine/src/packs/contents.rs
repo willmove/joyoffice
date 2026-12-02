@@ -12,6 +12,7 @@ use std::fs::{self, File};
 use std::io::{self, Read};
 use std::path::{Path, PathBuf};
 
+const TAR_BLOCK: usize = 512;
 const MAX_PACK_FRAMES: usize = 4096;
 const STREAM_LIMIT: u64 = MAX_PACK_UNPACKED_BYTES + (MAX_PACK_ENTRIES as u64 + 2) * 1024 + 20 * 512;
 
@@ -106,21 +107,19 @@ fn member(raw: &[u8], directory: bool) -> Result<PathBuf, String> {
 }
 
 impl Members {
-    fn extract<R: Read>(
+    fn extract(
         &mut self,
-        file: &mut tar::Entry<'_, R>,
+        name: &[u8],
+        directory: bool,
+        size: u64,
+        file: &mut impl Read,
         root: &Path,
     ) -> Result<(), String> {
-        let kind = file.header().entry_type();
-        if !(kind.is_dir() || kind.is_file()) {
-            return Err("only dictionary files and folders can be installed".into());
-        }
-        let relative = member(&file.path_bytes(), kind.is_dir())?;
+        let relative = member(name, directory)?;
         let path = root.join(&relative);
-        if kind.is_dir() {
+        if directory {
             return fs::create_dir_all(path).map_err(|e| e.to_string());
         }
-        let size = file.size();
         if size > MAX_PACK_FILE_BYTES {
             return Err(format!(
                 "{}: larger than {MAX_PACK_FILE_BYTES} bytes",
@@ -169,18 +168,109 @@ impl Members {
     }
 }
 
-pub(super) fn unpack(bytes: &[u8], root: &Path, pack: &PackEntry) -> Result<(), String> {
-    let input = PackStream::start(bytes)?.take(STREAM_LIMIT + 1);
-    let mut archive = tar::Archive::new(input);
-    fs::create_dir_all(root).map_err(|e| e.to_string())?;
-    let mut members = Members::default();
-    for (number, entry) in archive.entries().map_err(|e| e.to_string())?.enumerate() {
-        if number >= MAX_PACK_ENTRIES {
+fn tar_field(field: &[u8]) -> &[u8] {
+    field.split(|&byte| byte == 0).next().unwrap_or_default()
+}
+
+fn tar_octal(field: &[u8]) -> Result<u64, String> {
+    let text = std::str::from_utf8(tar_field(field)).map_err(|_| "non-ASCII ustar number")?;
+    u64::from_str_radix(text.trim_matches(' '), 8).map_err(|_| "invalid ustar number".into())
+}
+
+fn read_block(input: &mut impl Read, block: &mut [u8]) -> Result<(), String> {
+    input
+        .read_exact(block)
+        .map_err(|e| format!("incomplete dictionary tar block: {e}"))
+}
+
+/// The built-in catalogue pins plain POSIX ustar archives. Stream member
+/// contents into the existing staging transaction, keeping a single header
+/// and at most one record of padding in memory.
+fn unpack_ustar(input: &mut impl Read, root: &Path, members: &mut Members) -> Result<(), String> {
+    let mut header = [0u8; TAR_BLOCK];
+    let mut padding = [0u8; TAR_BLOCK];
+    let mut count = 0;
+    loop {
+        read_block(input, &mut header)?;
+        if header.iter().all(|&v| v == 0) {
+            read_block(input, &mut header)?;
+            return header
+                .iter()
+                .all(|&v| v == 0)
+                .then_some(())
+                .ok_or_else(|| "invalid dictionary tar terminator".into());
+        }
+        if count == MAX_PACK_ENTRIES {
             return Err("too many dictionary members".into());
         }
-        members.extract(&mut entry.map_err(|e| e.to_string())?, root)?;
+        count += 1;
+        if &header[257..265] != b"ustar\x0000" {
+            return Err("expected a POSIX ustar dictionary archive".into());
+        }
+        let checksum = header
+            .iter()
+            .enumerate()
+            .map(|(index, &byte)| {
+                if (148..156).contains(&index) {
+                    b' '
+                } else {
+                    byte
+                }
+            })
+            .map(u64::from)
+            .sum::<u64>();
+        if checksum != tar_octal(&header[148..156])? {
+            return Err("invalid dictionary tar header checksum".into());
+        }
+        let directory = match header[156] {
+            b'5' => true,
+            0 | b'0' => false,
+            _ => return Err("only dictionary files and folders can be installed".into()),
+        };
+        let size = tar_octal(&header[124..136])?;
+        if directory && size != 0 {
+            return Err("dictionary tar directory has a payload".into());
+        }
+        let name = tar_field(&header[..100]);
+        let prefix = tar_field(&header[345..500]);
+        let path = if prefix.is_empty() {
+            name.to_vec()
+        } else {
+            [prefix, b"/", name].concat()
+        };
+        members.extract(&path, directory, size, &mut (&mut *input).take(size), root)?;
+        let skip = (TAR_BLOCK - (size % TAR_BLOCK as u64) as usize) % TAR_BLOCK;
+        read_block(input, &mut padding[..skip])?;
     }
-    let mut remaining = archive.into_inner();
+}
+
+pub(super) fn unpack(
+    bytes: &[u8],
+    root: &Path,
+    pack: &PackEntry,
+    bundled: bool,
+) -> Result<(), String> {
+    let mut remaining = PackStream::start(bytes)?.take(STREAM_LIMIT + 1);
+    fs::create_dir_all(root).map_err(|e| e.to_string())?;
+    let mut members = Members::default();
+    if bundled {
+        unpack_ustar(&mut remaining, root, &mut members)?;
+    } else {
+        // Explicit custom catalogues may still use GNU or PAX tar metadata.
+        let mut archive = tar::Archive::new(&mut remaining);
+        for (number, entry) in archive.entries().map_err(|e| e.to_string())?.enumerate() {
+            if number >= MAX_PACK_ENTRIES {
+                return Err("too many dictionary members".into());
+            }
+            let mut file = entry.map_err(|e| e.to_string())?;
+            let kind = file.header().entry_type();
+            if !(kind.is_dir() || kind.is_file()) {
+                return Err("only dictionary files and folders can be installed".into());
+            }
+            let name = file.path_bytes().into_owned();
+            members.extract(&name, kind.is_dir(), file.size(), &mut file, root)?;
+        }
+    }
     let mut padding = [0; 8192];
     loop {
         let n = remaining.read(&mut padding).map_err(|e| e.to_string())?;
@@ -326,6 +416,43 @@ mod tests {
             PackIndex::from_json(&generous_padding),
             Err(Error::Index(IndexError::TooLarge { .. }))
         ));
+        Ok(())
+    }
+
+    #[test]
+    fn bundled_tar_consumes_a_payload_and_checks_its_framing()
+    -> Result<(), Box<dyn std::error::Error>> {
+        let bytes = b"locale = 'nb'";
+        let mut header = tar::Header::new_ustar();
+        header.set_path("pack.toml")?;
+        header.set_entry_type(tar::EntryType::Regular);
+        header.set_size(bytes.len() as u64);
+        header.set_cksum();
+        let mut archive = header.as_bytes().to_vec();
+        archive.extend(bytes);
+        archive.resize(TAR_BLOCK * 4, 0);
+        let staging = std::env::temp_dir().join("joyword-ustar-tests");
+        let root = super::super::storage::Stage::new(&staging)?;
+        let mut members = Members::default();
+        unpack_ustar(&mut archive.as_slice(), &root.dir, &mut members)?;
+        assert_eq!(fs::read(root.dir.join("pack.toml"))?, bytes);
+
+        let mut truncated = &archive[..archive.len() - 1];
+        let truncated_root = super::super::storage::Stage::new(&staging)?;
+        assert!(
+            unpack_ustar(&mut truncated, &truncated_root.dir, &mut Members::default()).is_err()
+        );
+        archive[0] ^= 1;
+        let invalid_root = super::super::storage::Stage::new(&staging)?;
+        assert!(
+            unpack_ustar(
+                &mut archive.as_slice(),
+                &invalid_root.dir,
+                &mut Members::default()
+            )
+            .is_err()
+        );
+        assert!(fs::read_dir(&invalid_root.dir)?.next().is_none());
         Ok(())
     }
 
