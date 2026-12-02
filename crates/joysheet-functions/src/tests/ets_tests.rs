@@ -259,3 +259,14 @@ fn excel_16_nonseasonal_noisy_short_series() {
         assert!((model.forecast(2.0) - second).abs() < 1e-10);
     }
 }
+
+#[test]
+fn short_seasonal_series_can_follow_a_change_in_level() {
+    let values = [10.0, 16.0, 9.0, 15.0, 11.0, 21.0, 15.0, 22.0, 17.0, 23.0, 21.0, 25.0];
+    let times = timeline(values.len());
+    for season in [1.0, 2.0] {
+        for (stat, expected) in [(1.0, 0.998), (2.0, 0.099), (7.0, 2.499_177_298_187_631_5)] {
+            close(ev("FORECAST.ETS.STAT", vec![range(&values), range(&times), n(stat), n(season)]), expected);
+        }
+    }
+}

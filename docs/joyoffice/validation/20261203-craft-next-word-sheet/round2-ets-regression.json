@@ -1,0 +1,165 @@
+{
+  "frozen": "14cbb296",
+  "previous": "ac13f015",
+  "mainComparison": {
+    "1900": {
+      "principal": {
+        "count": 416,
+        "previousDifferences": 0,
+        "frozenDifferences": 103
+      },
+      "archived": {
+        "count": 1125,
+        "priorDifferences": 204,
+        "remaining": 100,
+        "resolved": 104,
+        "introduced": 0,
+        "differentFromFrozen": 1030,
+        "fallbackReopens": 4,
+        "remainingByFamily": {
+          "stat": 43,
+          "point": 40,
+          "conf": 17
+        }
+      },
+      "fresh": {
+        "count": 38,
+        "priorDifferences": 12,
+        "remaining": 0,
+        "resolved": 12,
+        "introduced": 0,
+        "differentFromFrozen": 33,
+        "fallbackReopens": 0
+      },
+      "shortHoldout": {
+        "count": 1104,
+        "priorDifferences": 188,
+        "remaining": 81,
+        "resolved": 107,
+        "introduced": 0,
+        "differentFromFrozen": 1104,
+        "fallbackReopens": 0,
+        "resolvedByLength": {
+          "6": 56,
+          "4": 24,
+          "5": 27
+        }
+      }
+    },
+    "1904": {
+      "principal": {
+        "count": 416,
+        "previousDifferences": 0,
+        "frozenDifferences": 102
+      },
+      "archived": {
+        "count": 1125,
+        "priorDifferences": 204,
+        "remaining": 100,
+        "resolved": 104,
+        "introduced": 0,
+        "differentFromFrozen": 1030,
+        "fallbackReopens": 4,
+        "remainingByFamily": {
+          "stat": 43,
+          "point": 40,
+          "conf": 17
+        }
+      },
+      "fresh": {
+        "count": 38,
+        "priorDifferences": 12,
+        "remaining": 0,
+        "resolved": 12,
+        "introduced": 0,
+        "differentFromFrozen": 33,
+        "fallbackReopens": 0
+      },
+      "shortHoldout": {
+        "count": 1104,
+        "priorDifferences": 188,
+        "remaining": 81,
+        "resolved": 107,
+        "introduced": 0,
+        "differentFromFrozen": 1104,
+        "fallbackReopens": 0,
+        "resolvedByLength": {
+          "6": 56,
+          "4": 24,
+          "5": 27
+        }
+      }
+    }
+  },
+  "office": {
+    "productVersion": "16.0.20625.20142",
+    "version": "16.0"
+  },
+  "newSeasonalHoldout": {
+    "1900": {
+      "cases": 336,
+      "before": 33,
+      "after": 33,
+      "fixed": 0,
+      "introduced": 0,
+      "byLength": {
+        "10": {
+          "fixed": 0,
+          "introduced": 0
+        },
+        "12": {
+          "fixed": 0,
+          "introduced": 0
+        },
+        "14": {
+          "fixed": 0,
+          "introduced": 0
+        }
+      }
+    },
+    "1904": {
+      "cases": 336,
+      "before": 33,
+      "after": 33,
+      "fixed": 0,
+      "introduced": 0,
+      "byLength": {
+        "10": {
+          "fixed": 0,
+          "introduced": 0
+        },
+        "12": {
+          "fixed": 0,
+          "introduced": 0
+        },
+        "14": {
+          "fixed": 0,
+          "introduced": 0
+        }
+      }
+    }
+  },
+  "windows": {
+    "1900": {
+      "desktop": "9f4ae2be9a690220d13f737c476bb9d28ccd199039e188ed05d05bd1b8720205",
+      "sourceUnchanged": true,
+      "before": 2.4991772981876315,
+      "after": 5.020790604918081,
+      "undoRedo": true,
+      "dateSystem": 1900,
+      "saved": "13651bf97bfc4bc442a7200960f34bdffa7f1cbfbb94fc79dbaea41725031133",
+      "freshProcessReadback": true
+    },
+    "1904": {
+      "desktop": "9f4ae2be9a690220d13f737c476bb9d28ccd199039e188ed05d05bd1b8720205",
+      "sourceUnchanged": true,
+      "before": 2.4991772981876315,
+      "after": 5.020790604918081,
+      "undoRedo": true,
+      "dateSystem": 1904,
+      "saved": "11c21fcc2fffe08008a8e06a9a25efb8b35b6f978e42cfdf8d9ae0ce4fd6ed92",
+      "freshProcessReadback": true
+    }
+  },
+  "suiteTestCount": 1532
+}

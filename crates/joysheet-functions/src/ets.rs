@@ -361,6 +361,8 @@ const SEASONAL_GAINS: &[Parameters] = &[
     [0.1, 0.001, 0.899],
     [0.25, 0.001, 0.749],
     [0.5, 0.25, 0.001],
+    // A responsive level with a smaller trend correction for noisy seasonal drift.
+    [0.998, 0.099, 0.001],
 ];
 
 fn validation_fit(y: &[f64], initial: &State, options: &[Parameters]) -> Parameters {
