@@ -31,6 +31,12 @@ JoyWord 的内置多语种词典使用独立的加载代次。并发读取合用
 
 JoySheet 已切换四项 ETS 公式及预测表的数值与日历时间轴、重复时间点与缺失点组装，并替换 SUMX 三项求积差方函数。新语料在两种日期制各 105 条，与开工候选逐条相同。Excel 16 每种仍有 43 条既有差异。双日期制另复跑各 416 条主表和 1,125 条带噪语料，结果与开工候选一致。Windows 桌面编辑重复点输入后重新计算，撤销、重做及另存重开通过。[公式及验收](../joysheet/UPSTREAM-PATCHES.md#forecast-timelines-and-paired-sums)
 
+### 两轮推进 · 第二轮验收
+
+JoyWord 已切换词典目录的优先级检查、文件配对和去重。精确区域、替代区域及显式目录查询仍按各自顺序，安装包只接收常规文件。俄语、土耳其语断词改为顺序遍历。10 万条断词对照和两份 DOCX 的 11 页渲染与开工候选一致，文档渲染也与冻结版一致。Windows 桌面复核两份分页，并通过土耳其语更正、撤销重做和保存重开。[目录查找](../../crates/joyword-proof/src/dictionary_search.rs) · [俄语规则](https://gramota.ru/biblioteka/spravochniki/pravila-russkoy-orfografii-i-punktuatsii/pravila-perenosa) · [土耳其语规则](https://tdk.gov.tr/icerik/yazim-kurallari/hece-yapisi-ve-satir-sonunda-kelimelerin-bolunmesi/)
+
+JoySheet 已切换 VLOOKUP、HLOOKUP、LOOKUP、MATCH、XLOOKUP、XMATCH 的查找区域、结果定位及数组返回。双日期制 490 条用例均与第一轮候选结果一致。与 Excel 16 相比，每种日期制各有 5 条既有差异。Windows 桌面通过查找结果更新、撤销、重做及另存重开。ETS 双日期制的主表和带噪语料再次通过。[查找验收](../joysheet/UPSTREAM-PATCHES.md#worksheet-lookup-adapters)
+
 ## 2026-11-26 替换进展与剩余估算
 
 已冻结 `14cbb296` 的六个 Windows 桌面及 CLI 二进制、锁文件、验证字体标识与首批 27 份输入。英美拼写变体、加密 PPTX 识别以及 `CONVERT` 已切换到新实现。命令行差分覆盖 2,324 个拼写探针、9 个演示文件、428 条公式和 4 种双版本工作簿读写组合。[首批验收](validation/20261124-craft-pilots/README.md)
