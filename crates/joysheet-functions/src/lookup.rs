@@ -180,7 +180,10 @@ fn xsearch(x: &Value, hay: &[Value], match_mode: i64, search_mode: i64) -> R<Opt
     for step in 0..hay.len() {
         let index = if reverse { hay.len() - 1 - step } else { step };
         let value = &hay[index];
-        if !same_type(value, x) {
+        // Unlike MATCH and LOOKUP, a modern approximate search uses Excel's
+        // complete ordering of numbers, text and logicals. Only values outside
+        // that ordering (empty cells and errors) are skipped in a linear search.
+        if matches!(value, Value::Empty | Value::Error(_)) {
             continue;
         }
         let order = lookup_order(value, x);

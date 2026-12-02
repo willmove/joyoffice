@@ -15,6 +15,7 @@ use crate::util::{R, arg, has, num, num_val};
 use crate::{Arg, Ctx, FnSpec};
 
 mod input;
+mod projection;
 pub use input::Timeline;
 use input::{Series, series};
 
@@ -539,34 +540,11 @@ impl Fit {
         if h == anchor { value } else { value + (h - anchor) * (self.at(anchor + 1.0) - value) }
     }
 
-    /// Standard deviation of the forecast error `h` steps ahead.
+    /// Standard deviation of the forecast error h steps ahead.
     pub fn forecast_sd(&self, h: f64) -> f64 {
-        if h <= 1.0 {
-            return (self.mse * h).max(0.0).sqrt();
-        }
-        let k = h.floor() - 1.0;
-        let (a, b, g) = if self.projected_history {
-            (self.alpha, self.beta, self.gamma)
-        } else {
-            let [alpha, beta, gamma] = short_season_gains([self.alpha, self.beta, self.gamma]);
-            (alpha, beta, gamma)
-        };
-        // Σ_{j=1}^{k} (a + b·j)² + seasonal terms, in closed form.
-        let mut sum = k * a * a + a * b * k * (k + 1.0) + b * b * k * (k + 1.0) * (2.0 * k + 1.0) / 6.0;
-        if self.m > 0 {
-            let m = self.m as f64;
-            let q = (k / m).floor();
-            sum += 2.0 * g * (q * a + b * m * q * (q + 1.0) / 2.0) + g * g * q;
-        }
-        // Each extra step contributes the square of one innovation weight.
-        // Between sample points interpolate that contribution in variance space.
-        let portion = h.fract();
-        if portion > 0.0 {
-            let j = k + 1.0;
-            let seasonal = if self.m > 0 && j % self.m as f64 == 0.0 { g } else { 0.0 };
-            sum += portion * (a + b * j + seasonal).powi(2);
-        }
-        (self.mse * (1.0 + sum)).max(0.0).sqrt()
+        let fitted = [self.alpha, self.beta, self.gamma];
+        let gains = if self.projected_history { fitted } else { short_season_gains(fitted) };
+        projection::forecast_sd(self.mse, gains, self.m, h)
     }
 }
 
