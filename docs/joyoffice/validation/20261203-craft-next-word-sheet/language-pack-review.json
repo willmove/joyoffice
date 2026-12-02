@@ -1,0 +1,214 @@
+{
+  "previousAuditSha256": "4ff754e536794c052a1fa6bfc1a3da013ef80f6d385e6638b99e3b447404a524",
+  "statusMeaning": "Hosted entries are local release candidates.",
+  "supplement": {
+    "af-afrikaans.sml.gz": {
+      "url": "https://downloads.sourceforge.net/project/afrikaansispellsupport/afrikaans.sml.gz",
+      "sha256": "6ee5cea83114a8c2d2a03a18ee018d29e56ab70bed7cacc8dc0bf227f1d0ef63"
+    },
+    "af-original-aff": {
+      "url": "https://downloads.sourceforge.net/project/afrikaansispellsupport/afrikaans.aff",
+      "sha256": "1535d9842d4680f64061c89d2456c32c1e45a70e3af639740f047be27a9d27cd"
+    },
+    "af-original-notice": {
+      "url": "https://downloads.sourceforge.net/project/afrikaansispellsupport/afr_ispell.html",
+      "sha256": "7b5f0f7962175570ce865dc7a0ed8271035a38c2a097a3d91b1c59433b292f96"
+    },
+    "af-woordelys.gz": {
+      "url": "https://downloads.sourceforge.net/project/afrikaansispellsupport/woordelys.gz",
+      "sha256": "c109e4125bfe4dea06f905d260b5161fb0037b03ae8c297c4a73bfa986beac0a"
+    },
+    "de-at-full.oxt": {
+      "url": "https://extensions.openoffice.org/en/projectrelease/german-de-frami-dictionaries-20170112.html",
+      "sha256": "778335e9f74b21b5a7f43448d5d58a40b5acdfa678a9975bf909aa54296fcf79"
+    },
+    "de-ch-full.oxt": {
+      "url": "https://extensions.openoffice.org/de/projectrelease/german-de-ch-frami-dictionaries-20170112.html",
+      "sha256": "d2e0c8c1d59e5e56c7e2580ae8ecae98094869fedc093fc8e4674cffd2b5991a"
+    },
+    "de-full.oxt": {
+      "url": "https://extensions.openoffice.org/de/projectrelease/german-de-de-frami-dictionaries-20170112.html",
+      "sha256": "af515015e306c634373b5382808a39691200de3439811d2f1502e9b91c23b46a"
+    },
+    "gpl-3.0.txt": {
+      "url": "https://www.gnu.org/licenses/gpl-3.0.txt",
+      "sha256": "3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986"
+    },
+    "hi-affix-source.zip": {
+      "url": "https://github.com/Shreeshrii/hindi-hunspell/tree/a44828e5dc4d49f344c87187ec401f9a4bb56965",
+      "sha256": "36751b01b86af81b053d27b2b4828aad992c3a52c5f173a9ef3bb6f420d5c67a"
+    },
+    "hi-aspell-source.tar.bz2": {
+      "url": "https://ftp.gnu.org/gnu/aspell/dict/hi/aspell6-hi-0.01-0.tar.bz2",
+      "sha256": "274bc69601615a8e685230f641c44ecdd8390563cacb5ea1c3a85cb426ee3932"
+    },
+    "hi-wordlist-source.zip": {
+      "url": "https://github.com/Shreeshrii/hindi-hunspell/tree/0920cbab365c724bb4e04052fdb2d93a49f1988b",
+      "sha256": "76bb6abba700ac1e1ffce8d89230a392d4e28b533304ff8a2e8cdc66bff6ef11"
+    },
+    "hunspell-pt_PT-20251001.tar.gz": {
+      "url": "https://natura.di.uminho.pt/download/sources/Dictionaries/hunspell/hunspell-pt_PT-20251001.tar.gz",
+      "sha256": "2066157087e83264484a6d564e1d85258fe2c5eddb9713a42d6f6cf06b0a2ed9"
+    },
+    "igerman98-20161207.tar.bz2": {
+      "url": "https://deb.debian.org/debian/pool/main/i/igerman98/igerman98_20161207.orig.tar.bz2",
+      "sha256": "17296f03c5fea62d76ecc530ebe80f6adc430278f58d472dc1842d71612960a8"
+    },
+    "jspell.pt-20251001.tar.gz": {
+      "url": "https://natura.di.uminho.pt/download/sources/Dictionaries/jspell/jspell.pt-20251001.tar.gz",
+      "sha256": "16aef0f553738824c8fb8525ad41cdb795a0e17c60073b250e60adf74cdd5899"
+    },
+    "ko-lo-may-diff.patch": {
+      "url": "https://github.com/LibreOffice/dictionaries/commit/fa49c03d49f52ea0efc9adf589ff707433878d53.patch",
+      "sha256": "b7c6a59610a65f6171c2700d7cb57aa21123b0e9d62224399bb25296364fcfa1"
+    },
+    "ko-lo-oct-diff.patch": {
+      "url": "https://github.com/LibreOffice/dictionaries/commit/d0c939181ac181ce6479ae8604ef647055ccf44d.patch",
+      "sha256": "8655447fb44da215043fef0b45d722325ae74a523e7bfd588d728812c181a067"
+    },
+    "nb-nn-lo-readme.txt": {
+      "url": "https://raw.githubusercontent.com/LibreOffice/dictionaries/4f1df64b2e8e14751aa7c2205d170ca016071315/no/README",
+      "sha256": "0fb3b682bbe5fd3fe23a22d26cc7c417115016bb5f40ec4cf5a62aabe6e5c9c9"
+    },
+    "ordbank-documentation.pdf": {
+      "url": "https://www.nb.no/sbfil/leksikalske_databaser/ordbank/norsk_ordbank.pdf",
+      "sha256": "c4235c6b0242938112d6cc3882a7319197d30ce2acabbd6392dd0b157787f602"
+    },
+    "ordbank-nb-20220201.tar.gz": {
+      "url": "https://www.nb.no/sbfil/leksikalske_databaser/ordbank/20220201_norsk_ordbank_nob_2005.tar.gz",
+      "sha256": "57d91cb3f17b85befa50a3b56fcaed9800ca665b39486fe97b668add914d5f60"
+    },
+    "ordbank-nn-20220201.tar.gz": {
+      "url": "https://www.nb.no/sbfil/leksikalske_databaser/ordbank/20220201_norsk_ordbank_nno_2012.tar.gz",
+      "sha256": "32987494b77c54b5c3890e891b99e35d5a45a16643a5c1820cd5e02fd55b1b8d"
+    },
+    "sw-lo-readme.txt": {
+      "url": "https://raw.githubusercontent.com/LibreOffice/dictionaries/4f1df64b2e8e14751aa7c2205d170ca016071315/sw_TZ/README_sw_TZ.txt",
+      "sha256": "dd221d7bf8ad2ea58b701b1c1f6bb2216fe6235a3d452914cc03294e31473e28"
+    },
+    "ta-chromium-aff.base64": {
+      "url": "https://chromium.googlesource.com/chromium/deps/hunspell_dictionaries/+/56a3d9d2b00cc6c417e776ba48643c5056308035/ta_IN.aff?format=TEXT",
+      "sha256": "071524562c54ce334295b5dc2b9e667694ef30c32809432e8a11dd57638ee583"
+    },
+    "ta-chromium-dic.base64": {
+      "url": "https://chromium.googlesource.com/chromium/deps/hunspell_dictionaries/+/56a3d9d2b00cc6c417e776ba48643c5056308035/ta_IN.dic?format=TEXT",
+      "sha256": "f519a25050fd3f0093d92f6549d6f545332e375b6c0ff092e1373f344941513b"
+    },
+    "ta-chromium-readme.base64": {
+      "url": "https://chromium.googlesource.com/chromium/deps/hunspell_dictionaries/+/56a3d9d2b00cc6c417e776ba48643c5056308035/README_ta_IN.txt?format=TEXT",
+      "sha256": "d0591d736b7ba8a925fe7271710228cddf3abe5e7b42881bc92fb786fc40f21c"
+    },
+    "ta-solthiruthi-source.zip": {
+      "url": "https://github.com/thamizha/solthiruthi/tree/d165122d3c5a85cba102946dc41ecdd7cedaf7e3",
+      "sha256": "e9aaf5392bc612d9065bc2aa9902667e025e3fdbee8c96543898277ecab4927f"
+    }
+  },
+  "packs": {
+    "af": {
+      "status": "upstream",
+      "reason": "The original Ispell wordlist, smaller list, affix and author notes are available. The exact BSD grant for the inherited dictionary and the editable 2024 PuzzleFoundry changes are still needed.",
+      "evidence": [
+        "af-woordelys.gz",
+        "af-afrikaans.sml.gz",
+        "af-original-notice",
+        "af-original-aff"
+      ]
+    },
+    "de": {
+      "status": "upstream",
+      "reason": "Pinned author OXT and the igerman98 build source are available. The editable Frami supplements and build steps preceding the published OXT are still being traced.",
+      "evidence": [
+        "igerman98-20161207.tar.bz2",
+        "de-full.oxt"
+      ]
+    },
+    "de-at": {
+      "status": "upstream",
+      "reason": "Pinned author OXT and the igerman98 build source are available. The editable Frami supplements and build steps preceding the published OXT are still being traced.",
+      "evidence": [
+        "igerman98-20161207.tar.bz2",
+        "de-at-full.oxt"
+      ]
+    },
+    "de-ch": {
+      "status": "upstream",
+      "reason": "Pinned author OXT and the igerman98 build source are available. The editable Frami supplements and build steps preceding the published OXT are still being traced.",
+      "evidence": [
+        "igerman98-20161207.tar.bz2",
+        "de-ch-full.oxt"
+      ]
+    },
+    "hi": {
+      "status": "upstream",
+      "reason": "The author extension specifies GPLv3, and the exact wordlist, affix and Aspell ancestor were recovered. Stage a separate notice-corrected archive revision so the original checksum remains valid for rollback.",
+      "evidence": [
+        "hi-affix-source.zip",
+        "hi-wordlist-source.zip",
+        "hi-aspell-source.tar.bz2",
+        "gpl-3.0.txt"
+      ]
+    },
+    "ko": {
+      "status": "upstream",
+      "reason": "LibreOffice include the later generator edits in two recorded patches. The exact dated NIKL data input and inherited term scope still need reconstruction.",
+      "evidence": [
+        "ko-lo-may-diff.patch",
+        "ko-lo-oct-diff.patch"
+      ]
+    },
+    "nb": {
+      "status": "upstream",
+      "reason": "The National Library February 2022 morphology dump and original catalogue terms are available. The Sprakradet inputs and terms for the imported supplementary headwords still require verification.",
+      "evidence": [
+        "ordbank-nb-20220201.tar.gz",
+        "ordbank-documentation.pdf",
+        "nb-nn-lo-readme.txt"
+      ]
+    },
+    "nn": {
+      "status": "upstream",
+      "reason": "The National Library February 2022 morphology dump and original catalogue terms are available. The Sprakradet inputs and terms for the imported supplementary headwords still require verification.",
+      "evidence": [
+        "ordbank-nn-20220201.tar.gz",
+        "ordbank-documentation.pdf",
+        "nb-nn-lo-readme.txt"
+      ]
+    },
+    "pt-pt": {
+      "status": "hosted",
+      "reason": "Natura's 20251001 Hunspell release contains both byte-identical editable spelling files, the install makefile and the author's three alternative grants. Include its same-date editable Jspell source. The separate TeX patterns carry an explicit BSD-3-Clause notice. The older LibreOffice BSD mention is retained as attribution.",
+      "licenceSelection": "MPL-1.1 AND BSD-3-Clause",
+      "supplement": [
+        "hunspell-pt_PT-20251001.tar.gz",
+        "jspell.pt-20251001.tar.gz"
+      ]
+    },
+    "sw": {
+      "status": "upstream",
+      "reason": "The compiler's LGPL notice lists constituent dictionaries. The original TUKI and Kamusi material and the scope of their redistribution grants still need verification.",
+      "evidence": [
+        "sw-lo-readme.txt"
+      ]
+    },
+    "ta": {
+      "status": "hosted",
+      "reason": "Use the original Thamizha editable source, its MPL-1.1 notice, the Chromium snapshot and the exact editable LibreOffice import. The affix is identical to Chromium and the dictionary differs by one inserted line at one-based line 31664. Retain the separate MIT TeX notice.",
+      "licenceSelection": "MPL-1.1 AND MIT",
+      "supplement": [
+        "ta-solthiruthi-source.zip",
+        "ta-chromium-aff.base64",
+        "ta-chromium-dic.base64",
+        "ta-chromium-readme.base64"
+      ]
+    }
+  },
+  "hindiRevision": {
+    "tag": "joyword-language-packs-6-hindi",
+    "supplement": [
+      "hi-affix-source.zip",
+      "hi-wordlist-source.zip",
+      "hi-aspell-source.tar.bz2",
+      "gpl-3.0.txt"
+    ]
+  }
+}
