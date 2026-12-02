@@ -16,6 +16,7 @@ use crate::{Arg, Ctx, FnSpec};
 
 mod input;
 mod projection;
+mod statistics;
 pub use input::Timeline;
 use input::{Series, series};
 
@@ -645,35 +646,11 @@ fn forecast_ets_stat(a: &[Arg], c: C) -> R<Value> {
     let y = &p.series.y;
     let f = fit(y, p.m);
     let training = if f.projected_history { training_len(y.len(), p.m) } else { y.len() };
-    let start = if training == y.len() { 0 } else { training };
-    let errors = &f.errors[start..];
-    let n = errors.len().max(1) as f64;
-    let mae = errors.iter().map(|e| e.abs()).sum::<f64>() / n;
     num_val(match kind {
         1 => f.alpha,
         2 => f.beta,
         3 => f.gamma,
-        4 => {
-            let d = y[..training].windows(2).map(|w| (w[1] - w[0]).abs()).sum::<f64>() / training.saturating_sub(1).max(1) as f64;
-            if d == 0.0 {
-                return Err(CellError::Div0);
-            }
-            mae / d
-        }
-        5 => {
-            let sum = y[start..]
-                .iter()
-                .zip(errors)
-                .filter_map(|(v, e)| {
-                    let denom = (v.abs() + (v - e).abs()) / 2.0;
-                    (denom > 0.0).then(|| e.abs() / denom)
-                })
-                .sum::<f64>();
-            sum / n
-        }
-        6 => mae,
-        7 => (errors.iter().map(|e| e * e).sum::<f64>() / n).sqrt(),
-        _ => return Err(CellError::Num),
+        _ => statistics::accuracy(kind, y, &f.errors, training)?,
     })
 }
 
