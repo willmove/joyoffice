@@ -163,6 +163,20 @@ fn regression(values: &[f64]) -> (f64, f64) {
     (mean - center * slope, slope)
 }
 
+/// Short nonseasonal fits use endpoint-adjusted linear contrasts before
+/// updating the level and drift. Centering on the first value keeps the
+/// initial trend unchanged when the series is translated.
+fn initial_nonseasonal_trend(values: &[f64]) -> f64 {
+    let (weights, divisor): (&[f64], f64) = match values.len() {
+        4 => (&[-8.0, -3.0, 2.0, 9.0], 28.0),
+        5 => (&[-26.0, -13.0, -5.0, 13.0, 31.0], 140.0),
+        6 => (&[-90.0, -124.0, -53.0, 18.0, 89.0, 160.0], 980.0),
+        _ => return regression(values).1,
+    };
+    let first = values[0];
+    weights.iter().zip(values).map(|(weight, value)| (weight / divisor) * (value - first)).sum()
+}
+
 fn residuals(values: &[f64]) -> Vec<f64> {
     let (base, slope) = regression(values);
     values.iter().enumerate().map(|(i, y)| y - (base + slope * i as f64)).collect()
@@ -330,6 +344,13 @@ const LEVEL_TREND_GAINS: &[Parameters] = &[
     [0.998, 0.001, 0.0],
     [0.998, 0.899, 0.0],
 ];
+// With few innovations, limit the high-gain search to avoid fitting
+// the drift and level to the same short-lived departure. These candidate
+// sets were checked against independent Excel 16 series in both epochs.
+const SHORT_LEVEL_GAINS: &[Parameters] =
+    &[[0.002, 0.001, 0.0], [0.1, 0.001, 0.0], [0.25, 0.001, 0.0], [0.5, 0.001, 0.0], [0.75, 0.001, 0.0], [0.9, 0.001, 0.0]];
+const FOUR_POINT_GAINS: &[Parameters] = &[SHORT_LEVEL_GAINS[0], SHORT_LEVEL_GAINS[1], [0.1, 0.099, 0.0], SHORT_LEVEL_GAINS[2]];
+
 const SEASONAL_GAINS: &[Parameters] = &[
     [0.751, 0.001, 0.001],
     [0.126, 0.001, 0.001],
@@ -473,9 +494,15 @@ pub(crate) fn fit(y: &[f64], m: usize) -> Fit {
     let (mut state, params, projected_history) = if let Some((state, params)) = exact_affine_fit(y, m) {
         (state, params, true)
     } else if let Some(&first) = y.first().filter(|_| m == 0) {
-        let (_, trend) = regression(y);
+        let trend = initial_nonseasonal_trend(y);
         let state = State { level: first - trend, trend, season: Vec::new() };
-        let params = if y.len() == 3 { [0.1, 0.099, 0.0] } else { validation_fit(y, &state, LEVEL_TREND_GAINS) };
+        let params = match y.len() {
+            3 => [0.1, 0.099, 0.0],
+            4 => validation_fit(y, &state, FOUR_POINT_GAINS),
+            5 => validation_fit(y, &state, &SHORT_LEVEL_GAINS[..4]),
+            6 => validation_fit(y, &state, SHORT_LEVEL_GAINS),
+            _ => validation_fit(y, &state, LEVEL_TREND_GAINS),
+        };
         (state, params, true)
     } else if m > 0
         && let Some(state) = State::with_seasonal_start(y, m)

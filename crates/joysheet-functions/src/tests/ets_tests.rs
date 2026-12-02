@@ -245,3 +245,17 @@ fn timelines_continue_past_their_last_point() {
     assert!(Timeline::detect(&[1.0], DateSystem::D1900).is_none());
     assert!(Timeline::detect(&[1.0, f64::NAN], DateSystem::D1900).is_none());
 }
+
+#[test]
+fn excel_16_nonseasonal_noisy_short_series() {
+    for (values, alpha, beta, first, second) in [
+        (&[15.44, 0.47, 23.48, -0.37][..], 0.002, 0.001, 3.79963750134926, 0.8907903163228176),
+        (&[39.23, 28.32, 8.42, -5.34, 25.84][..], 0.25, 0.001, 6.735638201380475, 1.7157585003526488),
+        (&[1.94, 40.99, 24.4, -4.05, 30.33, 4.13][..], 0.25, 0.001, 1.6807009998724378, -1.5715432172017352),
+    ] {
+        let model = super::fit(values, 0);
+        assert_eq!((model.alpha, model.beta), (alpha, beta));
+        assert!((model.forecast(1.0) - first).abs() < 1e-10);
+        assert!((model.forecast(2.0) - second).abs() < 1e-10);
+    }
+}
