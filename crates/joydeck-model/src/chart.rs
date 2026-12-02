@@ -4,6 +4,9 @@ use serde::{Deserialize, Serialize};
 
 use crate::style::{ColorRef, Fill, Line};
 
+mod histogram;
+pub use histogram::{Bin, MAX_BINS};
+
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub enum ChartType {
@@ -1606,18 +1609,6 @@ mod tests {
     }
 }
 
-/// One histogram bin: `[lo, hi]` (the first bin is closed on both sides, later ones open on the
-/// left, as Excel bins) and how many observations fall in it.
-#[derive(Clone, Copy, Debug, PartialEq)]
-pub struct Bin {
-    pub lo: f64,
-    pub hi: f64,
-    pub count: usize,
-}
-
-/// Bins a histogram has at most (a hostile bin size cannot make millions).
-pub const MAX_BINS: usize = 1000;
-
 /// A box and whisker summary of one group: quartiles by Excel's exclusive method, whiskers at
 /// the furthest points within 1.5 IQR of the box, and the points beyond them.
 #[derive(Clone, Debug, PartialEq)]
@@ -1632,161 +1623,14 @@ pub struct BoxStats {
 }
 
 impl Chart {
-    /// The first series' finite observations.
-    fn observations(&self) -> Vec<f64> {
-        self.series
-            .first()
-            .map(|s| {
-                s.values
-                    .iter()
-                    .flatten()
-                    .copied()
-                    .filter(|v| v.is_finite())
-                    .collect()
-            })
-            .unwrap_or_default()
-    }
-
-    /// The histogram's bins over the first series: by `bin_size`, else `bin_count`, else
-    /// Scott's rule (3.49·σ·n^(-1/3)). Empty without observations.
+    /// Frequency intervals over the first series' finite values.
     pub fn histogram_bins(&self) -> Vec<Bin> {
-        let mut v = self.observations();
-        if v.is_empty() {
-            return vec![];
-        }
-        v.sort_by(f64::total_cmp);
-        let (lo, hi) = (v[0], v[v.len() - 1]);
-        let span = hi - lo;
-        let n = v.len() as f64;
-        let width = if let Some(w) = self.bin_size.filter(|w| w.is_finite() && *w > 0.0) {
-            w
-        } else if let Some(k) = self.bin_count.filter(|k| *k > 0) {
-            span / f64::from(k)
-        } else {
-            let mean = v.iter().sum::<f64>() / n;
-            let sd =
-                (v.iter().map(|x| (x - mean).powi(2)).sum::<f64>() / (n - 1.0).max(1.0)).sqrt();
-            3.49 * sd / n.cbrt()
-        };
-        let fixed = self.bin_count.filter(|k| *k > 0).filter(|_| {
-            self.bin_size
-                .filter(|w| w.is_finite() && *w > 0.0)
-                .is_none()
-        });
-        let count = if span <= 0.0 || !width.is_finite() || width <= 0.0 {
-            1
-        } else if let Some(k) = fixed {
-            (k as usize).clamp(1, MAX_BINS)
-        } else {
-            ((span / width).ceil() as usize).clamp(1, MAX_BINS)
-        };
-        let width = if count == 1 && (span <= 0.0 || !width.is_finite() || width <= 0.0) {
-            span.max(1.0)
-        } else {
-            width.max(span / MAX_BINS as f64)
-        };
-        let mut bins: Vec<Bin> = (0..count)
-            .map(|i| Bin {
-                lo: lo + width * i as f64,
-                hi: lo + width * (i + 1) as f64,
-                count: 0,
-            })
-            .collect();
-        for x in v {
-            // (lo, hi] bins, the first one also holding the minimum.
-            let mut i = (((x - lo) / width).ceil() as usize)
-                .saturating_sub(1)
-                .min(count - 1);
-            // The division can round across an edge: settle on the bin whose stored bounds hold x.
-            while i > 0 && x <= bins[i - 1].hi {
-                i -= 1;
-            }
-            while i + 1 < count && x > bins[i].hi {
-                i += 1;
-            }
-            if let Some(b) = bins.get_mut(i) {
-                b.count += 1;
-            }
-        }
-        bins
+        histogram::frequencies(self)
     }
 
-    /// A histogram (or Pareto) as the chart that draws it: a column chart of the bin counts with
-    /// touching columns, labelled by bin range. A Pareto sorts the bins by count and adds the
-    /// cumulative percentage as a line on a 0–100 % secondary axis.
+    /// The Cartesian chart used to draw histogram frequencies and the Pareto line.
     pub fn histogram_view(&self) -> Chart {
-        let mut bins = self.histogram_bins();
-        let pareto = self.kind == ChartType::Pareto;
-        if pareto {
-            bins.sort_by_key(|b| std::cmp::Reverse(b.count));
-        }
-        let fmt = |v: f64| {
-            let r = (v * 100.0).round() / 100.0;
-            if (r - r.round()).abs() < 1e-9 {
-                format!("{}", r.round() as i64)
-            } else {
-                format!("{r}")
-            }
-        };
-        let first_lo = bins.iter().map(|b| b.lo).fold(f64::INFINITY, f64::min);
-        let mut v = Chart {
-            kind: if pareto {
-                ChartType::Combo
-            } else {
-                ChartType::Column
-            },
-            categories: bins
-                .iter()
-                .map(|b| {
-                    if b.lo <= first_lo {
-                        format!("[{}, {}]", fmt(b.lo), fmt(b.hi))
-                    } else {
-                        format!("({}, {}]", fmt(b.lo), fmt(b.hi))
-                    }
-                })
-                .collect(),
-            series: vec![],
-            gap_width: 0.0,
-            raw: None,
-            subtotals: vec![],
-            ..self.clone()
-        };
-        let name = self
-            .series
-            .first()
-            .map(|s| s.name.clone())
-            .unwrap_or_default();
-        let base = self.series.first().cloned().unwrap_or_default();
-        v.series.push(Series {
-            name,
-            values: bins.iter().map(|b| Some(b.count as f64)).collect(),
-            kind: pareto.then_some(ChartType::Column),
-            number_format: None,
-            ..base
-        });
-        if pareto {
-            let total = bins.iter().map(|b| b.count).sum::<usize>().max(1) as f64;
-            let mut run = 0.0;
-            v.series.push(Series {
-                name: "Cumulative %".into(),
-                values: bins
-                    .iter()
-                    .map(|b| {
-                        run += b.count as f64;
-                        Some(run / total)
-                    })
-                    .collect(),
-                kind: Some(ChartType::Line),
-                secondary_axis: true,
-                ..Default::default()
-            });
-            v.y2_min = Some(0.0);
-            v.y2_max = Some(1.0);
-            v.y2_major = Some(0.2);
-            v.y2_format = Some("0%".into());
-        }
-        v.vary_colors = false;
-        v
+        histogram::projected_chart(self)
     }
 
     /// The box chart's groups (distinct category labels in order of appearance; one unnamed
@@ -2058,6 +1902,32 @@ mod chartex_tests {
         let mut c = obs(&[0.0, 1.0, 2.1]);
         c.bin_count = Some(7);
         assert_eq!(c.histogram_bins().len(), 7);
+    }
+
+    #[test]
+    fn histogram_conserves_samples_at_floating_point_limits() {
+        let mut c = obs(&[-f64::MAX, -1.0, 0.0, 1.0, f64::MAX, f64::NAN]);
+        c.bin_count = Some(2);
+        let bins = c.histogram_bins();
+        assert_eq!(
+            bins,
+            [
+                Bin {
+                    lo: -f64::MAX,
+                    hi: 0.0,
+                    count: 3
+                },
+                Bin {
+                    lo: 0.0,
+                    hi: f64::MAX,
+                    count: 2
+                },
+            ]
+        );
+        let c = obs(&[1e-280, 2e-280, 3e-280, 4e-280]);
+        let bins = c.histogram_bins();
+        assert!(bins.len() > 1);
+        assert_eq!(bins.iter().map(|b| b.count).sum::<usize>(), 4);
     }
 
     #[test]

@@ -273,7 +273,7 @@
       "source_path": "crates/model/src/chart.rs",
       "source_sha256": "116161d8208a9e578fc85bb4c1e099e4a1c1289cee9b84245a9f85d9dc67d870",
       "target_path": "crates/joydeck-model/src/chart.rs",
-      "adapted_sha256": "aae7497af93bf867bda1f73895f55a1e70a195a8bd1a2dd45449ee2d608d87a5",
+      "adapted_sha256": "e483f170a32aa14e2c4508dd6ef45557faee6c93b8f12f4ca191b5bf5ae5aa1e",
       "changes": [
         "crate/import namespace deckcraft -> joydeck",
         "LF normalization",
@@ -281,7 +281,8 @@
         "rustfmt using repository Unix newline policy",
         "test-only assertion lint allowances; production no-panic guards retained",
         "Store DrawingML bounds, units, direction and crossing behavior for calendar axes.",
-        "Bucket ChartEx box observations by category and compute finite quartiles, fences and means."
+        "Bucket ChartEx box observations by category and compute finite quartiles, fences and means.",
+        "Replace the histogram and Pareto frequency and axis projection with chart/histogram.rs."
       ]
     },
     {
@@ -1307,14 +1308,15 @@
       "source_path": "crates/render/src/chartex.rs",
       "source_sha256": "1ffbcce739071c63ddb47cf9fd1c15652c9084ccace55dc3c37a5c99155d2408",
       "target_path": "crates/joydeck-render/src/chartex.rs",
-      "adapted_sha256": "27e833d49207b75aa2549637022ce9ad6b3976a95fb0feb2e7f49d33030c01ce",
+      "adapted_sha256": "f87615f770939f17ae386795c7b31abb38d468302c548734d7b73cff685bbf4e",
       "changes": [
         "namespace and dependency alignment",
         "test assertion scope",
         "PPTX engine-dependent integration/CFB tests retained for R2 in tests-upstream",
         "R1: JoyOffice pinned APIs; scoped test/style lint adaptation; rustfmt/LF; see R1 evidence for renderer budgets, font asset replacement and deferred engine integration tests",
         "JoyDeck chartex/hierarchy.rs lays out treemap rows and sunburst sectors with bounded proportional weights.",
-        "Delegate funnel and box projection to the independent ChartEx statistical geometry."
+        "Delegate funnel and box projection to the independent ChartEx statistical geometry.",
+        "Draw the offline geographic preview through the independently projected tile, ramp and labels."
       ]
     },
     {
