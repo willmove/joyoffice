@@ -226,6 +226,9 @@ impl Default for Trendline {
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 #[serde(default, rename_all = "camelCase")]
 pub struct Series {
+    /// Colour stops for the offline preview of a ChartEx region map.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub region_colors: Option<[Option<ColorRef>; 3]>,
     pub name: String,
     pub values: Vec<Option<f64>>,
     /// X values for scatter/bubble.
@@ -253,6 +256,49 @@ pub struct Series {
     /// `c:errBars` on the values (y bars; a bar chart's run along its value axis).
     #[serde(skip_serializing_if = "Option::is_none")]
     pub error_bars: Option<ErrorBars>,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub enum BinCutoff {
+    Auto,
+    Number(f64),
+}
+
+impl BinCutoff {
+    fn finite(self) -> Option<f64> {
+        match self {
+            Self::Number(number) if number.is_finite() => Some(number),
+            _ => None,
+        }
+    }
+}
+
+/// ChartEx settings shared by the histogram bars and their Pareto projection.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default, rename_all = "camelCase")]
+pub struct Binning {
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub left_closed: bool,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub underflow: Option<BinCutoff>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub overflow: Option<BinCutoff>,
+}
+
+impl Binning {
+    fn is_default(&self) -> bool {
+        self == &Self::default()
+    }
+
+    fn numeric_bounds(self) -> (Option<f64>, Option<f64>) {
+        let low = self.underflow.and_then(BinCutoff::finite);
+        let high = self.overflow.and_then(BinCutoff::finite);
+        if matches!((low, high), (Some(low), Some(high)) if low > high) {
+            return (None, None);
+        }
+        (low, high)
+    }
 }
 
 /// Error bars (`c:errBars`): how far each point's bar reaches below and above it.
@@ -484,6 +530,8 @@ pub struct Chart {
     /// A histogram's bin width (`cx:binSize`).
     #[serde(skip_serializing_if = "Option::is_none")]
     pub bin_size: Option<f64>,
+    #[serde(skip_serializing_if = "Binning::is_default")]
+    pub binning: Binning,
     /// Original chart XML part kept for round-trip of unmodelled options.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub raw: Option<String>,
@@ -584,6 +632,7 @@ impl Default for Chart {
             up_down_bars: false,
             bin_count: None,
             bin_size: None,
+            binning: Binning::default(),
             raw: None,
             kept: ChartKept::default(),
         }
@@ -1895,6 +1944,38 @@ mod chartex_tests {
             }]
         );
         assert!(obs(&[]).histogram_bins().is_empty());
+    }
+
+    #[test]
+    fn authored_cutoffs_and_edges_are_used_by_histogram_and_pareto() {
+        let mut chart = obs(&[0.0, 1.0, 2.0, 3.0, 4.0, 5.0, 7.0, 9.0]);
+        chart.bin_count = Some(5);
+        chart.binning.underflow = Some(BinCutoff::Number(1.0));
+        chart.binning.overflow = Some(BinCutoff::Number(7.0));
+        let counts = |c: &Chart| {
+            c.histogram_bins()
+                .iter()
+                .map(|bin| bin.count)
+                .collect::<Vec<_>>()
+        };
+        assert_eq!(counts(&chart), [2, 2, 2, 1, 1]);
+        chart.binning.left_closed = true;
+        assert_eq!(counts(&chart), [2, 1, 2, 2, 1]);
+        let hist = chart.histogram_view();
+        assert_eq!(
+            hist.categories,
+            ["\u{2264} 1", "(1, 3)", "[3, 5)", "[5, 7]", "> 7"]
+        );
+        chart.kind = ChartType::Pareto;
+        let view = chart.histogram_view();
+        assert_eq!(
+            view.categories,
+            ["\u{2264} 1", "[3, 5)", "[5, 7]", "(1, 3)", "> 7"]
+        );
+        assert_eq!(
+            view.series[1].values,
+            [Some(0.25), Some(0.5), Some(0.75), Some(0.875), Some(1.0)]
+        );
     }
 
     #[test]

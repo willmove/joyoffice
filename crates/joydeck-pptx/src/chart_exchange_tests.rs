@@ -266,6 +266,11 @@ fn treemap_style_closure_and_workbook_are_written_together() {
 fn office_binning_and_pareto_axis_use_value_attributes() {
     let mut model = Chart::sample(ChartType::Histogram);
     model.bin_count = Some(4);
+    model.binning = joydeck_model::chart::Binning {
+        left_closed: true,
+        underflow: Some(joydeck_model::chart::BinCutoff::Number(1.5)),
+        overflow: Some(joydeck_model::chart::BinCutoff::Auto),
+    };
     let name = "ppt/charts/chartEx1.xml";
     let bytes = crate::export(&chart_document(model.clone())).expect("histogram");
     let package = Package::open(&bytes).expect("histogram package");
@@ -274,6 +279,16 @@ fn office_binning_and_pareto_axis_use_value_attributes() {
         doc.root.find("binCount").and_then(|node| node.u32("val")),
         Some(4)
     );
+
+    let binning = doc.root.find("binning");
+    assert_eq!(
+        binning.and_then(|node| node.attr("intervalClosed")),
+        Some("l")
+    );
+    assert_eq!(binning.and_then(|node| node.attr("underflow")), Some("1.5"));
+    assert_eq!(binning.and_then(|node| node.attr("overflow")), Some("auto"));
+    let mut reopened = crate::import(&bytes).expect("reopen histogram");
+    assert_eq!(only_chart(&mut reopened).binning, model.binning);
 
     model.kind = ChartType::Pareto;
     model.bin_count = None;

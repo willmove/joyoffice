@@ -2,8 +2,8 @@
 
 use super::{Chart, ChartType, Series};
 
-/// The first interval includes its left edge. Other intervals are open on
-/// the left and closed on the right.
+/// A finite interval or an underflow/overflow interval. Unbounded edges use
+/// negative or positive infinity, respectively.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Bin {
     pub lo: f64,
@@ -27,14 +27,87 @@ pub(super) fn frequencies(chart: &Chart) -> Vec<Bin> {
     let Some(&first) = observations.first() else {
         return Vec::new();
     };
-    let (low, high) = observations
+    let (minimum, maximum) = observations
         .iter()
         .fold((first, first), |(lo, hi), &x| (lo.min(x), hi.max(x)));
+    let (underflow, overflow) = chart.binning.numeric_bounds();
+    let low = underflow.unwrap_or(minimum);
+    let high = overflow.unwrap_or(maximum);
+    let below = |x| underflow.is_some_and(|v| x <= v);
+    let above = |x| overflow.is_some_and(|v| x > v);
+    let inliers = observations
+        .iter()
+        .copied()
+        .filter(|&x| !below(x) && !above(x));
+    let start = usize::from(underflow.is_some());
+    let reserved = start + usize::from(overflow.is_some());
+    let regular = regular_bins(
+        chart,
+        low,
+        high,
+        underflow,
+        overflow,
+        inliers,
+        MAX_BINS - reserved,
+    );
+    let end = start + regular.len();
+
+    let mut bins = Vec::with_capacity(regular.len() + reserved);
+    if let Some(hi) = underflow {
+        bins.push(Bin {
+            lo: f64::NEG_INFINITY,
+            hi,
+            count: 0,
+        });
+    }
+    bins.extend(regular);
+    if let Some(lo) = overflow {
+        bins.push(Bin {
+            lo,
+            hi: f64::INFINITY,
+            count: 0,
+        });
+    }
+    for value in observations {
+        let index = if below(value) {
+            0
+        } else if above(value) {
+            end
+        } else {
+            let regular = &bins[start..end];
+            let pos = regular.partition_point(|bin| {
+                bin.hi < value || (chart.binning.left_closed && bin.hi == value)
+            });
+            start + pos.min(regular.len().saturating_sub(1))
+        };
+        if let Some(bin) = bins.get_mut(index) {
+            bin.count += 1;
+        }
+    }
+    bins
+}
+
+fn regular_bins(
+    chart: &Chart,
+    low: f64,
+    high: f64,
+    underflow: Option<f64>,
+    overflow: Option<f64>,
+    inliers: impl Iterator<Item = f64>,
+    budget: usize,
+) -> Vec<Bin> {
+    if high < low || (high == low && underflow.is_some()) {
+        return Vec::new();
+    }
     if low == high {
         return vec![Bin {
             lo: low,
-            hi: (high + 1.0).min(f64::MAX),
-            count: observations.len(),
+            hi: if overflow.is_some() {
+                high
+            } else {
+                (high + 1.0).min(f64::MAX)
+            },
+            count: 0,
         }];
     }
 
@@ -49,18 +122,21 @@ pub(super) fn frequencies(chart: &Chart) -> Vec<Bin> {
     let range = high / unit - origin;
     let requested_size = chart.bin_size.filter(|w| w.is_finite() && *w > 0.0);
     let (count, width) = if let Some(width) = requested_size {
-        from_width(range, width / unit)
+        from_width(range, width / unit, budget)
     } else if let Some(n) = chart.bin_count.filter(|&n| n > 0) {
-        let count = (n as usize).min(MAX_BINS);
+        let count = (n as usize)
+            .saturating_sub(MAX_BINS - budget)
+            .clamp(1, budget);
         (count, range / count as f64)
     } else {
-        let width = scott_width(&observations, origin, range, unit);
-        from_width(range, width)
+        let width = scott_width(inliers, origin, range, unit);
+        from_width(range, width, budget)
     };
+    let last = overflow.unwrap_or(f64::MAX);
     let mut bins = Vec::with_capacity(count);
     let mut left = low;
     for i in 1..=count {
-        let edge = ((origin + width * i as f64) * unit).min(f64::MAX);
+        let edge = ((origin + width * i as f64) * unit).min(last);
         let right = if i == count { edge.max(high) } else { edge };
         // Adjacent boundaries can coincide at the precision of the data.
         if right > left {
@@ -72,35 +148,33 @@ pub(super) fn frequencies(chart: &Chart) -> Vec<Bin> {
             left = right;
         }
     }
-    for value in observations {
-        let pos = bins.partition_point(|bin| bin.hi < value);
-        if let Some(bin) = bins.get_mut(pos) {
-            bin.count += 1;
-        }
-    }
     bins
 }
 
-fn from_width(range: f64, width: f64) -> (usize, f64) {
-    let width = width.max(range / MAX_BINS as f64);
+fn from_width(range: f64, width: f64, budget: usize) -> (usize, f64) {
+    let width = width.max(range / budget as f64);
     let count = (range / width).ceil() as usize;
-    (count.clamp(1, MAX_BINS), width)
+    (count.clamp(1, budget), width)
 }
 
 /// Scott's normal reference rule. Compute variance in the unit interval so
 /// that squaring large or small observations does not change the bin count.
-fn scott_width(values: &[f64], origin: f64, range: f64, unit: f64) -> f64 {
+fn scott_width(values: impl Iterator<Item = f64>, origin: f64, range: f64, unit: f64) -> f64 {
+    let mut count = 0.0_f64;
     let mut mean = 0.0;
     let mut sum_squares = 0.0;
-    for (i, &value) in values.iter().enumerate() {
+    for value in values {
+        count += 1.0;
         let x = (value / unit - origin) / range;
         let residual = x - mean;
-        mean += residual / (i + 1) as f64;
+        mean += residual / count;
         sum_squares += residual * (x - mean);
     }
-    let n = values.len() as f64;
-    let deviation = (sum_squares / (n - 1.0)).sqrt();
-    range * (3.49 * deviation / n.cbrt())
+    if count < 2.0 || sum_squares <= 0.0 {
+        return range;
+    }
+    let deviation = (sum_squares / (count - 1.0)).sqrt();
+    range * (3.49 * deviation / count.cbrt())
 }
 
 fn edge_text(x: f64) -> String {
@@ -121,8 +195,25 @@ pub(super) fn projected_chart(chart: &Chart) -> Chart {
     }
     let labels = order.iter().map(|&i| {
         let bin = counts[i];
-        let delimiter = if i == 0 { '[' } else { '(' };
-        format!("{delimiter}{}, {}]", edge_text(bin.lo), edge_text(bin.hi))
+        if bin.lo == f64::NEG_INFINITY {
+            return format!("\u{2264} {}", edge_text(bin.hi));
+        }
+        if bin.hi == f64::INFINITY {
+            return format!("> {}", edge_text(bin.lo));
+        }
+        let first = i == 0;
+        let last = counts
+            .get(i + 1)
+            .is_none_or(|next| next.hi == f64::INFINITY);
+        let left_closed = chart.binning.left_closed;
+        let after_underflow = i == 1 && counts[0].lo == f64::NEG_INFINITY;
+        let lo = if first || (left_closed && !after_underflow) {
+            '['
+        } else {
+            '('
+        };
+        let hi = if !left_closed || last { ']' } else { ')' };
+        format!("{lo}{}, {}{hi}", edge_text(bin.lo), edge_text(bin.hi))
     });
     let bar = Series {
         values: order

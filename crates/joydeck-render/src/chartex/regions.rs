@@ -3,6 +3,7 @@
 use joydeck_color::Rgba;
 use joydeck_model::chart::{Chart, Series};
 use joydeck_model::resolve::Ctx;
+use joydeck_model::style::ColorRef;
 use joydeck_model::text::{Align, Anchor};
 use kurbo::{Affine, Point, Rect};
 use vello_cpu::{RenderContext, peniko};
@@ -17,10 +18,32 @@ struct Ramp {
     min: f64,
     max: f64,
     low: Rgba,
+    mid: Option<Rgba>,
     high: Rgba,
 }
 
 impl Ramp {
+    fn themed(
+        rctx: &Ctx,
+        min: f64,
+        max: f64,
+        accent: Rgba,
+        colors: Option<&[Option<ColorRef>; 3]>,
+    ) -> Self {
+        let resolved = |i: usize| {
+            colors
+                .and_then(|colors| colors[i].as_ref())
+                .map(|c| rctx.color(c, None))
+        };
+        Self {
+            min,
+            max,
+            low: resolved(0).unwrap_or_else(|| interpolate(accent, Rgba::WHITE, 0.85)),
+            mid: resolved(1),
+            high: resolved(2).unwrap_or(accent),
+        }
+    }
+
     fn fraction(self, value: f64) -> f64 {
         if self.min == self.max {
             return 0.5;
@@ -36,14 +59,24 @@ impl Ramp {
 
     fn paint(self, value: Option<f64>) -> Rgba {
         value.map_or(MISSING, |v| {
-            interpolate(self.low, self.high, self.fraction(v))
+            let t = self.fraction(v);
+            match self.mid {
+                Some(color) if t < 0.5 => interpolate(self.low, color, t * 2.0),
+                Some(color) => interpolate(color, self.high, (t - 0.5) * 2.0),
+                None => interpolate(self.low, self.high, t),
+            }
         })
     }
 }
 
 fn interpolate(a: Rgba, b: Rgba, t: f64) -> Rgba {
     let channel = |a: u8, b: u8| (f64::from(a) * (1.0 - t) + f64::from(b) * t).round() as u8;
-    Rgba::rgb(channel(a.r, b.r), channel(a.g, b.g), channel(a.b, b.b))
+    Rgba::rgba(
+        channel(a.r, b.r),
+        channel(a.g, b.g),
+        channel(a.b, b.b),
+        channel(a.a, b.a),
+    )
 }
 
 fn tiles(area: Rect, count: usize) -> impl Iterator<Item = Rect> {
@@ -103,16 +136,15 @@ impl MapDrawing<'_> {
         if ramp.min == ramp.max {
             ctx.set_paint(color(ramp.paint(Some(ramp.min)), 1.0));
         } else {
-            let colors = [
-                peniko::ColorStop {
-                    offset: 0.0,
-                    color: color(ramp.low, 1.0).into(),
-                },
-                peniko::ColorStop {
-                    offset: 1.0,
-                    color: color(ramp.high, 1.0).into(),
-                },
-            ];
+            let stop = |offset: f64, rgba| peniko::ColorStop {
+                offset: offset as f32,
+                color: color(rgba, 1.0).into(),
+            };
+            let mut colors = vec![stop(0.0, ramp.low)];
+            if let Some(mid) = ramp.mid {
+                colors.push(stop(0.5, mid));
+            }
+            colors.push(stop(1.0, ramp.high));
             ctx.set_paint(
                 peniko::Gradient::new_linear(Point::new(bar.x0, y), Point::new(bar.x1, y))
                     .with_stops(colors.as_slice()),
@@ -173,13 +205,13 @@ pub(super) fn draw_tiles(
     let mut values = regions.iter().filter_map(|(_, value)| *value);
     let ramp = values.next().map(|first| {
         let (min, max) = values.fold((first, first), |(lo, hi), v| (lo.min(v), hi.max(v)));
-        let high = series_color(rctx, chart, 0);
-        Ramp {
+        Ramp::themed(
+            rctx,
             min,
             max,
-            high,
-            low: interpolate(high, Rgba::WHITE, 0.85),
-        }
+            series_color(rctx, chart, 0),
+            series.region_colors.as_ref(),
+        )
     });
     let footer = (1.4 * font).min(area.height() * 0.25);
     let scale = ramp.map_or(0.0, |_| (2.6 * font).min(area.height() * 0.25));
@@ -249,12 +281,29 @@ mod tests {
             min: -f64::MAX,
             max: f64::MAX,
             low: Rgba::WHITE,
+            mid: None,
             high: Rgba::rgb(0, 0, 0),
         };
         assert_eq!(ramp.fraction(-f64::MAX), 0.0);
         assert_eq!(ramp.fraction(0.0), 0.5);
         assert_eq!(ramp.fraction(f64::MAX), 1.0);
         assert_eq!(ramp.paint(None), MISSING);
+    }
+
+    #[test]
+    fn palette_interpolates_through_its_middle_color() {
+        let center = Rgba::rgba(32, 64, 96, 160);
+        let ramp = Ramp {
+            min: 0.0,
+            max: 100.0,
+            low: Rgba::WHITE,
+            mid: Some(center),
+            high: Rgba::BLACK,
+        };
+        assert_eq!(ramp.paint(Some(50.0)), center);
+        assert_eq!(ramp.paint(Some(0.0)), Rgba::WHITE);
+        assert_eq!(ramp.paint(Some(100.0)), Rgba::BLACK);
+        assert_eq!(ramp.paint(Some(75.0)), Rgba::rgba(16, 32, 48, 208));
     }
 
     #[test]

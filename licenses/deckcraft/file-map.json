@@ -273,7 +273,7 @@
       "source_path": "crates/model/src/chart.rs",
       "source_sha256": "116161d8208a9e578fc85bb4c1e099e4a1c1289cee9b84245a9f85d9dc67d870",
       "target_path": "crates/joydeck-model/src/chart.rs",
-      "adapted_sha256": "e483f170a32aa14e2c4508dd6ef45557faee6c93b8f12f4ca191b5bf5ae5aa1e",
+      "adapted_sha256": "f2422891568d816eb6b6b791865d749a737f07b17e19b977c11dff55a6093b8a",
       "changes": [
         "crate/import namespace deckcraft -> joydeck",
         "LF normalization",
@@ -282,7 +282,8 @@
         "test-only assertion lint allowances; production no-panic guards retained",
         "Store DrawingML bounds, units, direction and crossing behavior for calendar axes.",
         "Bucket ChartEx box observations by category and compute finite quartiles, fences and means.",
-        "Replace the histogram and Pareto frequency and axis projection with chart/histogram.rs."
+        "Replace the histogram and Pareto frequency and axis projection with chart/histogram.rs.",
+        "Retain ChartEx bin limits and region value colors in the chart model."
       ]
     },
     {

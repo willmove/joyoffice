@@ -1,6 +1,6 @@
 //! Office extended chart parts and their literal or workbook-backed dimensions.
 
-use joydeck_model::chart::{Chart, ChartType, MAX_LEVELS};
+use joydeck_model::chart::{BinCutoff, Chart, ChartType, MAX_LEVELS};
 
 use crate::chart_cache::format_number;
 use crate::chart_workbook::{ChartWorkbook, name_cell, range};
@@ -192,6 +192,11 @@ pub(super) fn encode(
             xml.close("cx:txData");
             xml.close("cx:tx");
         }
+        if chart.kind == ChartType::RegionMap
+            && let Some(colors) = &series.region_colors
+        {
+            write_region_colors(&mut xml, colors);
+        }
         if chart.series_data_labels(series) {
             xml.open("cx:dataLabels", A::new().a("pos", layout.label_position));
             xml.empty(
@@ -272,6 +277,24 @@ fn rich_title(xml: &mut W, text: &str) {
     xml.close("cx:tx");
 }
 
+fn write_region_colors(xml: &mut W, colors: &[Option<joydeck_model::style::ColorRef>; 3]) {
+    if colors.iter().all(Option::is_none) {
+        return;
+    }
+    xml.open0("cx:valueColors");
+    for (name, color) in ["cx:minColor", "cx:midColor", "cx:maxColor"]
+        .into_iter()
+        .zip(colors)
+    {
+        if let Some(color) = color {
+            xml.open0(name);
+            crate::write::dml::color(xml, color);
+            xml.close(name);
+        }
+    }
+    xml.close("cx:valueColors");
+}
+
 fn series_layout(xml: &mut W, chart: &Chart, old: Option<&El>, ns: Option<&[(String, String)]>) {
     match chart.kind {
         ChartType::Treemap => {
@@ -295,7 +318,21 @@ fn series_layout(xml: &mut W, chart: &Chart, old: Option<&El>, ns: Option<&[(Str
         }
         ChartType::Histogram | ChartType::Pareto => {
             xml.open0("cx:layoutPr");
-            xml.open("cx:binning", A::new().a("intervalClosed", "r"));
+            let side = if chart.binning.left_closed { "l" } else { "r" };
+            let mut attrs = A::new().a("intervalClosed", side);
+            for (name, cutoff) in [
+                ("underflow", chart.binning.underflow),
+                ("overflow", chart.binning.overflow),
+            ] {
+                match cutoff {
+                    Some(BinCutoff::Auto) => attrs = attrs.a(name, "auto"),
+                    Some(BinCutoff::Number(v)) if v.is_finite() => {
+                        attrs = attrs.a(name, format_number(v));
+                    }
+                    _ => {}
+                }
+            }
+            xml.open("cx:binning", attrs);
             if let Some(width) = chart
                 .bin_size
                 .filter(|size| size.is_finite() && *size > 0.0)
