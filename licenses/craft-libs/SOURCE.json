@@ -370,7 +370,7 @@
       "sha256": "92093ab2198e5ecde158cf41972a451baf6e44f4cf3de22793db4f1438622dc4",
       "modified": true,
       "target_sha256": "123e5e85c7f9cc52a29a0ba8305ab2acad9da3213f4699fb5469c5b8d8a64993",
-      "changes": "Host Skrifa/Fontique API alignment; bounded font registration; vendored proof language-data default; Windows/Unix environment path portability and regular-file validation; private stock Krilla adapter where applicable. See evidence/R2/README.md. Include the compiled prefix index allocation in the installed language pattern cache budget."
+      "changes": "Host Skrifa/Fontique API alignment; bounded font registration; vendored proof language-data default; Windows/Unix environment path portability and regular-file validation; private stock Krilla adapter where applicable. See evidence/R2/README.md. Include the compiled prefix index allocation in the installed language pattern cache budget. JoyWord indexes exact region aliases and matches spelling and hyphenation from one immutable inventory snapshot (pack_selection.rs SHA-256 7b9055ee091ce0573d190f6cfb226a793f07787952579a629507ad4cb803651c)."
     },
     {
       "commit": "47c9f62530db72bc5c3831c86653b47b20c640be",

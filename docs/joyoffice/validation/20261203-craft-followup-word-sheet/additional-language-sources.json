@@ -1,0 +1,152 @@
+{
+  "pt-pt": {
+    "evidence": [
+      {
+        "url": "https://natura.di.uminho.pt/download/sources/Dictionaries/hunspell/hunspell-pt_PT-20251001.tar.gz",
+        "sha256": "2066157087e83264484a6d564e1d85258fe2c5eddb9713a42d6f6cf06b0a2ed9",
+        "files": [
+          {
+            "name": "hunspell-pt_PT-20251001/COPYING",
+            "size": 70247,
+            "exactPackMatch": []
+          },
+          {
+            "name": "hunspell-pt_PT-20251001/makefile",
+            "size": 550,
+            "exactPackMatch": []
+          },
+          {
+            "name": "hunspell-pt_PT-20251001/pt_PT.dic",
+            "size": 1485977,
+            "exactPackMatch": [
+              "spelling.dic"
+            ]
+          },
+          {
+            "name": "hunspell-pt_PT-20251001/pt_PT.aff",
+            "size": 95089,
+            "exactPackMatch": [
+              "spelling.aff"
+            ]
+          }
+        ]
+      },
+      {
+        "url": "https://natura.di.uminho.pt/download/sources/Dictionaries/hunspell/hunspell-pt_PT-preao-20251001.tar.gz",
+        "sha256": "41cdcd83613fc70af2f129bae3b9d1919d40cf5cf2b3c4c87964e543323d00a7",
+        "files": [
+          {
+            "name": "hunspell-pt_PT-preao-20251001/COPYING",
+            "size": 70247,
+            "exactPackMatch": []
+          },
+          {
+            "name": "hunspell-pt_PT-preao-20251001/pt_PT-preao.aff",
+            "size": 94953,
+            "exactPackMatch": []
+          },
+          {
+            "name": "hunspell-pt_PT-preao-20251001/pt_PT-preao.dic",
+            "size": 1463637,
+            "exactPackMatch": []
+          },
+          {
+            "name": "hunspell-pt_PT-preao-20251001/makefile",
+            "size": 562,
+            "exactPackMatch": []
+          }
+        ]
+      },
+      {
+        "url": "https://natura.di.uminho.pt/download/sources/Dictionaries/hunspell/hunspell-pt_PT-20220621.tar.gz",
+        "sha256": "a310abeeb52b706febae0392f44f9541bbfb1b75f3f290c615ade25fa1ccd351",
+        "files": [
+          {
+            "name": "hunspell-pt_PT-20220621/makefile",
+            "size": 550,
+            "exactPackMatch": []
+          },
+          {
+            "name": "hunspell-pt_PT-20220621/pt_PT.dic",
+            "size": 1475328,
+            "exactPackMatch": []
+          },
+          {
+            "name": "hunspell-pt_PT-20220621/COPYING",
+            "size": 70247,
+            "exactPackMatch": []
+          },
+          {
+            "name": "hunspell-pt_PT-20220621/pt_PT.aff",
+            "size": 95089,
+            "exactPackMatch": [
+              "spelling.aff"
+            ]
+          }
+        ]
+      },
+      {
+        "url": "https://natura.di.uminho.pt/download/sources/Dictionaries/jspell/jspell.pt-20251001.tar.gz",
+        "sha256": "16aef0f553738824c8fb8525ad41cdb795a0e17c60073b250e60adf74cdd5899",
+        "files": [
+          {
+            "name": "jspell.pt-20251001/makefile",
+            "size": 43,
+            "exactPackMatch": []
+          },
+          {
+            "name": "jspell.pt-20251001/port.aff",
+            "size": 85545,
+            "exactPackMatch": []
+          },
+          {
+            "name": "jspell.pt-20251001/port.dic",
+            "size": 836926,
+            "exactPackMatch": []
+          }
+        ]
+      },
+      {
+        "url": "https://natura.di.uminho.pt/download/sources/Dictionaries/jspell/jspell.pt.big-20251001.tar.gz",
+        "sha256": "1b7867cdf8a5807a82ec290173296ad47d5a4210acf72acb71cdd64695e97000",
+        "files": [
+          {
+            "name": "jspell.pt.big-20251001/port-big.aff",
+            "size": 85545,
+            "exactPackMatch": []
+          },
+          {
+            "name": "jspell.pt.big-20251001/port-big.dic",
+            "size": 839754,
+            "exactPackMatch": []
+          },
+          {
+            "name": "jspell.pt.big-20251001/makefile",
+            "size": 43,
+            "exactPackMatch": []
+          }
+        ]
+      }
+    ],
+    "status": "upstream",
+    "finding": "The author’s 20251001 post-AO Hunspell tarball exactly matches both spelling files. The corresponding Jspell source tarballs and the Hunspell tarball’s explicit GPL2, LGPL2.1 and MPL1.1 notice were obtained. The generator used for this particular release and the scope of the legacy BSD reference still need confirmation."
+  },
+  "ta": {
+    "status": "upstream",
+    "finding": "The historical Chromium commit reproduces the affix byte for byte. The word list still differs and the original applicable license text has not been linked to the frozen pair.",
+    "files": {
+      "aff": {
+        "source": "https://chromium.googlesource.com/chromium/deps/hunspell_dictionaries/+/56a3d9d2b00cc6c417e776ba48643c5056308035/ta_IN.aff",
+        "authorArchiveSha256": "e05c53e643a141efc1e9c00c5f6532a6fd8ac547b998e1347aa8aea5817f2e15",
+        "pinnedSha256": "e05c53e643a141efc1e9c00c5f6532a6fd8ac547b998e1347aa8aea5817f2e15",
+        "exact": true
+      },
+      "dic": {
+        "source": "https://chromium.googlesource.com/chromium/deps/hunspell_dictionaries/+/56a3d9d2b00cc6c417e776ba48643c5056308035/ta_IN.dic",
+        "authorArchiveSha256": "d705373cee02e2193c2cd3c234ed05e38133d7d98d42e16838bbcad2d197d065",
+        "pinnedSha256": "4c079bde24d3232d4195e78bd33bbe5fcb887ceb6363065574cec048d04bc756",
+        "exact": false
+      }
+    }
+  }
+}

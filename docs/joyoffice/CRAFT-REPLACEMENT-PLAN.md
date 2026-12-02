@@ -39,6 +39,8 @@ JoySheet 已切换 VLOOKUP、HLOOKUP、LOOKUP、MATCH、XLOOKUP、XMATCH 的查�
 
 后续复核中，爱沙尼亚语和越南语已补齐可复现源码和许可通知，并组装为两份本地发布候选。印地语的实际词表、词缀和原许可文件可以精确重建，发行声明仍待匹配。JoySheet 在 1900／1904 日期制修正混合类型近似查找，并修复回归脚本覆盖查找键的问题，双日期制共 754 条用例与 Excel 16 一致。ETS 置信区间计算切换至自研方差路径，复跑 3,082 条主表和带噪语料。[源码核验和 Excel／Windows 桌面回归](validation/20261202-craft-followup-word-sheet/README.md)
 
+12 月 3 日继续切换 JoyWord 已安装区域包选择，以及 JoySheet 的 ETS 误差统计。已完成双日期制的主表、查找和带噪语料回归，并在 Windows 桌面验证拼写更正、断词分页与 ETS 更新、撤销重做和保存重开。下一批优先核对剩余 11 个发布候选的来源与许可，按带噪样本定位剩余拟合误差。[生产路径和回归](validation/20261203-craft-followup-word-sheet/README.md)
+
 ## 2026-11-26 替换进展与剩余估算
 
 已冻结 `14cbb296` 的六个 Windows 桌面及 CLI 二进制、锁文件、验证字体标识与首批 27 份输入。英美拼写变体、加密 PPTX 识别以及 `CONVERT` 已切换到新实现。命令行差分覆盖 2,324 个拼写探针、9 个演示文件、428 条公式和 4 种双版本工作簿读写组合。[首批验收](validation/20261124-craft-pilots/README.md)
