@@ -273,7 +273,7 @@
       "source_path": "crates/model/src/chart.rs",
       "source_sha256": "116161d8208a9e578fc85bb4c1e099e4a1c1289cee9b84245a9f85d9dc67d870",
       "target_path": "crates/joydeck-model/src/chart.rs",
-      "adapted_sha256": "18b8b05b0bd2fc0ffc85f7342241f70193c959886564692194c77d983b966c68",
+      "adapted_sha256": "08fde3485bdd0f5e9f31b61bd9353662f27fbe08cb264d2182f3f62e4ee60a66",
       "changes": [
         "crate/import namespace deckcraft -> joydeck",
         "LF normalization",
@@ -1288,7 +1288,7 @@
       "source_path": "crates/render/src/chart.rs",
       "source_sha256": "e38397bb713239f024179b35c7ee404c5d749403f792361769353f8a37e2abd1",
       "target_path": "crates/joydeck-render/src/chart.rs",
-      "adapted_sha256": "b998b3babec35bc9abeb2cb359cdd553d3501daad73a7b086c1776035fb4b730",
+      "adapted_sha256": "7d0c8b529af56abb78b065d25c4667b1f4c720fa241afa2bcd2bebf8ba57db72",
       "changes": [
         "namespace and dependency alignment",
         "test assertion scope",

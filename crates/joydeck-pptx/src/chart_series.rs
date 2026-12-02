@@ -595,7 +595,13 @@ fn write_series(
         let x_ref = columns
             .and_then(|column| column.x)
             .map(|column| range(column, column, x.len()));
-        numeric_source(xml, "c:xVal", x_ref.as_deref(), &x, None);
+        numeric_source(
+            xml,
+            "c:xVal",
+            x_ref.as_deref(),
+            &x,
+            chart.x_format.as_deref(),
+        );
         numeric_source(xml, "c:yVal", value_ref.as_deref(), &item.values, format);
         if kind == ChartType::Bubble {
             let sizes = size_cache(item);
@@ -608,7 +614,16 @@ fn write_series(
     } else {
         xml.open0("c:cat");
         let cat_ref = sheet.map(|worksheet| worksheet.categories(count));
-        write_strings(xml, cat_ref.as_deref(), &chart.categories);
+        if let Some(serials) = chart.category_serials() {
+            write_numbers(
+                xml,
+                cat_ref.as_deref(),
+                &serials,
+                Some(chart.x_format.as_deref().unwrap_or("m/d/yy")),
+            );
+        } else {
+            write_strings(xml, cat_ref.as_deref(), &chart.categories);
+        }
         xml.close("c:cat");
         numeric_source(xml, "c:val", value_ref.as_deref(), &item.values, format);
     }

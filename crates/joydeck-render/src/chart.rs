@@ -16,9 +16,11 @@ use vello_cpu::RenderContext;
 use crate::color;
 
 mod plot_labels;
+mod plot_segments;
 use plot_labels::{Legend, bar_data_label, pie_data_label};
 #[cfg(test)]
 use plot_labels::{Side, legend_entries, measure_label};
+use plot_segments::clip_seg;
 
 const SLOTS: [SchemeSlot; 6] = [
     SchemeSlot::Accent1,
@@ -932,6 +934,19 @@ fn draw_gridlines(ctx: &mut RenderContext, draw: &GridlineDrawing<'_, '_>) {
     }
 }
 
+fn category_label<'a>(chart: &Chart, name: &'a str) -> std::borrow::Cow<'a, str> {
+    if chart.date_categories
+        && let Ok(serial) = name.trim().parse::<f64>()
+        && serial.is_finite()
+    {
+        chart
+            .format_number(chart.x_format.as_deref().unwrap_or("m/d/yy"), serial)
+            .into()
+    } else {
+        name.into()
+    }
+}
+
 struct CategoryLabelDrawing<'a, 'ctx> {
     rctx: &'a Ctx<'ctx>,
     chart: &'a Chart,
@@ -966,7 +981,9 @@ fn draw_category_labels(ctx: &mut RenderContext, draw: &CategoryLabelDrawing<'_,
                 ctx,
                 rctx,
                 m,
-                &fmt_num(v),
+                &c.x_format
+                    .as_deref()
+                    .map_or_else(|| fmt_num(v), |code| c.format_number(code, v)),
                 Rect::new(pos - 30.0, plot.y1 + 3.0, pos + 30.0, plot.y1 + base * 1.6),
                 LabelStyle {
                     size: base,
@@ -982,8 +999,9 @@ fn draw_category_labels(ctx: &mut RenderContext, draw: &CategoryLabelDrawing<'_,
     let wraps = !horiz
         && c.categories
             .iter()
-            .any(|n| n.chars().count() as f64 * base * 0.5 > band);
+            .any(|n| category_label(c, n).chars().count() as f64 * base * 0.5 > band);
     for (i, name) in c.categories.iter().enumerate().filter(|_| xscale.is_none()) {
+        let name = category_label(c, name);
         let mid = if horiz {
             plot.y0 + band * (slot(i) + 0.5)
         } else {
@@ -994,7 +1012,7 @@ fn draw_category_labels(ctx: &mut RenderContext, draw: &CategoryLabelDrawing<'_,
                 ctx,
                 rctx,
                 m,
-                name,
+                &name,
                 Rect::new(area.x0, mid - base, plot.x0 - base * 0.4, mid + base),
                 LabelStyle {
                     size: base,
@@ -1006,9 +1024,9 @@ fn draw_category_labels(ctx: &mut RenderContext, draw: &CategoryLabelDrawing<'_,
             );
         } else {
             let text = if wraps {
-                split_label(name)
+                split_label(&name)
             } else {
-                name.clone()
+                name.into_owned()
             };
             label(
                 ctx,
@@ -1657,40 +1675,6 @@ fn map_xy(mapper: &XYMapper<'_>, x: f64, y: f64) -> Option<Point> {
     } else {
         Point::new(along, value)
     })
-}
-
-/// The part of segment `a`–`b` that lies inside `r`.
-fn clip_seg(a: Point, b: Point, r: Rect) -> Option<(Point, Point)> {
-    let (mut t0, mut t1) = (0.0, 1.0);
-    let dx = b.x - a.x;
-    let dy = b.y - a.y;
-    let p = [-dx, dx, -dy, dy];
-    let q = [a.x - r.x0, r.x1 - a.x, a.y - r.y0, r.y1 - a.y];
-    for i in 0..4 {
-        let (pi, qi) = (p[i], q[i]);
-        if pi.abs() < 1e-12 {
-            if qi < 0.0 {
-                return None;
-            }
-        } else {
-            let t = qi / pi;
-            if pi < 0.0 {
-                if t > t1 {
-                    return None;
-                } else if t > t0 {
-                    t0 = t;
-                }
-            } else if t < t0 {
-                return None;
-            } else if t < t1 {
-                t1 = t;
-            }
-        }
-    }
-    Some((
-        Point::new(a.x + t0 * dx, a.y + t0 * dy),
-        Point::new(a.x + t1 * dx, a.y + t1 * dy),
-    ))
 }
 
 struct TrendlineLayout<'a> {
