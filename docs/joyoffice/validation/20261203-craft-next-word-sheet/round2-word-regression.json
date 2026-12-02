@@ -1,0 +1,142 @@
+{
+  "baseline": "14cbb296",
+  "testsPassed": 4200,
+  "spelling": {
+    "languagePacks": 75,
+    "languageProbes": 1499,
+    "frozenPilots": {
+      "probes": 2324,
+      "groups": 16,
+      "groupsDifferentFromFrozen": 0,
+      "mainExact": true
+    },
+    "threeVersionTurkishProbes": 30,
+    "cliSha256": {
+      "frozen": "6e833cb91ab13e8ce8e03e9edfe8d87e2ad2bb84a481d427713a1a37e813f55e",
+      "main": "bc45d1192fa4545462e18e018bae4f3728118ffd1a3f5e7b92574cd79c0b3599",
+      "candidate": "9887572fe007a827754be922f4b258fb4783be126ae3270809b9c6004e0140d2"
+    }
+  },
+  "codecDesktop": {
+    "word": "2c9e917a002fe24a1573e208122b59d502683a685491af9eed3b875ff7858420",
+    "sourceUnchanged": true,
+    "ribbon": true,
+    "corrections": [
+      "Sonra",
+      "Kitap"
+    ],
+    "undoRedo": true,
+    "saved": "df2dc0ea2d41c8046ef238b51dfe2c03e51d6d280c8807010f69a8464aafa8d7",
+    "freshProcessReadback": true
+  },
+  "framiDesktop": {
+    "de": {
+      "before": "(GPL-2.0-only OR GPL-3.0-only) AND MIT",
+      "new": "(GPL-2.0-only OR GPL-3.0-only) AND MIT",
+      "oldReadsNew": true,
+      "newReadsOld": true,
+      "originalEditionReinstalled": true,
+      "fallbackUrl": true,
+      "windows": [
+        {
+          "label": "candidate",
+          "pages": 1
+        },
+        {
+          "label": "frozen",
+          "pages": 1
+        }
+      ],
+      "spellBytesEqual": true
+    },
+    "de-at": {
+      "before": "(GPL-2.0-only OR GPL-3.0-only) AND MIT",
+      "new": "(GPL-2.0-only OR GPL-3.0-only) AND MIT",
+      "oldReadsNew": true,
+      "newReadsOld": true,
+      "originalEditionReinstalled": true,
+      "fallbackUrl": true,
+      "windows": [
+        {
+          "label": "candidate",
+          "pages": 1
+        },
+        {
+          "label": "frozen",
+          "pages": 1
+        }
+      ],
+      "spellBytesEqual": true
+    },
+    "de-ch": {
+      "before": "(GPL-2.0-only OR GPL-3.0-only) AND MIT",
+      "new": "(GPL-2.0-only OR GPL-3.0-only) AND MIT",
+      "oldReadsNew": true,
+      "newReadsOld": true,
+      "originalEditionReinstalled": true,
+      "fallbackUrl": true,
+      "windows": [
+        {
+          "label": "candidate",
+          "pages": 1
+        },
+        {
+          "label": "frozen",
+          "pages": 1
+        }
+      ],
+      "spellBytesEqual": true
+    }
+  },
+  "frozenLanguageArchives": {
+    "baselineSha256": "6e833cb91ab13e8ce8e03e9edfe8d87e2ad2bb84a481d427713a1a37e813f55e",
+    "candidateSha256": "9887572fe007a827754be922f4b258fb4783be126ae3270809b9c6004e0140d2",
+    "indexSha256": "b35c7aef0591177f18233b551da16035dcd615549ff874e169ffd19f16fea74b",
+    "archives": 75,
+    "regularFiles": 569,
+    "licenseFiles": 276,
+    "archiveBytes": 41923267,
+    "firstInstalledWithOld": 37,
+    "firstInstalledWithNew": 38,
+    "crossVersionReinstalls": 75,
+    "crossVersionInventoryVerified": true,
+    "verifiedCrashStates": [
+      [
+        "replace",
+        "journal"
+      ],
+      [
+        "replace",
+        "old-moved"
+      ],
+      [
+        "replace",
+        "candidate-published"
+      ],
+      [
+        "replace",
+        "inventory-written"
+      ],
+      [
+        "remove",
+        "journal"
+      ],
+      [
+        "remove",
+        "old-moved"
+      ],
+      [
+        "remove",
+        "candidate-published"
+      ],
+      [
+        "remove",
+        "inventory-written"
+      ]
+    ],
+    "concurrentInstallRequests": 4,
+    "allRemoved": true,
+    "originalUnchanged": true,
+    "consentOffRefused": true
+  }
+}

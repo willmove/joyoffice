@@ -11,6 +11,10 @@
 //! data (on every desktop system), then an installed Language pack ([`crate::packs`]), then the
 //! usual system locations. On the web there are only the first and the packs.
 
+#[path = "dictionary_codec.rs"]
+mod dictionary_codec;
+use dictionary_codec::{Encoding, flag_bytes, text_and_flags};
+
 use std::path::{Path, PathBuf};
 use std::sync::RwLock;
 
@@ -357,158 +361,26 @@ pub fn load_english(aff: &Path, dic: &Path) -> Result<AffixDict, String> {
     AffixDict::from_hunspell_english(&aff_text, &dic_text, &[source.as_str()])
 }
 
-/// ISO 8859-1: every byte is the code point of the same value (the original VERO pt_BR uses it).
-fn decode_latin1(bytes: &[u8]) -> String {
-    bytes.iter().map(|&b| char::from(b)).collect()
-}
-
-/// ISO 8859-9 (Latin-5, Turkish): ISO 8859-1 with Ğ İ Ş ğ ı ş in place of Ð Ý Þ ð ý þ. The
-/// encoding of older Turkish dictionaries (`SET ISO8859-9`).
-fn decode_latin5(bytes: &[u8]) -> String {
-    bytes
-        .iter()
-        .map(|&b| match b {
-            0xd0 => 'Ğ',
-            0xdd => 'İ',
-            0xde => 'Ş',
-            0xf0 => 'ğ',
-            0xfd => 'ı',
-            0xfe => 'ş',
-            _ => char::from(b),
-        })
-        .collect()
-}
-
-/// ISO 8859-2 code points 0xA0..=0xFF (0x00..=0x9F map to themselves).
-const ISO_8859_2_HIGH: &str = "\u{a0}Ą˘Ł¤ĽŚ§¨ŠŞŤŹ\u{ad}ŽŻ°ą˛ł´ľśˇ¸šşťź˝žżŔÁÂĂÄĹĆÇČÉĘËĚÍÎĎĐŃŇÓÔŐÖ×ŘŮÚŰÜÝŢßŕáâăäĺćçčéęëěíîďđńňóôőö÷řůúűüýţ˙";
-
-/// ISO 8859-7 (Greek) code points 0xA0..=0xFF; 0xAE, 0xD2 and 0xFF are unassigned and all read
-/// as U+FFFD. From the
-/// Unicode Consortium's mapping file `MAPPINGS/ISO8859/8859-7.TXT` (2003 edition, with € ₯ ͺ).
-/// The encoding of the Greek dictionary (`SET ISO8859-7`).
-const ISO_8859_7_HIGH: &str = "\u{a0}‘’£€₯¦§¨©ͺ«¬\u{ad}\u{fffd}―°±²³΄΅Ά·ΈΉΊ»Ό½ΎΏΐΑΒΓΔΕΖΗΘΙΚΛΜΝΞΟΠΡ\u{fffd}ΣΤΥΦΧΨΩΪΫάέήίΰαβγδεζηθικλμνξοπρςστυφχψωϊϋόύώ\u{fffd}";
-
-/// ISO 8859-15 (Latin-9) code points 0xA0..=0xFF: ISO 8859-1 with € Š š Ž ž Œ œ Ÿ in eight
-/// places. From the Unicode Consortium's mapping file `MAPPINGS/ISO8859/8859-15.TXT`. The
-/// encoding of the Estonian dictionary (`SET ISO8859-15`).
-const ISO_8859_15_HIGH: &str = "\u{a0}¡¢£€¥Š§š©ª«¬\u{ad}®¯°±²³Žµ¶·ž¹º»ŒœŸ¿ÀÁÂÃÄÅÆÇÈÉÊËÌÍÎÏÐÑÒÓÔÕÖ×ØÙÚÛÜÝÞßàáâãäåæçèéêëìíîïðñòóôõö÷øùúûüýþÿ";
-
-/// Decode an ISO 8859 part whose bytes 0xA0..=0xFF are `high` (0x00..=0x9F map to themselves).
-fn decode_iso(bytes: &[u8], high: &str) -> String {
-    let high: Vec<char> = high.chars().collect();
-    bytes
-        .iter()
-        .map(|&b| {
-            if b < 0xa0 {
-                char::from(b)
-            } else {
-                high.get(usize::from(b - 0xa0))
-                    .copied()
-                    .unwrap_or('\u{fffd}')
-            }
-        })
-        .collect()
-}
-
-/// KOI8-R code points 0x80..=0xFF (0x00..=0x7F are ASCII): the encoding of older Russian
-/// dictionaries.
-const KOI8_R_HIGH: &str = "─│┌┐└┘├┤┬┴┼▀▄█▌▐░▒▓⌠■∙√≈≤≥\u{a0}⌡°²·÷═║╒ё╓╔╕╖╗╘╙╚╛╜╝╞╟╠╡Ё╢╣╤╥╦╧╨╩╪╫╬©юабцдефгхийклмнопярстужвьызшэщчъЮАБЦДЕФГХИЙКЛМНОПЯРСТУЖВЬЫЗШЭЩЧЪ";
-
-/// Windows-1251 code points 0x80..=0xFF (0x98 is unassigned): the other one Russian dictionaries
-/// use.
-const CP1251_HIGH: &str = "ЂЃ‚ѓ„…†‡€‰Љ‹ЊЌЋЏђ‘’“”•–—\u{fffd}™љ›њќћџ\u{a0}ЎўЈ¤Ґ¦§Ё©Є«¬\u{ad}®Ї°±Ііґµ¶·ё№є»јЅѕїАБВГДЕЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯабвгдежзийклмнопрстуфхцчшщъыьэюя";
-
-/// Decode a single-byte encoding whose bytes 0x80..=0xFF are `high` (ASCII below).
-fn decode_high(bytes: &[u8], high: &str) -> String {
-    let high: Vec<char> = high.chars().collect();
-    bytes
-        .iter()
-        .map(|&b| {
-            if b < 0x80 {
-                char::from(b)
-            } else {
-                high.get(usize::from(b - 0x80))
-                    .copied()
-                    .unwrap_or('\u{fffd}')
-            }
-        })
-        .collect()
-}
-
-/// Decode an `.aff`/`.dic` pair to UTF-8 from the encoding the `.aff`'s `SET` line names
-/// (UTF-8 when there is none; ISO 8859-2 is the other one Polish dictionaries use, ISO 8859-1 the
-/// one the original Portuguese VERO uses, ISO 8859-7 the Greek one, ISO 8859-15 the Estonian one,
-/// ISO 8859-9 the one older Turkish dictionaries use, KOI8-R
-/// and Windows-1251 the ones older Russian dictionaries use).
-///
-/// Under a UTF-8 `SET` with single-byte flags (no `FLAG` line, or `FLAG DEFAULT`), flags are bytes,
-/// as in Hunspell: the Hungarian dictionary writes its affix flags and flag aliases as bytes above
-/// 0x7F that aren't UTF-8. Those fields are read byte by byte (each byte becomes U+0000..U+00FF,
-/// one flag per byte); the words, affixes and conditions around them are UTF-8. With any other
-/// `FLAG` (`UTF-8`, `num`, `long`) flags are text and the whole file is UTF-8: `SFX 1234` keeps
-/// its number (the Turkish dictionary's `FLAG num`).
+/// Use the affix header to decode the pair. UTF-8 dictionaries can still
+/// use single-byte flags unless FLAG explicitly selects a text format.
 pub fn decode(aff: &[u8], dic: &[u8]) -> Result<(String, String), String> {
-    let (set, flag) = directives(aff);
-    let set = set.unwrap_or_else(|| "UTF-8".into());
-    match set.as_str() {
-        "UTF-8" | "UTF8" => {
-            if flag.as_deref().is_some_and(|f| f != "DEFAULT") {
-                let text = |b: &[u8], what: &str| {
-                    String::from_utf8(b.to_vec()).map_err(|e| format!("{what}: not UTF-8: {e}"))
-                };
-                return Ok((text(aff, ".aff")?, text(dic, ".dic")?));
-            }
-            Ok((decode_utf8_aff(aff)?, decode_utf8_dic(dic)?))
-        }
-        "ISO8859-1" | "ISO-8859-1" => Ok((decode_latin1(aff), decode_latin1(dic))),
-        "ISO8859-2" | "ISO-8859-2" => Ok((
-            decode_iso(aff, ISO_8859_2_HIGH),
-            decode_iso(dic, ISO_8859_2_HIGH),
+    match Encoding::read(aff)? {
+        Encoding::ByteFlags => Ok((
+            decode_utf8_aff(aff)?,
+            dictionary_codec::decode_entries(dic)?,
         )),
-        "ISO8859-7" | "ISO-8859-7" => Ok((
-            decode_iso(aff, ISO_8859_7_HIGH),
-            decode_iso(dic, ISO_8859_7_HIGH),
-        )),
-        "ISO8859-15" | "ISO-8859-15" => Ok((
-            decode_iso(aff, ISO_8859_15_HIGH),
-            decode_iso(dic, ISO_8859_15_HIGH),
-        )),
-        "ISO8859-9" | "ISO-8859-9" => Ok((decode_latin5(aff), decode_latin5(dic))),
-        "KOI8-R" | "KOI8R" => Ok((decode_high(aff, KOI8_R_HIGH), decode_high(dic, KOI8_R_HIGH))),
-        "CP1251" | "WINDOWS-1251" | "MICROSOFT-CP1251" => {
-            Ok((decode_high(aff, CP1251_HIGH), decode_high(dic, CP1251_HIGH)))
+        Encoding::Utf8 => {
+            let text = |bytes: &[u8], kind: &str| {
+                std::str::from_utf8(bytes)
+                    .map(str::to_owned)
+                    .map_err(|e| format!("{kind}: not UTF-8: {e}"))
+            };
+            Ok((text(aff, ".aff")?, text(dic, ".dic")?))
         }
-        other => Err(format!("unsupported encoding {other}")),
-    }
-}
-
-/// The first arguments of the `.aff`'s first `SET` and `FLAG` lines, in capitals, found in one pass
-/// over the whole file: a `FLAG UTF-8` after the rules still decides how the `.dic` flags are read,
-/// as in Hunspell. Only the first argument counts: `FLAG UTF-8 # Unicode flags` is UTF-8.
-fn directives(aff: &[u8]) -> (Option<String>, Option<String>) {
-    let (mut set, mut flag) = (None, None);
-    for l in aff.split(|&b| b == b'\n') {
-        if set.is_some() && flag.is_some() {
-            break;
-        }
-        let l = l.strip_prefix("\u{feff}".as_bytes()).unwrap_or(l);
-        let slot = match l.first() {
-            Some(b'S') if set.is_none() => (&mut set, &b"SET"[..]),
-            Some(b'F') if flag.is_none() => (&mut flag, &b"FLAG"[..]),
-            _ => continue,
-        };
-        let arg = l
-            .strip_prefix(slot.1)
-            .filter(|rest| rest.first().is_some_and(|b| matches!(b, b' ' | b'\t')))
-            .and_then(|rest| {
-                rest.split(|b| matches!(b, b' ' | b'\t' | b'\r'))
-                    .find(|f| !f.is_empty())
-            });
-        if let Some(a) = arg {
-            *slot.0 = Some(String::from_utf8_lossy(a).to_ascii_uppercase());
+        Encoding::Legacy { first, mapping } => {
+            Ok(dictionary_codec::decode_legacy(aff, dic, first, mapping))
         }
     }
-    (set, flag)
 }
 
 /// Directives whose one argument is a flag.
@@ -541,36 +413,6 @@ const FLAG_DIRECTIVES: &[&str] = &[
 /// Directives that only describe the dictionary; a non-UTF-8 byte in them (the Hungarian
 /// dictionary's `NAME` is ISO 8859-2) is replaced instead of failing the load.
 const METADATA_DIRECTIVES: &[&str] = &["NAME", "HOME", "VERSION", "LANG", "AM"];
-
-/// `text/flags`: the text as UTF-8 and the flags byte by byte (`\/` is a literal slash). `what`
-/// names the line in an error.
-fn text_and_flags(field: &[u8], what: impl Fn() -> String) -> Result<String, String> {
-    let mut slash = None;
-    let mut i = 0;
-    while let Some(&b) = field.get(i) {
-        if b == b'\\' && field.get(i + 1) == Some(&b'/') {
-            i += 2;
-            continue;
-        }
-        if b == b'/' {
-            slash = Some(i);
-            break;
-        }
-        i += 1;
-    }
-    let (text, flags) = match slash {
-        Some(k) => (
-            field.get(..k).unwrap_or_default(),
-            field.get(k..).unwrap_or_default(),
-        ),
-        None => (field, &[][..]),
-    };
-    let mut out = std::str::from_utf8(text)
-        .map_err(|e| format!("{}: not UTF-8: {e}", what()))?
-        .to_string();
-    out.push_str(&decode_latin1(flags));
-    Ok(out)
-}
 
 /// Split a line into fields on spaces and tabs, keeping the separators (so a line rebuilt from
 /// its parts is the original).
@@ -650,15 +492,15 @@ fn decode_utf8_aff(aff: &[u8]) -> Result<String, String> {
             let in_comment = comment_at.is_some_and(|c| words.get(c).is_some_and(|&w| i >= w));
             let decoded = match (dir.as_str(), field) {
                 _ if in_comment => String::from_utf8_lossy(p).into_owned(),
-                ("AF" | "COMPOUNDRULE" | "SYLLABLENUM", Some(1)) => decode_latin1(p),
+                ("AF" | "COMPOUNDRULE" | "SYLLABLENUM", Some(1)) => flag_bytes(p),
                 ("PFX" | "SFX", Some(3)) | ("CHECKCOMPOUNDPATTERN", Some(1 | 2)) => {
                     text_and_flags(p, what)?
                 }
                 // A field that names one flag keeps its first byte, as Hunspell's `decode_flag`
                 // does: `SFX é` is the flag 0xC3, the first of the two flags `kert/é` carries.
-                ("PFX" | "SFX", Some(1)) => decode_latin1(p.get(..1).unwrap_or_default()),
+                ("PFX" | "SFX", Some(1)) => flag_bytes(p.get(..1).unwrap_or_default()),
                 (d, Some(1)) if FLAG_DIRECTIVES.contains(&d) => {
-                    decode_latin1(p.get(..1).unwrap_or_default())
+                    flag_bytes(p.get(..1).unwrap_or_default())
                 }
                 _ => std::str::from_utf8(p)
                     .map_err(|e| format!("{}: not UTF-8: {e}", what()))?
@@ -704,30 +546,6 @@ fn comment_field(dir: &str, field: impl Fn(usize) -> Option<String>) -> usize {
 /// (`kot/B 12` has the flags `B 12`, as in Hunspell).
 pub(crate) fn dic_entry_end(line: &[u8]) -> usize {
     joyword_proof_rules::dictionary::entry_bytes(line).len()
-}
-
-/// A UTF-8 `.dic` with single-byte flags: the word is UTF-8, the flags after `/` are bytes.
-fn decode_utf8_dic(dic: &[u8]) -> Result<String, String> {
-    let mut out = String::with_capacity(dic.len());
-    for (n, line) in dic.split(|&b| b == b'\n').enumerate() {
-        if n > 0 {
-            out.push('\n');
-        }
-        if let Ok(s) = std::str::from_utf8(line)
-            && s.split_once('/').is_none_or(|(_, flags)| flags.is_ascii())
-        {
-            out.push_str(s);
-            continue;
-        }
-        let what = || format!(".dic line {}", n + 1);
-        // The first field is `word/flags` (it may hold spaces, see [`dic_entry_end`]);
-        // morphological fields after it are UTF-8 text.
-        let end = dic_entry_end(line);
-        out.push_str(&text_and_flags(line.get(..end).unwrap_or_default(), what)?);
-        let rest = line.get(end..).unwrap_or_default();
-        out.push_str(std::str::from_utf8(rest).map_err(|e| format!("{}: not UTF-8: {e}", what()))?);
-    }
-    Ok(out)
 }
 
 #[cfg(test)]
@@ -977,11 +795,20 @@ mod tests {
     /// Every table covers its 96 (ISO 8859) or 128 (KOI8-R, Windows-1251) high bytes.
     #[test]
     fn tables_are_complete() {
-        for t in [ISO_8859_2_HIGH, ISO_8859_7_HIGH, ISO_8859_15_HIGH] {
-            assert_eq!(t.chars().count(), 96, "{t}");
-        }
-        for t in [KOI8_R_HIGH, CP1251_HIGH] {
-            assert_eq!(t.chars().count(), 128, "{t}");
+        for declaration in [
+            "ISO8859-2",
+            "ISO8859-7",
+            "ISO8859-9",
+            "ISO8859-15",
+            "KOI8-R",
+            "CP1251",
+        ] {
+            let affix = format!("SET {declaration}");
+            let bytes: Vec<_> = (0..=u8::MAX).collect();
+            assert_eq!(
+                decode(affix.as_bytes(), &bytes).map(|(_, words)| words.chars().count()),
+                Ok(256)
+            );
         }
     }
 
@@ -1152,7 +979,10 @@ mod tests {
         )
         .unwrap();
         assert_eq!(d, "1\nёлка Дом\n");
-        assert_eq!(decode_high(&[0x98], CP1251_HIGH), "\u{fffd}");
+        assert_eq!(
+            decode(b"SET CP1251", &[0x98]).map(|(_, words)| words),
+            Ok("\u{fffd}".into())
+        );
     }
 
     #[test]
