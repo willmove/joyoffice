@@ -19,6 +19,7 @@
 
 mod edits;
 mod space;
+pub(crate) use edits::Splice;
 use edits::map_variants;
 pub(crate) use space::Split;
 mod ranking;

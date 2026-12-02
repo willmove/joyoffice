@@ -95,6 +95,7 @@ pub mod pt;
 mod repeated;
 pub mod ru;
 pub mod scowl;
+#[path = "dictionary_cache.rs"]
 mod slot;
 mod spelling;
 pub mod tr;

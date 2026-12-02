@@ -4,13 +4,25 @@ use super::{COST_DROP_OR_ADD, COST_KEY, COST_SWAP, MAX_MAP_VARIANTS, Tuning};
 
 /// Indices come from char_indices or match_indices on the original word. Reuse
 /// one allocation for candidates the collector can reject or deduplicate.
-struct Splice<'a> {
+pub(crate) struct Splice<'a> {
     word: &'a str,
     text: String,
 }
 
-impl Splice<'_> {
-    fn apply(&mut self, start: usize, end: usize, with: impl IntoIterator<Item = char>) -> &str {
+impl<'a> Splice<'a> {
+    pub(crate) fn new(word: &'a str) -> Self {
+        Self {
+            word,
+            text: String::with_capacity(word.len() + 4),
+        }
+    }
+
+    pub(crate) fn apply(
+        &mut self,
+        start: usize,
+        end: usize,
+        with: impl IntoIterator<Item = char>,
+    ) -> &str {
         self.text.clear();
         self.text.push_str(&self.word[..start]);
         self.text.extend(with);
@@ -28,10 +40,7 @@ pub(super) fn visit<'a>(
     tuning: &Tuning,
     mut offer: impl FnMut(&str, u32),
 ) {
-    let mut edit = Splice {
-        word,
-        text: String::with_capacity(word.len() + 4),
-    };
+    let mut edit = Splice::new(word);
     for (old, new) in confusions.filter(|(old, _)| !old.is_empty()) {
         for (byte, matched) in word.match_indices(old) {
             offer(

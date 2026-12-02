@@ -11,6 +11,7 @@
 //!   sentence start with abbreviations).
 //! - **Hyphenation** ([`hyphen`]): syllable division by Turkish Language Association (TDK) rules.
 
+mod candidates;
 pub mod dict;
 pub mod grammar;
 pub mod hyphen;
@@ -77,42 +78,32 @@ pub fn is_correct_with(d: &TrDict, word: &str) -> bool {
 /// [`is_correct_with_options`] against a given dictionary.
 fn check(d: &TrDict, word: &str, opts: &crate::Options) -> bool {
     if d.is_empty() {
-        return true; // No Turkish dictionary installed: no spelling marks
-    }
-    let w = word.trim_matches(|c: char| !c.is_alphanumeric() && c != '\'' && c != '’');
-    let w = w.trim_matches(['\'', '’']);
-    // One letter, no letters, digits, capitals (Ignore words in UPPERCASE) or the user dictionary.
-    if crate::accepted_by_options(w, opts)
-        || crate::in_user_dictionary(&suggest::turkish_to_lower(w))
-    {
         return true;
     }
+    let word = strip_punctuation(word);
+    accepted_component(d, word, opts)
+        || (word.contains('-')
+            && word.split('-').all(|piece| {
+                piece.is_empty() || accepted_component(d, strip_punctuation(piece), opts)
+            }))
+}
 
-    // Direct lookup or lowercase lookup
-    if d.contains(w) {
-        return true;
-    }
-    let lower = suggest::turkish_to_lower(w);
-    if d.contains(&lower) {
-        return true;
-    }
+fn strip_punctuation(word: &str) -> &str {
+    word.trim_matches(|letter: char| !letter.is_alphanumeric() && !matches!(letter, '\'' | '’'))
+        .trim_matches(['\'', '’'])
+}
 
-    // Handle apostrophe for proper nouns (e.g., `Ankara'da`, `WordCraft'ta`)
-    if let Some((stem, _suffix)) = w.split_once(['\'', '’'])
-        && (d.contains(stem) || d.contains(&suggest::turkish_to_lower(stem)))
-    {
+fn accepted_component(dict: &TrDict, word: &str, opts: &crate::Options) -> bool {
+    if crate::accepted_by_options(word, opts) {
         return true;
     }
-
-    // Compound words separated by hyphens (e.g., `afyon-karahisar`)
-    if w.contains('-')
-        && w.split('-')
-            .all(|part| part.is_empty() || check(d, part, opts))
-    {
+    let folded = suggest::turkish_to_lower(word);
+    if crate::in_user_dictionary(&folded) || dict.contains(word) || dict.contains(&folded) {
         return true;
     }
-
-    false
+    word.split_once(['\'', '’']).is_some_and(|(stem, _)| {
+        dict.contains(stem) || dict.contains(&suggest::turkish_to_lower(stem))
+    })
 }
 
 #[cfg(test)]

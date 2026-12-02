@@ -520,7 +520,7 @@
       "sha256": "b26d643d425cfffb23fbb799bdf1bf3efa00edbbf389c8e54327b055523a745a",
       "modified": true,
       "target_sha256": "6acb1c8839c71dae22f7b31bb1608039e040eba19d64a97248dd9ad5dcc3cc39",
-      "changes": "Host Skrifa/Fontique API alignment; bounded font registration; vendored proof language-data default; Windows/Unix environment path portability and regular-file validation; private stock Krilla adapter where applicable. See evidence/R2/README.md."
+      "changes": "Host Skrifa/Fontique API alignment; bounded font registration; vendored proof language-data default; Windows/Unix environment path portability and regular-file validation; private stock Krilla adapter where applicable. See evidence/R2/README.md. JoyWord replaces the per-language slot implementation with immutable load generations in dictionary_cache.rs. One reader parses each generation. Independent implementation SHA-256 90a848bf4cd45e62d0b2d957e91b3c1de28bbea23270e70c8216f908b2e7a204."
     },
     {
       "commit": "47c9f62530db72bc5c3831c86653b47b20c640be",
@@ -565,7 +565,7 @@
       "sha256": "a2b90d9b2e838e2c2de5c6667db6819941465febbc8eae8fb6b41c0635c385f3",
       "modified": true,
       "target_sha256": "4b1121f0f7a89ab7488911b94a89599eb9555e180cb270bbaf8f0e8dbcb3d4f9",
-      "changes": "Host Skrifa/Fontique API alignment; bounded font registration; vendored proof language-data default; Windows/Unix environment path portability and regular-file validation; private stock Krilla adapter where applicable. See evidence/R2/README.md."
+      "changes": "Host Skrifa/Fontique API alignment; bounded font registration; vendored proof language-data default; Windows/Unix environment path portability and regular-file validation; private stock Krilla adapter where applicable. See evidence/R2/README.md. JoyWord now checks Turkish forms, apostrophized names and the components of hyphenated words in a single bounded traversal using the shared Hunspell dictionary."
     },
     {
       "commit": "47c9f62530db72bc5c3831c86653b47b20c640be",
@@ -574,7 +574,7 @@
       "sha256": "516717341a25a122cedae593e0eea7eb0944c81bcf49e89cb6a0761955b1095f",
       "modified": true,
       "target_sha256": "83e2240a575671aac6785b75b5f905dbe90c67378b664aa559b71a1d399a8ceb",
-      "changes": "Host Skrifa/Fontique API alignment; bounded font registration; vendored proof language-data default; Windows/Unix environment path portability and regular-file validation; private stock Krilla adapter where applicable. See evidence/R2/README.md."
+      "changes": "Host Skrifa/Fontique API alignment; bounded font registration; vendored proof language-data default; Windows/Unix environment path portability and regular-file validation; private stock Krilla adapter where applicable. See evidence/R2/README.md. JoyWord now enumerates Turkish diacritic repairs and single edits in crates/joyword-proof/src/tr/candidates.rs. Its buffered visitor preserves the established candidate priority and stops when the requested suggestions are filled. Independent implementation SHA-256 471ac711683f48790cf6e75a5396d34b4ed78d24516af335f8d305b2a87d0173. The existing common-correction vocabulary and Turkish casing helpers retain their attribution."
     },
     {
       "commit": "47c9f62530db72bc5c3831c86653b47b20c640be",
