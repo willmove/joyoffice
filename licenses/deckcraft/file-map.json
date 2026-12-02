@@ -1288,12 +1288,13 @@
       "source_path": "crates/render/src/chart.rs",
       "source_sha256": "e38397bb713239f024179b35c7ee404c5d749403f792361769353f8a37e2abd1",
       "target_path": "crates/joydeck-render/src/chart.rs",
-      "adapted_sha256": "5a178fd47e795313305f72634d10d4476c50c51f06dfa8050e1588585ade3db2",
+      "adapted_sha256": "96e334fe59eab9057687f606c39031264e596a5bf53f84f05a86bcbee1f3e131",
       "changes": [
         "namespace and dependency alignment",
         "test assertion scope",
         "PPTX engine-dependent integration/CFB tests retained for R2 in tests-upstream",
-        "R1: JoyOffice pinned APIs; scoped test/style lint adaptation; rustfmt/LF; see R1 evidence for renderer budgets, font asset replacement and deferred engine integration tests"
+        "R1: JoyOffice pinned APIs; scoped test/style lint adaptation; rustfmt/LF; see R1 evidence for renderer budgets, font asset replacement and deferred engine integration tests",
+        "JoyDeck stages and paints legends and data captions through chart/plot_labels.rs. The main chart renderer still contains imported plot code."
       ]
     },
     {

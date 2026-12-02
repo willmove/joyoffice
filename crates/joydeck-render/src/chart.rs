@@ -15,6 +15,11 @@ use vello_cpu::RenderContext;
 
 use crate::color;
 
+mod plot_labels;
+use plot_labels::{Legend, bar_data_label, pie_data_label};
+#[cfg(test)]
+use plot_labels::{Side, legend_entries, measure_label};
+
 const SLOTS: [SchemeSlot; 6] = [
     SchemeSlot::Accent1,
     SchemeSlot::Accent2,
@@ -296,48 +301,6 @@ fn value_x_scale(c: &Chart, max_intervals: usize) -> Option<(f64, f64, f64)> {
     ))
 }
 
-/// Where the legend goes for `c:legendPos`, and the plot area left over.
-/// `size` is the legend block (width, height); the result is its top-left corner and the plot area.
-/// `r` (also the OOXML default and the fallback for unknown values) and `l` are vertical stacks centred
-/// on the area, `tr` is a vertical stack in the top-right corner, `t` and `b` are centred rows.
-/// An overlaid legend leaves the plot area as it was.
-fn legend_layout(
-    pos: &str,
-    size: (f64, f64),
-    area: Rect,
-    base: f64,
-    overlay: bool,
-) -> (Point, Rect) {
-    let (lw, lh) = size;
-    let gap = base * 0.5;
-    let cx = (area.x0 + area.x1) / 2.0;
-    let cy = ((area.y0 + area.y1) / 2.0 - lh / 2.0).max(area.y0);
-    let mut plot = area;
-    let origin = match pos {
-        "b" => {
-            plot.y1 = area.y1 - lh - gap;
-            Point::new(cx - lw / 2.0, area.y1 - lh)
-        }
-        "t" => {
-            plot.y0 = area.y0 + lh + gap;
-            Point::new(cx - lw / 2.0, area.y0)
-        }
-        "l" => {
-            plot.x0 = area.x0 + lw + gap;
-            Point::new(area.x0, cy)
-        }
-        "tr" => {
-            plot.x1 = area.x1 - lw - gap;
-            Point::new(area.x1 - lw, area.y0)
-        }
-        _ => {
-            plot.x1 = area.x1 - lw - gap;
-            Point::new(area.x1 - lw, cy)
-        }
-    };
-    (origin, if overlay { area } else { plot })
-}
-
 /// An axis span to divide by: the span itself when positive, else 1 (no absolute floor, so tiny data keeps its scale).
 pub(crate) fn positive_span(s: f64) -> f64 {
     if s > 0.0 && s.is_finite() { s } else { 1.0 }
@@ -462,23 +425,16 @@ fn draw_inner(ctx: &mut RenderContext, rctx: &Ctx, c: &Chart, frame: ChartFrame<
         area.y0 += title_size * 1.7;
     }
     let pie = matches!(c.kind, ChartType::Pie | ChartType::Doughnut);
-    // Legend placed by `c:legendPos`.
     let waterfall = c.kind == ChartType::Waterfall;
-    // Each legend entry: its name, its key's paint and the key's outline.
-    let legend_items = build_legend_items(rctx, c, pie, waterfall);
-    area = draw_legend(
-        ctx,
-        &LegendDraw {
-            rctx,
-            chart: c,
-            transform: m,
-            items: &legend_items,
-            base,
-            text_color: text_col,
-            width: w,
-        },
-        area,
-    );
+    area = Legend {
+        rctx,
+        chart: c,
+        transform: m,
+        font_size: base,
+        text_color: text_col,
+        chart_width: w,
+    }
+    .draw(ctx, area);
     if pie {
         draw_pie(ctx, rctx, c, m, area, base, text_col);
         return;
@@ -824,60 +780,6 @@ fn draw_inner(ctx: &mut RenderContext, rctx: &Ctx, c: &Chart, frame: ChartFrame<
     ctx.stroke_path(&ax);
 }
 
-struct LegendDraw<'a, 'ctx> {
-    rctx: &'a Ctx<'ctx>,
-    chart: &'a Chart,
-    transform: Affine,
-    items: &'a [(String, Paint, Option<(Rgba, f64)>)],
-    base: f64,
-    text_color: Rgba,
-    width: f64,
-}
-
-/// Approximate rendered width of a short chart label, accounting for wide CJK/fullwidth glyphs
-/// so horizontal legends do not overlap when category names contain Chinese, Japanese, or Korean.
-fn estimate_text_width(text: &str, size: f64) -> f64 {
-    text.chars()
-        .map(|ch| {
-            if is_wide_glyph(ch) {
-                size * 1.05
-            } else if ch.is_whitespace() {
-                size * 0.35
-            } else {
-                size * 0.60
-            }
-        })
-        .sum()
-}
-
-fn is_wide_glyph(ch: char) -> bool {
-    matches!(
-        ch as u32,
-        0x1100..=0x115F
-            | 0x2E80..=0x303E
-            | 0x3040..=0x33FF
-            | 0x3400..=0x4DBF
-            | 0x4E00..=0xA4CF
-            | 0xAC00..=0xD7AF
-            | 0xF900..=0xFAFF
-            | 0xFE10..=0xFE6F
-            | 0xFF01..=0xFF60
-            | 0xFFE0..=0xFFE6
-            | 0x20000..=0x2FFFD
-            | 0x30000..=0x3FFFD
-    )
-}
-
-fn pie_slice_paint(rctx: &Ctx, c: &Chart, i: usize) -> Paint {
-    let fallback = series_color(rctx, c, i);
-    let point_fill = c
-        .series
-        .first()
-        .and_then(|s| s.point_fills.iter().find(|(k, _)| *k == i))
-        .map(|(_, f)| f);
-    paint_of(rctx, point_fill, fallback)
-}
-
 fn pie_slice_solid_color(rctx: &Ctx, c: &Chart, i: usize) -> Rgba {
     c.series
         .first()
@@ -887,130 +789,6 @@ fn pie_slice_solid_color(rctx: &Ctx, c: &Chart, i: usize) -> Rgba {
             _ => None,
         })
         .unwrap_or_else(|| series_color(rctx, c, i))
-}
-
-fn draw_legend(ctx: &mut RenderContext, draw: &LegendDraw<'_, '_>, mut area: Rect) -> Rect {
-    let rctx = draw.rctx;
-    let c = draw.chart;
-    let m = draw.transform;
-    let legend_items = draw.items;
-    let base = draw.base;
-    let text_col = draw.text_color;
-    let width = draw.width;
-    let Some(pos) = c.legend.as_ref().filter(|_| !legend_items.is_empty()) else {
-        return area;
-    };
-    let vertical = matches!(pos.as_str(), "l" | "r" | "tr");
-    let item_ws: Vec<f64> = legend_items
-        .iter()
-        .map(|(n, _, _)| estimate_text_width(n, base) + base * 2.0)
-        .collect();
-    let size = if vertical {
-        (
-            item_ws.iter().copied().fold(0.0, f64::max).min(width * 0.4),
-            legend_items.len() as f64 * base * 1.5,
-        )
-    } else {
-        (item_ws.iter().sum::<f64>().min(width * 0.9), base * 1.4)
-    };
-    let (origin, plot_area) = legend_layout(pos, size, area, base, c.legend_overlay);
-    area = plot_area;
-    let (mut x, mut y) = (origin.x, origin.y);
-    for (name, paint, outline) in legend_items {
-        let key = Rect::new(x, y + base * 0.3, x + base * 0.7, y + base);
-        fill_with(ctx, paint, key, m);
-        if let Some((oc, ow)) = outline.filter(|o| o.1 > 0.0) {
-            ctx.set_transform(m);
-            ctx.set_paint(color(oc, 1.0));
-            ctx.set_stroke(kurbo::Stroke::new(ow.min(base * 0.2)));
-            ctx.stroke_path(&key.to_path(0.1));
-        }
-        let tw = estimate_text_width(name, base) + base * 0.4;
-        label(
-            ctx,
-            rctx,
-            m,
-            name,
-            Rect::new(x + base, y, x + base + tw, y + base * 1.3),
-            LabelStyle {
-                size: base,
-                align: Align::Left,
-                anchor: Anchor::Middle,
-                col: text_col,
-                bold: false,
-            },
-        );
-        if vertical {
-            y += base * 1.5;
-        } else {
-            x += tw + base * 1.6;
-        }
-    }
-    area
-}
-
-fn build_legend_items(
-    rctx: &Ctx,
-    c: &Chart,
-    pie: bool,
-    waterfall: bool,
-) -> Vec<(String, Paint, Option<(Rgba, f64)>)> {
-    if waterfall {
-        ["Increase", "Decrease", "Total"]
-            .iter()
-            .enumerate()
-            .map(|(i, n)| (n.to_string(), Paint::Color(series_color(rctx, c, i)), None))
-            .collect()
-    } else if matches!(c.kind, ChartType::Treemap | ChartType::Sunburst) {
-        // A hierarchy's legend names its top-level groups.
-        c.category_tree()
-            .iter()
-            .enumerate()
-            .map(|(i, n)| (n.name.clone(), Paint::Color(series_color(rctx, c, i)), None))
-            .collect()
-    } else if matches!(c.kind, ChartType::Funnel | ChartType::RegionMap) {
-        // A map draws its own colour scale.
-        vec![]
-    } else if pie {
-        c.categories
-            .iter()
-            .enumerate()
-            .map(|(i, n)| (n.clone(), pie_slice_paint(rctx, c, i), None))
-            .collect()
-    } else {
-        c.series
-            .iter()
-            .enumerate()
-            .map(|(i, s)| {
-                let k = c.series_kind(s);
-                let line = !k.is_bar_like()
-                    && !matches!(
-                        k,
-                        ChartType::Area | ChartType::StackedArea | ChartType::FilledRadar
-                    );
-                if line {
-                    (
-                        s.name.clone(),
-                        Paint::Color(series_line(rctx, c, i, s)),
-                        None,
-                    )
-                } else if k.is_bar_like() {
-                    let paint = if c.vary_colors && c.series.len() == 1 && s.fill.is_none() {
-                        Paint::Color(series_color(rctx, c, i))
-                    } else {
-                        paint_of(rctx, s.fill.as_ref(), series_color(rctx, c, i))
-                    };
-                    (s.name.clone(), paint, bar_outline(rctx, s))
-                } else {
-                    (
-                        s.name.clone(),
-                        Paint::Color(series_fill(rctx, c, i, Some(s))),
-                        None,
-                    )
-                }
-            })
-            .collect()
-    }
 }
 
 struct GridlineDrawing<'a, 'ctx> {
@@ -1641,17 +1419,6 @@ fn draw_bars(
     err_marks
 }
 
-fn bar_data_label(c: &Chart, s: &joydeck_model::chart::Series, i: usize) -> Option<String> {
-    if !c.series_data_labels(s) {
-        return None;
-    }
-    s.values
-        .get(i)
-        .copied()
-        .flatten()
-        .map(|value| c.data_label(s, value))
-}
-
 #[cfg(test)]
 #[allow(
     clippy::unwrap_used,
@@ -1684,26 +1451,6 @@ mod bar_label_tests {
             ..Default::default()
         };
         assert_eq!(bar_data_label(&chart, &zero, 0).as_deref(), Some("0"));
-    }
-}
-
-fn pie_data_label(
-    c: &Chart,
-    s: &joydeck_model::chart::Series,
-    v: f64,
-    total: f64,
-) -> Option<String> {
-    let show_val = c.series_data_labels(s);
-    let show_pct = c.series_data_label_percent(s) && total > 0.0;
-    match (show_val, show_pct) {
-        (true, true) => Some(format!(
-            "{} ({:.0}%)",
-            c.data_label(s, v),
-            (v / total * 100.0).round()
-        )),
-        (false, true) => Some(format!("{:.0}%", (v / total * 100.0).round())),
-        (true, false) => Some(c.data_label(s, v)),
-        (false, false) => None,
     }
 }
 
@@ -2148,7 +1895,7 @@ mod tests {
 
     #[test]
     fn right_legend_is_a_centred_column_and_narrows_the_plot() {
-        let (o, plot) = legend_layout("r", (60.0, 100.0), AREA, 10.0, false);
+        let (o, plot) = Side::read("r").place(AREA, 60.0, 100.0, 5.0, false);
         assert_eq!((o.x, o.y), (340.0, 100.0));
         assert_eq!(
             (plot.x0, plot.x1, plot.y0, plot.y1),
@@ -2158,23 +1905,23 @@ mod tests {
 
     #[test]
     fn left_top_and_corner_positions() {
-        let (o, plot) = legend_layout("l", (60.0, 100.0), AREA, 10.0, false);
+        let (o, plot) = Side::read("l").place(AREA, 60.0, 100.0, 5.0, false);
         assert_eq!((o.x, o.y, plot.x0, plot.x1), (0.0, 100.0, 65.0, 400.0));
-        let (o, plot) = legend_layout("t", (100.0, 14.0), AREA, 10.0, false);
+        let (o, plot) = Side::read("t").place(AREA, 100.0, 14.0, 5.0, false);
         assert_eq!((o.x, o.y, plot.y0, plot.y1), (150.0, 0.0, 19.0, 300.0));
-        let (o, plot) = legend_layout("tr", (60.0, 100.0), AREA, 10.0, false);
+        let (o, plot) = Side::read("tr").place(AREA, 60.0, 100.0, 5.0, false);
         assert_eq!((o.x, o.y, plot.x1), (340.0, 0.0, 335.0));
     }
 
     #[test]
     fn bottom_legend_keeps_the_old_row_layout() {
-        let (o, plot) = legend_layout("b", (100.0, 14.0), AREA, 10.0, false);
+        let (o, plot) = Side::read("b").place(AREA, 100.0, 14.0, 5.0, false);
         assert_eq!((o.x, o.y, plot.y1, plot.x1), (150.0, 286.0, 281.0, 400.0));
     }
 
     #[test]
     fn overlay_does_not_shrink_the_plot() {
-        let (o, plot) = legend_layout("r", (60.0, 100.0), AREA, 10.0, true);
+        let (o, plot) = Side::read("r").place(AREA, 60.0, 100.0, 5.0, true);
         assert_eq!(plot, AREA);
         assert_eq!(o.x, 340.0);
     }
@@ -2219,8 +1966,8 @@ mod tests {
     #[test]
     fn cjk_legend_width_exceeds_latin_estimate() {
         let base = 11.0;
-        let cjk = estimate_text_width("第一季度", base);
-        let latin = estimate_text_width("Q123", base);
+        let cjk = measure_label("第一季度", base);
+        let latin = measure_label("Q123", base);
         assert!(cjk >= base * 4.0, "cjk width {cjk} too narrow");
         assert!(cjk > latin, "cjk width {cjk} should exceed latin {latin}");
     }
@@ -2247,14 +1994,14 @@ mod tests {
                     Fill::solid(joydeck_model::ColorRef::rgb(Rgba::rgb(0xED, 0x7D, 0x31))),
                 ),
             ];
-            let items = build_legend_items(&rctx, &chart, true, false);
+            let items = legend_entries(&rctx, &chart);
             assert_eq!(items.len(), 2);
             assert!(matches!(
-                items[0].1,
+                items[0].paint,
                 Paint::Color(c) if c == Rgba::rgb(0x44, 0x72, 0xC4)
             ));
             assert!(matches!(
-                items[1].1,
+                items[1].paint,
                 Paint::Color(c) if c == Rgba::rgb(0xED, 0x7D, 0x31)
             ));
         }
