@@ -4,6 +4,7 @@ use std::fmt::Write;
 
 #[path = "chart_calendar.rs"]
 mod calendar;
+pub(crate) use calendar::advance_months;
 
 #[derive(Clone, Copy)]
 struct Marks {

@@ -1,0 +1,163 @@
+{
+  "frozen": "14cbb296",
+  "previous": "6cb156a4",
+  "dateSamples": {
+    "1900": {
+      "source": "5cf68fc90f189231371101f2bcc543f88a2fa7d97d675b69c3d2fa3b9cacba25",
+      "preserveAllParts": true,
+      "regeneratedDates": [
+        45292,
+        45294,
+        45301,
+        45314
+      ],
+      "readers": 2,
+      "embeddedWorkbook": true
+    },
+    "1904": {
+      "source": "320e1ba3ba8db4e7e68f73c535b7620e5f1033905f9ce87ad411064f30947688",
+      "preserveAllParts": true,
+      "regeneratedDates": [
+        43830,
+        43832,
+        43839,
+        43852
+      ],
+      "readers": 2,
+      "embeddedWorkbook": true
+    }
+  },
+  "dateSpacing": {
+    "1900-source": {
+      "joydeckCentres": [
+        221.5,
+        269.5,
+        438.0,
+        751.0
+      ],
+      "powerpointCentres": [
+        181.0,
+        236.0,
+        428.0,
+        786.0
+      ],
+      "matchedActualDayGaps": [
+        2,
+        7,
+        13
+      ],
+      "officeAxis": {
+        "min": 45291.0,
+        "max": 45315.0,
+        "major": 2.0,
+        "unit": 0,
+        "seriesCount": 1
+      },
+      "officeSavedReopensInFrozen": true
+    },
+    "1900-regenerate": {
+      "joydeckCentres": [
+        221.5,
+        269.5,
+        438.0,
+        751.0
+      ],
+      "powerpointCentres": [
+        181.0,
+        236.0,
+        428.0,
+        786.0
+      ],
+      "matchedActualDayGaps": [
+        2,
+        7,
+        13
+      ],
+      "officeAxis": {
+        "min": 45291.0,
+        "max": 45315.0,
+        "major": 2.0,
+        "unit": 0,
+        "seriesCount": 1
+      },
+      "officeSavedReopensInFrozen": true
+    },
+    "1904-source": {
+      "joydeckCentres": [
+        221.5,
+        269.5,
+        438.0,
+        751.0
+      ],
+      "powerpointCentres": [
+        181.0,
+        236.0,
+        428.0,
+        786.0
+      ],
+      "matchedActualDayGaps": [
+        2,
+        7,
+        13
+      ],
+      "officeAxis": {
+        "min": 43829.0,
+        "max": 43853.0,
+        "major": 2.0,
+        "unit": 0,
+        "seriesCount": 1
+      },
+      "officeSavedReopensInFrozen": true
+    },
+    "1904-regenerate": {
+      "joydeckCentres": [
+        221.5,
+        269.5,
+        438.0,
+        751.0
+      ],
+      "powerpointCentres": [
+        181.0,
+        236.0,
+        428.0,
+        786.0
+      ],
+      "matchedActualDayGaps": [
+        2,
+        7,
+        13
+      ],
+      "officeAxis": {
+        "min": 43829.0,
+        "max": 43853.0,
+        "major": 2.0,
+        "unit": 0,
+        "seriesCount": 1
+      },
+      "officeSavedReopensInFrozen": true
+    }
+  },
+  "windows": {
+    "binarySha256": "b9b14eb4e14a1de130dbac3790795c905dedf85821c8530ce2eb02fc097c5aea",
+    "originalSha256": "00b6806e356d3a28aaebcaa90af3adffd11f9e59780dcdbbe3d5e776a37304ea",
+    "resultSha256": "6198ead4864c06eab62328c64591109e22b4142be185478e63238faace2dfd52",
+    "openedSlides": 7,
+    "reopenedSlides": 8,
+    "undoRedo": true,
+    "containedChartAndWorkbook": true
+  },
+  "powerpoint": {
+    "version": "16.0.20625.20142",
+    "cases": [
+      "calendar/preserve-1900.pptx",
+      "calendar/preserve-1904.pptx",
+      "calendar/regenerate-1900.pptx",
+      "calendar/regenerate-1904.pptx"
+    ]
+  },
+  "stage3": {
+    "samples": 17,
+    "outputPartPairs": 50,
+    "differences": []
+  }
+}

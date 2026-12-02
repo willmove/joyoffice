@@ -176,6 +176,41 @@ impl Date {
     }
 }
 
+pub(crate) fn advance_months(serial: f64, months: u32, date_1904: bool) -> Option<f64> {
+    if !(0.0..=2_958_465.0).contains(&serial) {
+        return None;
+    }
+    if months == 0 {
+        return Some(serial);
+    }
+    let date = Date::from_serial(serial as u64, date_1904)?;
+    let month_index = date.year * 12 + date.month as u64 - 1 + u64::from(months);
+    let (year, month) = (month_index / 12, (month_index % 12) as usize);
+    if year >= 10_000 {
+        return None;
+    }
+    let calendar = |year, month| {
+        days_before_year(year)
+            + [0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334][month]
+            + u64::from(month >= 2 && days_before_year(year + 1) - days_before_year(year) == 366)
+    };
+    let start = calendar(year, month);
+    let end = match month {
+        11 => days_before_year(year + 1),
+        _ => calendar(year, month + 1),
+    };
+    if !date_1904 && year == 1900 && month == 1 && date.day >= 29 {
+        return Some(60.0 + serial.fract());
+    }
+    let day = date.day.clamp(1, end - start);
+    let offset = if date_1904 {
+        start + day - 1 - days_before_year(1904)
+    } else {
+        start + day - days_before_year(1900) + u64::from(year > 1900 || month >= 2)
+    };
+    Some(offset as f64 + serial.fract())
+}
+
 const MONTHS: [&str; 12] = [
     "January",
     "February",

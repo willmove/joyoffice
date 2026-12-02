@@ -338,6 +338,60 @@ impl ErrorBars {
     }
 }
 
+/// Calendar units in a classic DrawingML date axis.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub enum DateUnit {
+    #[default]
+    Days,
+    Months,
+    Years,
+}
+
+impl DateUnit {
+    fn is_days(unit: &Self) -> bool {
+        *unit == Self::Days
+    }
+
+    /// Advance from an Excel serial without treating all months as equal.
+    pub fn advance(self, serial: f64, steps: u32, date_1904: bool) -> Option<f64> {
+        match self {
+            Self::Days => Some(serial + f64::from(steps)),
+            Self::Months => crate::numfmt::advance_months(serial, steps, date_1904),
+            Self::Years => crate::numfmt::advance_months(serial, steps.checked_mul(12)?, date_1904),
+        }
+    }
+}
+
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default, rename_all = "camelCase")]
+pub struct DateAxis {
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub min: Option<f64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub max: Option<f64>,
+    #[serde(skip_serializing_if = "DateUnit::is_days")]
+    pub base: DateUnit,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub major: Option<f64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub major_time_unit: Option<DateUnit>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub minor: Option<f64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub minor_time_unit: Option<DateUnit>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub between: Option<bool>,
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub hidden: bool,
+}
+
+impl DateAxis {
+    fn is_default(&self) -> bool {
+        self == &Self::default()
+    }
+}
+
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(default, rename_all = "camelCase")]
 pub struct Chart {
@@ -402,6 +456,9 @@ pub struct Chart {
     /// A classic date axis has numeric serial categories.
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub date_categories: bool,
+    /// Scaling and calendar settings of a DrawingML date axis.
+    #[serde(skip_serializing_if = "DateAxis::is_default")]
+    pub date_axis: DateAxis,
     /// A waterfall's total points (`cx:subtotals`): bars that stand on the axis and restart
     /// the running total, instead of floating.
     #[serde(skip_serializing_if = "Vec::is_empty")]
@@ -517,6 +574,7 @@ impl Default for Chart {
             date_1904: false,
             x_format: None,
             date_categories: false,
+            date_axis: DateAxis::default(),
             subtotals: vec![],
             category_levels: vec![],
             inclusive_quartiles: false,
@@ -891,6 +949,13 @@ impl Chart {
 
     pub fn format_number(&self, code: &str, value: f64) -> String {
         crate::numfmt::format_at_epoch(code, value, self.lang.as_deref(), self.date_1904)
+    }
+
+    /// Whether half a category band is visible at each date-axis endpoint.
+    pub fn dates_between_categories(&self) -> bool {
+        self.date_axis
+            .between
+            .unwrap_or_else(|| self.kind.is_bar_like() || self.kind == ChartType::Stock)
     }
 
     /// Use numeric category cells only when all nonempty values are finite serials.

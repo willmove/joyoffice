@@ -273,13 +273,14 @@
       "source_path": "crates/model/src/chart.rs",
       "source_sha256": "116161d8208a9e578fc85bb4c1e099e4a1c1289cee9b84245a9f85d9dc67d870",
       "target_path": "crates/joydeck-model/src/chart.rs",
-      "adapted_sha256": "08fde3485bdd0f5e9f31b61bd9353662f27fbe08cb264d2182f3f62e4ee60a66",
+      "adapted_sha256": "76934e70091e2dfced50927c54fa33573d8e3fd5338f9c17645a29f6a42e7e60",
       "changes": [
         "crate/import namespace deckcraft -> joydeck",
         "LF normalization",
         "package description credits origin",
         "rustfmt using repository Unix newline policy",
-        "test-only assertion lint allowances; production no-panic guards retained"
+        "test-only assertion lint allowances; production no-panic guards retained",
+        "Store DrawingML bounds, units, direction and crossing behavior for calendar axes."
       ]
     },
     {
@@ -1288,13 +1289,15 @@
       "source_path": "crates/render/src/chart.rs",
       "source_sha256": "e38397bb713239f024179b35c7ee404c5d749403f792361769353f8a37e2abd1",
       "target_path": "crates/joydeck-render/src/chart.rs",
-      "adapted_sha256": "7d0c8b529af56abb78b065d25c4667b1f4c720fa241afa2bcd2bebf8ba57db72",
+      "adapted_sha256": "bdae2693e28cc7d79a72a6d1fcba68f1e71ddc45111f6953354722c029c88397",
       "changes": [
         "namespace and dependency alignment",
         "test assertion scope",
         "PPTX engine-dependent integration/CFB tests retained for R2 in tests-upstream",
         "R1: JoyOffice pinned APIs; scoped test/style lint adaptation; rustfmt/LF; see R1 evidence for renderer budgets, font asset replacement and deferred engine integration tests",
-        "JoyDeck stages and paints legends and data captions through chart/plot_labels.rs. The main chart renderer still contains imported plot code."
+        "JoyDeck stages and paints legends and data captions through chart/plot_labels.rs. The main chart renderer still contains imported plot code.",
+        "Coordinates, tick selection and reversal of irregular date categories use JoyDeck chart/date_positions.rs.",
+        "JoyDeck chart/category_bars.rs computes clustered and stacked ranges across multiple value axes."
       ]
     },
     {

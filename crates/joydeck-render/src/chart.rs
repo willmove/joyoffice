@@ -15,7 +15,11 @@ use vello_cpu::RenderContext;
 
 use crate::color;
 
+mod category_bars;
+use category_bars::BarLayout;
+mod date_positions;
 mod plot_labels;
+use date_positions::DatePositions;
 mod plot_segments;
 use plot_labels::{Legend, bar_data_label, pie_data_label};
 #[cfg(test)]
@@ -612,20 +616,24 @@ fn draw_inner(ctx: &mut RenderContext, rctx: &Ctx, c: &Chart, frame: ChartFrame<
     // forecast keep the old band.
     let (back, fwd) = forecast_pad(c);
     let nspan = ncat as f64 + back + fwd;
-    let band = if horiz {
-        plot.height() / nspan
-    } else {
-        plot.width() / nspan
-    };
-    // Where category `i`'s band starts along its axis: left to right, or bottom to top on a
-    // horizontal bar chart, unless the axis is reversed. The forecast's empty slots stay on
-    // their own side of the data.
+    // Reversal changes only the screen direction. A date span keeps the
+    // same serial for the marks, the tick labels and the trendline fit.
     let backwards = horiz != c.cat_reversed;
+    let dates = boxes
+        .is_none()
+        .then(|| DatePositions::new(c, backwards, back, fwd))
+        .flatten();
+    let extent = if horiz { plot.height() } else { plot.width() };
+    let band = dates
+        .as_ref()
+        .map_or(extent / nspan, |dates| dates.band(extent));
     let slot = |i: usize| {
-        if backwards {
-            ncat.saturating_sub(i + 1) as f64 + fwd
+        if let Some(dates) = &dates {
+            dates.serial(i).map(|value| dates.slot(value))
+        } else if backwards {
+            Some(ncat.saturating_sub(i + 1) as f64 + fwd)
         } else {
-            i as f64 + back
+            Some(i as f64 + back)
         }
     };
     // Scatter and bubble charts have a value x axis: one scale over every series' x values, with its
@@ -653,6 +661,7 @@ fn draw_inner(ctx: &mut RenderContext, rctx: &Ctx, c: &Chart, frame: ChartFrame<
             band,
             slot: &slot,
             xscale,
+            dates: dates.as_ref(),
             base,
             text_color: text_col,
         },
@@ -665,6 +674,15 @@ fn draw_inner(ctx: &mut RenderContext, rctx: &Ctx, c: &Chart, frame: ChartFrame<
         Some((b, _)) => to_v(b.powf(min)),
         None => to_v(clamp_soft(0.0, min, max)),
     };
+    if dates.is_some() {
+        let clip = if horiz {
+            Rect::new(area.x0, plot.y0, area.x1, plot.y1)
+        } else {
+            Rect::new(plot.x0, area.y0, plot.x1, area.y1)
+        };
+        ctx.set_transform(m);
+        ctx.push_clip_layer(&clip.to_path(0.1));
+    }
     // Error bars, drawn over every series: (position across the value axis, from, to, cap length, cap).
     let mut err_marks = draw_bars(
         ctx,
@@ -688,12 +706,20 @@ fn draw_inner(ctx: &mut RenderContext, rctx: &Ctx, c: &Chart, frame: ChartFrame<
     // A stock chart's high-low lines and up/down bars (or close dashes) stand in for its series.
     if c.kind == ChartType::Stock {
         for i in 0..ncat {
+            let Some(category_slot) = slot(i) else {
+                continue;
+            };
+            let category_slot = if dates.is_some() {
+                category_slot
+            } else {
+                i as f64
+            };
             crate::radar::stock_marks(
                 ctx,
                 rctx,
                 c,
                 m,
-                plot.x0 + band * (i as f64 + 0.5),
+                plot.x0 + band * (category_slot + 0.5),
                 band,
                 i,
                 &|v| to_axis(false, v),
@@ -735,6 +761,7 @@ fn draw_inner(ctx: &mut RenderContext, rctx: &Ctx, c: &Chart, frame: ChartFrame<
             band,
             slot: &slot_at,
             xscale,
+            dates: dates.as_ref(),
             ncat,
             horiz,
             base,
@@ -766,6 +793,9 @@ fn draw_inner(ctx: &mut RenderContext, rctx: &Ctx, c: &Chart, frame: ChartFrame<
         ctx.set_paint(color(text_col, 1.0));
         ctx.set_stroke(kurbo::Stroke::new(0.75));
         ctx.stroke_path(&p);
+    }
+    if dates.is_some() {
+        ctx.pop_layer();
     }
     // Axis line.
     let mut ax = BezPath::new();
@@ -955,7 +985,8 @@ struct CategoryLabelDrawing<'a, 'ctx> {
     plot: Rect,
     horiz: bool,
     band: f64,
-    slot: &'a dyn Fn(usize) -> f64,
+    slot: &'a dyn Fn(usize) -> Option<f64>,
+    dates: Option<&'a DatePositions>,
     xscale: Option<(f64, f64, f64)>,
     base: f64,
     text_color: Rgba,
@@ -995,6 +1026,53 @@ fn draw_category_labels(ctx: &mut RenderContext, draw: &CategoryLabelDrawing<'_,
             );
         }
     }
+    if let Some(dates) = draw.dates {
+        if !c.date_axis.hidden {
+            let extent = if horiz { plot.height() } else { plot.width() };
+            let width = if horiz { base * 1.6 } else { base * 5.0 };
+            let ticks = dates.ticks(c, (extent / width).floor() as usize);
+            let available = extent / ticks.len().max(1) as f64;
+            for serial in ticks {
+                let offset = band * (dates.slot(serial) + 0.5);
+                let text = c.format_number(c.x_format.as_deref().unwrap_or("m/d/yy"), serial);
+                let (bounds, align, anchor) = if horiz {
+                    let y = plot.y0 + offset;
+                    (
+                        Rect::new(area.x0, y - base, plot.x0 - base * 0.4, y + base),
+                        Align::Right,
+                        Anchor::Middle,
+                    )
+                } else {
+                    let x = plot.x0 + offset;
+                    (
+                        Rect::new(
+                            x - available / 2.0,
+                            plot.y1 + 3.0,
+                            x + available / 2.0,
+                            plot.y1 + base * 1.6,
+                        ),
+                        Align::Center,
+                        Anchor::Top,
+                    )
+                };
+                label(
+                    ctx,
+                    rctx,
+                    m,
+                    &text,
+                    bounds,
+                    LabelStyle {
+                        size: base,
+                        align,
+                        anchor,
+                        col: text_col,
+                        bold: false,
+                    },
+                );
+            }
+        }
+        return;
+    }
     // Category labels: wrapped onto two lines when they don't fit their band (long date ranges).
     let wraps = !horiz
         && c.categories
@@ -1002,11 +1080,11 @@ fn draw_category_labels(ctx: &mut RenderContext, draw: &CategoryLabelDrawing<'_,
             .any(|n| category_label(c, n).chars().count() as f64 * base * 0.5 > band);
     for (i, name) in c.categories.iter().enumerate().filter(|_| xscale.is_none()) {
         let name = category_label(c, name);
-        let mid = if horiz {
-            plot.y0 + band * (slot(i) + 0.5)
-        } else {
-            plot.x0 + band * (slot(i) + 0.5)
+        let Some(category_slot) = slot(i) else {
+            continue;
         };
+        let origin = if horiz { plot.y0 } else { plot.x0 };
+        let mid = origin + band * (category_slot + 0.5);
         if horiz {
             label(
                 ctx,
@@ -1129,7 +1207,7 @@ struct BarDrawing<'a, 'ctx> {
     ncat: usize,
     bar_kind: Option<ChartType>,
     waterfall: bool,
-    slot: &'a dyn Fn(usize) -> f64,
+    slot: &'a dyn Fn(usize) -> Option<f64>,
     to_v: &'a dyn Fn(f64) -> f64,
     to_axis: &'a dyn Fn(bool, f64) -> f64,
     base: f64,
@@ -1143,7 +1221,7 @@ struct LineDrawing<'a, 'ctx> {
     plot: Rect,
     category_count: usize,
     band: f64,
-    slot: &'a dyn Fn(usize) -> f64,
+    slot: &'a dyn Fn(usize) -> Option<f64>,
     to_x: &'a dyn Fn(f64) -> Option<f64>,
     to_axis: &'a dyn Fn(bool, f64) -> f64,
     zero: f64,
@@ -1208,12 +1286,22 @@ fn draw_lines(ctx: &mut RenderContext, draw: &mut LineDrawing<'_, '_>) {
                         (Some(x), _) => x,
                         // No x values at all: the points are numbered 1, 2, 3...
                         (None, None) => {
-                            to_x(i as f64 + 1.0).unwrap_or(plot.x0 + band * (slot(i) + 0.5))
+                            let Some(x) = to_x(i as f64 + 1.0)
+                                .or_else(|| slot(i).map(|p| plot.x0 + band * (p + 0.5)))
+                            else {
+                                continue;
+                            };
+                            x
                         }
                         (None, Some(_)) => continue,
                     }
                 }
-                _ => plot.x0 + band * (slot(i) + 0.5),
+                _ => {
+                    let Some(category_slot) = slot(i) else {
+                        continue;
+                    };
+                    plot.x0 + band * (category_slot + 0.5)
+                }
             };
             if let Some((lo, hi)) = s
                 .error_bars
@@ -1296,62 +1384,24 @@ fn draw_bars(
     let text_col = draw.text_color;
     let mut err_marks: Vec<(f64, f64, f64, f64, bool)> = vec![];
     if let Some(bk) = bar_kind {
-        let bars: Vec<(usize, &joydeck_model::chart::Series)> = c
-            .series
-            .iter()
-            .enumerate()
-            .filter(|(_, s)| c.series_kind(s).is_bar_like())
-            .collect();
-        let ns = bars.len().max(1);
-        // Gap width and overlap are fractions of one bar's width: a category's band holds its bars
-        // (overlapping by `overlap` of a bar between neighbours) plus one gap.
-        let gap = c.gap_width.clamp(0.0, 5.0);
-        let stacked = bk.stacked();
-        let ov = if stacked {
-            1.0
-        } else {
-            c.overlap.clamp(-1.0, 1.0)
-        };
-        let n = ns as f64;
-        let bar = band / (n - (n - 1.0) * ov + gap);
-        let step = bar * (1.0 - ov);
-        let group = bar + step * (n - 1.0);
-        // Error bars need each series' mean and spread: worked out once, not per point.
-        let stats: Vec<joydeck_model::chart::SeriesStats> = bars
-            .iter()
-            .map(|(_, s)| joydeck_model::chart::SeriesStats::of(&s.values))
-            .collect();
+        let layout = BarLayout::new(c, bk, band);
+        let bar = layout.width;
+        let waterfall_ranges = waterfall.then(|| c.waterfall_bars());
         for i in 0..ncat {
-            let mut pos_acc = 0.0;
-            let mut neg_acc = 0.0;
-            let total: f64 = if bk.percent() {
-                bars.iter()
-                    .map(|(_, s)| s.values.get(i).copied().flatten().unwrap_or(0.0).abs())
-                    .sum::<f64>()
-                    .max(1e-9)
-            } else {
-                1.0
+            let Some(category_slot) = slot(i) else {
+                continue;
             };
-            for (bi, (si, s)) in bars.iter().enumerate() {
-                let sec = c.on_secondary(s);
-                let v = s.values.get(i).copied().flatten().unwrap_or(0.0) / total;
-                let start = band * slot(i)
-                    + (band - group) / 2.0
-                    + if stacked { 0.0 } else { step * bi as f64 };
-                let (a, b) = if waterfall {
-                    c.waterfall_bars().get(i).copied().unwrap_or_default()
-                } else if stacked {
-                    if v >= 0.0 {
-                        let r = (pos_acc, pos_acc + v);
-                        pos_acc += v;
-                        r
-                    } else {
-                        let r = (neg_acc + v, neg_acc);
-                        neg_acc += v;
-                        r
+            let mut stack = layout.category(i);
+            for (bi, series) in layout.series.iter().enumerate() {
+                let s = series.series;
+                let sec = series.secondary;
+                let start = layout.start(category_slot, bi);
+                let (v, a, b) = match &waterfall_ranges {
+                    Some(ranges) => {
+                        let (a, b) = ranges.get(i).copied().unwrap_or_default();
+                        (b - a, a, b)
                     }
-                } else {
-                    (0.0f64.min(v), 0.0f64.max(v))
+                    None => layout.range(&mut stack, series, i),
                 };
                 let r = if horiz {
                     Rect::new(to_v(a), plot.y0 + start, to_v(b), plot.y0 + start + bar)
@@ -1376,7 +1426,7 @@ fn draw_bars(
                     };
                     Paint::Color(series_color(rctx, c, slot))
                 } else {
-                    bar_paint(rctx, c, *si, i, s)
+                    bar_paint(rctx, c, series.index, i, s)
                 };
                 fill_with(ctx, &paint, r.abs(), m);
                 if !waterfall && let Some((oc, ow)) = bar_outline(rctx, s).filter(|o| o.1 > 0.0) {
@@ -1400,7 +1450,9 @@ fn draw_bars(
                     } else {
                         (if v >= 0.0 { b } else { a }, r.center().x)
                     };
-                    if let Some((lo, hi)) = stats.get(bi).and_then(|st| e.range_in(st, i, end)) {
+                    if let Some((lo, hi)) =
+                        series.stats.as_ref().and_then(|st| e.range_in(st, i, end))
+                    {
                         let (p0, p1) = if horiz {
                             (to_v(lo), to_v(hi))
                         } else {
@@ -1641,6 +1693,7 @@ struct XYMapper<'a> {
     band: f64,
     slot: &'a dyn Fn(f64) -> f64,
     horiz: bool,
+    dates: Option<&'a DatePositions>,
     scatter: bool,
     scatter_x: (f64, f64),
     secondary: bool,
@@ -1665,7 +1718,10 @@ fn map_xy(mapper: &XYMapper<'_>, x: f64, y: f64) -> Option<Point> {
         } else {
             mapper.plot.x0
         };
-        origin + mapper.band * ((mapper.slot)(x - 1.0) + 0.5)
+        let slot = mapper
+            .dates
+            .map_or_else(|| (mapper.slot)(x - 1.0), |dates| dates.slot(x));
+        origin + mapper.band * (slot + 0.5)
     };
     if !along.is_finite() {
         return None;
@@ -1684,6 +1740,7 @@ struct TrendlineLayout<'a> {
     xscale: Option<(f64, f64, f64)>,
     ncat: usize,
     horiz: bool,
+    dates: Option<&'a DatePositions>,
     base: f64,
     text_col: Rgba,
     to_axis: &'a dyn Fn(bool, f64) -> f64,
@@ -1701,6 +1758,7 @@ fn draw_trendlines(
         band,
         slot,
         xscale,
+        dates,
         ncat,
         horiz,
         base,
@@ -1732,6 +1790,11 @@ fn draw_trendlines(
                     continue;
                 };
                 x
+            } else if let Some(dates) = dates {
+                let Some(serial) = dates.serial(i) else {
+                    continue;
+                };
+                serial
             } else {
                 (i + 1) as f64
             };
@@ -1764,6 +1827,7 @@ fn draw_trendlines(
             band,
             slot,
             horiz,
+            dates,
             scatter,
             scatter_x: (sx0, sx1),
             secondary: sec,

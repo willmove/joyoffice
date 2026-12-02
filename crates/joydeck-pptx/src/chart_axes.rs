@@ -2,7 +2,7 @@
 
 use std::collections::HashMap;
 
-use joydeck_model::chart::{Chart, ChartType};
+use joydeck_model::chart::{Chart, ChartType, DateAxis, DateUnit};
 
 use crate::chart_cache::format_number;
 use crate::read::chart::rich_text;
@@ -111,6 +111,28 @@ impl<'a> AxisIndex<'a> {
                 == Some("maxMin");
             chart.axis_titles.0 = caption(axis);
             chart.date_categories = axis.is("dateAx");
+            if chart.date_categories {
+                let scale = axis.child("scaling");
+                let between =
+                    self.primary
+                        .and_then(|value| match value.child_val("crossBetween")? {
+                            "between" => Some(true),
+                            "midCat" => Some(false),
+                            _ => None,
+                        });
+                chart.date_axis = DateAxis {
+                    min: scale.and_then(|node| finite(node, "min")),
+                    max: scale.and_then(|node| finite(node, "max")),
+                    base: time_unit(axis.child_val("baseTimeUnit")).unwrap_or_default(),
+                    major: finite(axis, "majorUnit"),
+                    major_time_unit: time_unit(axis.child_val("majorTimeUnit")),
+                    minor: finite(axis, "minorUnit"),
+                    minor_time_unit: time_unit(axis.child_val("minorTimeUnit")),
+                    between: between.filter(|&value| value != chart.dates_between_categories()),
+                    hidden: axis.child("delete").and_then(|node| node.bool("val")) == Some(true)
+                        || axis.child_val("tickLblPos") == Some("none"),
+                };
+            }
             if axis.is("valAx") || chart.date_categories {
                 let field = if chart.date_categories { "cat" } else { "xVal" };
                 chart.x_format = number_code(axis, self.plot, &[field])
@@ -145,6 +167,23 @@ fn grid_visible(axis: &El, kind: &str) -> bool {
 
 fn finite(node: &El, name: &str) -> Option<f64> {
     node.child(name)?.f64("val")
+}
+
+fn time_unit(name: Option<&str>) -> Option<DateUnit> {
+    match name? {
+        "days" => Some(DateUnit::Days),
+        "months" => Some(DateUnit::Months),
+        "years" => Some(DateUnit::Years),
+        _ => None,
+    }
+}
+
+fn time_unit_code(unit: DateUnit) -> &'static str {
+    match unit {
+        DateUnit::Days => "days",
+        DateUnit::Months => "months",
+        DateUnit::Years => "years",
+    }
 }
 
 struct Scale {
@@ -234,8 +273,18 @@ impl AxisPair {
         };
         xml.open0(category_tag);
         xml.val("c:axId", self.category);
-        scaling(xml, chart.cat_reversed && !xy, None, None, None);
-        xml.val("c:delete", u8::from(self.secondary));
+        let date_axis = date.then_some(&chart.date_axis);
+        scaling(
+            xml,
+            chart.cat_reversed && !xy,
+            date_axis.and_then(|a| a.min),
+            date_axis.and_then(|a| a.max),
+            None,
+        );
+        xml.val(
+            "c:delete",
+            u8::from(self.secondary || date_axis.is_some_and(|a| a.hidden)),
+        );
         xml.val("c:axPos", category_position);
         if !self.secondary
             && let Some(caption) = &chart.axis_titles.0
@@ -248,10 +297,31 @@ impl AxisPair {
         crossing(xml, self.value, self.secondary);
         if xy {
             xml.val("c:crossBetween", "midCat");
-        } else if date {
+        } else if let Some(axis) = date_axis {
             xml.val("c:auto", 1);
             xml.val("c:lblOffset", 100);
-            xml.val("c:baseTimeUnit", "days");
+            xml.val("c:baseTimeUnit", time_unit_code(axis.base));
+            for (tag, unit, count, time) in [
+                (
+                    "c:majorUnit",
+                    "c:majorTimeUnit",
+                    axis.major,
+                    axis.major_time_unit,
+                ),
+                (
+                    "c:minorUnit",
+                    "c:minorTimeUnit",
+                    axis.minor,
+                    axis.minor_time_unit,
+                ),
+            ] {
+                if let Some(count) = count.filter(|v| v.is_finite() && *v > 0.0) {
+                    xml.val(tag, format_number(count));
+                }
+                if let Some(time) = time {
+                    xml.val(unit, time_unit_code(time));
+                }
+            }
         } else {
             xml.val("c:auto", 1);
             xml.val("c:lblAlgn", "ctr");
@@ -298,15 +368,15 @@ impl AxisPair {
         number_format(xml, format, if kind.percent() { "0%" } else { "General" });
         label_settings(xml, chart, "none");
         crossing(xml, self.category, self.secondary);
-        let between = if matches!(
-            kind,
-            ChartType::Area | ChartType::StackedArea | ChartType::Scatter
-        ) {
-            "midCat"
+        let between = if date {
+            chart.dates_between_categories()
         } else {
-            "between"
+            !matches!(
+                kind,
+                ChartType::Area | ChartType::StackedArea | ChartType::Scatter
+            )
         };
-        xml.val("c:crossBetween", between);
+        xml.val("c:crossBetween", if between { "between" } else { "midCat" });
         if let Some(unit) = major.filter(|unit| unit.is_finite() && *unit > 0.0) {
             xml.val("c:majorUnit", format_number(unit));
         }
