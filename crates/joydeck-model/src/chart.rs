@@ -393,6 +393,9 @@ pub struct Chart {
     pub y2_hidden: bool,
     /// The chart's language (`c:lang`, e.g. `ru-RU`): digit grouping and decimal mark.
     pub lang: Option<String>,
+    /// Date serials start on January 1, 1904 when the chart sets DrawingML date1904.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub date_1904: bool,
     /// A waterfall's total points (`cx:subtotals`): bars that stand on the axis and restart
     /// the running total, instead of floating.
     #[serde(skip_serializing_if = "Vec::is_empty")]
@@ -505,6 +508,7 @@ impl Default for Chart {
             y2_format: None,
             y2_hidden: false,
             lang: None,
+            date_1904: false,
             subtotals: vec![],
             category_levels: vec![],
             inclusive_quartiles: false,
@@ -863,7 +867,7 @@ impl Chart {
             None | Some("General") if !secondary && self.kind.percent() => "0%",
             c => c.unwrap_or("General"),
         };
-        crate::numfmt::format(code, v, self.lang.as_deref())
+        self.format_number(code, v)
     }
 
     /// A data label of series `s`: its number format, else its axis', in the chart's language.
@@ -874,11 +878,11 @@ impl Chart {
             &self.y_format
         };
         let code = s.number_format.as_ref().or(axis.as_ref());
-        crate::numfmt::format(
-            code.map_or("General", String::as_str),
-            v,
-            self.lang.as_deref(),
-        )
+        self.format_number(code.map_or("General", String::as_str), v)
+    }
+
+    pub fn format_number(&self, code: &str, value: f64) -> String {
+        crate::numfmt::format_at_epoch(code, value, self.lang.as_deref(), self.date_1904)
     }
 
     /// Does series `s` show its data labels? The series' own `c:dLbls/c:showVal` wins — an

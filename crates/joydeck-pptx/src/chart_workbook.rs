@@ -69,6 +69,7 @@ pub(super) struct ChartWorkbook<'a> {
     series: Vec<SeriesColumns>,
     category_columns: usize,
     rows: usize,
+    date_1904: bool,
 }
 
 impl<'a> ChartWorkbook<'a> {
@@ -81,6 +82,7 @@ impl<'a> ChartWorkbook<'a> {
             series: Vec::new(),
             category_columns: 0,
             rows: 0,
+            date_1904: chart.date_1904,
         };
         if extended {
             for level in chart
@@ -126,6 +128,9 @@ impl<'a> ChartWorkbook<'a> {
     fn pack(&self) -> Result<Vec<u8>, PptxError> {
         let mut book = W::new();
         book.open("workbook", A::new().a("xmlns", NS_SHEET).a("xmlns:r", NS_R));
+        if self.date_1904 {
+            book.empty("workbookPr", A::new().a("date1904", 1));
+        }
         book.open0("sheets");
         book.empty(
             "sheet",

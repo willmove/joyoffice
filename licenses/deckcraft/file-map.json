@@ -273,7 +273,7 @@
       "source_path": "crates/model/src/chart.rs",
       "source_sha256": "116161d8208a9e578fc85bb4c1e099e4a1c1289cee9b84245a9f85d9dc67d870",
       "target_path": "crates/joydeck-model/src/chart.rs",
-      "adapted_sha256": "71ef10206b0ae27b3109b2029f798a9b0ce54e4fd2f6439a18683d18848d19db",
+      "adapted_sha256": "18b8b05b0bd2fc0ffc85f7342241f70193c959886564692194c77d983b966c68",
       "changes": [
         "crate/import namespace deckcraft -> joydeck",
         "LF normalization",
@@ -1288,7 +1288,7 @@
       "source_path": "crates/render/src/chart.rs",
       "source_sha256": "e38397bb713239f024179b35c7ee404c5d749403f792361769353f8a37e2abd1",
       "target_path": "crates/joydeck-render/src/chart.rs",
-      "adapted_sha256": "96e334fe59eab9057687f606c39031264e596a5bf53f84f05a86bcbee1f3e131",
+      "adapted_sha256": "b998b3babec35bc9abeb2cb359cdd553d3501daad73a7b086c1776035fb4b730",
       "changes": [
         "namespace and dependency alignment",
         "test assertion scope",
@@ -1917,7 +1917,7 @@
       "source_path": "crates/pptx/src/read/chart.rs",
       "source_sha256": "5b8801d22c205a63cf49ad9e87896eb7156f6a4beff7a0dada409b10694f5e3e",
       "target_path": "crates/joydeck-pptx/src/read/chart.rs",
-      "adapted_sha256": "eec10981b6f23f962d023c9454b3a157fe20b58669c7376fffc2aafd7c5efacd",
+      "adapted_sha256": "2b234c44f905c36eebea4cb69eadb6d9176e4687bdf15004d85c092dc8fb34d4",
       "changes": [
         "namespace and dependency alignment",
         "test assertion scope",
@@ -2043,7 +2043,7 @@
       "source_path": "crates/pptx/src/write/chart.rs",
       "source_sha256": "200e062c4bd2928c99200b4eb36004367be3f5923656e276fee393f4d728d4a9",
       "target_path": "crates/joydeck-pptx/src/write/chart.rs",
-      "adapted_sha256": "4aad66f0c4c3de096282e3095e72af907f2be63d8e09c1006f84278021d138e3",
+      "adapted_sha256": "a56bd7abb0bf51a532755c063140d1394c88882995f27667b98af517eb518416",
       "changes": [
         "namespace and dependency alignment",
         "test assertion scope",

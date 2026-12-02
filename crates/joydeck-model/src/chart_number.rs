@@ -2,6 +2,9 @@
 
 use std::fmt::Write;
 
+#[path = "chart_calendar.rs"]
+mod calendar;
+
 #[derive(Clone, Copy)]
 struct Marks {
     group: char,
@@ -354,11 +357,19 @@ fn scientific_components(value: f64, precision: usize) -> (f64, i32) {
 
 /// Format an axis tick or data label using the chart's saved numeric code.
 pub fn format(code: &str, number: f64, language: Option<&str>) -> String {
+    format_at_epoch(code, number, language, false)
+}
+
+/// Interpret a chart's number format in its saved 1900 or 1904 date system.
+pub fn format_at_epoch(code: &str, number: f64, language: Option<&str>, date_1904: bool) -> String {
     if !number.is_finite() {
         return String::new();
     }
     let marks = Marks::for_language(language);
     let (section, magnitude, negative, only_section) = section_for(code, number);
+    if let Some(result) = calendar::format(section, magnitude, negative, date_1904, language) {
+        return result;
+    }
     let code = section.trim();
     let mut output = String::new();
     let mut show_sign = negative;

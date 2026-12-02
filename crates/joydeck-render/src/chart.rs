@@ -811,6 +811,18 @@ struct GridlineDrawing<'a, 'ctx> {
     to_axis: &'a dyn Fn(bool, f64) -> f64,
 }
 
+// A grid crossing has the same endpoints on either axis, whether it is
+// drawn alone as a major line or batched together with the minor crossings.
+fn grid_crossing(path: &mut BezPath, plot: Rect, horizontal: bool, position: f64) {
+    let (start, end) = if horizontal {
+        ((position, plot.y0), (position, plot.y1))
+    } else {
+        ((plot.x0, position), (plot.x1, position))
+    };
+    path.move_to(start);
+    path.line_to(end);
+}
+
 fn draw_gridlines(ctx: &mut RenderContext, draw: &GridlineDrawing<'_, '_>) {
     let rctx = draw.rctx;
     let c = draw.chart;
@@ -843,13 +855,7 @@ fn draw_gridlines(ctx: &mut RenderContext, draw: &GridlineDrawing<'_, '_>) {
             // On a logarithmic axis `min`, `max` and `step` are exponents of the base.
             let e = min + k as f64 * minor;
             let pos = to_v(log.map_or(e, |(b, _)| b.powf(e)));
-            if horiz {
-                g.move_to((pos, plot.y0));
-                g.line_to((pos, plot.y1));
-            } else {
-                g.move_to((plot.x0, pos));
-                g.line_to((plot.x1, pos));
-            }
+            grid_crossing(&mut g, plot, horiz, pos);
         }
         ctx.set_transform(m);
         ctx.set_paint(color(Rgba::rgb(0xF2, 0xF2, 0xF2), 1.0));
@@ -864,10 +870,7 @@ fn draw_gridlines(ctx: &mut RenderContext, draw: &GridlineDrawing<'_, '_>) {
         } else {
             c.axis_label(false, v)
         };
-        let mut g = BezPath::new();
         if horiz {
-            g.move_to((pos, plot.y0));
-            g.line_to((pos, plot.y1));
             label(
                 ctx,
                 rctx,
@@ -883,8 +886,6 @@ fn draw_gridlines(ctx: &mut RenderContext, draw: &GridlineDrawing<'_, '_>) {
                 },
             );
         } else {
-            g.move_to((plot.x0, pos));
-            g.line_to((plot.x1, pos));
             label(
                 ctx,
                 rctx,
@@ -901,6 +902,8 @@ fn draw_gridlines(ctx: &mut RenderContext, draw: &GridlineDrawing<'_, '_>) {
             );
         }
         if c.gridlines {
+            let mut g = BezPath::new();
+            grid_crossing(&mut g, plot, horiz, pos);
             ctx.set_transform(m);
             ctx.set_paint(color(grid_col, 1.0));
             ctx.set_stroke(kurbo::Stroke::new(0.75));
