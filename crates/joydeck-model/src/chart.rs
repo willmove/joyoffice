@@ -1793,36 +1793,40 @@ impl Chart {
     /// group without categories) and, per series, each group's summary (None when it has no
     /// points).
     pub fn box_groups(&self) -> (Vec<String>, Vec<Vec<Option<BoxStats>>>) {
-        let mut groups: Vec<String> = Vec::new();
-        for c in &self.categories {
-            if !groups.contains(c) {
-                groups.push(c.clone());
-            }
+        let mut groups = Vec::new();
+        let mut indices = std::collections::HashMap::new();
+        for category in &self.categories {
+            indices.entry(category.as_str()).or_insert_with(|| {
+                let index = groups.len();
+                groups.push(category.clone());
+                index
+            });
         }
         if groups.is_empty() {
+            indices.insert("", 0);
             groups.push(String::new());
         }
+        let group_at = self
+            .categories
+            .iter()
+            .map(|name| indices[name.as_str()])
+            .collect::<Vec<_>>();
+        let default_group = indices.get("").copied();
         let stats = self
             .series
             .iter()
-            .map(|s| {
-                groups
-                    .iter()
-                    .map(|g| {
-                        let pts: Vec<f64> = s
-                            .values
-                            .iter()
-                            .enumerate()
-                            .filter(|(i, _)| {
-                                self.categories
-                                    .get(*i)
-                                    .map_or(g.is_empty() || self.categories.is_empty(), |c| c == g)
-                            })
-                            .filter_map(|(_, v)| *v)
-                            .filter(|v| v.is_finite())
-                            .collect();
-                        box_stats_by(pts, self.inclusive_quartiles)
-                    })
+            .map(|series| {
+                let mut samples = vec![Vec::new(); groups.len()];
+                for (i, &value) in series.values.iter().enumerate() {
+                    if let Some(group) = group_at.get(i).copied().or(default_group)
+                        && let Some(value) = value.filter(|n| n.is_finite())
+                    {
+                        samples[group].push(value);
+                    }
+                }
+                samples
+                    .into_iter()
+                    .map(|values| box_stats_by(values, self.inclusive_quartiles))
                     .collect()
             })
             .collect();
@@ -1836,67 +1840,61 @@ fn widen(ext: &mut (f64, f64), v: f64) {
     ext.1 = ext.1.max(v);
 }
 
-/// Excel's QUARTILE.EXC position `p·(n+1)` (1-based) on sorted data, clamped to the ends.
-fn quantile_exc(v: &[f64], p: f64) -> f64 {
-    let n = v.len();
-    let pos = (p * (n as f64 + 1.0)).clamp(1.0, n as f64);
-    let i = pos.floor() as usize;
-    let frac = pos - i as f64;
-    let a = v[i.saturating_sub(1).min(n - 1)];
-    let b = v[i.min(n - 1)];
-    a + (b - a) * frac
-}
-
-/// Excel's QUARTILE.INC position `p·(n-1)` (0-based) on sorted data.
-fn quantile_inc(v: &[f64], p: f64) -> f64 {
-    let n = v.len();
-    let pos = (p * (n as f64 - 1.0)).clamp(0.0, (n - 1) as f64);
-    let i = pos.floor() as usize;
-    let a = v[i.min(n - 1)];
-    let b = v[(i + 1).min(n - 1)];
-    a + (b - a) * (pos - i as f64)
-}
-
 /// The summary of one group's points, with exclusive quartiles.
 pub fn box_stats(pts: Vec<f64>) -> Option<BoxStats> {
     box_stats_by(pts, false)
 }
 
-/// The summary of one group's points; `inclusive` picks QUARTILE.INC over QUARTILE.EXC.
+/// The summary of one group's points. The inclusive and exclusive modes use
+/// the spreadsheet quartile positions of the existing ChartEx model.
 pub fn box_stats_by(mut pts: Vec<f64>, inclusive: bool) -> Option<BoxStats> {
-    if pts.is_empty() {
-        return None;
-    }
+    pts.retain(|n| n.is_finite());
     pts.sort_by(f64::total_cmp);
-    let q = |p: f64| {
-        if inclusive {
-            quantile_inc(&pts, p)
+    let last = pts.len().checked_sub(1)?;
+    let quantile = |p: f64| {
+        let rank = if inclusive {
+            p * last as f64
         } else {
-            quantile_exc(&pts, p)
+            (p * (pts.len() as f64 + 1.0) - 1.0).clamp(0.0, last as f64)
+        };
+        let lower = rank.floor() as usize;
+        let a = pts[lower];
+        let b = pts[rank.ceil() as usize];
+        let f = rank.fract();
+        if (b - a).is_finite() {
+            a + f * (b - a)
+        } else {
+            (1.0 - f) * a + f * b
         }
     };
-    let (q1, median, q3) = (q(0.25), q(0.5), q(0.75));
+    let (q1, median, q3) = (quantile(0.25), quantile(0.5), quantile(0.75));
     let iqr = q3 - q1;
-    let (lo_fence, hi_fence) = (q1 - 1.5 * iqr, q3 + 1.5 * iqr);
-    let inside: Vec<f64> = pts
-        .iter()
-        .copied()
-        .filter(|v| *v >= lo_fence && *v <= hi_fence)
-        .collect();
-    let low = inside.first().copied().unwrap_or(q1).min(q1);
-    let high = inside.last().copied().unwrap_or(q3).max(q3);
-    let mean = pts.iter().sum::<f64>() / pts.len() as f64;
-    let outliers = pts
-        .iter()
-        .copied()
-        .filter(|v| *v < lo_fence || *v > hi_fence)
-        .collect();
+    let lower_fence = q1 - 1.5 * iqr;
+    let upper_fence = q3 + 1.5 * iqr;
+    let first = pts.partition_point(|v| *v < lower_fence);
+    let end = pts.partition_point(|v| *v <= upper_fence);
+    let mut outliers = pts[..first].to_vec();
+    outliers.extend_from_slice(&pts[end..]);
+    let n = pts.len() as f64;
+    let sum = pts.iter().sum::<f64>();
+    let mean = if sum.is_finite() {
+        sum / n
+    } else {
+        let scale = pts[0].abs().max(pts[last].abs());
+        let scaled = pts.iter().map(|value| value / scale).sum::<f64>() / n;
+        scaled.clamp(-1.0, 1.0) * scale
+    };
     Some(BoxStats {
-        low,
+        low: pts.get(first).copied().unwrap_or(q1).min(q1),
         q1,
         median,
         q3,
-        high,
+        high: end
+            .checked_sub(1)
+            .and_then(|i| pts.get(i))
+            .copied()
+            .unwrap_or(q3)
+            .max(q3),
         mean,
         outliers,
     })
@@ -2174,6 +2172,23 @@ mod chartex_tests {
             stats
                 .iter()
                 .all(|s| s.len() == 2 && s.iter().all(Option::is_some))
+        );
+    }
+
+    #[test]
+    fn box_stats_omit_invalid_values_and_keep_finite_extreme_quartiles() {
+        let stats = box_stats_by(vec![f64::NAN, -f64::MAX, f64::MAX, f64::INFINITY], true);
+        assert_eq!(
+            stats.as_ref().map(|stats| (stats.median, stats.mean)),
+            Some((0.0, 0.0))
+        );
+        assert!(stats.is_some_and(|stats| {
+            (stats.q1 / f64::MAX + 0.5).abs() <= f64::EPSILON
+                && (stats.q3 / f64::MAX - 0.5).abs() <= f64::EPSILON
+        }));
+        assert_eq!(
+            box_stats(vec![f64::MAX; 3]).map(|stats| stats.mean),
+            Some(f64::MAX)
         );
     }
 }
