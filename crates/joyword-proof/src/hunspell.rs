@@ -228,30 +228,34 @@ fn xdg_data_home(xdg: Option<std::ffi::OsString>, home: Option<&Path>) -> Option
         .or_else(|| home.map(|h| h.join(".local/share")))
 }
 
-/// The first `<name>.aff`/`<name>.dic` pair found for any of `names` (`pl_PL`, `pl`), in the
-/// order of [`candidates`].
+/// First dictionary pair in the same order as [`candidates`].
 pub fn find(names: &[&str]) -> Option<(PathBuf, PathBuf)> {
-    candidates(names).into_iter().next()
+    locate(names, false, 1).into_iter().next()
 }
 
-/// Every `<name>.aff`/`<name>.dic` pair for `names`, best first. A caller that can't read one
-/// tries the next. The order:
-///
-/// 1. the dictionaries folders ([`set_dictionary_dir`] and the others of [`search_dirs`]), any
-///    of `names`;
-/// 2. an installed Language pack of the first name's region ([`crate::packs`],
-///    `spelling.aff`/`spelling.dic`; the bare `es` and `de` packs are Spain's and Germany's);
-/// 3. the system's folders, the first name's region (`pt_BR`, `pt-BR`);
-/// 4. any other installed pack of the language (another region: `pt-pt`, the bare `pt`);
-/// 5. the system's folders, the other names (`pt`).
+/// Installed pairs in priority order: specified folders, regional language
+/// packs, regional system names, other language packs, then other system names.
 pub fn candidates(names: &[&str]) -> Vec<(PathBuf, PathBuf)> {
-    let lo = names.first().copied().map(lo_ext_dirs);
-    let (dirs, system) = search_tiers(lo.as_deref());
-    let (region_packs, other_packs) = crate::packs::spelling_dirs(names);
-    ordered(names, &dirs, &region_packs, &system, &other_packs)
+    locate(names, false, usize::MAX)
 }
 
-/// [`candidates`] over the given folders.
+/// Search the exact locale. English regional dictionaries use this entry.
+pub fn candidates_exact(names: &[&str]) -> Vec<(PathBuf, PathBuf)> {
+    locate(names, true, usize::MAX)
+}
+
+fn locate(names: &[&str], exact: bool, limit: usize) -> Vec<(PathBuf, PathBuf)> {
+    let extensions = names.first().copied().map(lo_ext_dirs);
+    let (user, system) = search_tiers(extensions.as_deref());
+    let (preferred, alternate) = if exact {
+        (crate::packs::exact_spelling_dirs(names), Vec::new())
+    } else {
+        crate::packs::spelling_dirs(names)
+    };
+    super::dictionary_search::prioritized(names, &user, &preferred, &system, &alternate, limit)
+}
+
+#[cfg(test)]
 pub(crate) fn ordered(
     names: &[&str],
     dirs: &[PathBuf],
@@ -259,52 +263,13 @@ pub(crate) fn ordered(
     system: &[PathBuf],
     other_packs: &[PathBuf],
 ) -> Vec<(PathBuf, PathBuf)> {
-    let norm = |n: &str| n.to_ascii_lowercase().replace('_', "-");
-    let first = names.first().map(|n| norm(n));
-    let (region, rest): (Vec<&str>, Vec<&str>) =
-        names.iter().copied().partition(|n| Some(norm(n)) == first);
-    let pack: &[&str] = &[crate::packs::SPELLING];
-    // (folder, names, a Language pack's: never read through a symbolic link, as the pack scan
-    // checks; a system folder's dictionaries often are links, `en_GB.dic` → `en_GB-ise.dic`).
-    let tiers = dirs
-        .iter()
-        .map(|d| (d, names, false))
-        .chain(region_packs.iter().map(|d| (d, pack, true)))
-        .chain(system.iter().map(|d| (d, &region[..], false)))
-        .chain(other_packs.iter().map(|d| (d, pack, true)))
-        .chain(system.iter().map(|d| (d, &rest[..], false)));
-    let file = |p: &Path, pack: bool| {
-        if pack {
-            std::fs::symlink_metadata(p).is_ok_and(|m| m.is_file())
-        } else {
-            p.is_file()
-        }
-    };
-    let mut out: Vec<(PathBuf, PathBuf)> = Vec::new();
-    for (dir, names, in_pack) in tiers {
-        for n in names {
-            let aff = dir.join(format!("{n}.aff"));
-            let dic = dir.join(format!("{n}.dic"));
-            if file(&aff, in_pack) && file(&dic, in_pack) && !out.iter().any(|(_, d)| *d == dic) {
-                out.push((aff, dic));
-            }
-        }
-    }
-    out
-}
-
-/// [`candidates`] without another region's or dialect's dictionary: the dictionaries folders,
-/// then an installed pack named exactly by one of `names` (`en_GB` → `en-gb`), then the system's
-/// folders, `names` only. English uses it: en-GB never falls back to an `en_US` file or pack.
-pub fn candidates_exact(names: &[&str]) -> Vec<(PathBuf, PathBuf)> {
-    let lo = names.first().copied().map(lo_ext_dirs);
-    let (dirs, system) = search_tiers(lo.as_deref());
-    ordered(
+    super::dictionary_search::prioritized(
         names,
-        &dirs,
-        &crate::packs::exact_spelling_dirs(names),
-        &system,
-        &[],
+        dirs,
+        region_packs,
+        system,
+        other_packs,
+        usize::MAX,
     )
 }
 
@@ -337,28 +302,16 @@ pub fn user_dirs() -> Vec<PathBuf> {
         .collect()
 }
 
-/// [`candidates`] in `dirs`.
+/// Names take precedence over folders in explicit directory queries.
 pub fn candidates_in(dirs: &[PathBuf], names: &[&str]) -> Vec<(PathBuf, PathBuf)> {
-    let mut out: Vec<(PathBuf, PathBuf)> = Vec::new();
-    for n in names {
-        for dir in dirs {
-            let aff = dir.join(format!("{n}.aff"));
-            let dic = dir.join(format!("{n}.dic"));
-            if aff.is_file() && dic.is_file() && !out.iter().any(|(_, d)| *d == dic) {
-                out.push((aff, dic));
-            }
-        }
-    }
-    out
+    super::dictionary_search::in_directories(dirs, names, usize::MAX)
 }
 
-/// The first `<name>.aff`/`<name>.dic` pair for any of `names` in `dir`.
+/// The first pair in one specified directory.
 pub fn find_in(dir: &Path, names: &[&str]) -> Option<(PathBuf, PathBuf)> {
-    names.iter().find_map(|n| {
-        let aff = dir.join(format!("{n}.aff"));
-        let dic = dir.join(format!("{n}.dic"));
-        (aff.is_file() && dic.is_file()).then_some((aff, dic))
-    })
+    names
+        .iter()
+        .find_map(|name| super::dictionary_search::file_pair(dir, name, false))
 }
 
 /// Read a dictionary file: a regular file of at most [`MAX_FILE`] bytes. The read itself is

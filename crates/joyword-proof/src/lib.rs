@@ -77,6 +77,7 @@ mod data {
 pub mod bg;
 pub mod cs;
 pub mod dict;
+mod dictionary_search;
 mod editorial;
 pub mod en_variants;
 mod english;

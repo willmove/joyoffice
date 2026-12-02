@@ -246,7 +246,7 @@
       "sha256": "346ed140820ea8bf14ef9c8864c8bb09555c9aa4e608ff9a081ef04c4bcd46f9",
       "modified": true,
       "target_sha256": "59aad92bdc0bcab8ed0b0bb16e303e20d450c5e7894e80cbd0020589e73ee86e",
-      "changes": "Host Skrifa/Fontique API alignment; bounded font registration; vendored proof language-data default; Windows/Unix environment path portability and regular-file validation; private stock Krilla adapter where applicable. See evidence/R2/README.md. Word locates dictionary morphology boundaries in the shared first-party dictionary parser before decoding legacy flag bytes."
+      "changes": "Host Skrifa/Fontique API alignment; bounded font registration; vendored proof language-data default; Windows/Unix environment path portability and regular-file validation; private stock Krilla adapter where applicable. See evidence/R2/README.md. Word locates dictionary morphology boundaries in the shared first-party dictionary parser before decoding legacy flag bytes. JoyWord resolves candidate pairs with a lazy locale-priority scan in dictionary_search.rs. The first-match caller short-circuits the scan. Independent implementation SHA-256 f2a181db3f25f8bb990c3dd8ac7d86d8cfe8a4f766a8976d5b429243495a0a14."
     },
     {
       "commit": "47c9f62530db72bc5c3831c86653b47b20c640be",
@@ -476,7 +476,7 @@
       "sha256": "febb865d262a19a8e541c9a4afcd21c46015047234405099d842d59a0e1bf1c8",
       "modified": true,
       "target_sha256": "29ceb7731149f409295f76b18ee7b67d3c5e51b176cc01d4360be5d3ddf88f6d",
-      "changes": "Host Skrifa/Fontique API alignment; bounded font registration; vendored proof language-data default; Windows/Unix environment path portability and regular-file validation; private stock Krilla adapter where applicable. See evidence/R2/README.md."
+      "changes": "Host Skrifa/Fontique API alignment; bounded font registration; vendored proof language-data default; Windows/Unix environment path portability and regular-file validation; private stock Krilla adapter where applicable. See evidence/R2/README.md. JoyWord finds line break opportunities in one traversal with a bounded consonant state."
     },
     {
       "commit": "47c9f62530db72bc5c3831c86653b47b20c640be",
@@ -556,7 +556,7 @@
       "sha256": "18b92f9c780013f9362233927ffc518b8e91fed06e7249d201b27e4ee14527bb",
       "modified": true,
       "target_sha256": "38de587fe70e48381c284f6e3d7a36d91ba816b5fb2ea2bfe6586ecd2570bbde",
-      "changes": "Host Skrifa/Fontique API alignment; bounded font registration; vendored proof language-data default; Windows/Unix environment path portability and regular-file validation; private stock Krilla adapter where applicable. See evidence/R2/README.md."
+      "changes": "Host Skrifa/Fontique API alignment; bounded font registration; vendored proof language-data default; Windows/Unix environment path portability and regular-file validation; private stock Krilla adapter where applicable. See evidence/R2/README.md. JoyWord finds syllable break opportunities while scanning successive vowels without an intermediate index list."
     },
     {
       "commit": "47c9f62530db72bc5c3831c86653b47b20c640be",
