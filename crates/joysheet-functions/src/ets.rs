@@ -373,14 +373,15 @@ fn four_point_gains(values: &[f64]) -> Option<Parameters> {
     if first == 0.0 {
         return Some([0.25, 0.001, 0.0]);
     }
+    // Each boundary lies between adjacent observations in a 0.002-degree sweep.
     let angle = (second / first).atan().to_degrees();
-    let gains = if !(-79.5..-9.5).contains(&angle) {
+    let gains = if !(-79.463..-9.477).contains(&angle) {
         [0.25, 0.001, 0.0]
-    } else if angle < -70.5 {
+    } else if angle < -70.593 {
         [0.126, 0.001, 0.0]
-    } else if angle < -66.1 || (-43.1..-41.1).contains(&angle) {
+    } else if angle < -66.031 || (-43.131..-41.081).contains(&angle) {
         [0.1, 0.001, 0.0]
-    } else if angle < -43.1 {
+    } else if angle < -43.131 {
         [0.002, 0.001, 0.0]
     } else {
         [0.1, 0.099, 0.0]
