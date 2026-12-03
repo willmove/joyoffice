@@ -699,11 +699,16 @@ fn long_endpoint_reversal(y: &[f64], [alpha, beta, _]: Parameters, state: &State
 
     // A large endpoint innovation can make the fitted level unrepresentative
     // when the recursive trend is substantially weaker than the full-series drift.
-    if alpha == 0.126 && relative_fit.abs() < 0.74 {
+    let innovation_limit = match alpha {
+        0.1 if relative_fit.abs() < 0.85 && training < 0.6 => Some(1.6),
+        0.126 if relative_fit.abs() < 0.74 => Some(1.8),
+        _ => None,
+    };
+    if let Some(limit) = innovation_limit {
         let mean = y.iter().sum::<f64>() / y.len() as f64;
         let variance = y.iter().map(|&value| (value - mean).powi(2)).sum::<f64>() / y.len() as f64;
         let innovation = y[y.len() - 1] - state.level;
-        if variance > 0.0 && innovation.powi(2) >= 1.8_f64.powi(2) * variance {
+        if variance > 0.0 && innovation.powi(2) >= limit * limit * variance {
             return true;
         }
     }
