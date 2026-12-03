@@ -29,7 +29,7 @@ pub struct Renderer {
     /// filled with the group's fill (`a:grpFill`) show it, as one fill across the whole group.
     group_fill: Option<(Fill, Affine, Rect)>,
     /// Their aligned outlines, kept from frame to frame.
-    morphs: morph_path::Cache,
+    morphs: outline_morph::Cache,
     /// Whether we are currently drawing an outer-shadow silhouette pass for an ancestor group.
     in_shadow_pass: bool,
     /// Cumulative shape traversal counter to prevent nested group amplification DoS.
@@ -48,7 +48,7 @@ impl Default for Renderer {
             drawn: None,
             view: Affine::IDENTITY,
             group_fill: None,
-            morphs: morph_path::Cache::default(),
+            morphs: outline_morph::Cache::default(),
             in_shadow_pass: false,
             render_work: 0,
             shadow_work: 0,

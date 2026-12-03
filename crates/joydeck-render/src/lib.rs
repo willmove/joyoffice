@@ -29,8 +29,8 @@ mod metafile;
 mod metafile_glyphs;
 mod metafile_scene;
 mod metafile_text_paint;
-mod morph_path;
 mod morph_text;
+mod outline_morph;
 mod paint;
 mod preset_hatch;
 
@@ -62,8 +62,8 @@ use vello_cpu::{RenderContext, Resources, peniko};
 pub use canvas_bounds::{Region, TILE, layout_extent, pasteboard_region, slide_extent};
 pub use images::{decode as decode_image, gif_frame};
 pub use joydeck_anim::{transition_frame, transition_layers, uses_slide_parts};
-pub use morph_path::PathMorph;
 pub use morph_text::TextMorph;
+pub use outline_morph::PathMorph;
 pub use placed::{
     Placed, PlacedLink, PlacedShape, PlacedText, editable_text, place_master_texts, place_slide,
     place_slide_with_fields, text_outline,

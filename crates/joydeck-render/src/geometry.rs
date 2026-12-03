@@ -19,7 +19,11 @@ pub(crate) fn shade(c: Rgba, m: FillMode) -> Rgba {
 
 /// Geometry of a shape at its size.
 pub fn shape_geometry(shape: &Shape, w: f64, h: f64) -> Geometry {
-    match &shape.geom {
+    geometry_at_size(&shape.geom, w, h)
+}
+
+pub(crate) fn geometry_at_size(outline: &Geom, w: f64, h: f64) -> Geometry {
+    match outline {
         Geom::Preset { name, adj } => preset::build(name, w, h, adj)
             .or_else(|| preset::build("rect", w, h, &[]))
             .unwrap_or(Geometry {

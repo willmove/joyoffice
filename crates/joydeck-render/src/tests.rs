@@ -1,7 +1,7 @@
 use super::{
     Ctx, Fields, Fill, Image, Opts, PathMorph, Point, RENDERER, Rect, Region, RenderOpts, Renderer,
     Rgba, ShapeState, SlideFields, TextMorph, crop_dest, dpi_for_scale, gif_frame, image_dpi,
-    images, morph_path, morph_text, needs_filters, parse_path, pasteboard_region, place_slide,
+    images, morph_text, needs_filters, outline_morph, parse_path, pasteboard_region, place_slide,
     render_blend, render_shapes, render_slide, render_slide_drawn, slide_extent, text_transform,
 };
 use joydeck_model::chart::{ChartType, Trendline, TrendlineType};
@@ -1509,27 +1509,34 @@ fn morph_path_aligns_once_per_transition() {
             f,
         )
     };
-    let mut cache = morph_path::Cache::default();
+    let mut cache = outline_morph::Cache::default();
     for t in [0.0, 0.3, 0.7, 1.0] {
         let got = els(cache.geometry(&pm(t), &star, 250.0, 175.0));
         // The same as aligning afresh.
         assert_eq!(
             got,
-            els(morph_path::Cache::default().geometry(&pm(t), &star, 250.0, 175.0))
+            els(outline_morph::Cache::default().geometry(&pm(t), &star, 250.0, 175.0))
         );
         cache.sweep();
     }
     assert_eq!(cache.len(), 1);
-    // Another target outline is another morph.
-    let _ = cache.geometry(
-        &pm(0.5),
-        &Shape {
-            geom: Geom::preset("rect"),
-            ..Default::default()
-        },
-        250.0,
-        175.0,
+    // An edit with the same ID replaces the cached outline.
+    let rect = Shape {
+        geom: Geom::preset("rect"),
+        ..Default::default()
+    };
+    let edited = els(cache.geometry(&pm(0.5), &rect, 250.0, 175.0));
+    assert_eq!(
+        edited,
+        els(outline_morph::Cache::default().geometry(&pm(0.5), &rect, 250.0, 175.0))
     );
+    assert_eq!(cache.len(), 1);
+    // A different object with the same outline has independent frame lifetime.
+    let other = PathMorph {
+        id: ShapeId(11),
+        ..pm(0.5)
+    };
+    assert_eq!(edited, els(cache.geometry(&other, &rect, 250.0, 175.0)));
     assert_eq!(cache.len(), 2);
     // A frame without morphs ends the transition: the cache empties.
     cache.sweep();
