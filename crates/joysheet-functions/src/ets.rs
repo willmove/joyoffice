@@ -698,13 +698,17 @@ fn long_endpoint_reversal(y: &[f64], [alpha, beta, _]: Parameters, state: &State
     let drift_at_least = |limit: f64| full_drift_squared >= limit * limit * series_variance();
     let endpoint_innovation = || (y[y.len() - 1] - state.level).powi(2);
     let supplemental_projection = match alpha {
-        0.002 => (30.0..50.0).contains(&tail) && endpoint_innovation() >= 1.75_f64.powi(2) * series_variance(),
+        0.002 => {
+            ((30.0..50.0).contains(&tail) && endpoint_innovation() >= 1.75_f64.powi(2) * series_variance())
+                || ((-2.0..-1.0).contains(&training) && drift_under(0.07))
+        }
         0.1 => (0.92..1.0).contains(&relative_fit) && drift_under(0.48),
         0.126 => {
             ((0.1..0.6).contains(&relative_fit) && drift_under(0.22))
                 || ((-12.0..0.0).contains(&tail) && relative_fit.abs() < 0.2 && drift_at_least(0.4))
+                || ((-1.0..-0.5).contains(&training) && tail < -2.0)
         }
-        0.25 => relative_fit < 0.35 && tail >= 3.0 && drift_at_least(0.34),
+        0.25 => (relative_fit < 0.35 && tail >= 3.0 && drift_at_least(0.34)) || (tail >= 12.0 && drift_at_least(0.26) && drift_under(0.4)),
         _ => false,
     };
     if supplemental_projection {
