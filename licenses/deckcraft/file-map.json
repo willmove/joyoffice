@@ -713,21 +713,25 @@
         "namespace and dependency alignment",
         "test assertion scope",
         "PPTX engine-dependent integration/CFB tests retained for R2 in tests-upstream",
-        "R1: JoyOffice pinned APIs; scoped test/style lint adaptation; rustfmt/LF; see R1 evidence for renderer budgets, font asset replacement and deferred engine integration tests"
-      ]
+        "R1: JoyOffice pinned APIs; scoped test/style lint adaptation; rustfmt/LF; see R1 evidence for renderer budgets, font asset replacement and deferred engine integration tests",
+        "Retire the inherited external manifest reader and its test fixture. Registered font assets and system discovery remain the production font inputs."
+      ],
+      "retired": true,
+      "last_verified_in": "36127a04"
     },
     {
       "source_path": "crates/fonts/Cargo.toml",
       "source_sha256": "a194d97837f02d615456d5cd181ba03ac4c462a99b9fd1cd04038e7d3b114fd7",
       "target_path": "crates/joydeck-fonts/Cargo.toml",
-      "adapted_sha256": "9c5df264cf502fca803dbac2c05f722f4cef7879bbe7cb09d19ebfe3424c28a6",
+      "adapted_sha256": "5e69727f1e404ac7933fae631b45e17829004d1d231007fae5895f62d8d1c970",
       "changes": [
         "namespace and dependency alignment",
         "test assertion scope",
         "PPTX engine-dependent integration/CFB tests retained for R2 in tests-upstream",
         "R9: host workspace feature wiring and sole shared-library implementation",
         "Exact font bytes, face and variation identity with live system font refresh",
-        "Share platform font roots and exact byte-and-face identity; retain Office caches and product-specific fallback."
+        "Share platform font roots and exact byte-and-face identity; retain Office caches and product-specific fallback.",
+        "Remove the generated external font catalog from production and preserve the empty catalog contract."
       ]
     },
     {
@@ -764,7 +768,7 @@
       "source_path": "crates/fonts/src/lib.rs",
       "source_sha256": "e308aad6f535be7a88b91eeef87243b752e2b32500a85ac92086684200fff819",
       "target_path": "crates/joydeck-fonts/src/lib.rs",
-      "adapted_sha256": "6dc637698ce957a74ce483bc3de6c40fe1f983f56f9cf4aac95197f038b432b1",
+      "adapted_sha256": "095abb828205ebffa3797cb2d15c222ee354cb1181111455f8b3db4003d36bbc",
       "changes": [
         "namespace and dependency alignment",
         "test assertion scope",
@@ -772,7 +776,8 @@
         "R1: JoyOffice pinned APIs; scoped test/style lint adaptation; rustfmt/LF; see R1 evidence for renderer budgets, font asset replacement and deferred engine integration tests",
         "Exact font bytes, face and variation identity with live system font refresh",
         "Preserve invisible whitespace while reporting missing visible glyphs",
-        "Route standalone shaping by explicit direction or the paragraph's bidi spans."
+        "Route standalone shaping by explicit direction or the paragraph's bidi spans.",
+        "Remove the generated external font catalog from production and preserve the empty catalog contract."
       ]
     },
     {
@@ -824,8 +829,11 @@
         "namespace and dependency alignment",
         "test assertion scope",
         "PPTX engine-dependent integration/CFB tests retained for R2 in tests-upstream",
-        "R1: JoyOffice pinned APIs; scoped test/style lint adaptation; rustfmt/LF; see R1 evidence for renderer budgets, font asset replacement and deferred engine integration tests"
-      ]
+        "R1: JoyOffice pinned APIs; scoped test/style lint adaptation; rustfmt/LF; see R1 evidence for renderer budgets, font asset replacement and deferred engine integration tests",
+        "Retire the parser test harness together with the unavailable external font input."
+      ],
+      "retired": true,
+      "last_verified_in": "36127a04"
     },
     {
       "source_path": "crates/fonts/tests/fixtures/latin-families.txt",
@@ -835,8 +843,11 @@
       "changes": [
         "namespace and dependency alignment",
         "test assertion scope",
-        "PPTX engine-dependent integration/CFB tests retained for R2 in tests-upstream"
-      ]
+        "PPTX engine-dependent integration/CFB tests retained for R2 in tests-upstream",
+        "Retire the inherited external manifest reader and its test fixture. Registered font assets and system discovery remain the production font inputs."
+      ],
+      "retired": true,
+      "last_verified_in": "36127a04"
     },
     {
       "source_path": "crates/fonts/tests/fixtures/legacy-regular.ttf",

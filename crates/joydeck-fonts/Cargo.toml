@@ -4,8 +4,9 @@ version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
 publish = false
+build = "font-input.rs"
 license.workspace = true
-description = "DeckCraft fonts: font database (craft-fonts + system), substitutes for Office fonts, metrics, outlines, shaping"
+description = "Font database, substitutions, metrics, outlines and shaping for JoyDeck"
 
 [lints]
 workspace = true
