@@ -69,6 +69,24 @@ const MASKS: &[(&str, u64)] = &[
     ("zigZag", 0x1824428118244281),
 ];
 
+// Coverage from the interiors of PowerPoint's 2×2 raster cells. The
+// diagonal presets include antialiasing within the authored 8×8 tile.
+#[rustfmt::skip]
+const DIAGONAL_COVERAGE: &[(&str, [u64; TILE_SIDE])] = &[
+    ("dnDiag", [
+        0x40000000000040ea, 0x000000000040ea40, 0x0000000040ea4000, 0x00000040ea400000,
+        0x000040ea40000000, 0x0040ea4000000000, 0x40ea400000000000, 0xea40000000000040,
+    ]),
+    ("upDiag", [
+        0xea40000000000040, 0x40ea400000000000, 0x0040ea4000000000, 0x000040ea40000000,
+        0x00000040ea400000, 0x0000000040ea4000, 0x000000000040ea40, 0x40000000000040ea,
+    ]),
+    ("diagCross", [
+        0xea400000000040ea, 0x40ea40000040ea40, 0x0040ea4040ea4000, 0x000040eaea400000,
+        0x000040eaea400000, 0x0040ea4040ea4000, 0x40ea40000040ea40, 0xea400000000040ea,
+    ]),
+];
+
 pub fn presets() -> impl Iterator<Item = &'static str> {
     MASKS.iter().map(|&(name, _)| name)
 }
@@ -114,12 +132,47 @@ pub(crate) fn fill(
         premultiply(background, opacity),
         premultiply(foreground, opacity),
     ];
-    let pixels = tile(name)
+    let transform_scale = crate::scale_of(to_output);
+    let pixels_per_point = if transform_scale.is_finite() && transform_scale > 0.0 {
+        transform_scale
+    } else {
+        1.0
+    };
+    let pitch = CELL_POINTS * pixels_per_point;
+    let nearest = pitch.round();
+    let integral_pitch = nearest >= 1.0 && (pitch - nearest).abs() <= 1e-6;
+    let mut coverage = [0; TILE_SIDE * TILE_SIDE];
+    if let Some((_, rows)) = integral_pitch
+        .then(|| DIAGONAL_COVERAGE.iter().find(|(preset, _)| *preset == name))
+        .flatten()
+    {
+        for (row, packed) in coverage.as_chunks_mut::<TILE_SIDE>().0.iter_mut().zip(rows) {
+            row.copy_from_slice(&packed.to_le_bytes());
+        }
+    } else {
+        let mask = tile(name);
+        for (index, value) in coverage.iter_mut().enumerate() {
+            *value = if is_fg(&mask, index % TILE_SIDE, index / TILE_SIDE) {
+                255
+            } else {
+                0
+            };
+        }
+    }
+    let pixels = coverage
         .into_iter()
-        .flat_map(|row| {
-            (0..TILE_SIDE)
-                .rev()
-                .map(move |bit| inks[usize::from(row >> bit & 1)])
+        .map(|weight| {
+            let mix = |low: u8, high: u8| {
+                let weight = u16::from(weight);
+                ((u16::from(low) * (255 - weight) + u16::from(high) * weight + 127) / 255) as u8
+            };
+            let [background, foreground] = inks;
+            PremulRgba8 {
+                r: mix(background.r, foreground.r),
+                g: mix(background.g, foreground.g),
+                b: mix(background.b, foreground.b),
+                a: mix(background.a, foreground.a),
+            }
         })
         .collect();
     let source = ImageSource::Pixmap(Arc::new(Pixmap::from_parts(
@@ -127,11 +180,10 @@ pub(crate) fn fill(
         TILE_SIDE as u16,
         TILE_SIDE as u16,
     )));
-    let transform_scale = crate::scale_of(to_output);
-    let pixels_per_point = if transform_scale.is_finite() && transform_scale > 0.0 {
-        transform_scale
+    let (pitch, quality) = if integral_pitch {
+        (nearest, peniko::ImageQuality::Low)
     } else {
-        1.0
+        (pitch, peniko::ImageQuality::Medium)
     };
 
     context.set_transform(to_output);
@@ -140,13 +192,12 @@ pub(crate) fn fill(
         sampler: peniko::ImageSampler {
             x_extend: peniko::Extend::Repeat,
             y_extend: peniko::Extend::Repeat,
-            quality: peniko::ImageQuality::Medium,
+            quality,
             alpha: 1.0,
         },
     });
     // Anchor the tile to slide output coordinates so adjacent shapes share its phase.
-    context
-        .set_paint_transform(to_output.inverse() * Affine::scale(CELL_POINTS * pixels_per_point));
+    context.set_paint_transform(to_output.inverse() * Affine::scale(pitch));
     context.fill_path(shape);
     context.reset_paint_transform();
 }
