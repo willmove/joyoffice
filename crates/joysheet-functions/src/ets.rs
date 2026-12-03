@@ -719,6 +719,8 @@ fn long_endpoint_reversal(y: &[f64], [alpha, beta, _]: Parameters, state: &State
             (relative_fit < 0.35 && tail >= 3.0 && drift_at_least(0.34))
                 || (tail >= 12.0 && drift_at_least(0.26) && drift_under(0.4))
                 || ((0.35..4.0).contains(&relative_fit) && training < -4.0)
+                || (-50.0..-45.0).contains(&tail)
+                || (relative_fit < 0.5 && drift_at_least(0.42) && regression(&y[y.len() - 8..]).1 / slope >= 40.0)
                 || ((-0.3..0.1).contains(&relative_fit) && (y[y.len() - 1] - series_mean()).powi(2) < 0.8_f64.powi(2) * series_variance())
         }
         _ => false,

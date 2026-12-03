@@ -534,14 +534,15 @@
       "locale": "et",
       "name": "Eesti",
       "version": "20467b63558f04fe075e83aaea501bd10f7fa684",
-      "url": "https://github.com/storytold/craft-i18n/releases/download/language-packs-2/et.tar.zst",
+      "url": "https://github.com/willmove/joyoffice/releases/download/joyword-language-packs-9/et.tar.zst",
       "sha256": "06bd06d3ef7c796cfcdb8e01ba02e1590a453fe299e86c9f210b5ed82783d8c5",
       "size": 707389,
       "licence": "LGPL-2.0-or-later AND MIT",
       "class": "Download-only",
       "spelling": true,
       "hyphenation": true,
-      "source": "https://github.com/LibreOffice/dictionaries/tree/4f1df64b2e8e14751aa7c2205d170ca016071315/et_EE"
+      "source": "https://github.com/LibreOffice/dictionaries/tree/4f1df64b2e8e14751aa7c2205d170ca016071315/et_EE",
+      "fallback_url": "https://github.com/storytold/craft-i18n/releases/download/language-packs-2/et.tar.zst"
     },
     {
       "locale": "fa",
@@ -1031,14 +1032,15 @@
       "locale": "vi",
       "name": "Tiếng Việt",
       "version": "20467b63558f04fe075e83aaea501bd10f7fa684",
-      "url": "https://github.com/storytold/craft-i18n/releases/download/language-packs-2/vi.tar.zst",
+      "url": "https://github.com/willmove/joyoffice/releases/download/joyword-language-packs-9/vi.tar.zst",
       "sha256": "82002e98835740b3a2418d9af76d2cfb2766781279462dd366089df542f5ab53",
       "size": 18297,
       "licence": "GPL-2.0-only",
       "class": "Download-only",
       "spelling": true,
       "hyphenation": false,
-      "source": "https://github.com/LibreOffice/dictionaries/tree/4f1df64b2e8e14751aa7c2205d170ca016071315/vi"
+      "source": "https://github.com/LibreOffice/dictionaries/tree/4f1df64b2e8e14751aa7c2205d170ca016071315/vi",
+      "fallback_url": "https://github.com/storytold/craft-i18n/releases/download/language-packs-2/vi.tar.zst"
     }
   ]
 }
