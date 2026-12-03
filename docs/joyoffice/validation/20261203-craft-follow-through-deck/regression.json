@@ -1,0 +1,557 @@
+{
+  "frozen": "14cbb296",
+  "recentBaseline": "7ea0c6b3",
+  "testGatePassed": 1103,
+  "canvasBoundsFocusedTests": 9,
+  "windowsDesktop": {
+    "binarySha256": "c236ade69cb1a7b4cc66ad74adc9a850566eefe7725e15c709813e72eff52271",
+    "originalSha256": "3908ab2ead42451118627853ee5a245fe9591cd57bda14e1ebe2c808de544ffe",
+    "resultSha256": "55f1d2257731988c2ebd2625ad2201caa1041851a99ab29c0db63b1bf500b068",
+    "openedSlides": 3,
+    "reopenedSlides": 4,
+    "undoRedo": true,
+    "retainedOriginalSlideParts": 3
+  },
+  "renderAndSourceAudit": {
+    "identicalFrames": 54,
+    "sourceLedgerRecords": 195,
+    "mappedCompiledRustByCrate": {
+      "joydeck-anim": 12,
+      "joydeck-color": 1,
+      "joydeck-fonts": 5,
+      "joydeck-format": 2,
+      "joydeck-geom": 9,
+      "joydeck-metafile": 8,
+      "joydeck-model": 14,
+      "joydeck-pdf": 1,
+      "joydeck-pptx": 16,
+      "joydeck-render": 27,
+      "joydeck-text": 10,
+      "joydeck-ui-gpui": 1,
+      "joyoffice-metafile": 1
+    },
+    "mappedCompiledRust": 107,
+    "mappedBuildScripts": 0
+  },
+  "exchange": {
+    "binarySha256": {
+      "frozen": "193610525164f350b0fc4a613d9c68d7dafa3e73ca21baa32eeb6b8b7541adac",
+      "candidate": "e03a4d32208226d53f4041b5ba8b2876793c63ccb27508a2f5743bba9ad473ae"
+    },
+    "invalidInputs": {
+      "broken-pptx": {
+        "frozen": {
+          "status": 1,
+          "diagnostic": "JoyDeck CLI: invalid package: NotZip"
+        },
+        "candidate": {
+          "status": 1,
+          "diagnostic": "JoyDeck CLI: invalid package: NotZip"
+        }
+      },
+      "future-native": {
+        "frozen": {
+          "status": 1,
+          "diagnostic": "JoyDeck CLI: unsupported JoyDeck version/required capability; file kept unchanged"
+        },
+        "candidate": {
+          "status": 1,
+          "diagnostic": "JoyDeck CLI: unsupported JoyDeck version/required capability; file kept unchanged"
+        }
+      },
+      "unknown-capability": {
+        "frozen": {
+          "status": 1,
+          "diagnostic": "JoyDeck CLI: unsupported JoyDeck version/required capability; file kept unchanged"
+        },
+        "candidate": {
+          "status": 1,
+          "diagnostic": "JoyDeck CLI: unsupported JoyDeck version/required capability; file kept unchanged"
+        }
+      },
+      "unbound-source": {
+        "frozen": {
+          "status": 1,
+          "diagnostic": "JoyDeck CLI: source format/binding mismatch"
+        },
+        "candidate": {
+          "status": 1,
+          "diagnostic": "JoyDeck CLI: source format/binding mismatch"
+        }
+      },
+      "utf16-dtd": {
+        "frozen": {
+          "status": 1,
+          "diagnostic": "JoyDeck CLI: extra/utf16.xml: DTDs are unsupported"
+        },
+        "candidate": {
+          "status": 1,
+          "diagnostic": "JoyDeck CLI: extra/utf16.xml: DTDs are unsupported"
+        }
+      },
+      "symlink-metadata": {
+        "frozen": {
+          "status": 1,
+          "diagnostic": "JoyDeck CLI: symlink package entries are unsupported"
+        },
+        "candidate": {
+          "status": 1,
+          "diagnostic": "JoyDeck CLI: symlink package entries are unsupported"
+        }
+      },
+      "bad-member-crc": {
+        "frozen": {
+          "status": 1,
+          "diagnostic": "JoyDeck CLI: extra/check.bin: Corrupt { name: \"extra/check.bin\" }"
+        },
+        "candidate": {
+          "status": 1,
+          "diagnostic": "JoyDeck CLI: extra/check.bin: Corrupt { name: \"extra/check.bin\" }"
+        }
+      }
+    },
+    "writeRefusals": [
+      "signed",
+      "macro-enabled"
+    ],
+    "templates": {
+      "potx": {
+        "slides": [
+          [
+            256,
+            "ppt/slides/slide1.xml"
+          ],
+          [
+            257,
+            "ppt/slides/slide2.xml"
+          ],
+          [
+            258,
+            "ppt/slides/slide3.xml"
+          ]
+        ],
+        "masters": [
+          [
+            2147483648,
+            "ppt/slideMasters/slideMaster1.xml"
+          ]
+        ],
+        "layouts": {
+          "ppt/slideMasters/slideMaster1.xml": [
+            [
+              2147483649,
+              "ppt/slideLayouts/slideLayout1.xml"
+            ],
+            [
+              2147483650,
+              "ppt/slideLayouts/slideLayout2.xml"
+            ],
+            [
+              2147483651,
+              "ppt/slideLayouts/slideLayout3.xml"
+            ],
+            [
+              2147483652,
+              "ppt/slideLayouts/slideLayout4.xml"
+            ],
+            [
+              2147483653,
+              "ppt/slideLayouts/slideLayout5.xml"
+            ],
+            [
+              2147483654,
+              "ppt/slideLayouts/slideLayout6.xml"
+            ],
+            [
+              2147483655,
+              "ppt/slideLayouts/slideLayout7.xml"
+            ],
+            [
+              2147483656,
+              "ppt/slideLayouts/slideLayout8.xml"
+            ],
+            [
+              2147483657,
+              "ppt/slideLayouts/slideLayout9.xml"
+            ],
+            [
+              2147483658,
+              "ppt/slideLayouts/slideLayout10.xml"
+            ],
+            [
+              2147483659,
+              "ppt/slideLayouts/slideLayout11.xml"
+            ]
+          ]
+        },
+        "contentType": "application/vnd.openxmlformats-officedocument.presentationml.template.main+xml",
+        "relationshipKinds": {
+          "slideMaster": 12,
+          "slideLayout": 14,
+          "theme": 3,
+          "notesMaster": 4,
+          "slide": 6,
+          "notesSlide": 3,
+          "image": 1,
+          "presProps": 1,
+          "viewProps": 1,
+          "tableStyles": 1,
+          "officeDocument": 1,
+          "core-properties": 1,
+          "extended-properties": 1
+        },
+        "relationshipSha256": "d22eff354cbf71fb6570bc588dfc3c7e2c1bf1a480319f328de73861879c6954",
+        "mediaSha256": {
+          "ppt/media/image1.png": "4f460c5736569a9152077115ad6ea7f342887249a26ea89606632bfa62060d53"
+        },
+        "timingSha256": {},
+        "missingRelationships": []
+      },
+      "ppsx": {
+        "slides": [
+          [
+            256,
+            "ppt/slides/slide1.xml"
+          ],
+          [
+            257,
+            "ppt/slides/slide2.xml"
+          ],
+          [
+            258,
+            "ppt/slides/slide3.xml"
+          ]
+        ],
+        "masters": [
+          [
+            2147483648,
+            "ppt/slideMasters/slideMaster1.xml"
+          ]
+        ],
+        "layouts": {
+          "ppt/slideMasters/slideMaster1.xml": [
+            [
+              2147483649,
+              "ppt/slideLayouts/slideLayout1.xml"
+            ],
+            [
+              2147483650,
+              "ppt/slideLayouts/slideLayout2.xml"
+            ],
+            [
+              2147483651,
+              "ppt/slideLayouts/slideLayout3.xml"
+            ],
+            [
+              2147483652,
+              "ppt/slideLayouts/slideLayout4.xml"
+            ],
+            [
+              2147483653,
+              "ppt/slideLayouts/slideLayout5.xml"
+            ],
+            [
+              2147483654,
+              "ppt/slideLayouts/slideLayout6.xml"
+            ],
+            [
+              2147483655,
+              "ppt/slideLayouts/slideLayout7.xml"
+            ],
+            [
+              2147483656,
+              "ppt/slideLayouts/slideLayout8.xml"
+            ],
+            [
+              2147483657,
+              "ppt/slideLayouts/slideLayout9.xml"
+            ],
+            [
+              2147483658,
+              "ppt/slideLayouts/slideLayout10.xml"
+            ],
+            [
+              2147483659,
+              "ppt/slideLayouts/slideLayout11.xml"
+            ]
+          ]
+        },
+        "contentType": "application/vnd.openxmlformats-officedocument.presentationml.slideshow.main+xml",
+        "relationshipKinds": {
+          "slideMaster": 12,
+          "slideLayout": 14,
+          "theme": 3,
+          "notesMaster": 4,
+          "slide": 6,
+          "notesSlide": 3,
+          "image": 1,
+          "presProps": 1,
+          "viewProps": 1,
+          "tableStyles": 1,
+          "officeDocument": 1,
+          "core-properties": 1,
+          "extended-properties": 1
+        },
+        "relationshipSha256": "d22eff354cbf71fb6570bc588dfc3c7e2c1bf1a480319f328de73861879c6954",
+        "mediaSha256": {
+          "ppt/media/image1.png": "4f460c5736569a9152077115ad6ea7f342887249a26ea89606632bfa62060d53"
+        },
+        "timingSha256": {},
+        "missingRelationships": []
+      }
+    },
+    "retainedMarkup": [
+      "ppt/slides/Slide2.xml"
+    ],
+    "notesOnlyChangedParts": [
+      "ppt/notesSlides/notesSlide2.xml"
+    ],
+    "reads": 234,
+    "successfulFiles": 100,
+    "expectedRefusals": 0,
+    "comparisonBase": "7ea0c6b3",
+    "exactUnpackedOutputPairs": 50,
+    "outputPartDifferences": []
+  },
+  "powerpoint16": {
+    "frozenBothWays": {
+      "version": "16.0.20625.20142",
+      "applicationVersion": "16.0",
+      "frozenCliSha256": "f8fd32a31570e241f17ced00dbce66f7e2ae53739b18e3c70bea03c2e78794f7",
+      "candidateCliSha256": "e03a4d32208226d53f4041b5ba8b2876793c63ccb27508a2f5743bba9ad473ae",
+      "cases": [
+        {
+          "input": "powerpoint-colored/01-渐变 保存重开-powerpoint.pptx",
+          "inputSha256": "76f74757a689e5838785ef0cccd02e58588e61ce87f59c8e42d7e15b5ffb2812",
+          "output": "01-01-渐变 保存重开-powerpoint-powerpoint.pptx",
+          "outputSha256": "0c35e62e15a2a10ccb4fcfb4eae9f8f3258a7937b453ad063adfb00b5fb809fb",
+          "slides": [
+            {
+              "id": 256,
+              "shapeTypes": [
+                1
+              ],
+              "effects": 0,
+              "notes": 3
+            },
+            {
+              "id": 265,
+              "shapeTypes": [],
+              "effects": 0,
+              "notes": 3
+            },
+            {
+              "id": 257,
+              "shapeTypes": [
+                1
+              ],
+              "effects": 0,
+              "notes": 3
+            },
+            {
+              "id": 258,
+              "shapeTypes": [
+                1
+              ],
+              "effects": 0,
+              "notes": 3
+            },
+            {
+              "id": 259,
+              "shapeTypes": [
+                1
+              ],
+              "effects": 0,
+              "notes": 3
+            },
+            {
+              "id": 260,
+              "shapeTypes": [
+                1
+              ],
+              "effects": 0,
+              "notes": 3
+            },
+            {
+              "id": 261,
+              "shapeTypes": [
+                1
+              ],
+              "effects": 0,
+              "notes": 3
+            },
+            {
+              "id": 262,
+              "shapeTypes": [
+                1
+              ],
+              "effects": 0,
+              "notes": 3
+            },
+            {
+              "id": 263,
+              "shapeTypes": [
+                1
+              ],
+              "effects": 0,
+              "notes": 3
+            },
+            {
+              "id": 264,
+              "shapeTypes": [
+                1
+              ],
+              "effects": 0,
+              "notes": 3
+            }
+          ],
+          "seriesOrderDifference": false
+        }
+      ]
+    },
+    "priorBothWays": {
+      "version": "16.0.20625.20142",
+      "applicationVersion": "16.0",
+      "frozenCliSha256": "193610525164f350b0fc4a613d9c68d7dafa3e73ca21baa32eeb6b8b7541adac",
+      "candidateCliSha256": "e03a4d32208226d53f4041b5ba8b2876793c63ccb27508a2f5743bba9ad473ae",
+      "cases": [
+        {
+          "input": "native-nested-canvas/渐变 保存重开.pptx",
+          "inputSha256": "55f1d2257731988c2ebd2625ad2201caa1041851a99ab29c0db63b1bf500b068",
+          "output": "01-渐变 保存重开-powerpoint.pptx",
+          "outputSha256": "6307edeb95173a8d76b5bf003ca9f37a58f7c925f12a90024755b572e5879a4c",
+          "slides": [
+            {
+              "id": 256,
+              "shapeTypes": [
+                17,
+                17,
+                1,
+                1,
+                1,
+                1,
+                17
+              ],
+              "effects": 0,
+              "notes": 3
+            },
+            {
+              "id": 259,
+              "shapeTypes": [],
+              "effects": 0,
+              "notes": 2
+            },
+            {
+              "id": 257,
+              "shapeTypes": [
+                17,
+                17,
+                13,
+                3,
+                17
+              ],
+              "effects": 0,
+              "notes": 3
+            },
+            {
+              "id": 258,
+              "shapeTypes": [
+                17,
+                17,
+                1,
+                6,
+                19,
+                17
+              ],
+              "effects": 0,
+              "notes": 3
+            }
+          ],
+          "seriesOrderDifference": false
+        },
+        {
+          "input": "r4-r5/independent-complex.pptx",
+          "inputSha256": "3908ab2ead42451118627853ee5a245fe9591cd57bda14e1ebe2c808de544ffe",
+          "output": "02-independent-complex-powerpoint.pptx",
+          "outputSha256": "cf872c2769ba6c10bdd2809a04f2348139fe8e780b9265afad9124d5c05507b9",
+          "slides": [
+            {
+              "id": 256,
+              "shapeTypes": [
+                17,
+                17,
+                1,
+                1,
+                1,
+                1,
+                17
+              ],
+              "effects": 0,
+              "notes": 3
+            },
+            {
+              "id": 257,
+              "shapeTypes": [
+                17,
+                17,
+                13,
+                3,
+                17
+              ],
+              "effects": 0,
+              "notes": 3
+            },
+            {
+              "id": 258,
+              "shapeTypes": [
+                17,
+                17,
+                1,
+                6,
+                19,
+                17
+              ],
+              "effects": 0,
+              "notes": 3
+            }
+          ],
+          "seriesOrderDifference": false
+        }
+      ]
+    },
+    "historicalFrozenDifference": {
+      "frozenOpened": 4,
+      "candidateOpened": 4,
+      "exactPriorCandidate": true,
+      "differencePaths": [
+        [
+          "slides",
+          2,
+          "shapes",
+          3,
+          "kind",
+          "series",
+          0,
+          "dataLabelPercent"
+        ],
+        [
+          "slides",
+          2,
+          "shapes",
+          3,
+          "kind",
+          "series",
+          1,
+          "dataLabelPercent"
+        ]
+      ]
+    }
+  },
+  "outstanding": [
+    "Windows standalone interactive print dialog",
+    "macOS Metal and UOS Vulkan target hardware",
+    "standalone mac and seahash license notices",
+    "exact upstream Pathfinder revision",
+    "107 mapped compiled Rust inputs"
+  ]
+}

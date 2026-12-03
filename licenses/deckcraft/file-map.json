@@ -1366,8 +1366,11 @@
         "namespace and dependency alignment",
         "test assertion scope",
         "PPTX engine-dependent integration/CFB tests retained for R2 in tests-upstream",
-        "R1: JoyOffice pinned APIs; scoped test/style lint adaptation; rustfmt/LF; see R1 evidence for renderer budgets, font asset replacement and deferred engine integration tests"
-      ]
+        "R1: JoyOffice pinned APIs; scoped test/style lint adaptation; rustfmt/LF; see R1 evidence for renderer budgets, font asset replacement and deferred engine integration tests",
+        "Replace the inherited editor viewport and extent implementation with canvas_bounds.rs. The compatibility tests are retained there."
+      ],
+      "retired": true,
+      "last_verified_in": "7ea0c6b3"
     },
     {
       "source_path": "crates/render/src/extrude.rs",
@@ -1410,7 +1413,7 @@
       "source_path": "crates/render/src/lib.rs",
       "source_sha256": "34736a5334491485d5026bfec7642fe44146d59332ea09a176ed0a10b3d1aa5b",
       "target_path": "crates/joydeck-render/src/lib.rs",
-      "adapted_sha256": "8e4bfd59f9ca556db971e8e1cb723f302c7b0f80ce38ddcb9ac61b7476d7b227",
+      "adapted_sha256": "f1d8d4f94a4b3b278fee20a1261cd5ff789982d9b5cf75c6bab6c59f6b45fd34",
       "changes": [
         "namespace and dependency alignment",
         "test assertion scope",
@@ -1424,7 +1427,8 @@
         "Register the independent metafile scene painter.",
         "Register the EMF+ glyph-run brush compositor.",
         "Route gradient stops through JoyDeck's measured DrawingML interpolation.",
-        "Use the JoyDeck renderer for independently measured DrawingML presets."
+        "Use the JoyDeck renderer for independently measured DrawingML presets.",
+        "Use the native JoyDeck canvas bounds and shared effect envelope."
       ]
     },
     {
@@ -1596,13 +1600,14 @@
       "source_path": "crates/render/src/renderer.rs",
       "source_sha256": "6c42227ce19c97d04122d572f0a8b64f2866ade5de7df47660fe2c6066cefa65",
       "target_path": "crates/joydeck-render/src/renderer.rs",
-      "adapted_sha256": "fea04f0ae14c7d092d5a7744886830dc124720a33beba8a830e2a3ce84fbd687",
+      "adapted_sha256": "9e4769529ac1366495a9d5ff34d30a533b827232466e395b808828f2abf45f2c",
       "changes": [
         "namespace and dependency alignment",
         "test assertion scope",
         "PPTX engine-dependent integration/CFB tests retained for R2 in tests-upstream",
         "R1: JoyOffice pinned APIs; scoped test/style lint adaptation; rustfmt/LF; see R1 evidence for renderer budgets, font asset replacement and deferred engine integration tests",
-        "Stage 2: compose group rendering using the JoyDeck transform and child frame."
+        "Stage 2: compose group rendering using the JoyDeck transform and child frame.",
+        "Use the native JoyDeck canvas bounds and shared effect envelope."
       ]
     },
     {
@@ -2566,10 +2571,11 @@
       "source_path": "crates/render/src/placed.rs",
       "source_sha256": "f2851a72da1ed824bfadafcc409a6ebbaa9a711671021ebdb4d46696d0f31f0c",
       "target_path": "crates/joydeck-render/src/scene.rs",
-      "adapted_sha256": "04a1305f5d371fa71e4775d068010f5ea149fdf0b88936361e0f68ab61a164b3",
+      "adapted_sha256": "1a2873c3dbe463883cf79695aa2c8fa6573b8dc3b9a2783a71a1ef4fed1f3b44",
       "changes": [
         "R4/R5 adapts shared text-outline placement to a neutral per-object scene; exact FontFace retained; adds bounded cache and explicit fallback",
-        "Cache media digests by allocation and check same-ID replacement and undo against rendered pixels."
+        "Cache media digests by allocation and check same-ID replacement and undo against rendered pixels.",
+        "Use the native JoyDeck canvas bounds and shared effect envelope."
       ]
     },
     {

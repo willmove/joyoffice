@@ -22,8 +22,8 @@ mod colr;
 mod extrude;
 mod light;
 
+mod canvas_bounds;
 mod compound;
-mod extent;
 mod images;
 mod metafile;
 mod metafile_glyphs;
@@ -60,7 +60,7 @@ use kurbo::{Affine, BezPath, PathEl, Point, Rect, Shape as _, Vec2};
 use vello_common::filter_effects::{EdgeMode, Filter, FilterPrimitive};
 use vello_cpu::{RenderContext, Resources, peniko};
 
-pub use extent::{Region, TILE, layout_extent, pasteboard_region, slide_extent};
+pub use canvas_bounds::{Region, TILE, layout_extent, pasteboard_region, slide_extent};
 pub use images::{decode as decode_image, gif_frame};
 pub use joydeck_anim::{transition_frame, transition_layers, uses_slide_parts};
 pub use morph_path::PathMorph;

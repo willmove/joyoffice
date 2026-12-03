@@ -628,7 +628,7 @@ fn object_tile(
     let x = resolve::xfrm(&ctx, s);
     let (line, _) = resolve::line(&ctx, s);
     let (effects, _) = resolve::effects(&ctx, s);
-    let pad = crate::extent::spill(Some(&line), effects.as_ref(), x.w, x.h).max(8.);
+    let pad = crate::canvas_bounds::spill(Some(&line), effects.as_ref(), x.w, x.h).max(8.);
     let mut bounds = x.bounds().inflate(pad, pad);
     bounds = Rect::new(
         (bounds.x0 * scale).floor() / scale,
