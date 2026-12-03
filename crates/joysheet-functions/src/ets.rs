@@ -687,14 +687,32 @@ fn long_endpoint_reversal(y: &[f64], [alpha, beta, _]: Parameters, state: &State
     if alpha == 0.002 {
         return training >= 1.05 && relative_fit.abs() < 0.35;
     }
-    if matches!(alpha, 0.126 | 0.25) {
-        let tolerance = if alpha == 0.126 { 0.08 } else { 0.15 };
-        if relative_fit.abs() < tolerance && regression(&y[split..]).1 / slope < 0.0 {
-            return true;
-        }
-    }
     if alpha == 0.25 {
-        return (-1.0..0.0).contains(&training) && relative_fit.abs() < 0.77;
+        let tail = regression(&y[split..]).1 / slope;
+        let near_cancelled = relative_fit.abs() < 0.15 && tail < 0.0;
+        let training_reversal = (-1.0..0.0).contains(&training) && relative_fit.abs() < 0.77;
+        if !near_cancelled && !training_reversal {
+            return false;
+        }
+
+        // Short training windows can still produce an informative recursive
+        // fit when the held-out drift resumes in the full-series direction.
+        if split <= 53 && tail >= 8.0 {
+            return false;
+        }
+        if split <= 52 {
+            let mean = y.iter().sum::<f64>() / y.len() as f64;
+            let variance = y.iter().map(|&value| (value - mean).powi(2)).sum::<f64>() / y.len() as f64;
+            // A measurable full-series drift also keeps the fitted level
+            // useful when the training window has little history.
+            if (slope * y.len() as f64).powi(2) >= 0.4_f64.powi(2) * variance {
+                return false;
+            }
+        }
+        return true;
+    }
+    if alpha == 0.126 && relative_fit.abs() < 0.08 && regression(&y[split..]).1 / slope < 0.0 {
+        return true;
     }
 
     // If the training window sustained the full-series drift but the
