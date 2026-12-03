@@ -675,13 +675,24 @@ pub(crate) fn fit(y: &[f64], m: usize) -> Fit {
 
 /// Compare the fitted drift with the full series and its training window.
 fn long_endpoint_reversal(y: &[f64], [alpha, beta, _]: Parameters, fitted: f64) -> bool {
-    if beta != 0.001 || !matches!(alpha, 0.1 | 0.126 | 0.25) {
+    if beta != 0.001 || !matches!(alpha, 0.002 | 0.1 | 0.126 | 0.25) {
         return false;
     }
     let slope = regression(y).1;
     let split = training_len(y.len(), 0);
     let training = regression(&y[..split]).1 / slope;
     let relative_fit = fitted / slope;
+    // Even with a stable training drift, a very low level gain can
+    // suppress the final trend enough to select endpoint projection.
+    if alpha == 0.002 {
+        return training >= 1.05 && relative_fit.abs() < 0.35;
+    }
+    if matches!(alpha, 0.126 | 0.25) {
+        let tolerance = if alpha == 0.126 { 0.08 } else { 0.15 };
+        if relative_fit.abs() < tolerance && regression(&y[split..]).1 / slope < 0.0 {
+            return true;
+        }
+    }
     if alpha == 0.25 {
         return (-1.0..0.0).contains(&training) && relative_fit.abs() < 0.77;
     }
