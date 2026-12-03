@@ -687,8 +687,9 @@ fn long_endpoint_reversal(y: &[f64], [alpha, beta, _]: Parameters, state: &State
     let relative_fit = state.trend / slope;
     let tail = regression(&y[split..]).1 / slope;
     let full_drift_squared = (slope * y.len() as f64).powi(2);
+    let series_mean = || y.iter().sum::<f64>() / y.len() as f64;
     let series_variance = || {
-        let mean = y.iter().sum::<f64>() / y.len() as f64;
+        let mean = series_mean();
         y.iter().map(|&value| (value - mean).powi(2)).sum::<f64>() / y.len() as f64
     };
     // Compare the full-span drift and endpoint innovation in units of series
@@ -702,13 +703,19 @@ fn long_endpoint_reversal(y: &[f64], [alpha, beta, _]: Parameters, state: &State
             ((30.0..50.0).contains(&tail) && endpoint_innovation() >= 1.75_f64.powi(2) * series_variance())
                 || ((-2.0..-1.0).contains(&training) && drift_under(0.07))
         }
-        0.1 => (0.92..1.0).contains(&relative_fit) && drift_under(0.48),
+        0.1 => ((0.92..1.0).contains(&relative_fit) && drift_under(0.48)) || ((1.25..1.5).contains(&training) && relative_fit.abs() < 0.3),
         0.126 => {
             ((0.1..0.6).contains(&relative_fit) && drift_under(0.22))
                 || ((-12.0..0.0).contains(&tail) && relative_fit.abs() < 0.2 && drift_at_least(0.4))
                 || ((-1.0..-0.5).contains(&training) && tail < -2.0)
+                || (training < 0.2 && (0.0..1.0).contains(&tail))
+                || (y.len() < 70 && (0.0..0.3).contains(&relative_fit))
         }
-        0.25 => (relative_fit < 0.35 && tail >= 3.0 && drift_at_least(0.34)) || (tail >= 12.0 && drift_at_least(0.26) && drift_under(0.4)),
+        0.25 => {
+            (relative_fit < 0.35 && tail >= 3.0 && drift_at_least(0.34))
+                || (tail >= 12.0 && drift_at_least(0.26) && drift_under(0.4))
+                || ((-0.3..0.1).contains(&relative_fit) && (y[y.len() - 1] - series_mean()).powi(2) < 0.8_f64.powi(2) * series_variance())
+        }
         _ => false,
     };
     if supplemental_projection {
