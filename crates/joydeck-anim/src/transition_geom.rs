@@ -1,8 +1,8 @@
 //! Geometry for transition effects: easing, 3-D cards, opacity fields, polygons.
 
 #[cfg(test)]
-use crate::easing::ease;
-use crate::easing::smooth;
+use crate::time_curve::ease;
+use crate::time_curve::smooth;
 use crate::transition::{Layer, P, Q, R, Source, corners};
 
 // ---------- easing ----------

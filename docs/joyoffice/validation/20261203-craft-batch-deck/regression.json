@@ -1,0 +1,345 @@
+{
+  "frozen": "14cbb296",
+  "previous": "e6cfddfa",
+  "testGatePassed": 1107,
+  "focusedAnimationTests": 117,
+  "gpu": [
+    {
+      "adapter": "Intel(R) Arc(TM) 140T GPU (16GB)",
+      "backend": "Vulkan",
+      "columns": [
+        "pixelsOver0",
+        "pixelsOver1",
+        "pixelsOver4",
+        "pixelsOver16",
+        "maximumChannelDifference"
+      ],
+      "cpuManifestSha256": "04c43864d6760bbed4555acc00d5a869ccb7affd73fcdf4be1d2cb0e4af5ab0a",
+      "missingSources": {
+        "frames": 48,
+        "maximumChannelDifference": 0
+      },
+      "size": [
+        64,
+        36
+      ],
+      "type": "IntegratedGpu",
+      "frameCount": 925,
+      "maximumChannelDifference": 1,
+      "pixelsOver1": 0,
+      "sameCpuManifestAsFrozen": true
+    },
+    {
+      "adapter": "Intel(R) Arc(TM) 140T GPU (16GB)",
+      "backend": "Vulkan",
+      "columns": [
+        "pixelsOver0",
+        "pixelsOver1",
+        "pixelsOver4",
+        "pixelsOver16",
+        "maximumChannelDifference"
+      ],
+      "cpuManifestSha256": "a615c2f1ac5bf0b69f6d781660dc80964087ea79b4c32db7a2017e5ba11e6fab",
+      "missingSources": {
+        "frames": 48,
+        "maximumChannelDifference": 1
+      },
+      "size": [
+        193,
+        109
+      ],
+      "type": "IntegratedGpu",
+      "frameCount": 925,
+      "maximumChannelDifference": 1,
+      "pixelsOver1": 0,
+      "sameCpuManifestAsFrozen": true
+    }
+  ],
+  "morphFramesAgainstFrozen": {
+    "objects": {
+      "seconds": 2.0,
+      "matchedFrames": 7,
+      "totalFrames": 7,
+      "frozenHashes": [
+        "8e1467c9c4721e584d460a68f980cabc3cdd94cb87072ebaf4aa1113df887cc0",
+        "fb86282d1b4c595fbc056e861937f06cc74382fbe8eb77823240faf498427cbd",
+        "ad84bb59e35d9b2a5c61fb602c7f9ffb1b57be3b6474f1f59a8cd37e2f0082cb",
+        "fd7507015892fede7af73db68d60543736c800637ca073bac1633f2fe9474fef",
+        "5b804d5a4bdd30c0c3f22964292971e3e6c048e342e7737794ad0f9b98844dee",
+        "7f48572166dde6484a631897be984d2247b50fac0ac8f0ba5a87ddb4a4893162",
+        "374ab1c0268caecac3301b4b4ac8f2fb0ccb4850a38dbe717349be3b0851f889"
+      ],
+      "candidateHashes": [
+        "8e1467c9c4721e584d460a68f980cabc3cdd94cb87072ebaf4aa1113df887cc0",
+        "fb86282d1b4c595fbc056e861937f06cc74382fbe8eb77823240faf498427cbd",
+        "ad84bb59e35d9b2a5c61fb602c7f9ffb1b57be3b6474f1f59a8cd37e2f0082cb",
+        "fd7507015892fede7af73db68d60543736c800637ca073bac1633f2fe9474fef",
+        "5b804d5a4bdd30c0c3f22964292971e3e6c048e342e7737794ad0f9b98844dee",
+        "7f48572166dde6484a631897be984d2247b50fac0ac8f0ba5a87ddb4a4893162",
+        "374ab1c0268caecac3301b4b4ac8f2fb0ccb4850a38dbe717349be3b0851f889"
+      ]
+    },
+    "words": {
+      "seconds": 2.0,
+      "matchedFrames": 7,
+      "totalFrames": 7,
+      "frozenHashes": [
+        "8e1467c9c4721e584d460a68f980cabc3cdd94cb87072ebaf4aa1113df887cc0",
+        "2216f8f5e23c6a67b87484c4299586c37e7fc4b306748e62cb7e6cc50ca8eb35",
+        "61ad727f065b20a037f4699e93f34812fe61cd61eb9726f76d346742c49b4f14",
+        "7f2fe8df8a50e882e7db2dd58302af3af2c1f83789741bcd812cddefad54f337",
+        "90937a231d1497f06edd91bfebfc1239444bda74e73fbb6717882360f30a82f2",
+        "03d6bb66ff0d30f263e83a20864b6cc3f944b1e2b3d5b70935ae4eda1e31f1f5",
+        "374ab1c0268caecac3301b4b4ac8f2fb0ccb4850a38dbe717349be3b0851f889"
+      ],
+      "candidateHashes": [
+        "8e1467c9c4721e584d460a68f980cabc3cdd94cb87072ebaf4aa1113df887cc0",
+        "2216f8f5e23c6a67b87484c4299586c37e7fc4b306748e62cb7e6cc50ca8eb35",
+        "61ad727f065b20a037f4699e93f34812fe61cd61eb9726f76d346742c49b4f14",
+        "7f2fe8df8a50e882e7db2dd58302af3af2c1f83789741bcd812cddefad54f337",
+        "90937a231d1497f06edd91bfebfc1239444bda74e73fbb6717882360f30a82f2",
+        "03d6bb66ff0d30f263e83a20864b6cc3f944b1e2b3d5b70935ae4eda1e31f1f5",
+        "374ab1c0268caecac3301b4b4ac8f2fb0ccb4850a38dbe717349be3b0851f889"
+      ]
+    },
+    "characters": {
+      "seconds": 2.0,
+      "matchedFrames": 7,
+      "totalFrames": 7,
+      "frozenHashes": [
+        "8e1467c9c4721e584d460a68f980cabc3cdd94cb87072ebaf4aa1113df887cc0",
+        "adc65179f91e493909b42b82ddda135c118c9d917da1b1cc166c381fe28fa67c",
+        "d61d64748b8ca6191e505a2807483a24e2e94f301e187e194d26a7017e4845a1",
+        "cb9adb41a8271b31d06bd814212faf0078981aa6c91facec8a5f3b2c2a099859",
+        "341b2ec72c53f1be5111edfb073d471050bf59cce71b837dcfa98c7b149ff862",
+        "2c67d436c324800e8c84cde8b9f2660417a141f880216ab0dd6a10d0881892b1",
+        "374ab1c0268caecac3301b4b4ac8f2fb0ccb4850a38dbe717349be3b0851f889"
+      ],
+      "candidateHashes": [
+        "8e1467c9c4721e584d460a68f980cabc3cdd94cb87072ebaf4aa1113df887cc0",
+        "adc65179f91e493909b42b82ddda135c118c9d917da1b1cc166c381fe28fa67c",
+        "d61d64748b8ca6191e505a2807483a24e2e94f301e187e194d26a7017e4845a1",
+        "cb9adb41a8271b31d06bd814212faf0078981aa6c91facec8a5f3b2c2a099859",
+        "341b2ec72c53f1be5111edfb073d471050bf59cce71b837dcfa98c7b149ff862",
+        "2c67d436c324800e8c84cde8b9f2660417a141f880216ab0dd6a10d0881892b1",
+        "374ab1c0268caecac3301b4b4ac8f2fb0ccb4850a38dbe717349be3b0851f889"
+      ]
+    }
+  },
+  "motionFramesAgainstFrozen": [
+    {
+      "sample": "tests\\fixtures\\joydeck\\m10-powerpoint-authored-motion.pptx",
+      "matchedFrames": 11,
+      "distinctFrames": 5
+    },
+    {
+      "sample": "tests\\fixtures\\joydeck\\r6-r7\\powerpoint-authored-motion.pptx",
+      "matchedFrames": 11,
+      "distinctFrames": 5
+    }
+  ],
+  "packageExchange": {
+    "reads": 234,
+    "successfulFiles": 100,
+    "exactUnpackedOutputPairs": 50,
+    "outputPartDifferences": []
+  },
+  "desktop": {
+    "binarySha256": "790afb558abb88fa62a9a0433246447aeae55692368a5ee90e9927983a458972",
+    "originalSha256": "4894295c02485ed37eef99e2bb93562661793a682ef0675257f5a0d7b869bfdd",
+    "resultSha256": "c1ce0883dbc7a5c010e2bb77d910f41bfb66b5c56f151f654570eaf6caf29c06",
+    "openedSlides": 1,
+    "reopenedSlides": 2,
+    "undoRedo": true,
+    "retainedOriginalSlideParts": 1
+  },
+  "powerpoint": {
+    "version": "16.0.20625.20142",
+    "applicationVersion": "16.0",
+    "frozenCliSha256": "f8fd32a31570e241f17ced00dbce66f7e2ae53739b18e3c70bea03c2e78794f7",
+    "candidateCliSha256": "c53b731769b2c7ac737f68fe54647a3f1a818e81ea49f19dd205040f300c7286",
+    "cases": [
+      {
+        "input": "joydeck/m10-powerpoint-authored-motion.pptx",
+        "inputSha256": "4894295c02485ed37eef99e2bb93562661793a682ef0675257f5a0d7b869bfdd",
+        "output": "01-m10-powerpoint-authored-motion-powerpoint.pptx",
+        "outputSha256": "001dc5dd6bc52ae10ae8b33852da698cee71e2cdcdd115a36239897900d52ebd",
+        "slides": [
+          {
+            "id": 256,
+            "shapeTypes": [
+              14,
+              14
+            ],
+            "effects": 1,
+            "notes": 3,
+            "mainSequence": [
+              {
+                "target": 2,
+                "effect": 10,
+                "start": 1,
+                "trigger": null,
+                "duration": 0.5,
+                "delay": 0.0,
+                "autoReverse": false
+              }
+            ],
+            "interactiveSequences": []
+          }
+        ],
+        "seriesOrderDifference": false
+      },
+      {
+        "input": "r6-r7/powerpoint-authored-motion.pptx",
+        "inputSha256": "4894295c02485ed37eef99e2bb93562661793a682ef0675257f5a0d7b869bfdd",
+        "output": "02-powerpoint-authored-motion-powerpoint.pptx",
+        "outputSha256": "73b715f87aec61e22efdde6d8a6a21fca90844694bfd8ac693a2a2cccf2fb098",
+        "slides": [
+          {
+            "id": 256,
+            "shapeTypes": [
+              14,
+              14
+            ],
+            "effects": 1,
+            "notes": 3,
+            "mainSequence": [
+              {
+                "target": 2,
+                "effect": 10,
+                "start": 1,
+                "trigger": null,
+                "duration": 0.5,
+                "delay": 0.0,
+                "autoReverse": false
+              }
+            ],
+            "interactiveSequences": []
+          }
+        ],
+        "seriesOrderDifference": false
+      },
+      {
+        "input": "craft-stage4-deck-20261126/morph-words.pptx",
+        "inputSha256": "3b64a75a133ea5929c2bccff054a2e813e7fdbb99ce50154390a5bd3d2086f0e",
+        "output": "03-morph-words-powerpoint.pptx",
+        "outputSha256": "e802449abb656bcc4310e945e5630f1f3b5612cd7cbf4858445f534aeb36ac50",
+        "slides": [
+          {
+            "id": 256,
+            "shapeTypes": [
+              1,
+              1,
+              1
+            ],
+            "effects": 0,
+            "notes": 3,
+            "mainSequence": [],
+            "interactiveSequences": []
+          },
+          {
+            "id": 257,
+            "shapeTypes": [
+              1,
+              1,
+              1
+            ],
+            "effects": 0,
+            "notes": 3,
+            "mainSequence": [],
+            "interactiveSequences": []
+          }
+        ],
+        "seriesOrderDifference": false
+      },
+      {
+        "input": "craft-stage4-deck-20261126/morph-characters.pptx",
+        "inputSha256": "eb841a479fafc197399fc556a408310af6ceff780c7ec497e668634ce6133d14",
+        "output": "04-morph-characters-powerpoint.pptx",
+        "outputSha256": "4902be4b48ead613c311389821c557e2884b2d352de89208aeae52322a0c8984",
+        "slides": [
+          {
+            "id": 256,
+            "shapeTypes": [
+              1,
+              1,
+              1
+            ],
+            "effects": 0,
+            "notes": 3,
+            "mainSequence": [],
+            "interactiveSequences": []
+          },
+          {
+            "id": 257,
+            "shapeTypes": [
+              1,
+              1,
+              1
+            ],
+            "effects": 0,
+            "notes": 3,
+            "mainSequence": [],
+            "interactiveSequences": []
+          }
+        ],
+        "seriesOrderDifference": false
+      },
+      {
+        "input": "craft-stage4-deck-20261126/morph-objects.pptx",
+        "inputSha256": "1f5d2c57cb53fb453f2642267206a742600733303418bc5ce5c74a54d2ed250e",
+        "output": "05-morph-objects-powerpoint.pptx",
+        "outputSha256": "0b7417ab14be6edb7a8219ca759e19d3261f2fde706be972664d8671a59f4533",
+        "slides": [
+          {
+            "id": 256,
+            "shapeTypes": [
+              1,
+              1,
+              1
+            ],
+            "effects": 0,
+            "notes": 3,
+            "mainSequence": [],
+            "interactiveSequences": []
+          },
+          {
+            "id": 257,
+            "shapeTypes": [
+              1,
+              1,
+              1
+            ],
+            "effects": 0,
+            "notes": 3,
+            "mainSequence": [],
+            "interactiveSequences": []
+          }
+        ],
+        "seriesOrderDifference": false
+      }
+    ]
+  },
+  "sourceAudit": {
+    "identicalFrames": 54,
+    "sourceLedgerRecords": 195,
+    "mappedCompiledRustByCrate": {
+      "joydeck-anim": 9,
+      "joydeck-color": 1,
+      "joydeck-fonts": 5,
+      "joydeck-format": 2,
+      "joydeck-geom": 9,
+      "joydeck-metafile": 8,
+      "joydeck-model": 14,
+      "joydeck-pdf": 1,
+      "joydeck-pptx": 16,
+      "joydeck-render": 24,
+      "joydeck-text": 10,
+      "joydeck-ui-gpui": 1,
+      "joyoffice-metafile": 1
+    },
+    "mappedCompiledRust": 101,
+    "mappedBuildScripts": 0
+  },
+  "savedWindowsInteractivePrintVerified": false
+}

@@ -5,8 +5,8 @@ use std::f64::consts::PI;
 use joydeck_model::{AnimClass, Animation, ColorRef, Rgba, Xfrm};
 
 use crate::AnimState;
-use crate::easing::{bounce_out, ease, smooth};
-use crate::path::{MotionPath, default_path};
+use crate::motion_geometry::{MotionPath, default_path};
+use crate::time_curve::{bounce_out, ease, smooth};
 
 /// Everything an effect needs besides its progress.
 #[derive(Clone, Debug)]

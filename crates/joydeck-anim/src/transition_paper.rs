@@ -297,7 +297,7 @@ pub(crate) fn turn(option: &str, t: f64) -> Vec<Layer> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::mesh::layer_mesh;
+    use crate::transition_mesh::layer_mesh;
 
     #[test]
     fn fully_gathered_crush_projects_inside_the_folded_sheet() {

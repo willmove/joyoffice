@@ -1062,13 +1062,15 @@
         "test assertion scope",
         "PPTX engine-dependent integration/CFB tests retained for R2 in tests-upstream",
         "Integrate a normalized velocity ramp and select the terminal bounce curve before sampling."
-      ]
+      ],
+      "retired": true,
+      "last_verified_in": "e6cfddfa"
     },
     {
       "source_path": "crates/anim/src/effects.rs",
       "source_sha256": "116fcd66d7b31f191821e9de13af0a10798647516a744a6ede3fe8fc637e125f",
       "target_path": "crates/joydeck-anim/src/effects.rs",
-      "adapted_sha256": "17a242f3e462896451ff1a97877acbbe85d8953df4cde750787b54efc9433747",
+      "adapted_sha256": "8c8019d4ff5312ed9aafc079d54c5259bf425a3332e22a42cbe3cd9f7477bf66",
       "changes": [
         "namespace and dependency alignment",
         "test assertion scope",
@@ -1095,7 +1097,7 @@
       "source_path": "crates/anim/src/lib.rs",
       "source_sha256": "960fee50af9c7cd413c62db1a8222a1500247882f2b855e0f0a7e688132d733c",
       "target_path": "crates/joydeck-anim/src/lib.rs",
-      "adapted_sha256": "acdf69673c9ad0f86a8618f8a30ff46bf631a2fc79b9196c3bd3a418450a8c69",
+      "adapted_sha256": "a3cff04c03656044b012715f43523cc89e6481e681201577b45c3f18d7724ef2",
       "changes": [
         "namespace and dependency alignment",
         "test assertion scope",
@@ -1121,13 +1123,15 @@
         "test assertion scope",
         "PPTX engine-dependent integration/CFB tests retained for R2 in tests-upstream",
         "R1: JoyOffice pinned APIs; scoped test/style lint adaptation; rustfmt/LF; see R1 evidence for renderer budgets, font asset replacement and deferred engine integration tests"
-      ]
+      ],
+      "retired": true,
+      "last_verified_in": "e6cfddfa"
     },
     {
       "source_path": "crates/anim/src/morph.rs",
       "source_sha256": "c89e90da006371bb77d4e2fb5a9f2f3682764f8332bb73787dd87e7dbbe6f30b",
       "target_path": "crates/joydeck-anim/src/morph.rs",
-      "adapted_sha256": "01b00fda93afa09c0617d70030d7157d3a2cc07c97e781363b48994c89b90726",
+      "adapted_sha256": "a16570653098919a1c1417324a4afa1a360b73a2331d18742428c8ff609be801",
       "changes": [
         "namespace and dependency alignment",
         "test assertion scope",
@@ -1146,7 +1150,9 @@
         "test assertion scope",
         "PPTX engine-dependent integration/CFB tests retained for R2 in tests-upstream",
         "R1: JoyOffice pinned APIs; scoped test/style lint adaptation; rustfmt/LF; see R1 evidence for renderer budgets, font asset replacement and deferred engine integration tests"
-      ]
+      ],
+      "retired": true,
+      "last_verified_in": "e6cfddfa"
     },
     {
       "source_path": "crates/anim/src/show.rs",
@@ -1235,7 +1241,7 @@
       "source_path": "crates/anim/src/transition_geom.rs",
       "source_sha256": "5b1f243f755182dfdf10a93ac36764b2f1b93bb6d964e7f22e31605e99ac77a2",
       "target_path": "crates/joydeck-anim/src/transition_geom.rs",
-      "adapted_sha256": "ad45efb349f645c62a62ec08989a5294081b91840905e33c60d65cf834720bb7",
+      "adapted_sha256": "81fac4e5dcd8441a80e4ace2ba387948281f9781e11cb12c3e112c88c9dadbf0",
       "changes": [
         "namespace and dependency alignment",
         "test assertion scope",
