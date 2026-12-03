@@ -6,7 +6,6 @@ use super::storage::{
     is_locale, is_sha256, local_source, plain_text, windows_reserved,
 };
 use ruzstd::decoding::{FrameDecoder, StreamingDecoder};
-use serde::Deserialize;
 use std::collections::BTreeSet;
 use std::fs::{self, File};
 use std::io::{self, Read};
@@ -145,17 +144,34 @@ impl Members {
         Ok(())
     }
 
-    fn verify(&self, root: &Path, pack: &PackEntry) -> Result<(), String> {
-        #[derive(Deserialize)]
-        struct Manifest {
-            locale: String,
-        }
-
+    fn verify(
+        &self,
+        root: &Path,
+        pack: &PackEntry,
+        bundled_licence: Option<&str>,
+    ) -> Result<(), String> {
         let text =
             fs::read_to_string(root.join("pack.toml")).map_err(|e| format!("pack.toml: {e}"))?;
-        let manifest: Manifest = toml::from_str(&text).map_err(|e| format!("pack.toml: {e}"))?;
-        if manifest.locale != pack.locale {
+        let manifest: toml::Table = toml::from_str(&text).map_err(|e| format!("pack.toml: {e}"))?;
+        if manifest.get("locale").and_then(toml::Value::as_str) != Some(pack.locale.as_str()) {
             return Err(format!("pack.toml does not name {}", pack.locale));
+        }
+        if let Some(licence) = bundled_licence {
+            if manifest.get("licence").and_then(toml::Value::as_str) != Some(licence) {
+                return Err("the language pack and index declare different licences".into());
+            }
+            let notices = manifest
+                .get("licence_texts")
+                .and_then(toml::Value::as_array)
+                .filter(|notices| !notices.is_empty())
+                .ok_or("the language pack has no licence notice list")?;
+            for notice in notices {
+                let file = notice.as_str().ok_or("invalid licence notice name")?;
+                let path = member(format!("LICENCES/{file}").as_bytes(), false)?;
+                if !self.written.contains(&path) {
+                    return Err(format!("missing licence notice {}", path.display()));
+                }
+            }
         }
         let has = |name: &str| self.written.contains(Path::new(name));
         if pack.spelling && (!has("spelling.aff") || !has("spelling.dic")) {
@@ -248,12 +264,12 @@ pub(super) fn unpack(
     bytes: &[u8],
     root: &Path,
     pack: &PackEntry,
-    bundled: bool,
+    bundled_licence: Option<&str>,
 ) -> Result<(), String> {
     let mut remaining = PackStream::start(bytes)?.take(STREAM_LIMIT + 1);
     fs::create_dir_all(root).map_err(|e| e.to_string())?;
     let mut members = Members::default();
-    if bundled {
+    if bundled_licence.is_some() {
         unpack_ustar(&mut remaining, root, &mut members)?;
     } else {
         // Explicit custom catalogues may still use GNU or PAX tar metadata.
@@ -284,7 +300,7 @@ pub(super) fn unpack(
             return Err("data after the end of the archive".into());
         }
     }
-    members.verify(root, pack)
+    members.verify(root, pack, bundled_licence)
 }
 
 pub(super) fn parse_index(bytes: &[u8], allow_local: bool) -> Result<PackIndex, Error> {

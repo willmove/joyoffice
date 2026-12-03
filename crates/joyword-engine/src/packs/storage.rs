@@ -593,15 +593,24 @@ impl PackStore {
         let unpacked = stage.dir.join(&pack.locale);
         // A local mirror can exercise the same parser when it serves the
         // exact bytes pinned by the bundled catalogue.
-        let bundled = !local
-            || PackIndex::parse(JOYWORD_INDEX, false).is_ok_and(|index| {
-                index.packs.iter().any(|entry| {
-                    entry.locale == pack.locale
-                        && entry.size == pack.size
-                        && entry.sha256 == pack.sha256
+        let bundled_licence = if local {
+            PackIndex::parse(JOYWORD_INDEX, false)
+                .ok()
+                .and_then(|index| {
+                    index
+                        .packs
+                        .into_iter()
+                        .find(|entry| {
+                            entry.locale == pack.locale
+                                && entry.size == pack.size
+                                && entry.sha256 == pack.sha256
+                        })
+                        .map(|entry| entry.licence)
                 })
-            });
-        unpack(&bytes, &unpacked, pack, bundled).map_err(|e| Error::Io {
+        } else {
+            Some(pack.licence.clone())
+        };
+        unpack(&bytes, &unpacked, pack, bundled_licence.as_deref()).map_err(|e| Error::Io {
             what: format!("unpacking {}.tar.zst", pack.locale),
             source: std::io::Error::other(e),
         })?;
