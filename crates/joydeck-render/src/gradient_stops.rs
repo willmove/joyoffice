@@ -4,64 +4,61 @@ use std::borrow::Cow;
 
 use joydeck_color::Rgba;
 
-// PowerPoint 16 slide export measurements at sixteenths, in linear-light
-// sRGB. The second half is derived by swapping the endpoints.
-const OFFICE_HALF_RAMP: [f64; 9] = [
-    0.0, 0.020451, 0.046867, 0.087778, 0.143135, 0.214346, 0.298949, 0.397185, 0.5,
+// Linear-light weights measured from PowerPoint 16 slide exports. Use a
+// denser grid near the dark endpoint, where a small change in light produces
+// a much larger change in the encoded channel than in the midtones.
+const OFFICE_HALF_RAMP: &[(f64, f64)] = &[
+    (1.0 / 1024.0, 0.0009),
+    (2.0 / 1024.0, 0.00175),
+    (4.0 / 1024.0, 0.003387),
+    (8.0 / 1024.0, 0.004679),
+    (12.0 / 1024.0, 0.006049),
+    (16.0 / 1024.0, 0.007499),
+    (24.0 / 1024.0, 0.009721),
+    (32.0 / 1024.0, 0.011612),
+    (48.0 / 1024.0, 0.016807),
+    (1.0 / 16.0, 0.023153),
+    (3.0 / 32.0, 0.034340),
+    (2.0 / 16.0, 0.049707),
+    (3.0 / 16.0, 0.087778),
+    (4.0 / 16.0, 0.143135),
+    (5.0 / 16.0, 0.214346),
+    (6.0 / 16.0, 0.298949),
+    (7.0 / 16.0, 0.397185),
 ];
 
 type Stop = (f64, Rgba);
 
 pub(crate) fn render_stops(stops: &[Stop]) -> Cow<'_, [Stop]> {
-    let opaque_endpoints = matches!(stops, [(start, first), (end, last)]
-        if *start <= 1e-6 && *end >= 1.0 - 1e-6 && first != last && first.a == 255 && last.a == 255);
+    if let [(start, first), (end, last)] = *stops
+        && start <= 1e-6
+        && end >= 1.0 - 1e-6
+        && first != last
+        && first.a == 255
+        && last.a == 255
+    {
+        return Cow::Owned(opaque_ramp((start, first), (end, last)));
+    }
     let alpha_transition = |pair: &[Stop]| pair[0].0 < pair[1].0 && pair[0].1.a != pair[1].1.a;
-    if !opaque_endpoints && !stops.windows(2).any(alpha_transition) {
+    if !stops.windows(2).any(alpha_transition) {
         return Cow::Borrowed(stops);
     }
 
-    let native_intervals = 2 * (OFFICE_HALF_RAMP.len() - 1);
-    // Keep the number of generated intermediate stops bounded for large
-    // authored lists. Their original breakpoints are always retained.
-    let alpha_intervals = (256 / (stops.len() - 1)).clamp(1, native_intervals);
-    let mut sampled =
-        Vec::with_capacity(stops.len() + usize::min(256, alpha_intervals * (stops.len() - 1)));
+    // Bound additional stops without changing any authored breakpoints.
+    let intervals = (256 / (stops.len() - 1)).clamp(1, 16);
+    let mut sampled = Vec::with_capacity(stops.len() + (intervals - 1) * (stops.len() - 1));
     for pair in stops.windows(2) {
         let [(start, first), (end, last)] = [pair[0], pair[1]];
         sampled.push(pair[0]);
-        if !opaque_endpoints && !alpha_transition(pair) {
+        if !alpha_transition(pair) {
             continue;
         }
-        let intervals = if opaque_endpoints {
-            native_intervals
-        } else {
-            alpha_intervals
-        };
-        let start_rgb = [first.r, first.g, first.b];
-        let end_rgb = [last.r, last.g, last.b];
-        let (start_rgb, end_rgb, convert): (_, _, fn(f64) -> u8) = if opaque_endpoints {
-            (
-                start_rgb.map(linear_srgb),
-                end_rgb.map(linear_srgb),
-                encode_srgb,
-            )
-        } else {
-            (
-                start_rgb.map(f64::from),
-                end_rgb.map(f64::from),
-                |channel| channel.round() as u8,
-            )
-        };
+        let from = [first.r, first.g, first.b, first.a].map(f64::from);
+        let to = [last.r, last.g, last.b, last.a].map(f64::from);
         for step in 1..intervals {
             let t = step as f64 / intervals as f64;
-            let mix = if opaque_endpoints {
-                office_mix(step, intervals)
-            } else {
-                t
-            };
-            let [r, g, b] =
-                std::array::from_fn(|i| convert(interpolate(start_rgb[i], end_rgb[i], mix)));
-            let a = interpolate(f64::from(first.a), f64::from(last.a), t).round() as u8;
+            let [r, g, b, a] =
+                std::array::from_fn(|i| interpolate(from[i], to[i], t).round() as u8);
             sampled.push((interpolate(start, end, t), Rgba { r, g, b, a }));
         }
     }
@@ -69,13 +66,29 @@ pub(crate) fn render_stops(stops: &[Stop]) -> Cow<'_, [Stop]> {
     Cow::Owned(sampled)
 }
 
-fn office_mix(step: usize, intervals: usize) -> f64 {
-    let value = OFFICE_HALF_RAMP[step.min(intervals - step)];
-    if step > intervals / 2 {
-        1.0 - value
-    } else {
-        value
-    }
+fn opaque_ramp(start: Stop, end: Stop) -> Vec<Stop> {
+    let (_, first) = start;
+    let (_, last) = end;
+    let first_rgb = [first.r, first.g, first.b].map(linear_srgb);
+    let last_rgb = [last.r, last.g, last.b].map(linear_srgb);
+    let stop_at = |position, blend| {
+        let [r, g, b] =
+            std::array::from_fn(|i| encode_srgb(interpolate(first_rgb[i], last_rgb[i], blend)));
+        (interpolate(start.0, end.0, position), Rgba::rgb(r, g, b))
+    };
+
+    let mut sampled = Vec::with_capacity(2 * OFFICE_HALF_RAMP.len() + 3);
+    sampled.push(start);
+    sampled.extend(OFFICE_HALF_RAMP.iter().map(|&(t, w)| stop_at(t, w)));
+    sampled.push(stop_at(0.5, 0.5));
+    sampled.extend(
+        OFFICE_HALF_RAMP
+            .iter()
+            .rev()
+            .map(|&(t, w)| stop_at(1.0 - t, 1.0 - w)),
+    );
+    sampled.push(end);
+    sampled
 }
 
 fn interpolate(first: f64, last: f64, fraction: f64) -> f64 {
@@ -109,11 +122,12 @@ mod tests {
     fn full_span_opaque_stops_follow_powerpoint_export() {
         let painted = render_stops(&[(0.0, Rgba::rgb(0, 0, 0)), (1.0, Rgba::rgb(255, 255, 255))])
             .into_owned();
-        for ((_, colour), expected) in [painted[4], painted[8], painted[12]]
-            .into_iter()
-            .zip([105, 186, 238])
-        {
-            assert!(colour.r.abs_diff(expected) <= 2, "{colour:?} vs {expected}");
+        for (offset, expected) in [(1.0 / 256.0, 11), (0.25, 105), (0.5, 186), (0.75, 238)] {
+            assert!(
+                painted
+                    .iter()
+                    .any(|&(position, rgb)| position == offset && rgb.r.abs_diff(expected) <= 2)
+            );
         }
     }
 
