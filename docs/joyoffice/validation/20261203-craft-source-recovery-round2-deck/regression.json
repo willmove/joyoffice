@@ -1,0 +1,88 @@
+{
+  "frozen": "14cbb296",
+  "previous": "fbb81cb3",
+  "reordered": {
+    "binarySha256": "9b3605bfd4bcb77bfd3e4dd54c62e3a5e44fc3ac0b68d0368fa517ad5b170f02",
+    "originalSha256": "61f343c764861b656394d72f8fd540b90335644f23570c055fae445b3562c322",
+    "resultSha256": "90a58b4458fff61566835f83bba507f3a1aa1a14170e3c2b610407d7fc3bc788",
+    "openedSlides": 3,
+    "reopenedSlides": 3,
+    "undoRedo": true,
+    "chartXmlEntriesVerified": 6,
+    "renamedRecoverySpans": 6,
+    "exactFirstBackup": true,
+    "savedBytes": 60216639
+  },
+  "desktopPptx": {
+    "binarySha256": "9b3605bfd4bcb77bfd3e4dd54c62e3a5e44fc3ac0b68d0368fa517ad5b170f02",
+    "originalSha256": "90a58b4458fff61566835f83bba507f3a1aa1a14170e3c2b610407d7fc3bc788",
+    "resultSha256": "67a430d6eaf4c7212503f9f3127310dc9b4cfcba63616565d392448dde2f70af",
+    "openedSlides": 3,
+    "reopenedSlides": 4,
+    "undoRedo": true,
+    "chartPartsAndRelationshipsUnchanged": true
+  },
+  "powerPoint": {
+    "version": "16.0.20625.20142",
+    "applicationVersion": "16.0",
+    "frozenCliSha256": "08eb14df286df915c03b1185d3e77c70d84bc4dcb025a6454af13b22a720ac06",
+    "candidateCliSha256": "ecbfc82fb7ea6c91c15c9e179ca91a2738b126e7b823f691a6160141a139dadc",
+    "cases": [
+      {
+        "input": "native-reordered-pptx/图表 编辑后保存.pptx",
+        "inputSha256": "67a430d6eaf4c7212503f9f3127310dc9b4cfcba63616565d392448dde2f70af",
+        "output": "01-图表 编辑后保存-powerpoint.pptx",
+        "outputSha256": "56a5031010d72da3c2aff7d02fa33b4e0ba90bd9a4bb882a2e4d49f64cf97a7d",
+        "slides": [
+          {
+            "id": 257,
+            "shapeTypes": [
+              3
+            ],
+            "effects": 0,
+            "notes": 3,
+            "chartTypes": [
+              140
+            ]
+          },
+          {
+            "id": 258,
+            "shapeTypes": [],
+            "effects": 0,
+            "notes": 3,
+            "chartTypes": []
+          },
+          {
+            "id": 256,
+            "shapeTypes": [
+              3
+            ],
+            "effects": 0,
+            "notes": 3,
+            "chartTypes": [
+              140
+            ]
+          },
+          {
+            "id": 259,
+            "shapeTypes": [],
+            "effects": 0,
+            "notes": 3,
+            "chartTypes": []
+          }
+        ],
+        "seriesOrderDifference": false
+      }
+    ]
+  },
+  "frozenProjectOpened": true,
+  "frozenPowerPointOutputOpened": true,
+  "exchange": {
+    "comparisonBase": "fbb81cb3",
+    "reads": 234,
+    "successfulFiles": 100,
+    "exactUnpackedOutputPairs": 50,
+    "outputPartDifferences": [],
+    "samples": 17
+  }
+}

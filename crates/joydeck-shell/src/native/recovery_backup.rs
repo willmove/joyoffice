@@ -10,24 +10,24 @@ const MAGIC: &[u8] = b"JDMB1";
 const MIN_SHARED_BYTES: usize = 4096;
 const MAX_SPANS: usize = 8192;
 
-fn compressed_ranges(bytes: &[u8]) -> Option<BTreeMap<String, Range<usize>>> {
+type CompressedMember = ((usize, u32), Range<usize>);
+
+fn compressed_ranges(bytes: &[u8]) -> Option<Vec<CompressedMember>> {
     let mut archive = ZipArchive::new(Cursor::new(bytes)).ok()?;
     if archive.len() > super::MAX_ENTRIES as usize {
         return None;
     }
-    let mut ranges = BTreeMap::new();
+    let mut ranges = Vec::new();
     for i in 0..archive.len() {
         let entry = archive.by_index_raw(i).ok()?;
         let start = usize::try_from(entry.data_start()?).ok()?;
         let len = usize::try_from(entry.compressed_size()).ok()?;
         let end = start.checked_add(len)?;
-        if len >= MIN_SHARED_BYTES
-            && (end > bytes.len()
-                || ranges
-                    .insert(entry.name().ok()?.into_owned(), start..end)
-                    .is_some())
-        {
+        if end > bytes.len() {
             return None;
+        }
+        if len >= MIN_SHARED_BYTES {
+            ranges.push(((len, entry.crc32()), start..end));
         }
     }
     Some(ranges)
@@ -37,11 +37,13 @@ pub(super) fn compact(original: &[u8], current: &[u8]) -> Option<Vec<u8>> {
     if original.len() as u64 > MAX_NATIVE_INPUT {
         return None;
     }
-    let active = compressed_ranges(current)?;
+    // Match by size and CRC before the exact byte comparison. The member's
+    // name can change when a chart moves to a different model ordinal.
+    let active: BTreeMap<_, _> = compressed_ranges(current)?.into_iter().collect();
     let mut shared: Vec<_> = compressed_ranges(original)?
         .into_iter()
-        .filter_map(|(name, range)| {
-            let other = active.get(&name)?;
+        .filter_map(|(key, range)| {
+            let other = active.get(&key)?;
             (original[range.clone()] == current[other.clone()]).then_some((range, other.start))
         })
         .collect();
@@ -135,7 +137,7 @@ mod tests {
         .unwrap();
         let current = write_archive(&[
             ("metadata", b"longer v2", Method::Stored),
-            ("payload", &data, Method::Stored),
+            ("renamed-payload", &data, Method::Stored),
         ])
         .unwrap();
         let delta = compact(&original, &current).unwrap();
