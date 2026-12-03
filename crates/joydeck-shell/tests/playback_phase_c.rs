@@ -283,6 +283,7 @@ fn embedded_video_inspect_play_seek_and_composite() {
     let mp4_path = repo_root().join("tests/fixtures/joydeck/media/original-h264-aac.mp4");
     let info = match inspect(&mp4_path) {
         Ok(v) => v,
+        #[cfg(not(windows))]
         Err(e)
             if e.contains("requires ffmpeg")
                 || e.contains("requires ffprobe")
@@ -297,6 +298,8 @@ fn embedded_video_inspect_play_seek_and_composite() {
     assert_eq!(info["video"], true);
     assert_eq!(info["audio"], true);
     assert!(info["duration"].as_f64().unwrap_or(0.0) > 0.1);
+    #[cfg(windows)]
+    assert_eq!(info["backend"], "Windows WPF MediaPlayer");
     #[cfg(target_os = "macos")]
     assert_eq!(info["backend"], "macOS AVFoundation");
 

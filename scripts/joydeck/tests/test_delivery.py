@@ -1,5 +1,6 @@
 """Selected dependency graphs and relocated package paths must remain isolated."""
 import importlib.util
+from hashlib import sha256
 import json
 import os
 from pathlib import Path
@@ -84,11 +85,39 @@ class PackagePaths(unittest.TestCase):
                  'executable': '/custom/build-target/joydeck-cli'}
         completed = type('Result', (), {'stdout': json.dumps(value) + '\n'})()
         with patch.object(package.subprocess, 'run', return_value=completed), patch.object(package.subprocess, 'check_output', return_value='host: aarch64-apple-darwin\n'):
-            self.assertEqual(package.build_binary('joydeck-cli', 'release'), Path(value['executable']))
+            self.assertEqual(package.build_binary('joydeck-cli', 'release'), (Path(value['executable']), None))
         completed.stdout = ''
         with patch.object(package.subprocess, 'run', return_value=completed), patch.object(package.subprocess, 'check_output', return_value='host: aarch64-apple-darwin\n'):
             with self.assertRaises(ValueError):
                 package.build_binary('joydeck-cli', 'release')
+
+    def test_windows_packaging_checks_the_cargo_adapters_are_inside_the_executable(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            output = Path(tmp)
+            binary = output / 'joydeck-cli.exe'
+            compiler = output / 'csc.exe'
+            compiler.write_bytes(b'compiler')
+            metadata = output / 'Windows.winmd'
+            metadata.write_bytes(b'SDK metadata')
+            payloads = {f'joydeck-{adapter}-windows.exe': b'MZ' + adapter.encode('ascii')
+                        for adapter in ('media', 'print', 'video')}
+            for name, content in payloads.items():
+                (output / name).write_bytes(content)
+            binary.write_bytes(b'PE' + b''.join(payloads.values()))
+            messages = [
+                {'reason': 'build-script-executed', 'out_dir': str(output),
+                 'env': [['JOYDECK_WINDOWS_CSC', str(compiler)], ['JOYDECK_WINDOWS_WINMD', str(metadata)]]},
+                {'reason': 'compiler-artifact', 'target': {'name': 'joydeck-cli'}, 'executable': str(binary)},
+            ]
+            completed = type('Result', (), {'stdout': '\n'.join(map(json.dumps, messages))})()
+            with patch.object(package.subprocess, 'run', return_value=completed), \
+                    patch.object(package.subprocess, 'check_output', return_value='host: x86_64-pc-windows-msvc\n'):
+                executable, report = package.build_binary('joydeck-cli', 'release')
+                self.assertEqual(executable, binary)
+                self.assertEqual(report['adapters'], {name: sha256(content).hexdigest() for name, content in payloads.items()})
+                binary.write_bytes(binary.read_bytes().replace(payloads['joydeck-print-windows.exe'], b''))
+                with self.assertRaisesRegex(ValueError, 'missing the compiled print adapter'):
+                    package.build_binary('joydeck-cli', 'release')
 
 if __name__ == '__main__':
     unittest.main()

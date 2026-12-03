@@ -1,5 +1,9 @@
 //! Snapshot exports. Prepare completely, check cancellation, then publish a new output.
-use crate::{Cancellation, Document, storage};
+use crate::{
+    Cancellation, Document,
+    helpers::{Adapter, Scratch, native_path},
+    storage,
+};
 pub use joydeck_pdf::PageLayout;
 use joydeck_pdf::PdfOptions;
 use serde::{Deserialize, Serialize};
@@ -231,8 +235,8 @@ fn video(
     if pages.len() > 120 || pages.len() as f64 * opts.seconds > 60. {
         return Err("static MP4 exceeds 120 pages / 60 seconds".into());
     }
-    let helper = crate::helpers::find("video")?;
-    let scratch = crate::helpers::Scratch::new()?;
+    let scratch = Scratch::new()?;
+    let mut command = scratch.adapter_command(Adapter::Video)?;
     let directory = scratch.0.join("pages");
     let report = export(
         doc,
@@ -260,8 +264,8 @@ fn video(
     )
     .map_err(|e| e.to_string())?;
     cancel.check()?;
-    let mut child = crate::helpers::command(helper)
-        .arg(crate::helpers::native_path(&manifest)?)
+    let mut child = command
+        .arg(native_path(&manifest)?)
         .stdin(Stdio::null())
         .stdout(Stdio::null())
         .stderr(Stdio::null())
@@ -483,12 +487,12 @@ pub fn print(doc: &Document, opts: &Options, cancel: &Cancellation) -> Result<St
             "Windows print currently supports slide pages; export notes/handouts as PDF".into(),
         );
     }
-    let helper = crate::helpers::find("print")?;
-    let scratch = crate::helpers::Scratch::new()?;
+    let scratch = Scratch::new()?;
+    let mut command = scratch.adapter_command(Adapter::Print)?;
     let manifest = stage_print_pages(doc, opts, &scratch.0, cancel)?;
     cancel.check()?;
-    let mut child = crate::helpers::command(helper)
-        .arg(crate::helpers::native_path(&manifest)?)
+    let mut child = command
+        .arg(native_path(&manifest)?)
         .stdin(std::process::Stdio::null())
         .stdout(std::process::Stdio::null())
         .stderr(std::process::Stdio::null())
