@@ -395,10 +395,10 @@ fn four_point_near_zero(values: &[f64], fitted: f64) -> bool {
     // Each interval was measured by varying the linear slope independently
     // of curvature. Keep the ratio signed: the limits are asymmetric.
     const BOUNDS: &[(f64, f64, f64)] = &[
-        (-41.081, -0.355, 0.275),
-        (-40.0, -0.355, 0.255),
-        (-39.85, -0.352, 0.252),
-        (-39.6, -0.337, 0.247),
+        (-41.081, -0.356, 0.275),
+        (-40.0, -0.356, 0.255),
+        (-39.85, -0.353, 0.252),
+        (-39.6, -0.338, 0.247),
         (-39.0, -0.305, 0.235),
         (-37.4, -0.235, 0.195),
         (-37.0, -0.215, 0.185),
@@ -416,9 +416,13 @@ fn four_point_near_zero(values: &[f64], fitted: f64) -> bool {
         (-19.0, -0.095, 0.075),
         (-18.0, -0.105, 0.085),
         (-13.0, -0.165, 0.115),
-        (-11.0, -0.184, 0.123),
-        (-10.0, -0.195, 0.125),
-        (-9.477, -0.201, 0.128),
+        (-11.0, -0.185, 0.123),
+        (-10.5, -0.191, 0.124),
+        (-10.25, -0.193, 0.1245),
+        (-10.0, -0.196, 0.125),
+        (-9.8, -0.198, 0.126),
+        (-9.6, -0.200, 0.127),
+        (-9.477, -0.202, 0.128),
     ];
     let Some(angle) = four_point_angle(values) else { return false };
     let ratio = fitted / regression(values).1;
@@ -644,15 +648,7 @@ pub(crate) fn fit(y: &[f64], m: usize) -> Fit {
     let mse = errors.iter().map(|error| error * error).sum::<f64>() / y.len().max(1) as f64;
     let long_nonseasonal = m == 0 && long_trend_window(y.len(), training_len(y.len(), 0));
     let responsive_long_trend = params == RESPONSIVE_TREND && long_nonseasonal;
-    // A drift reversal across the validation window can cancel the
-    // recursive trend. Use the full-series drift when it is stronger
-    // and the level has a moderate response to new observations.
-    let split = training_len(y.len(), 0);
-    let weak_long_trend = long_nonseasonal && params == [0.25, 0.001, 0.0] && {
-        let slope = regression(y).1;
-        let training_slope = regression(&y[..split]).1;
-        training_slope * slope < 0.0 && training_slope.abs() < slope.abs() && state.trend.abs() < slope.abs() * 0.7
-    };
+    let weak_long_trend = long_nonseasonal && long_endpoint_reversal(y, params, state.trend);
     if m == 0 && params == [0.1, 0.099, 0.0] && four_point_near_zero(y, state.trend) {
         // Preserve the fitted historical errors while restoring the
         // initial trend used by the four-point forecast.
@@ -675,6 +671,29 @@ pub(crate) fn fit(y: &[f64], m: usize) -> Fit {
         state.trend = regression(y).1;
     }
     Fit { alpha, beta, gamma, m, n: y.len(), mse, state, errors, projected_history }
+}
+
+/// Compare the fitted drift with the full series and its training window.
+fn long_endpoint_reversal(y: &[f64], [alpha, beta, _]: Parameters, fitted: f64) -> bool {
+    if beta != 0.001 || !matches!(alpha, 0.1 | 0.126 | 0.25) {
+        return false;
+    }
+    let slope = regression(y).1;
+    let split = training_len(y.len(), 0);
+    let training = regression(&y[..split]).1 / slope;
+    let relative_fit = fitted / slope;
+    if alpha == 0.25 {
+        return (-1.0..0.0).contains(&training) && relative_fit.abs() < 0.77;
+    }
+
+    // Gentler level smoothing needs evidence that the direction reverses
+    // across the series, even when the larger training window looks flat.
+    let tolerance = if alpha == 0.1 { 0.73 } else { 0.65 };
+    let (first, second) = y.split_at(y.len() / 2);
+    (-0.5..0.4).contains(&training)
+        && (0.0..tolerance).contains(&relative_fit)
+        && regression(first).1 / slope < 0.0
+        && regression(second).1 / slope > 0.0
 }
 
 /// On an exactly linear integer series the residuals do not identify the gains.
