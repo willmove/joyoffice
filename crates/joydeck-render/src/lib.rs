@@ -75,6 +75,7 @@ pub use text_transition::TextMorph;
 pub use transition::render_transition_between;
 pub use transition::{SlideParts, composite_transition, render_transition};
 
+#[path = "shape_render_geometry.rs"]
 mod geometry;
 mod opts;
 mod pixel_output;

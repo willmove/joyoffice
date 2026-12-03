@@ -1407,7 +1407,9 @@
         "R1: JoyOffice pinned APIs; scoped test/style lint adaptation; rustfmt/LF; see R1 evidence for renderer budgets, font asset replacement and deferred engine integration tests",
         "Use the same first-party custom outline command stream as PPTX export.",
         "Use the JoyDeck per-object Morph outline adapter and verify reuse after edits."
-      ]
+      ],
+      "retired": true,
+      "last_verified_in": "298600ed"
     },
     {
       "source_path": "crates/render/src/images.rs",
@@ -1425,7 +1427,7 @@
       "source_path": "crates/render/src/lib.rs",
       "source_sha256": "34736a5334491485d5026bfec7642fe44146d59332ea09a176ed0a10b3d1aa5b",
       "target_path": "crates/joydeck-render/src/lib.rs",
-      "adapted_sha256": "6a3aae3343c24df9ec2ae240f447b0905b82fa1bd26b215cea4b6f0b7fb76db7",
+      "adapted_sha256": "6f3f76b35c2a1a24ee399e32eb2025d24a53a130bca0ef7fc5b7558b2e3d275f",
       "changes": [
         "namespace and dependency alignment",
         "test assertion scope",
