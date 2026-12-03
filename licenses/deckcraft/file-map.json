@@ -1409,7 +1409,7 @@
       "source_path": "crates/render/src/lib.rs",
       "source_sha256": "34736a5334491485d5026bfec7642fe44146d59332ea09a176ed0a10b3d1aa5b",
       "target_path": "crates/joydeck-render/src/lib.rs",
-      "adapted_sha256": "fe6bf63891e22a5c2806853add2b617143e973ba4b26949a4479dacf8446c975",
+      "adapted_sha256": "fa1bcc9d9c630d3a6ff6f1bb5cb693a2c0d3da93b572651784fb85aee47c520c",
       "changes": [
         "namespace and dependency alignment",
         "test assertion scope",
@@ -1574,14 +1574,17 @@
         "namespace and dependency alignment",
         "test assertion scope",
         "PPTX engine-dependent integration/CFB tests retained for R2 in tests-upstream",
-        "R1: JoyOffice pinned APIs; scoped test/style lint adaptation; rustfmt/LF; see R1 evidence for renderer budgets, font asset replacement and deferred engine integration tests"
-      ]
+        "R1: JoyOffice pinned APIs; scoped test/style lint adaptation; rustfmt/LF; see R1 evidence for renderer budgets, font asset replacement and deferred engine integration tests",
+        "Retire the imported raster exporter. pixel_output.rs owns straight RGBA readback, image encoders and density policy."
+      ],
+      "retired": true,
+      "last_verified_in": "7a68cc1a"
     },
     {
       "source_path": "crates/render/src/renderer.rs",
       "source_sha256": "6c42227ce19c97d04122d572f0a8b64f2866ade5de7df47660fe2c6066cefa65",
       "target_path": "crates/joydeck-render/src/renderer.rs",
-      "adapted_sha256": "f0bd1598fb626a9fdd0375e84b3dbaf69a336d58e28b3702e9977fc78fdc846e",
+      "adapted_sha256": "fea04f0ae14c7d092d5a7744886830dc124720a33beba8a830e2a3ce84fbd687",
       "changes": [
         "namespace and dependency alignment",
         "test assertion scope",
@@ -1594,7 +1597,7 @@
       "source_path": "crates/render/src/slide.rs",
       "source_sha256": "30308066436cc109fd0cd4ae89add083a40ece77f66d5e345d5445629441435d",
       "target_path": "crates/joydeck-render/src/slide.rs",
-      "adapted_sha256": "b982b7b369fb516ea28c8789a8dfa9958eef0152ed9ef67783923467bc508461",
+      "adapted_sha256": "e8e9d29b90be7ee88bf47c8b098d6ce7c666bfadd16d01615eeb39306070dc11",
       "changes": [
         "namespace and dependency alignment",
         "test assertion scope",

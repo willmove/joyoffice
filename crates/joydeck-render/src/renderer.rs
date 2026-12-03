@@ -3,7 +3,7 @@ use super::geometry::{
     scale_of, shadow_local, shape_geometry,
 };
 use super::opts::{RenderOpts, ShapeState, SlideFields};
-use super::raster::Image;
+use super::pixel_output::Image;
 use super::slide::{SlidePart, needs_filters, output_size};
 use super::stroke::{arrowheads, head_trims, stroke, trim_ends};
 use super::text_draw::{

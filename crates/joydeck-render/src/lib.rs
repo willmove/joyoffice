@@ -78,7 +78,7 @@ pub use transition::{SlideParts, composite_transition, render_transition};
 
 mod geometry;
 mod opts;
-mod raster;
+mod pixel_output;
 mod renderer;
 pub mod scene;
 mod slide;
@@ -90,7 +90,7 @@ pub use geometry::{camera_turn, crop_dest, parse_path, shape_geometry};
 pub(crate) use geometry::{color, scale_of};
 use opts::SlideFields;
 pub use opts::{ParaState, RenderOpts, ShapeState};
-pub use raster::{Image, MAX_SIDE, dpi_for_scale, image_dpi};
+pub use pixel_output::{Image, MAX_SIDE, dpi_for_scale, image_dpi};
 #[cfg(test)]
 use renderer::RENDERER;
 pub use renderer::Renderer;

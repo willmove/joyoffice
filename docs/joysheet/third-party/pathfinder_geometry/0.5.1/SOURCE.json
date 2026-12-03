@@ -34,5 +34,28 @@
       "sha256": "a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2",
       "kind": "verbatim upstream file"
     }
-  ]
+  ],
+  "registryArchiveVerification": {
+    "url": "https://static.crates.io/crates/pathfinder_geometry/pathfinder_geometry-0.5.1.crate",
+    "lockSha256": "0b7b7e7b4ea703700ce73ebf128e1450eb69c3a8329199ffbfb9b2a0418e5ad3",
+    "filesReviewed": 12,
+    "declaredLicense": "MIT/Apache-2.0",
+    "manifest": "Cargo.toml.orig",
+    "manifestSha256": "fdcc9be8eb9a2f08cd416fffc6e6c3d5c3311a9d06a2b8210e16e38ac91e9f78",
+    "standaloneNoticePaths": [],
+    "publishedLicenseHeader": {
+      "path": "src/lib.rs",
+      "sha256": "cedfb2d85e682e9b9e327a169347bf0cebecd52668e1ed91a3af05ec91b42090",
+      "copyright": "2019 The Pathfinder Project Developers",
+      "declaredOptions": [
+        "Apache-2.0",
+        "MIT"
+      ]
+    },
+    "declaredVcsLookup": {
+      "canonicalRepositoryHttp": 422,
+      "authorForkHttp": 422,
+      "githubCommitSearchCount": 0
+    }
+  }
 }
