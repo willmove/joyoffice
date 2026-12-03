@@ -395,8 +395,10 @@ fn four_point_near_zero(values: &[f64], fitted: f64) -> bool {
     // Each interval was measured by varying the linear slope independently
     // of curvature. Keep the ratio signed: the limits are asymmetric.
     const BOUNDS: &[(f64, f64, f64)] = &[
-        (-41.081, -0.335, 0.275),
-        (-40.0, -0.335, 0.255),
+        (-41.081, -0.355, 0.275),
+        (-40.0, -0.355, 0.255),
+        (-39.85, -0.352, 0.252),
+        (-39.6, -0.337, 0.247),
         (-39.0, -0.305, 0.235),
         (-37.4, -0.235, 0.195),
         (-37.0, -0.215, 0.185),
@@ -414,7 +416,9 @@ fn four_point_near_zero(values: &[f64], fitted: f64) -> bool {
         (-19.0, -0.095, 0.075),
         (-18.0, -0.105, 0.085),
         (-13.0, -0.165, 0.115),
-        (-9.477, -0.195, 0.128),
+        (-11.0, -0.184, 0.123),
+        (-10.0, -0.195, 0.125),
+        (-9.477, -0.201, 0.128),
     ];
     let Some(angle) = four_point_angle(values) else { return false };
     let ratio = fitted / regression(values).1;
