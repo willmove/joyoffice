@@ -419,70 +419,26 @@ pub fn user_dictionary() -> Vec<String> {
     v
 }
 
-/// Longest custom-dictionary word kept, in characters (mirrors `file.options` validation).
-pub const MAX_CUSTOM_WORD_CHARS: usize = 64;
-/// Most custom-dictionary words read from one file (caps a hostile file).
-const MAX_CUSTOM_WORDS: usize = 100_000;
-/// Largest custom-dictionary file read, in bytes (caps a hostile file).
-const MAX_CUSTOM_FILE_BYTES: u64 = 1_000_000;
+mod custom_dictionary;
+pub use custom_dictionary::{MAX_CUSTOM_WORD_CHARS, custom_word};
 
-/// `w` as a custom-dictionary word: trimmed and lower-cased, or `None` when it isn't a single
-/// word of at most [`MAX_CUSTOM_WORD_CHARS`] characters (empty, spaces, control characters, or
-/// bytes that weren't UTF-8).
-/// Adding and loading both use it, so a word that can be added is never dropped on the next load.
-pub fn custom_word(w: &str) -> Option<String> {
-    let w = w.trim();
-    if w.is_empty()
-        || w.chars().count() > MAX_CUSTOM_WORD_CHARS
-        || w.chars()
-            .any(|c| c.is_whitespace() || c.is_control() || c == char::REPLACEMENT_CHARACTER)
-    {
-        return None;
-    }
-    Some(dictionary_key(w))
-}
-
-/// The valid words of the custom-dictionary file at `path`, reading at most
-/// [`MAX_CUSTOM_FILE_BYTES`] of it and keeping at most [`MAX_CUSTOM_WORDS`]. A missing or
-/// unreadable file reads as no words.
+#[cfg(test)]
 fn read_dictionary_file(path: &std::path::Path) -> Vec<String> {
-    use std::io::Read;
-    let mut bytes = Vec::new();
-    let Ok(file) = std::fs::File::open(path) else {
-        return Vec::new();
-    };
-    // `take` bounds the read itself, so a huge file is never read whole.
-    if file
-        .take(MAX_CUSTOM_FILE_BYTES)
-        .read_to_end(&mut bytes)
-        .is_err()
-    {
-        return Vec::new();
-    }
-    // Lossy: a cut multi-byte tail becomes U+FFFD and is skipped by validation below,
-    // instead of discarding the whole file.
-    String::from_utf8_lossy(&bytes)
-        .lines()
-        .filter_map(custom_word)
-        .take(MAX_CUSTOM_WORDS)
-        .collect()
+    custom_dictionary::read(path).unwrap_or_default()
 }
 
-/// Read custom-dictionary words from a file into the user dictionary (one word per line;
-/// blank lines are skipped). A missing file reads as empty; a hostile file is capped,
-/// never a panic and never an error that stops startup. Returns the words added.
+/// Load normalized custom words, ignoring a missing or unreadable dictionary.
 pub fn load_user_dictionary(path: &std::path::Path) -> Vec<String> {
-    let words = read_dictionary_file(path);
     let mut set = user_words()
         .write()
         .unwrap_or_else(std::sync::PoisonError::into_inner);
     let mut added = Vec::new();
-    for w in words {
-        if set.len() >= MAX_CUSTOM_WORDS {
+    for word in custom_dictionary::read(path).unwrap_or_default() {
+        if set.len() >= custom_dictionary::MAX_WORDS {
             break;
         }
-        if set.insert(w.clone()) {
-            added.push(w);
+        if set.insert(word.clone()) {
+            added.push(word);
         }
     }
     if !added.is_empty() {
@@ -491,53 +447,18 @@ pub fn load_user_dictionary(path: &std::path::Path) -> Vec<String> {
     added
 }
 
-/// Write the user dictionary to a file (one word per line, sorted), creating its folder.
-///
-/// Words another process (a second window, the MCP bridge) saved to the file since it was loaded
-/// are merged in first, so neither loses the other's words; `removed` (words just taken out) stay
-/// out. The file is replaced atomically: written beside it, then renamed over it. Errors (a
-/// read-only folder, a full disk) go back to the caller; the in-memory words are kept.
+/// Save exceptions atomically, merging other writers before publishing the update.
 pub fn save_user_dictionary(path: &std::path::Path, removed: &[String]) -> std::io::Result<()> {
-    let removed: HashSet<String> = removed.iter().map(|w| dictionary_key(w)).collect();
-    let on_disk = read_dictionary_file(path);
-    {
-        let mut set = user_words()
-            .write()
-            .unwrap_or_else(std::sync::PoisonError::into_inner);
-        let mut changed = false;
-        for w in on_disk {
-            if set.len() >= MAX_CUSTOM_WORDS {
-                break;
-            }
-            if !removed.contains(&w) && set.insert(w) {
-                changed = true;
-            }
-        }
-        for w in &removed {
-            changed |= set.remove(w);
-        }
-        if changed {
-            DICTIONARY_GENERATION.fetch_add(1, Ordering::Relaxed);
-        }
+    let removed = removed.iter().map(|word| dictionary_key(word)).collect();
+    let mut set = user_words()
+        .write()
+        .unwrap_or_else(std::sync::PoisonError::into_inner);
+    let saved = custom_dictionary::merge_and_write(path, &set, &removed)?;
+    if saved.len() != set.len() || saved.iter().any(|word| !set.contains(word)) {
+        *set = saved.into_iter().collect();
+        DICTIONARY_GENERATION.fetch_add(1, Ordering::Relaxed);
     }
-    let mut out = String::new();
-    for w in user_dictionary() {
-        out.push_str(&w);
-        out.push('\n');
-    }
-    if let Some(dir) = path.parent().filter(|d| !d.as_os_str().is_empty()) {
-        std::fs::create_dir_all(dir)?;
-    }
-    let name = path
-        .file_name()
-        .map(|n| n.to_string_lossy().into_owned())
-        .unwrap_or_else(|| "custom-dictionary.txt".into());
-    let tmp = path.with_file_name(format!(".{name}.{}.tmp", std::process::id()));
-    let written = std::fs::write(&tmp, out).and_then(|()| std::fs::rename(&tmp, path));
-    if written.is_err() {
-        let _ = std::fs::remove_file(&tmp);
-    }
-    written
+    Ok(())
 }
 
 /// Common words the source list lacks (modern vocabulary, contractions).
@@ -3993,12 +3914,16 @@ mod tests {
                 && saved.lines().any(|w| w == "zxqpersisttwo"),
             "{saved}"
         );
-        // Written atomically: no temporary file is left beside it.
-        let names: Vec<_> = std::fs::read_dir(dir.join("sub"))
+        // Written atomically: only the dictionary and its writer lock remain.
+        let mut names: Vec<_> = std::fs::read_dir(dir.join("sub"))
             .unwrap()
             .map(|e| e.unwrap().file_name())
             .collect();
-        assert_eq!(names, ["custom-dictionary.txt"]);
+        names.sort();
+        assert_eq!(
+            names,
+            [".custom-dictionary.txt.lock", "custom-dictionary.txt"]
+        );
         remove_word("zxqpersistone");
         assert!(!is_correct("zxqpersistone"));
         load_user_dictionary(&path);
