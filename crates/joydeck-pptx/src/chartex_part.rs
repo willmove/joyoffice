@@ -186,6 +186,12 @@ pub(crate) fn chartex_from(root: &El) -> Option<Chart> {
             read_layout(&mut chart, properties);
         }
         chart.series.push(Series {
+            region_color_count: (layout_type == ChartType::RegionMap)
+                .then(|| series.child("valueColorPositions"))
+                .flatten()
+                .and_then(|positions| positions.u32("count"))
+                .filter(|count| matches!(count, 2 | 3))
+                .map(|count| count as u8),
             region_colors: if layout_type == ChartType::RegionMap {
                 read_region_colors(series)
             } else {

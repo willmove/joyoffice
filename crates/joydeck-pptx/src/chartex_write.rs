@@ -192,10 +192,13 @@ pub(super) fn encode(
             xml.close("cx:txData");
             xml.close("cx:tx");
         }
-        if chart.kind == ChartType::RegionMap
-            && let Some(colors) = &series.region_colors
-        {
-            write_region_colors(&mut xml, colors);
+        if chart.kind == ChartType::RegionMap {
+            if let Some(colors) = &series.region_colors {
+                write_region_colors(&mut xml, colors);
+            }
+            if let Some(count) = series.region_color_count.filter(|n| matches!(n, 2 | 3)) {
+                xml.empty("cx:valueColorPositions", A::new().a("count", count));
+            }
         }
         if chart.series_data_labels(series) {
             xml.open("cx:dataLabels", A::new().a("pos", layout.label_position));

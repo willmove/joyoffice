@@ -29,6 +29,7 @@ impl Ramp {
         max: f64,
         accent: Rgba,
         colors: Option<&[Option<ColorRef>; 3]>,
+        count: Option<u8>,
     ) -> Self {
         let resolved = |i: usize| {
             colors
@@ -39,7 +40,7 @@ impl Ramp {
             min,
             max,
             low: resolved(0).unwrap_or_else(|| interpolate(accent, Rgba::WHITE, 0.85)),
-            mid: resolved(1),
+            mid: resolved(1).filter(|_| count != Some(2)),
             high: resolved(2).unwrap_or(accent),
         }
     }
@@ -211,6 +212,7 @@ pub(super) fn draw_tiles(
             max,
             series_color(rctx, chart, 0),
             series.region_colors.as_ref(),
+            series.region_color_count,
         )
     });
     let footer = (1.4 * font).min(area.height() * 0.25);

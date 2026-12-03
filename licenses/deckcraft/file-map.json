@@ -273,7 +273,7 @@
       "source_path": "crates/model/src/chart.rs",
       "source_sha256": "116161d8208a9e578fc85bb4c1e099e4a1c1289cee9b84245a9f85d9dc67d870",
       "target_path": "crates/joydeck-model/src/chart.rs",
-      "adapted_sha256": "f2422891568d816eb6b6b791865d749a737f07b17e19b977c11dff55a6093b8a",
+      "adapted_sha256": "9182e5f40d9eaed6ca4d823c70f4c66535c7913e42833e3a94773dc9b8ad2383",
       "changes": [
         "crate/import namespace deckcraft -> joydeck",
         "LF normalization",
@@ -283,7 +283,8 @@
         "Store DrawingML bounds, units, direction and crossing behavior for calendar axes.",
         "Bucket ChartEx box observations by category and compute finite quartiles, fences and means.",
         "Replace the histogram and Pareto frequency and axis projection with chart/histogram.rs.",
-        "Retain ChartEx bin limits and region value colors in the chart model."
+        "Retain ChartEx bin limits and region value colors in the chart model.",
+        "Retain the native ChartEx region value-color stop count when rebuilding a chart."
       ]
     },
     {
@@ -1841,6 +1842,7 @@
         "R1: JoyOffice pinned APIs; scoped test/style lint adaptation; rustfmt/LF; see R1 evidence for renderer budgets, font asset replacement and deferred engine integration tests",
         "Read custom path guides and elliptical arcs through JoyOffice DrawingML and reuse repeated path dimensions.",
         "Route shape geometry, rich text, diagrams and Office 3-D payloads through the DrawingML exchange codecs.",
+        "Select and validate the native Office ChartEx region-map compatibility branch.",
         "Retire the imported custom geometry codec. JoyDeck's DrawingML reader and writer share the native outline decoder with rendering."
       ],
       "retired": true,
@@ -2018,7 +2020,7 @@
       "source_path": "crates/pptx/src/read.rs",
       "source_sha256": "db5e0ece9be0db36fedf36fbd6efa95d9536be8060cce414b28ee94e298640ff",
       "target_path": "crates/joydeck-pptx/src/read.rs",
-      "adapted_sha256": "67cf9ffb83475cdde1def8be9039829a70fc78387fac2f5db64b88acec0cedd7",
+      "adapted_sha256": "4068fcde4f7c1133232b3ca9492f64c568e0c850a3f7fb9280cbf4de6634a5fa",
       "changes": [
         "namespace and dependency alignment",
         "test assertion scope",

@@ -1,0 +1,115 @@
+{
+  "frozen": "14cbb296",
+  "previous": "6782379a",
+  "nativeMap": {
+    "sourceOfficeWorkbookSha256": "e2b7b267b7b6a8d33c2e5cf65521c919044b018e447bf1537bb19d5509fe2962",
+    "sourceOfficeChartPartSha256": "921ba60f5d2ad4db80a74d069f928eaeed0c75e04ade69a9bcfa60513b9eb4f8",
+    "nativeExcelChartPaste": true,
+    "preserveByteIdentical": true,
+    "rebuiltFromEditedValues": true,
+    "positionCount": 3,
+    "editedSpecimenGeocacheTrimmed": true,
+    "frozenReader": true
+  },
+  "roundTrip": {
+    "version": "16.0.20625.20142",
+    "applicationVersion": "16.0",
+    "frozenCliSha256": "37c28122c1e1955a30fcd42cb5ed6ccdf9ffbb96ba680c2be67deb98e6238696",
+    "candidateCliSha256": "37c28122c1e1955a30fcd42cb5ed6ccdf9ffbb96ba680c2be67deb98e6238696",
+    "cases": [
+      {
+        "input": "native-maps-tested/count-preserve.pptx",
+        "inputSha256": "9823d478c8de4f2fb5666a712078ea17cd5d61023d2baf211422a4fb7e382131",
+        "output": "01-count-preserve-powerpoint.pptx",
+        "outputSha256": "ac2d39482cd28bb4f8217dd0ff82625fc8874d29afb3c21fb204cf2acaf36f8b",
+        "slides": [
+          {
+            "id": 256,
+            "shapeTypes": [
+              3
+            ],
+            "effects": 0,
+            "notes": 3,
+            "chartTypes": [
+              140
+            ]
+          },
+          {
+            "id": 257,
+            "shapeTypes": [
+              3
+            ],
+            "effects": 0,
+            "notes": 3,
+            "chartTypes": [
+              140
+            ]
+          }
+        ],
+        "seriesOrderDifference": false,
+        "frozenReopened": true,
+        "stopCounts": [
+          "3"
+        ]
+      },
+      {
+        "input": "native-maps-tested/count-rebuilt.pptx",
+        "inputSha256": "05e8f9127c3415c0b9740e7e7474d06dd4396d427c4ff74d4909ba03b6b6e0e5",
+        "output": "02-count-rebuilt-powerpoint.pptx",
+        "outputSha256": "593079e28acc8a6889e5f0dcf56ccaa659c93ee68d878b600e3405cf1a8ff890",
+        "slides": [
+          {
+            "id": 256,
+            "shapeTypes": [
+              3
+            ],
+            "effects": 0,
+            "notes": 3,
+            "chartTypes": [
+              140
+            ]
+          },
+          {
+            "id": 257,
+            "shapeTypes": [
+              3
+            ],
+            "effects": 0,
+            "notes": 3,
+            "chartTypes": [
+              140
+            ]
+          }
+        ],
+        "seriesOrderDifference": false,
+        "frozenReopened": true,
+        "stopCounts": [
+          "3"
+        ]
+      }
+    ]
+  },
+  "windows": {
+    "binarySha256": "139fd85bab28f3f4fd9ee1dc7e9992d656d30ece7a674e8bcf47fe2d0eb4e7b5",
+    "originalSha256": "9823d478c8de4f2fb5666a712078ea17cd5d61023d2baf211422a4fb7e382131",
+    "resultSha256": "63db5896b259cf1fa29a078cd4704b071777f024bfc0764af71308da6f329eac",
+    "openedSlides": 2,
+    "reopenedSlides": 3,
+    "undoRedo": true,
+    "chartPartsAndRelationshipsUnchanged": true
+  },
+  "exchange": {
+    "comparisonBase": "6782379a",
+    "exactUnpackedOutputPairs": 50,
+    "outputPartDifferences": []
+  },
+  "officeExplicitStops": {
+    "excelNumberAndPercentRejected": true,
+    "powerPointExtLstsRejected": true,
+    "fallbackContentSkippedOnPowerPointSave": true
+  },
+  "completeMapNativeSave": {
+    "metadataBytes": 40782748,
+    "metadataLimit": 8388608
+  }
+}

@@ -229,6 +229,9 @@ pub struct Series {
     /// Colour stops for the offline preview of a ChartEx region map.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub region_colors: Option<[Option<ColorRef>; 3]>,
+    /// Explicit two- or three-stop mode from ChartEx valueColorPositions.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub region_color_count: Option<u8>,
     pub name: String,
     pub values: Vec<Option<f64>>,
     /// X values for scatter/bubble.
