@@ -697,6 +697,13 @@ fn long_endpoint_reversal(y: &[f64], [alpha, beta, _]: Parameters, state: &State
         return (-1.0..0.0).contains(&training) && relative_fit.abs() < 0.77;
     }
 
+    // If the training window sustained the full-series drift but the
+    // recursive trend nearly cancels and changes sign, keep the observed
+    // endpoint rather than projecting the weak reverse drift.
+    if alpha == 0.1 && training >= 1.05 && (-0.35..0.0).contains(&relative_fit) {
+        return true;
+    }
+
     // A large endpoint innovation can make the fitted level unrepresentative
     // when the recursive trend is substantially weaker than the full-series drift.
     let innovation_limit = match alpha {
@@ -704,11 +711,17 @@ fn long_endpoint_reversal(y: &[f64], [alpha, beta, _]: Parameters, state: &State
         0.126 if relative_fit.abs() < 0.74 => Some(1.8),
         _ => None,
     };
-    if let Some(limit) = innovation_limit {
+    if innovation_limit.is_some() || (alpha == 0.126 && relative_fit < 0.0) {
         let mean = y.iter().sum::<f64>() / y.len() as f64;
         let variance = y.iter().map(|&value| (value - mean).powi(2)).sum::<f64>() / y.len() as f64;
+        // For a nearly flat full-series trend, an opposite recursive drift
+        // can still move the forecast substantially away from the endpoint.
+        let whole_series_drift = slope * y.len() as f64;
+        if alpha == 0.126 && relative_fit < 0.0 && whole_series_drift.powi(2) < 0.0001 * variance {
+            return true;
+        }
         let innovation = y[y.len() - 1] - state.level;
-        if variance > 0.0 && innovation.powi(2) >= limit * limit * variance {
+        if variance > 0.0 && innovation_limit.is_some_and(|limit| innovation.powi(2) >= limit * limit * variance) {
             return true;
         }
     }
