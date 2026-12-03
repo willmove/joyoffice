@@ -34,10 +34,10 @@ mod morph_text;
 mod paint;
 mod pattern;
 
+mod gradient_stops;
 mod pathgrad;
 mod placed;
 mod radar;
-mod ramp;
 mod table;
 mod transition;
 #[cfg(feature = "transition-gpu")]

@@ -259,7 +259,7 @@ pub fn ramp(stops: &[(f64, Rgba)]) -> Vec<Rgba> {
 }
 
 /// Fill `path` with a `rect` or `shape` path gradient of `stops` (sorted and expanded, see
-/// `ramp::expand`) over `bounds`, faded by `alpha`; `m` maps the path to the output.
+/// `gradient_stops::render_stops`) over `bounds`, faded by `alpha`; `m` maps the path to the output.
 #[allow(clippy::too_many_arguments)]
 pub fn fill(
     ctx: &mut RenderContext,

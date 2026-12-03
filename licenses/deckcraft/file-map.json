@@ -1409,7 +1409,7 @@
       "source_path": "crates/render/src/lib.rs",
       "source_sha256": "34736a5334491485d5026bfec7642fe44146d59332ea09a176ed0a10b3d1aa5b",
       "target_path": "crates/joydeck-render/src/lib.rs",
-      "adapted_sha256": "fa1bcc9d9c630d3a6ff6f1bb5cb693a2c0d3da93b572651784fb85aee47c520c",
+      "adapted_sha256": "1686e77b1678e1c95198f8aa4310cc06f787c0296666a76fa29821670c4566e0",
       "changes": [
         "namespace and dependency alignment",
         "test assertion scope",
@@ -1421,7 +1421,8 @@
         "Expose the optional JoyOffice device transition compositor. The standalone renderer and CLI keep CPU-only normal dependencies.",
         "Register the independent physical glyph paint path.",
         "Register the independent metafile scene painter.",
-        "Register the EMF+ glyph-run brush compositor."
+        "Register the EMF+ glyph-run brush compositor.",
+        "Route gradient stops through JoyDeck's measured DrawingML interpolation."
       ]
     },
     {
@@ -1494,24 +1495,26 @@
       "source_path": "crates/render/src/paint.rs",
       "source_sha256": "3e51bbf4ce89a8249e9ce41cc97301574693619800026d9db9d54eee8ea22e81",
       "target_path": "crates/joydeck-render/src/paint.rs",
-      "adapted_sha256": "22220d10e1e7d2e98ba7d53178b04ffc6e43924d4e6d866146b8d711e7f7011e",
+      "adapted_sha256": "7a99905a12eb25b10fbc5d6269cb12b457a91b41b00fa3c7d239f5d8b3148999",
       "changes": [
         "namespace and dependency alignment",
         "test assertion scope",
         "PPTX engine-dependent integration/CFB tests retained for R2 in tests-upstream",
-        "R1: JoyOffice pinned APIs; scoped test/style lint adaptation; rustfmt/LF; see R1 evidence for renderer budgets, font asset replacement and deferred engine integration tests"
+        "R1: JoyOffice pinned APIs; scoped test/style lint adaptation; rustfmt/LF; see R1 evidence for renderer budgets, font asset replacement and deferred engine integration tests",
+        "Route gradient stops through JoyDeck's measured DrawingML interpolation."
       ]
     },
     {
       "source_path": "crates/render/src/pathgrad.rs",
       "source_sha256": "1131b29be7d30c373948be2dde8e067aefbc072fb91e446dc04a04996a9cc101",
       "target_path": "crates/joydeck-render/src/pathgrad.rs",
-      "adapted_sha256": "1515079d784bf0e42487904a4f8f9470e6fead6748bececd6f02d7572e28c31b",
+      "adapted_sha256": "de1411ac86739cb7fd7b85c636c2b44fcf2617a7f8667090e913dfdc945102f7",
       "changes": [
         "namespace and dependency alignment",
         "test assertion scope",
         "PPTX engine-dependent integration/CFB tests retained for R2 in tests-upstream",
-        "R1: JoyOffice pinned APIs; scoped test/style lint adaptation; rustfmt/LF; see R1 evidence for renderer budgets, font asset replacement and deferred engine integration tests"
+        "R1: JoyOffice pinned APIs; scoped test/style lint adaptation; rustfmt/LF; see R1 evidence for renderer budgets, font asset replacement and deferred engine integration tests",
+        "Route gradient stops through JoyDeck's measured DrawingML interpolation."
       ]
     },
     {
@@ -1562,8 +1565,11 @@
         "namespace and dependency alignment",
         "test assertion scope",
         "PPTX engine-dependent integration/CFB tests retained for R2 in tests-upstream",
-        "R1: JoyOffice pinned APIs; scoped test/style lint adaptation; rustfmt/LF; see R1 evidence for renderer budgets, font asset replacement and deferred engine integration tests"
-      ]
+        "R1: JoyOffice pinned APIs; scoped test/style lint adaptation; rustfmt/LF; see R1 evidence for renderer budgets, font asset replacement and deferred engine integration tests",
+        "Retire the inherited endpoint ramp. PowerPoint 16 measurements drive the independent gradient_stops module and alpha interpolation."
+      ],
+      "retired": true,
+      "last_verified_in": "5d906684"
     },
     {
       "source_path": "crates/render/src/raster.rs",
