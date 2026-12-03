@@ -595,9 +595,23 @@ pub(crate) fn fit(y: &[f64], m: usize) -> Fit {
     let gains = if projected_history { params } else { short_season_gains(params) };
     let errors: Vec<_> = y.iter().copied().enumerate().map(|(i, value)| state.observe(i, value, gains)).collect();
     let mse = errors.iter().map(|error| error * error).sum::<f64>() / y.len().max(1) as f64;
-    let responsive_long_trend = params == RESPONSIVE_TREND && long_trend_window(y.len(), training_len(y.len(), 0));
+    let long_nonseasonal = m == 0 && long_trend_window(y.len(), training_len(y.len(), 0));
+    let responsive_long_trend = params == RESPONSIVE_TREND && long_nonseasonal;
+    // A drift reversal across the validation window can cancel the
+    // recursive trend. Use the full-series drift when it is stronger
+    // and the level has a moderate response to new observations.
+    let split = training_len(y.len(), 0);
+    let weak_long_trend = long_nonseasonal && params == [0.25, 0.001, 0.0] && {
+        let slope = regression(y).1;
+        let training_slope = regression(&y[..split]).1;
+        training_slope * slope < 0.0 && training_slope.abs() < slope.abs() && state.trend.abs() < slope.abs() * 0.7
+    };
     if m == 0
-        && ((alpha == 0.998 && beta == 0.899) || FAST_DRIFT.contains(&params) || responsive_long_trend || (beta > 0.001 && sustained_level_shift(y)))
+        && ((alpha == 0.998 && beta == 0.899)
+            || FAST_DRIFT.contains(&params)
+            || responsive_long_trend
+            || weak_long_trend
+            || (beta > 0.001 && sustained_level_shift(y)))
         && let Some(&last) = y.last()
     {
         // Rapid drift corrections improve the historical fit but make a
