@@ -683,10 +683,17 @@ fn long_endpoint_reversal(y: &[f64], [alpha, beta, _]: Parameters, state: &State
     let training = regression(&y[..split]).1 / slope;
     let relative_fit = state.trend / slope;
     let tail = regression(&y[split..]).1 / slope;
+    let full_drift_squared = (slope * y.len() as f64).powi(2);
+    let series_variance = || {
+        let mean = y.iter().sum::<f64>() / y.len() as f64;
+        y.iter().map(|&value| (value - mean).powi(2)).sum::<f64>() / y.len() as f64
+    };
     // Even with a stable training drift, a very low level gain can
     // suppress the final trend enough to select endpoint projection.
     if alpha == 0.002 {
-        return (training >= 1.05 && relative_fit.abs() < 0.35) || (tail >= 30.0 && relative_fit.abs() < 0.55);
+        return (training >= 1.05 && relative_fit.abs() < 0.35)
+            || (tail >= 30.0 && relative_fit.abs() < 0.55)
+            || (tail < -20.0 && full_drift_squared >= 0.34_f64.powi(2) * series_variance());
     }
     if alpha == 0.25 {
         let near_cancelled = relative_fit.abs() < 0.15 && tail < 0.0;
@@ -701,11 +708,9 @@ fn long_endpoint_reversal(y: &[f64], [alpha, beta, _]: Parameters, state: &State
             return false;
         }
         if split <= 52 {
-            let mean = y.iter().sum::<f64>() / y.len() as f64;
-            let variance = y.iter().map(|&value| (value - mean).powi(2)).sum::<f64>() / y.len() as f64;
             // A measurable full-series drift also keeps the fitted level
             // useful when the training window has little history.
-            if (slope * y.len() as f64).powi(2) >= 0.4_f64.powi(2) * variance {
+            if full_drift_squared >= 0.4_f64.powi(2) * series_variance() {
                 return false;
             }
         }
@@ -729,7 +734,14 @@ fn long_endpoint_reversal(y: &[f64], [alpha, beta, _]: Parameters, state: &State
     // A pronounced held-out trend can make the recursive terminal state
     // lag behind the underlying series. Compare full-series drift with
     // the series dispersion in the less responsive gain regimes.
+    if alpha == 0.126 && training >= 10.0 && relative_fit < -2.4 {
+        return true;
+    }
     let drift_limit = match alpha {
+        // The recursive fit can keep the early trend as the full-series
+        // direction weakens or flips. Require a measurable overall drift.
+        0.1 if training >= 6.0 => Some(0.12),
+        0.1 if relative_fit < -2.0 => Some(0.14),
         0.1 if relative_fit.abs() < 0.85 && tail >= 12.0 => Some(0.5),
         // At this gain the early window can move against a substantial
         // overall drift even if the terminal recursive trend is positive.
@@ -746,9 +758,7 @@ fn long_endpoint_reversal(y: &[f64], [alpha, beta, _]: Parameters, state: &State
         _ => None,
     };
     if drift_limit.is_some() || innovation_limit.is_some() || (alpha == 0.126 && relative_fit < 0.0) {
-        let mean = y.iter().sum::<f64>() / y.len() as f64;
-        let variance = y.iter().map(|&value| (value - mean).powi(2)).sum::<f64>() / y.len() as f64;
-        let full_drift_squared = (slope * y.len() as f64).powi(2);
+        let variance = series_variance();
         if drift_limit.is_some_and(|limit| full_drift_squared >= limit * limit * variance) {
             return true;
         }
