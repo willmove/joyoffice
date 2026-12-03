@@ -703,7 +703,11 @@ fn long_endpoint_reversal(y: &[f64], [alpha, beta, _]: Parameters, state: &State
             ((30.0..50.0).contains(&tail) && endpoint_innovation() >= 1.75_f64.powi(2) * series_variance())
                 || ((-2.0..-1.0).contains(&training) && drift_under(0.07))
         }
-        0.1 => ((0.92..1.0).contains(&relative_fit) && drift_under(0.48)) || ((1.25..1.5).contains(&training) && relative_fit.abs() < 0.3),
+        0.1 => {
+            ((0.92..1.0).contains(&relative_fit) && drift_under(0.48))
+                || ((1.25..1.5).contains(&training) && relative_fit.abs() < 0.3)
+                || (training < 0.0 && (-40.0..-30.0).contains(&tail))
+        }
         0.126 => {
             ((0.1..0.6).contains(&relative_fit) && drift_under(0.22))
                 || ((-12.0..0.0).contains(&tail) && relative_fit.abs() < 0.2 && drift_at_least(0.4))
@@ -714,6 +718,7 @@ fn long_endpoint_reversal(y: &[f64], [alpha, beta, _]: Parameters, state: &State
         0.25 => {
             (relative_fit < 0.35 && tail >= 3.0 && drift_at_least(0.34))
                 || (tail >= 12.0 && drift_at_least(0.26) && drift_under(0.4))
+                || ((0.35..4.0).contains(&relative_fit) && training < -4.0)
                 || ((-0.3..0.1).contains(&relative_fit) && (y[y.len() - 1] - series_mean()).powi(2) < 0.8_f64.powi(2) * series_variance())
         }
         _ => false,
