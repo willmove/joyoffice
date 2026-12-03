@@ -1,13 +1,16 @@
 """Compare the two frozen Norwegian spellcheckers with their editable source snapshots."""
 
 import argparse
+import csv
 import hashlib
+import io
 import json
 import re
 import runpy
 import tarfile
 import unicodedata
 from pathlib import Path
+from zipfile import ZipFile
 
 TOOLS = runpy.run_path(str(Path(__file__).with_name("stage-hosted-language-packs.py")))
 PREDECESSOR = "f2ff99058268502bdcf4cad25c1ca2935ad8aa7d"
@@ -43,6 +46,16 @@ def ordbank(path):
         return {normalized(row.decode("iso-8859-1").split("\t")[word]) for row in rows}
 
 
+def ordbank_fullforms(path):
+    with ZipFile(path) as archive:
+        dataset, = (entry for entry in archive.namelist() if entry.endswith(".tsv"))
+        with io.TextIOWrapper(archive.open(dataset), encoding="utf-8-sig") as stream:
+            rows = csv.DictReader(stream, delimiter="\t")
+            if not rows.fieldnames or "wordform" not in rows.fieldnames:
+                raise ValueError(f"{path}: missing wordform column")
+            return {normalized(row["wordform"]) for row in rows}
+
+
 def clarino(path):
     with path.open(encoding="utf-16") as file:
         next(file)
@@ -63,7 +76,7 @@ def receipt(path, url):
     return {"url": url, "sha256": sha}
 
 
-def review(archives, older_sources, new_sources):
+def review(archives, older_sources, new_sources, fullforms_2026=None):
     def digest(data):
         return hashlib.sha256(data).hexdigest()
 
@@ -90,6 +103,11 @@ def review(archives, older_sources, new_sources):
             ("previousSpellNorwegian", hunspell_words(prior.read_bytes(), "iso-8859-1"),
              prior, f"{libreoffice}/{locale}_NO.dic"),
         ]
+        if fullforms_2026 is not None:
+            filename = f"20260915_norsk_ordbank_{release.split('_')[0]}.zip"
+            fullforms = fullforms_2026 / filename
+            sources.append(("ordbank2026", ordbank_fullforms(fullforms), fullforms,
+                            f"https://www.nb.no/sbfil/norsk_ordbank/{filename}"))
         remaining = set(expected)
         coverage = {}
         for name, words, path, url in sources:
@@ -111,5 +129,7 @@ if __name__ == "__main__":
     parser.add_argument("archives", type=Path)
     parser.add_argument("older_sources", type=Path)
     parser.add_argument("new_sources", type=Path)
+    parser.add_argument("--ordbank-2026", type=Path, metavar="DIRECTORY",
+                        help="Add the official September 2026 full-form ZIPs to the coverage comparison")
     args = parser.parse_args()
-    print(json.dumps(review(args.archives, args.older_sources, args.new_sources), indent=2))
+    print(json.dumps(review(args.archives, args.older_sources, args.new_sources, args.ordbank_2026), indent=2))
