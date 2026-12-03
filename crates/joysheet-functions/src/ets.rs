@@ -358,6 +358,36 @@ const SHORT_LEVEL_GAINS: &[Parameters] =
     &[[0.002, 0.001, 0.0], [0.1, 0.001, 0.0], [0.25, 0.001, 0.0], [0.5, 0.001, 0.0], [0.75, 0.001, 0.0], [0.9, 0.001, 0.0]];
 const FOUR_POINT_GAINS: &[Parameters] = &[SHORT_LEVEL_GAINS[0], SHORT_LEVEL_GAINS[1], [0.1, 0.099, 0.0], SHORT_LEVEL_GAINS[2]];
 
+/// With four equally spaced observations, removing a level and a linear
+/// trend leaves just two consecutive changes in slope. Their direction
+/// distinguishes a persistent change from a single reversal independently
+/// of the units and baseline trend. The band boundaries and gains were
+/// measured with Excel 16 in both date systems.
+fn four_point_gains(values: &[f64]) -> Option<Parameters> {
+    let [a, b, c, d] = *values else { return None };
+    let first = (c - b) - (b - a);
+    let second = (d - c) - (c - b);
+    if !first.is_finite() || !second.is_finite() || (first == 0.0 && second == 0.0) {
+        return None;
+    }
+    if first == 0.0 {
+        return Some([0.25, 0.001, 0.0]);
+    }
+    let angle = (second / first).atan().to_degrees();
+    let gains = if !(-79.5..-9.5).contains(&angle) {
+        [0.25, 0.001, 0.0]
+    } else if angle < -70.5 {
+        [0.126, 0.001, 0.0]
+    } else if angle < -66.1 || (-43.1..-41.1).contains(&angle) {
+        [0.1, 0.001, 0.0]
+    } else if angle < -43.1 {
+        [0.002, 0.001, 0.0]
+    } else {
+        [0.1, 0.099, 0.0]
+    };
+    Some(gains)
+}
+
 const SEASONAL_GAINS: &[Parameters] = &[
     [0.751, 0.001, 0.001],
     [0.126, 0.001, 0.001],
@@ -544,7 +574,7 @@ pub(crate) fn fit(y: &[f64], m: usize) -> Fit {
         let state = State { level: first - trend, trend, season: Vec::new() };
         let params = match y.len() {
             3 => [0.1, 0.099, 0.0],
-            4 => validation_fit(y, &state, FOUR_POINT_GAINS),
+            4 => four_point_gains(y).unwrap_or_else(|| validation_fit(y, &state, FOUR_POINT_GAINS)),
             5 => validation_fit(y, &state, &SHORT_LEVEL_GAINS[..4]),
             6 => validation_fit(y, &state, SHORT_LEVEL_GAINS),
             _ => validation_fit(y, &state, LEVEL_TREND_GAINS),
