@@ -363,18 +363,19 @@ const FOUR_POINT_GAINS: &[Parameters] = &[SHORT_LEVEL_GAINS[0], SHORT_LEVEL_GAIN
 /// distinguishes a persistent change from a single reversal independently
 /// of the units and baseline trend. The band boundaries and gains were
 /// measured with Excel 16 in both date systems.
-fn four_point_gains(values: &[f64]) -> Option<Parameters> {
+fn four_point_angle(values: &[f64]) -> Option<f64> {
     let [a, b, c, d] = *values else { return None };
     let first = (c - b) - (b - a);
     let second = (d - c) - (c - b);
     if !first.is_finite() || !second.is_finite() || (first == 0.0 && second == 0.0) {
         return None;
     }
-    if first == 0.0 {
-        return Some([0.25, 0.001, 0.0]);
-    }
+    Some((second / first).atan().to_degrees())
+}
+
+fn four_point_gains(values: &[f64]) -> Option<Parameters> {
     // Each boundary lies between adjacent observations in a 0.002-degree sweep.
-    let angle = (second / first).atan().to_degrees();
+    let angle = four_point_angle(values)?;
     let gains = if !(-79.463..-9.477).contains(&angle) {
         [0.25, 0.001, 0.0]
     } else if angle < -70.593 {
@@ -387,6 +388,48 @@ fn four_point_gains(values: &[f64]) -> Option<Parameters> {
         [0.1, 0.099, 0.0]
     };
     Some(gains)
+}
+
+/// Four-point validation limits for a fitted drift near cancellation.
+fn four_point_near_zero(values: &[f64], fitted: f64) -> bool {
+    // Each interval was measured by varying the linear slope independently
+    // of curvature. Keep the ratio signed: the limits are asymmetric.
+    const BOUNDS: &[(f64, f64, f64)] = &[
+        (-41.081, -0.335, 0.275),
+        (-40.0, -0.335, 0.255),
+        (-39.0, -0.305, 0.235),
+        (-37.4, -0.235, 0.195),
+        (-37.0, -0.215, 0.185),
+        (-36.6, -0.205, 0.185),
+        (-36.0, -0.185, 0.165),
+        (-35.0, -0.155, 0.145),
+        (-34.0, -0.125, 0.135),
+        (-31.0, -0.065, 0.075),
+        (-30.0, -0.045, 0.065),
+        (-27.0, -0.005, 0.015),
+        (-26.0, -0.005, 0.015),
+        (-23.0, -0.035, 0.045),
+        (-22.0, -0.055, 0.055),
+        (-20.0, -0.075, 0.065),
+        (-19.0, -0.095, 0.075),
+        (-18.0, -0.105, 0.085),
+        (-13.0, -0.165, 0.115),
+        (-9.477, -0.195, 0.128),
+    ];
+    let Some(angle) = four_point_angle(values) else { return false };
+    let ratio = fitted / regression(values).1;
+    BOUNDS.windows(2).any(|pair| {
+        let [(a, low, high), (b, next_low, next_high)] = pair else { return false };
+        if angle < *a || angle > *b {
+            return false;
+        }
+        let t = (angle - a) / (b - a);
+        let lower = low + t * (next_low - low);
+        let upper = high + t * (next_high - high);
+        // Leave a margin for intervals between the measured angular probes.
+        const INTERPOLATION_MARGIN: f64 = 0.0015;
+        (lower + INTERPOLATION_MARGIN..=upper - INTERPOLATION_MARGIN).contains(&ratio)
+    })
 }
 
 const SEASONAL_GAINS: &[Parameters] = &[
@@ -606,7 +649,13 @@ pub(crate) fn fit(y: &[f64], m: usize) -> Fit {
         let training_slope = regression(&y[..split]).1;
         training_slope * slope < 0.0 && training_slope.abs() < slope.abs() && state.trend.abs() < slope.abs() * 0.7
     };
-    if m == 0
+    if m == 0 && params == [0.1, 0.099, 0.0] && four_point_near_zero(y, state.trend) {
+        // Preserve the fitted historical errors while restoring the
+        // initial trend used by the four-point forecast.
+        beta = 0.001;
+        state.level = y[y.len() - 1];
+        state.trend = initial_nonseasonal_trend(y);
+    } else if m == 0
         && ((alpha == 0.998 && beta == 0.899)
             || FAST_DRIFT.contains(&params)
             || responsive_long_trend
