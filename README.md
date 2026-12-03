@@ -33,9 +33,9 @@ Publisher signing and macOS notarization are pending. Each product’s release p
 
 | Product | Source app / CLI version | Primary files | Current development baseline |
 | --- | --- | --- | --- |
-| <img src="assets/brand/joyword.svg" width="24" height="24" alt=""> **JoyWord** | **0.3.0** | DOCX, OpenDocument, legacy DOC import | R8 implementation integrated into JoyOffice. [Handoff and compatibility](docs/joyoffice/JOYWORD-R8-HANDOFF.md) · [Status](docs/joyword/r8/STATUS.md) |
-| <img src="assets/brand/joysheet.svg" width="24" height="24" alt=""> **JoySheet** | **0.3.0** | XLSX | Integrated M8-preview6 feature baseline with subsequent fixes; [developer guide](docs/joysheet/README.md) · [status](docs/joysheet/STATUS.md) |
-| <img src="assets/brand/joydeck.svg" width="24" height="24" alt=""> **JoyDeck** | **0.3.0** | PPTX, `.joydeck` v2 | R9 integration of the DeckCraft/GPUI refactor; [handoff](docs/joyoffice/JOYDECK-R9-HANDOFF.md) · [status](docs/joydeck/STATUS.md) |
+| <img src="assets/brand/joyword.svg" width="24" height="24" alt=""> **JoyWord** | **0.4.0** | DOCX, OpenDocument, legacy DOC import | R8 implementation integrated into JoyOffice. [Handoff and compatibility](docs/joyoffice/JOYWORD-R8-HANDOFF.md) · [Status](docs/joyword/r8/STATUS.md) |
+| <img src="assets/brand/joysheet.svg" width="24" height="24" alt=""> **JoySheet** | **0.4.0** | XLSX | Integrated M8-preview6 feature baseline with subsequent fixes; [developer guide](docs/joysheet/README.md) · [status](docs/joysheet/STATUS.md) |
+| <img src="assets/brand/joydeck.svg" width="24" height="24" alt=""> **JoyDeck** | **0.4.0** | PPTX, `.joydeck` v2 | R9 integration of the DeckCraft/GPUI refactor; [handoff](docs/joyoffice/JOYDECK-R9-HANDOFF.md) · [status](docs/joydeck/STATUS.md) |
 
 ### JoyWord — documents
 
@@ -255,9 +255,9 @@ JoyOffice 是使用 **Rust 和 GPUI Kit** 构建的桌面 Office 套件。**JoyW
 
 | 产品 | 源码应用／CLI 版本 | 主要文件 | 当前开发基线 |
 | --- | --- | --- | --- |
-| <img src="assets/brand/joyword.svg" width="24" height="24" alt=""> **JoyWord** | **0.3.0** | DOCX、OpenDocument、旧版 DOC 导入 | 已整合到 JoyOffice 的 R8 实现。[交接与兼容表](docs/joyoffice/JOYWORD-R8-HANDOFF.md) · [状态](docs/joyword/r8/STATUS.md) |
-| <img src="assets/brand/joysheet.svg" width="24" height="24" alt=""> **JoySheet** | **0.3.0** | XLSX | 已整合的 M8-preview6 功能基线及后续修复；[开发指南](docs/joysheet/README.md) · [状态](docs/joysheet/STATUS.md) |
-| <img src="assets/brand/joydeck.svg" width="24" height="24" alt=""> **JoyDeck** | **0.3.0** | PPTX、`.joydeck` v2 | DeckCraft/GPUI 重构实现的 R9 整合；[交接](docs/joyoffice/JOYDECK-R9-HANDOFF.md) · [状态](docs/joydeck/STATUS.md) |
+| <img src="assets/brand/joyword.svg" width="24" height="24" alt=""> **JoyWord** | **0.4.0** | DOCX、OpenDocument、旧版 DOC 导入 | 已整合到 JoyOffice 的 R8 实现。[交接与兼容表](docs/joyoffice/JOYWORD-R8-HANDOFF.md) · [状态](docs/joyword/r8/STATUS.md) |
+| <img src="assets/brand/joysheet.svg" width="24" height="24" alt=""> **JoySheet** | **0.4.0** | XLSX | 已整合的 M8-preview6 功能基线及后续修复；[开发指南](docs/joysheet/README.md) · [状态](docs/joysheet/STATUS.md) |
+| <img src="assets/brand/joydeck.svg" width="24" height="24" alt=""> **JoyDeck** | **0.4.0** | PPTX、`.joydeck` v2 | DeckCraft/GPUI 重构实现的 R9 整合；[交接](docs/joyoffice/JOYDECK-R9-HANDOFF.md) · [状态](docs/joydeck/STATUS.md) |
 
 ### JoyWord — 文档
 
