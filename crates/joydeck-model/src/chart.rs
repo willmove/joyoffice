@@ -232,6 +232,9 @@ pub struct Series {
     /// Explicit two- or three-stop mode from ChartEx valueColorPositions.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub region_color_count: Option<u8>,
+    /// Authored minimum, midpoint and maximum of an extended chart's value scale.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub region_color_positions: Option<[Option<RegionColorPosition>; 3]>,
     pub name: String,
     pub values: Vec<Option<f64>>,
     /// X values for scatter/bubble.
@@ -302,6 +305,14 @@ impl Binning {
         }
         (low, high)
     }
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub enum RegionColorPosition {
+    Extreme,
+    Number(f64),
+    Percent(f64),
 }
 
 /// Error bars (`c:errBars`): how far each point's bar reaches below and above it.

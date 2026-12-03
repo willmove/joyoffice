@@ -42,6 +42,7 @@ mod package_writer;
 mod png;
 mod presentation_parts;
 pub(crate) mod read;
+mod region_color_tags;
 mod relationships;
 mod review_part;
 mod table_part;

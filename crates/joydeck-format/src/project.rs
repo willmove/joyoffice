@@ -4,7 +4,7 @@ use std::collections::{BTreeMap, HashSet};
 use std::io::{Cursor, Read, Write};
 use std::sync::Arc;
 
-use joydeck_model::chart::ChartPart;
+use joydeck_model::chart::{Chart, ChartPart};
 use joydeck_model::{Master, Presentation, Shape, ShapeKind};
 use serde::{Deserialize, Serialize};
 use zip::{CompressionMethod, ZipArchive, ZipWriter, write::SimpleFileOptions};
@@ -14,6 +14,12 @@ use crate::{EXTENSION, FormatError, MIMETYPE, Result, VERSION, manifest_json, re
 const METADATA: &str = "presentation.json";
 const MEDIA: &str = "media";
 const CHARTS: &str = "chart-parts";
+const CHART_XML: &str = "chart-xml";
+// Reserve room in the native manifest for model data. Older readers can
+// still read that model when original chart XML lives in a separate entry.
+const INLINE_CHART_XML_BYTES: usize = 1 << 20;
+// Keep every entry within the desktop reader's native-part budget.
+const CHART_XML_PART_BYTES: usize = 8 << 20;
 const ENTRY_LIMIT: u64 = 2 << 30;
 const DECODE_STACK: usize = 16 << 20;
 
@@ -34,6 +40,8 @@ pub(super) struct Manifest {
     pub(super) version: u32,
     pub(super) generator: String,
     pub(super) presentation: Presentation,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub(super) chart_xml: Vec<(usize, usize)>,
 }
 
 pub fn save(presentation: &Presentation) -> Result<Vec<u8>> {
@@ -42,8 +50,25 @@ pub fn save(presentation: &Presentation) -> Result<Vec<u8>> {
         spend(&mut budget, item.data.len())?;
     }
     let mut model = presentation.clone();
+    let mut inline = INLINE_CHART_XML_BYTES;
+    let mut raw_charts = Vec::new();
+    visit_charts(&mut model, |index, chart| {
+        if let Some(raw) = &chart.raw {
+            if raw.len() <= inline {
+                inline -= raw.len();
+            } else {
+                for bytes in raw.as_bytes().chunks(CHART_XML_PART_BYTES) {
+                    spend(&mut budget, bytes.len())?;
+                }
+                if let Some(raw) = chart.raw.take() {
+                    raw_charts.push((index, raw));
+                }
+            }
+        }
+        Ok(())
+    })?;
     let mut sidecars = Vec::new();
-    visit_charts(&mut model, |part| {
+    visit_chart_parts(&mut model, |part| {
         spend(&mut budget, part.bytes.len())?;
         let name = format!("{CHARTS}/{}", sidecars.len());
         part.native_entry = Some(name.clone());
@@ -60,6 +85,10 @@ pub fn save(presentation: &Presentation) -> Result<Vec<u8>> {
             version: VERSION,
             generator: format!("JoyDeck {}", env!("CARGO_PKG_VERSION")),
             presentation: model,
+            chart_xml: raw_charts
+                .iter()
+                .map(|(index, raw)| (*index, raw.len().div_ceil(CHART_XML_PART_BYTES)))
+                .collect(),
         },
         ENTRY_LIMIT as usize,
     )
@@ -75,6 +104,16 @@ pub fn save(presentation: &Presentation) -> Result<Vec<u8>> {
                 &format!("{MEDIA}/{}", item.id.0),
                 &item.data,
                 compressed_media(&item.content_type),
+            )?;
+        }
+    }
+    for (index, raw) in raw_charts {
+        for (part, bytes) in raw.as_bytes().chunks(CHART_XML_PART_BYTES).enumerate() {
+            append(
+                &mut archive,
+                &format!("{CHART_XML}/{index}/{part}"),
+                bytes,
+                false,
             )?;
         }
     }
@@ -233,6 +272,12 @@ fn decode(mut members: Members, budget: Budget) -> Result<(Presentation, Vec<Str
     let mut remaining = budget;
     let mut warnings = Vec::new();
     read_media(&mut model, &mut members, &mut remaining, &mut warnings)?;
+    read_chart_xml(
+        &mut model,
+        &mut members,
+        &mut remaining,
+        &manifest.chart_xml,
+    )?;
     read_sidecars(
         &mut model,
         &mut members,
@@ -300,7 +345,7 @@ fn read_sidecars(
     warnings: &mut Vec<String>,
 ) -> Result<()> {
     let mut used = HashSet::new();
-    visit_charts(model, |part| {
+    visit_chart_parts(model, |part| {
         budget.items = budget.items.checked_sub(1).ok_or_else(|| {
             FormatError::Damaged(format!("media and chart parts exceed {max_items} items"))
         })?;
@@ -340,10 +385,74 @@ fn read_sidecars(
     })
 }
 
-fn visit_charts(
+fn read_chart_xml(
+    model: &mut Presentation,
+    members: &mut Members,
+    budget: &mut Budget,
+    references: &[(usize, usize)],
+) -> Result<()> {
+    if references.is_empty() {
+        return Ok(());
+    }
+    let mut next = references.iter().copied().peekable();
+    visit_charts(model, |index, chart| {
+        let Some(&(_, count)) = next.peek().filter(|entry| entry.0 == index) else {
+            return Ok(());
+        };
+        next.next();
+        if count == 0 || chart.raw.is_some() {
+            return Err(FormatError::Damaged(
+                "invalid or ambiguous chart XML reference".into(),
+            ));
+        }
+        budget.items = budget
+            .items
+            .checked_sub(count)
+            .ok_or_else(|| FormatError::Damaged("too many chart XML entries".into()))?;
+        let mut raw = Vec::new();
+        for part in 0..count {
+            let name = format!("{CHART_XML}/{index}/{part}");
+            let limit = (CHART_XML_PART_BYTES as u64).min(budget.total);
+            let bytes = members.take(&name, limit)?;
+            if bytes.is_empty() || (part + 1 < count && bytes.len() != CHART_XML_PART_BYTES) {
+                return Err(FormatError::Damaged(format!(
+                    "{name}: invalid chart XML segment"
+                )));
+            }
+            budget.total -= bytes.len() as u64;
+            raw.extend(bytes);
+        }
+        chart.raw = Some(
+            String::from_utf8(raw)
+                .map_err(|_| FormatError::Damaged(format!("chart XML {index} is not UTF-8")))?,
+        );
+        Ok(())
+    })?;
+    if next.next().is_some() {
+        return Err(FormatError::Damaged(
+            "invalid or duplicate chart XML reference".into(),
+        ));
+    }
+    Ok(())
+}
+
+fn visit_chart_parts(
     model: &mut Presentation,
     mut visit: impl FnMut(&mut ChartPart) -> Result<()>,
 ) -> Result<()> {
+    visit_charts(model, |_, chart| {
+        for part in &mut chart.kept.parts {
+            visit(part)?;
+        }
+        Ok(())
+    })
+}
+
+fn visit_charts(
+    model: &mut Presentation,
+    mut visit: impl FnMut(usize, &mut Chart) -> Result<()>,
+) -> Result<()> {
+    let mut index = 0;
     let mut scan = |shapes: &mut [Shape]| -> Result<()> {
         let mut todo = vec![shapes.iter_mut()];
         while let Some(mut branch) = todo.pop() {
@@ -351,9 +460,8 @@ fn visit_charts(
                 match &mut shape.kind {
                     ShapeKind::Group { children, .. } => todo.push(children.iter_mut()),
                     ShapeKind::Chart(chart) => {
-                        for part in &mut chart.kept.parts {
-                            visit(part)?;
-                        }
+                        visit(index, chart)?;
+                        index += 1;
                     }
                     _ => {}
                 }

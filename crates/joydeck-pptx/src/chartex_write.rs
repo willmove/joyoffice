@@ -24,6 +24,21 @@ pub(super) fn retained(chart: &Chart) -> Option<Vec<u8>> {
     let mut resolved = doc.root.clone();
     crate::read::resolve_mc(&mut resolved, 0);
     let original = crate::read::chartex_from(&resolved)?;
+    // The value positions are restored from tags on regenerated files.
+    // Numeric positions in the ChartEx part itself fail to open in Office 16.
+    if original.series.iter().any(|series| {
+        series.region_color_positions.is_some_and(|positions| {
+            positions.iter().flatten().any(|stop| {
+                matches!(
+                    stop,
+                    joydeck_model::chart::RegionColorPosition::Number(_)
+                        | joydeck_model::chart::RegionColorPosition::Percent(_)
+                )
+            })
+        })
+    }) {
+        return None;
+    }
     let mut current = chart.clone();
     current.raw = None;
     current.kept = Default::default();
@@ -167,7 +182,9 @@ pub(super) fn encode(
         .and_then(|doc| doc.root.path(&["chart", "plotArea", "plotAreaRegion"]))
         .into_iter()
         .flat_map(|region| region.children_named("series"))
-        .filter(|series| series.attr("layoutId") == Some(layout.name))
+        .filter(|series| {
+            series.attr("layoutId") == Some(layout.name) && series.bool("hidden") != Some(true)
+        })
         .collect();
     for (id, series) in chart.series.iter().take(series_count).enumerate() {
         let old = old_series.get(id).copied();

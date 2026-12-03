@@ -1,9 +1,8 @@
 //! Draw the region values available to an offline ChartEx preview.
 
 use joydeck_color::Rgba;
-use joydeck_model::chart::{Chart, Series};
+use joydeck_model::chart::{Chart, RegionColorPosition, Series};
 use joydeck_model::resolve::Ctx;
-use joydeck_model::style::ColorRef;
 use joydeck_model::text::{Align, Anchor};
 use kurbo::{Affine, Point, Rect};
 use vello_cpu::{RenderContext, peniko};
@@ -18,31 +17,58 @@ struct Ramp {
     min: f64,
     max: f64,
     low: Rgba,
-    mid: Option<Rgba>,
+    mid: Option<(f64, Rgba)>,
     high: Rgba,
 }
 
 impl Ramp {
-    fn themed(
-        rctx: &Ctx,
-        min: f64,
-        max: f64,
-        accent: Rgba,
-        colors: Option<&[Option<ColorRef>; 3]>,
-        count: Option<u8>,
-    ) -> Self {
+    fn themed(rctx: &Ctx, min: f64, max: f64, accent: Rgba, series: &Series) -> Self {
         let resolved = |i: usize| {
-            colors
+            series
+                .region_colors
+                .as_ref()
                 .and_then(|colors| colors[i].as_ref())
-                .map(|c| rctx.color(c, None))
+                .map(|color| rctx.color(color, None))
         };
-        Self {
+        let position = |i: usize| {
+            let entry = series
+                .region_color_positions
+                .as_ref()?
+                .get(i)
+                .copied()
+                .flatten()?;
+            let number = match entry {
+                RegionColorPosition::Number(value) => value,
+                RegionColorPosition::Percent(pct) => {
+                    let t = (pct / 100.0).clamp(0.0, 1.0);
+                    min * (1.0 - t) + max * t
+                }
+                RegionColorPosition::Extreme => return None,
+            };
+            number.is_finite().then_some(number)
+        };
+        let mut ramp = Self {
             min,
             max,
             low: resolved(0).unwrap_or_else(|| interpolate(accent, Rgba::WHITE, 0.85)),
-            mid: resolved(1).filter(|_| count != Some(2)),
+            mid: None,
             high: resolved(2).unwrap_or(accent),
+        };
+        let lo = position(0).unwrap_or(min);
+        let hi = position(2).unwrap_or(max);
+        if lo <= hi {
+            ramp.min = lo;
+            ramp.max = hi;
         }
+        if series.region_color_count != Some(2)
+            && let Some(fill) = resolved(1)
+        {
+            let offset = position(1).map_or(0.5, |value| ramp.fraction(value));
+            if offset > 0.0 && offset < 1.0 {
+                ramp.mid = Some((offset, fill));
+            }
+        }
+        ramp
     }
 
     fn fraction(self, value: f64) -> f64 {
@@ -62,8 +88,10 @@ impl Ramp {
         value.map_or(MISSING, |v| {
             let t = self.fraction(v);
             match self.mid {
-                Some(color) if t < 0.5 => interpolate(self.low, color, t * 2.0),
-                Some(color) => interpolate(color, self.high, (t - 0.5) * 2.0),
+                Some((offset, color)) if t < offset => interpolate(self.low, color, t / offset),
+                Some((offset, color)) => {
+                    interpolate(color, self.high, (t - offset) / (1.0 - offset))
+                }
                 None => interpolate(self.low, self.high, t),
             }
         })
@@ -142,8 +170,8 @@ impl MapDrawing<'_> {
                 color: color(rgba, 1.0).into(),
             };
             let mut colors = vec![stop(0.0, ramp.low)];
-            if let Some(mid) = ramp.mid {
-                colors.push(stop(0.5, mid));
+            if let Some((offset, mid)) = ramp.mid {
+                colors.push(stop(offset, mid));
             }
             colors.push(stop(1.0, ramp.high));
             ctx.set_paint(
@@ -206,14 +234,7 @@ pub(super) fn draw_tiles(
     let mut values = regions.iter().filter_map(|(_, value)| *value);
     let ramp = values.next().map(|first| {
         let (min, max) = values.fold((first, first), |(lo, hi), v| (lo.min(v), hi.max(v)));
-        Ramp::themed(
-            rctx,
-            min,
-            max,
-            series_color(rctx, chart, 0),
-            series.region_colors.as_ref(),
-            series.region_color_count,
-        )
+        Ramp::themed(rctx, min, max, series_color(rctx, chart, 0), series)
     });
     let footer = (1.4 * font).min(area.height() * 0.25);
     let scale = ramp.map_or(0.0, |_| (2.6 * font).min(area.height() * 0.25));
@@ -299,13 +320,13 @@ mod tests {
             min: 0.0,
             max: 100.0,
             low: Rgba::WHITE,
-            mid: Some(center),
+            mid: Some((0.25, center)),
             high: Rgba::BLACK,
         };
-        assert_eq!(ramp.paint(Some(50.0)), center);
+        assert_eq!(ramp.paint(Some(25.0)), center);
         assert_eq!(ramp.paint(Some(0.0)), Rgba::WHITE);
         assert_eq!(ramp.paint(Some(100.0)), Rgba::BLACK);
-        assert_eq!(ramp.paint(Some(75.0)), Rgba::rgba(16, 32, 48, 208));
+        assert_eq!(ramp.paint(Some(62.5)), Rgba::rgba(16, 32, 48, 208));
     }
 
     #[test]

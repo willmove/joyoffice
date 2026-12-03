@@ -1,0 +1,202 @@
+{
+  "frozenBaseline": "14cbb296",
+  "nativeChartModel": {
+    "metadataBytes": 201541,
+    "rawChartParts": {
+      "chart-xml/0/0": "082b05ebd7fc85421956d7a799c9065bbcfda200bf52809710efaf105c13498a",
+      "chart-xml/0/1": "8563e8df6cd90418435b24a3b04a9effcd68b2b587ebf815748c7d611ba169a6",
+      "chart-xml/0/2": "3b4c5dde9f54a94c77cc3f13809554afd2a22557ca5e8f5d35dead09175bbab8",
+      "chart-xml/1/0": "7c48650c7fefabb4059b6e8fd9c4bcc2316ba761586114083b409a0978fba27b",
+      "chart-xml/1/1": "c601ff3b0702b0a46d3cbe4f1045a13bdb0d582fcd7d33c5ef3e4bc1509d9975",
+      "chart-xml/1/2": "469855abead1be4af55275740b8d5ba91b72a81f4591b3b98c4c1d2c461c1f60"
+    },
+    "nativeProjectRoundTrip": true,
+    "olderNativeReader": true,
+    "geoCaches": [
+      "2195d9fd6755420b0a8d455a50d6499f1b1e9f0a04e6c2b3eb10738c41de6a3d",
+      "79a2bd038ad53ac76b07b311f08d4230b411d79df1cbbc154416f168095ae410"
+    ],
+    "nativeTagIngress": true,
+    "explicitScaleTransport": true,
+    "sourceCopyExact": true,
+    "palettePixels": {
+      "(33, 58, 158)": 14962,
+      "(203, 107, 46)": 14808,
+      "(12, 126, 88)": 29436
+    }
+  },
+  "powerPoint16": {
+    "version": "16.0.20625.20142",
+    "applicationVersion": "16.0",
+    "cases": [
+      {
+        "input": "native-stops-final/full-map-rebuilt.pptx",
+        "inputSha256": "f037b24a7999868e26ab758560d736aa191aba86bd32083652dc3453b8e41439",
+        "output": "01-full-map-rebuilt-powerpoint.pptx",
+        "outputSha256": "9c8e6722ce6cd718e988c12ce91f93759e96ad37e1883d77dbc93f9b6d7d80ab",
+        "slides": [
+          {
+            "id": 256,
+            "shapeTypes": [
+              3
+            ],
+            "effects": 0,
+            "notes": 3,
+            "chartTypes": [
+              140
+            ]
+          },
+          {
+            "id": 257,
+            "shapeTypes": [
+              3
+            ],
+            "effects": 0,
+            "notes": 3,
+            "chartTypes": [
+              140
+            ]
+          }
+        ],
+        "seriesOrderDifference": false,
+        "frozenReaderOpened": true,
+        "regionColorStops": [
+          null,
+          null
+        ],
+        "regionTagValues": [],
+        "geoCacheCount": 2,
+        "geoCacheBytesMatch": false
+      },
+      {
+        "input": "native-stops-final/breakpoints-from-native-tag.pptx",
+        "inputSha256": "c135e989b0c1de6a873757890d88d3122654b1d3129c7a75f019cfa0183c34b3",
+        "output": "02-breakpoints-from-native-tag-powerpoint.pptx",
+        "outputSha256": "73e569a1bb5c630910525017013fbe1d1d4a91055a3ac6a90712b018bd20c72a",
+        "slides": [
+          {
+            "id": 256,
+            "shapeTypes": [
+              3
+            ],
+            "effects": 0,
+            "notes": 3,
+            "chartTypes": [
+              140
+            ]
+          }
+        ],
+        "seriesOrderDifference": false,
+        "frozenReaderOpened": true,
+        "regionColorStops": [
+          [
+            {
+              "number": -8.0
+            },
+            {
+              "number": 1.25
+            },
+            {
+              "percent": 90.0
+            }
+          ]
+        ],
+        "regionTagValues": [
+          "N-8E0,N1.25E0,P9E1"
+        ],
+        "geoCacheCount": 1,
+        "geoCacheBytesMatch": true
+      },
+      {
+        "input": "native-stops-final/breakpoints-from-chart-options.pptx",
+        "inputSha256": "0e11a0a5ff21e60ec9c1e3022ac360cdf8cc3367badb4826fa2d0607be97c78c",
+        "output": "03-breakpoints-from-chart-options-powerpoint.pptx",
+        "outputSha256": "2707a441ad3b1b7f4a848b19c0b817ce70ada68ea5a6057119d66347bf52671b",
+        "slides": [
+          {
+            "id": 256,
+            "shapeTypes": [
+              3
+            ],
+            "effects": 0,
+            "notes": 3,
+            "chartTypes": [
+              140
+            ]
+          }
+        ],
+        "seriesOrderDifference": false,
+        "frozenReaderOpened": true,
+        "regionColorStops": [
+          [
+            {
+              "percent": 10.0
+            },
+            {
+              "number": 2.0
+            },
+            {
+              "number": 8.0
+            }
+          ]
+        ],
+        "regionTagValues": [
+          "P1E1,N2E0,N8E0"
+        ],
+        "geoCacheCount": 1,
+        "geoCacheBytesMatch": true
+      }
+    ],
+    "frozenReadbackSha256": "f8fd32a31570e241f17ced00dbce66f7e2ae53739b18e3c70bea03c2e78794f7",
+    "candidateReadbackSha256": "c7e399e5d1461abf1320065e50eae652b966a68034d7ddc0b0a7f76f3db9b935"
+  },
+  "windowsDesktop": {
+    "explicitBreakpointsPptx": {
+      "binarySha256": "316cf85bb362ede8888f53263accc8a7a8ccd3a06d8b404e43f0d57ee05a99e6",
+      "originalSha256": "0e11a0a5ff21e60ec9c1e3022ac360cdf8cc3367badb4826fa2d0607be97c78c",
+      "resultSha256": "212def0113dc1ef4ac1c57325f8ce4fa454f60e4983f1e93d320350797d53044",
+      "openedSlides": 1,
+      "reopenedSlides": 2,
+      "undoRedo": true,
+      "chartPartsAndRelationshipsUnchanged": true
+    },
+    "largeProjectPptx": {
+      "binarySha256": "316cf85bb362ede8888f53263accc8a7a8ccd3a06d8b404e43f0d57ee05a99e6",
+      "originalSha256": "0461f3e44378b8fe2c5c90825f14e3327a936296aed95b925a9e3acaeffed062",
+      "resultSha256": "63db5896b259cf1fa29a078cd4704b071777f024bfc0764af71308da6f329eac",
+      "openedSlides": 2,
+      "reopenedSlides": 3,
+      "undoRedo": true,
+      "chartPartsAndRelationshipsUnchanged": true
+    },
+    "explicitBreakpointsProject": {
+      "binarySha256": "316cf85bb362ede8888f53263accc8a7a8ccd3a06d8b404e43f0d57ee05a99e6",
+      "originalSha256": "694255c96c25e54834ae49d97c482b0c9c6629e6582bfbb35a850275c0f5a71b",
+      "resultSha256": "fc0191358e8bcb76c60e48b53919cba1725c0936a1694b27bdbc0b5505d32699",
+      "openedSlides": 1,
+      "reopenedSlides": 2,
+      "undoRedo": true,
+      "explicitStopsInSavedProject": true
+    }
+  },
+  "frozenExchange": {
+    "binarySha256": {
+      "frozen": "37c28122c1e1955a30fcd42cb5ed6ccdf9ffbb96ba680c2be67deb98e6238696",
+      "candidate": "c7e399e5d1461abf1320065e50eae652b966a68034d7ddc0b0a7f76f3db9b935"
+    },
+    "comparisonBase": "ac28ad43",
+    "reads": 234,
+    "successfulFiles": 100,
+    "expectedRefusals": 0,
+    "exactUnpackedOutputPairs": 50,
+    "outputPartDifferences": [],
+    "samples": 17
+  },
+  "nativeLargeProjectResave": {
+    "sourceSize": 60206964,
+    "sourceSha256": "0461f3e44378b8fe2c5c90825f14e3327a936296aed95b925a9e3acaeffed062",
+    "outputBudget": 67108864,
+    "error": "native output exceeds 64 MiB",
+    "retainsOriginalModelBackup": true
+  }
+}

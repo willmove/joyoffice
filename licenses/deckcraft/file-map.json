@@ -273,7 +273,7 @@
       "source_path": "crates/model/src/chart.rs",
       "source_sha256": "116161d8208a9e578fc85bb4c1e099e4a1c1289cee9b84245a9f85d9dc67d870",
       "target_path": "crates/joydeck-model/src/chart.rs",
-      "adapted_sha256": "9182e5f40d9eaed6ca4d823c70f4c66535c7913e42833e3a94773dc9b8ad2383",
+      "adapted_sha256": "62caee497915cb338d43731c28fd698ab31fb91cd48c0563ca01509ed092ca4e",
       "changes": [
         "crate/import namespace deckcraft -> joydeck",
         "LF normalization",
@@ -1738,7 +1738,7 @@
       "source_path": "crates/format/src/chart_parts_tests.rs",
       "source_sha256": "a3b7d83750c8b37d025367c72153f2b792d1d3d15ee7a8f6389260c618c6b0b6",
       "target_path": "crates/joydeck-format/src/chart_parts_tests.rs",
-      "adapted_sha256": "5bba8a6d77d6d592438d52a8a0bfd9c3aa80891de57b31f7ca85987f79103e80",
+      "adapted_sha256": "6e0b07d2c29a573454ba9bd4cdbfeef057ee67ef2e9ab60c6ab269fa3d769cea",
       "changes": [
         "namespace and dependency alignment",
         "test assertion scope",
@@ -1792,7 +1792,7 @@
       "source_path": "crates/format/src/tests.rs",
       "source_sha256": "42cb351be917bc7b74ee3999cde0d834d2930a9c26fa952ae8e45355fb2e3e26",
       "target_path": "crates/joydeck-format/src/tests.rs",
-      "adapted_sha256": "0066b0008833f8f569ffc1a68bde45a4c4e15ddc72c82fba60042b4a11bce179",
+      "adapted_sha256": "e035703b62ddd8f363e38499d2cf6dc9b9b4f8c37ab17c79d0d79209eda346ff",
       "changes": [
         "namespace and dependency alignment",
         "test assertion scope",
@@ -1865,7 +1865,7 @@
       "source_path": "crates/pptx/src/lib.rs",
       "source_sha256": "7886430c0095c036472d8a84d8b4d2eccf001b0c8660e5c2b43572f6a0f79c1f",
       "target_path": "crates/joydeck-pptx/src/lib.rs",
-      "adapted_sha256": "516a13554a5f3c11d7b51a0bf3ee50d59e2a4496a6abc742efe7718f5f485409",
+      "adapted_sha256": "478f2a5bb141ce9a33dff9f74d9a145bb9a49db9d9acf7b5b3433612e2bf4a9e",
       "changes": [
         "namespace and dependency alignment",
         "test assertion scope",
@@ -1974,7 +1974,7 @@
       "source_path": "crates/pptx/src/read/shapes.rs",
       "source_sha256": "9df34bf672f801a9fe96569f10829fa82486d39b225c9231da2adbb0b4ced9f8",
       "target_path": "crates/joydeck-pptx/src/read/shapes.rs",
-      "adapted_sha256": "33eead14740785bdbd98187c51eea44789066155adf0f33e3baaf037009bf52f",
+      "adapted_sha256": "a61ee9893cf472d5ec3b59e14d299442988ab2691a41f39f7ca21dc164d97791",
       "changes": [
         "namespace and dependency alignment",
         "test assertion scope",
@@ -2085,7 +2085,7 @@
       "source_path": "crates/pptx/src/write/shapes.rs",
       "source_sha256": "386f88a4a3ca7b7b1434028d1360f17ff16af7c0eca4b75cb5e73a38e7aced1a",
       "target_path": "crates/joydeck-pptx/src/write/shapes.rs",
-      "adapted_sha256": "697d6af011c1185f7112ae8ac991334d7fb5de6cf1dd6573bb62ce169bf6b31c",
+      "adapted_sha256": "15cd445de2dd0508839f49d81ddfa801a0fefd1903868f8447c9b494edcafde2",
       "changes": [
         "namespace and dependency alignment",
         "test assertion scope",
