@@ -10,7 +10,7 @@
 //! and the formulas that read one are evaluated again until the loop settles
 //! (`PassHost::iterate_loops`).
 
-use std::collections::{BTreeSet, VecDeque};
+use std::collections::{BTreeMap, BTreeSet, VecDeque};
 use std::hash::{BuildHasherDefault, Hasher};
 
 use joysheet_core::{Array, CellError, CellRef, RangeRef, Value};
@@ -199,14 +199,14 @@ impl Calc {
         }
         let spill_seed_profile = crate::profile::scope(crate::profile::Phase::SpillSeed);
         let mut seeds: Vec<Key> = changed.to_vec();
-        let mut emptied: Vec<Key> = Vec::new();
+        let mut emptied: BTreeMap<usize, CellRef> = BTreeMap::new();
         // Typing into (or clearing) a cell a dynamic array spills over (or would spill over)
         // re-evaluates the anchor, which may now be blocked or unblocked.
         for &k in changed {
             if let Some(sh) = wb.sheet(k.0) {
-                for (anchor, r) in &sh.spill_ranges {
-                    if *anchor != k.1 && r.contains(k.1) {
-                        seeds.push((k.0, *anchor));
+                for (&anchor, range) in sh.spill_ranges.range(..k.1) {
+                    if range.contains(k.1) {
+                        seeds.push((k.0, anchor));
                     }
                 }
                 for (c, cell) in sh.cells.iter_range(RangeRef::new(CellRef::new(k.1.row.saturating_sub(64), k.1.col.saturating_sub(64)), k.1)) {
@@ -215,10 +215,9 @@ impl Calc {
                     }
                 }
                 if !sh.cells.has(k.1) {
-                    match emptied.iter_mut().find(|x| x.0 == k.0) {
-                        Some(x) => x.1 = CellRef::new(x.1.row.max(k.1.row), x.1.col.max(k.1.col)),
-                        None => emptied.push(k),
-                    }
+                    let end = emptied.entry(k.0).or_insert(k.1);
+                    end.row = end.row.max(k.1.row);
+                    end.col = end.col.max(k.1.col);
                 }
             }
         }
@@ -237,7 +236,7 @@ impl Calc {
         }
         drop(spill_seed_profile);
         let t0 = prof_now();
-        let dirty = self.dirty_closure(wb, &seeds);
+        let dirty = self.dirty_closure(&seeds);
         let t1 = prof_now();
         let n = dirty.len();
         self.run(wb, dirty, false);
@@ -267,42 +266,36 @@ impl Calc {
         }
     }
 
-    fn dirty_closure(&self, _wb: &Workbook, seeds: &[Key]) -> Vec<Key> {
+    fn dirty_closure(&self, seeds: &[Key]) -> Vec<Key> {
         self.closure(seeds, &self.graph.dynamic)
     }
 
     fn closure(&self, seeds: &[Key], extra: &HashSet<Key>) -> Vec<Key> {
         let _profile = crate::profile::scope(crate::profile::Phase::Dependency);
-        let mut seen: HashSet<Key> = HashSet::default();
-        let mut queue: VecDeque<Key> = VecDeque::new();
-        for k in seeds {
-            if self.graph.nodes.contains_key(k) && seen.insert(*k) {
-                queue.push_back(*k);
+        let mut visited: HashSet<Key> = HashSet::default();
+        let mut queue = VecDeque::new();
+        for &key in seeds.iter().chain(extra) {
+            if visited.insert(key) {
+                queue.push_back(key);
             }
-            let mut deps = Vec::new();
-            self.graph.dependents(k.0, k.1, &mut deps);
-            for d in deps {
-                if seen.insert(d) {
-                    queue.push_back(d);
+        }
+
+        let mut dirty = Vec::new();
+        let mut dependents = Vec::new();
+        while let Some(key) = queue.pop_front() {
+            // A changed constant is still a dependency source, but only live
+            // formula cells belong to the evaluation pass.
+            if self.graph.nodes.contains_key(&key) {
+                dirty.push(key);
+            }
+            self.graph.dependents(key.0, key.1, &mut dependents);
+            for dependent in dependents.drain(..) {
+                if visited.insert(dependent) {
+                    queue.push_back(dependent);
                 }
             }
         }
-        for k in extra {
-            if seen.insert(*k) {
-                queue.push_back(*k);
-            }
-        }
-        let mut deps = Vec::new();
-        while let Some(k) = queue.pop_front() {
-            deps.clear();
-            self.graph.dependents(k.0, k.1, &mut deps);
-            for d in deps.drain(..) {
-                if seen.insert(d) {
-                    queue.push_back(d);
-                }
-            }
-        }
-        seen.into_iter().collect()
+        dirty
     }
 
     /// Evaluates the dirty set and writes results (and spills) back.

@@ -51,18 +51,18 @@ impl EditSnapshot {
     }
 }
 
-/// What `run` keeps to take a failed mutating command back: the document, the selection, the
-/// undo and redo stacks, the open typing group, the undo steps dropped so far and the column
-/// block.
-pub(super) type RunSnapshot = (
-    Document,
-    Selection,
-    Vec<Arc<Undo>>,
-    Vec<Arc<Undo>>,
-    bool,
-    u64,
-    Option<ColumnBlock>,
-);
+/// The edit state protected by a command, including the complete history in case a
+/// nested command pushes, undoes, or evicts checkpoints before being rejected.
+pub(super) struct RunSnapshot {
+    pub(super) doc: Document,
+    pub(super) selection: Selection,
+    pub(super) column: Option<ColumnBlock>,
+    pub(super) pending: Option<joyword_model::CharProps>,
+    pub(super) history: Vec<Arc<Undo>>,
+    pub(super) redo: Vec<Arc<Undo>>,
+    pub(super) typing_open: bool,
+    pub(super) evicted: u64,
+}
 
 /// A layout made and what it was made for: ((revision, proofing dictionaries' generation), width, read height, view, read line
 /// spacing, layout, proofing, outline, (deletions left out, deletions marked Hidden, body
