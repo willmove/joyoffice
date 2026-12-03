@@ -383,6 +383,52 @@ mod tests {
     use super::*;
 
     #[test]
+    fn production_pack_requires_the_declared_notice() -> Result<(), Box<dyn std::error::Error>> {
+        let index = PackIndex::parse(include_bytes!("../../data/language-pack-index.json"), false)?;
+        let mut pack = index
+            .packs
+            .into_iter()
+            .next()
+            .ok_or("empty production catalog")?;
+        pack.spelling = false;
+        pack.hyphenation = false;
+        let staging = std::env::temp_dir().join("joyword-notice-tests");
+        let root = super::super::storage::Stage::new(&staging)?;
+        let manifest = format!(
+            "locale = {:?}\nlicence = {:?}\nlicence_texts = [\"COPYING\"]\n",
+            pack.locale, pack.licence
+        );
+        fs::write(root.dir.join("pack.toml"), manifest)?;
+        let mut members = Members::default();
+        assert!(members.verify(&root.dir, &pack, None).is_ok());
+        assert_eq!(
+            members.verify(&root.dir, &pack, Some(&pack.licence)),
+            Err(format!(
+                "missing licence notice {}",
+                Path::new("LICENCES").join("COPYING").display()
+            ))
+        );
+        let notice = b"fixture licence";
+        members.extract(
+            b"LICENCES/COPYING",
+            false,
+            notice.len() as u64,
+            &mut notice.as_slice(),
+            &root.dir,
+        )?;
+        assert!(
+            members
+                .verify(&root.dir, &pack, Some(&pack.licence))
+                .is_ok()
+        );
+        assert_eq!(
+            members.verify(&root.dir, &pack, Some("different licence")),
+            Err("the language pack and index declare different licences".into())
+        );
+        Ok(())
+    }
+
+    #[test]
     fn index_preserves_order_and_rejects_oversized_or_duplicate_entries()
     -> Result<(), Box<dyn std::error::Error>> {
         let entry = PackEntry {
