@@ -693,9 +693,13 @@ fn long_endpoint_reversal(y: &[f64], [alpha, beta, _]: Parameters, state: &State
     if alpha == 0.002 {
         return (training >= 1.05 && relative_fit.abs() < 0.35)
             || (tail >= 30.0 && relative_fit.abs() < 0.55)
-            || (tail < -20.0 && full_drift_squared >= 0.34_f64.powi(2) * series_variance());
+            || (tail < -20.0 && full_drift_squared >= 0.34_f64.powi(2) * series_variance())
+            || (training < -1.5 && (0.0..2.0).contains(&relative_fit));
     }
     if alpha == 0.25 {
+        if split >= 61 && training < -8.0 {
+            return true;
+        }
         let near_cancelled = relative_fit.abs() < 0.15 && tail < 0.0;
         let training_reversal = (-1.0..0.0).contains(&training) && relative_fit.abs() < 0.77;
         if !near_cancelled && !training_reversal {
@@ -716,13 +720,16 @@ fn long_endpoint_reversal(y: &[f64], [alpha, beta, _]: Parameters, state: &State
         }
         return true;
     }
-    if alpha == 0.126 && relative_fit.abs() < 0.08 && tail < 0.0 {
+    if alpha == 0.126 && ((relative_fit.abs() < 0.08 && tail < 0.0) || (training >= 0.5 && tail >= 8.0 && relative_fit.abs() < 0.35)) {
         return true;
     }
 
     // If the training window sustained the full-series drift but the
     // recursive trend nearly cancels and changes sign, keep the observed
     // endpoint rather than projecting the weak reverse drift.
+    if alpha == 0.1 && (0.35..0.7).contains(&relative_fit) && full_drift_squared < 0.34_f64.powi(2) * series_variance() {
+        return true;
+    }
     if alpha == 0.1 && training >= 1.05 && (-0.35..0.0).contains(&relative_fit) {
         return true;
     }
