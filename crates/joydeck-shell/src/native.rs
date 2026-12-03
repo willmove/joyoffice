@@ -1,4 +1,6 @@
 //! JoyDeck v2: explicit capabilities, model payload and exact source package for preservation.
+mod recovery_backup;
+
 use crate::{Cancellation, Document, document::MAX_NATIVE_INPUT};
 use joydeck_engine::{EditorSnapshot, Origins};
 use joyoffice_opc::{Budget, Method, ZipArchive};
@@ -10,6 +12,7 @@ const MANIFEST: &str = "manifest.json";
 const MODEL: &str = "model.deckcraft";
 const SOURCE: &str = "source.package";
 const MODEL_BACKUP: &str = "retained-original-model.deckcraft";
+const MODEL_BACKUP_DELTA: &str = "retained-original-model.delta";
 const REPORT: &str = "migration/report.json";
 const MAX_MANIFEST: usize = 1 << 20;
 const MAX_TOTAL: u64 = 128 << 20;
@@ -75,7 +78,18 @@ pub(crate) fn parts_cancellable(
     cancel.check()?;
     let archive = directory(bytes)?;
     let indices = index_members(&archive, cancel)?;
-    read_members(&archive, indices, cancel)
+    let mut parts = read_members(&archive, indices, cancel)?;
+    if let Some(delta) = parts.remove(MODEL_BACKUP_DELTA) {
+        if parts.contains_key(MODEL_BACKUP) {
+            return Err("ambiguous native model recovery data".into());
+        }
+        let original = parts
+            .get(MODEL)
+            .and_then(|model| recovery_backup::expand(&delta, model))
+            .ok_or("invalid native model recovery data")?;
+        parts.insert(MODEL_BACKUP.into(), original);
+    }
+    Ok(parts)
 }
 
 fn index_members(
@@ -257,6 +271,13 @@ pub fn encode(
 
 pub(crate) fn pack(mut entries: BTreeMap<String, Vec<u8>>) -> Result<Vec<u8>, String> {
     entries.remove("mimetype");
+    if entries.values().map(|b| b.len() as u64).sum::<u64>() > MAX_NATIVE_INPUT
+        && let (Some(original), Some(current)) = (entries.get(MODEL_BACKUP), entries.get(MODEL))
+        && let Some(delta) = recovery_backup::compact(original, current)
+    {
+        entries.remove(MODEL_BACKUP);
+        entries.insert(MODEL_BACKUP_DELTA.into(), delta);
+    }
     if entries.len() as u64 >= MAX_ENTRIES
         || entries.values().any(|b| b.len() as u64 > MAX_NATIVE_INPUT)
         || MIME.len() as u64 + entries.values().map(|b| b.len() as u64).sum::<u64>() > MAX_TOTAL
