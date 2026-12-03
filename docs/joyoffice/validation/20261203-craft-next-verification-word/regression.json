@@ -1,0 +1,223 @@
+{
+  "frozenRevision": "14cbb296",
+  "previousRevision": "d73a0318",
+  "independentlyHosted": 63,
+  "catalogueSize": 75,
+  "newPublicHostingChanges": 0,
+  "publisherReceipts": {
+    "nb.tsv": {
+      "source": "https://repo.clarino.uib.no/xmlui/bitstream/handle/11509/152/nye_oppslagsord_Bokm%C3%A5lsordboka_Revisjonsprosjektet.tsv?sequence=1",
+      "status": 200,
+      "bytes": 2048550,
+      "sha256": "89bb4f6ddf8edfb326269696b4d6cb85820af9337588e55734338399c8ad330a",
+      "equalsPreviouslyReviewedData": true
+    },
+    "nn.tsv": {
+      "source": "https://repo.clarino.uib.no/xmlui/bitstream/handle/11509/151/nye_oppslagsord_Nynorskordboka_Revisjonsprosjektet.tsv?sequence=1",
+      "status": 200,
+      "bytes": 1379446,
+      "sha256": "dac9f26a45c2fa260b5be772df4fd9911eb41a959c0f7b5e977ac3aefa054ae4",
+      "equalsPreviouslyReviewedData": true
+    },
+    "nb-metadata.html": {
+      "source": "https://repo.clarino.uib.no/xmlui/handle/11509/152?show=full",
+      "status": 200,
+      "bytes": 37761,
+      "sha256": "9a6132525554cc4f13654cde52d80f7c1592ad7395598cf09cd5c88b8ec59843",
+      "containsLicenceIdentifier": true,
+      "containsPersistentTermsId": false
+    },
+    "nn-metadata.html": {
+      "source": "https://repo.clarino.uib.no/xmlui/handle/11509/151?show=full",
+      "status": 200,
+      "bytes": 37839,
+      "sha256": "8a1edcda83f663e326d7fb39f5b63153f28e9db770241b5a4a0f2dc02091412c",
+      "containsLicenceIdentifier": true,
+      "containsPersistentTermsId": false
+    },
+    "clarin-terms.html": {
+      "source": "https://www.kielipankki.fi/wp-content/uploads/CLARIN_PUB_BY_en.html",
+      "status": 200,
+      "bytes": 1754,
+      "sha256": "e2a4b5021ee5bea2a374a4d4f17576ed4d7eb4929e17d09c2b94731217ed412e"
+    }
+  },
+  "publisherRightsIdentifier": "CLARIN_PUB-BY",
+  "norwegianSupplement": {
+    "nb": {
+      "publicSourceSha256": "57d91cb3f17b85befa50a3b56fcaed9800ca665b39486fe97b668add914d5f60",
+      "candidateSha256": "66e48fdc428c90a3b19e3a04925670a653daa8e3cbc6407f8ca2a012cc500667",
+      "repairedSha256": "931e62842d1b1c99dc5e749d060f0014fbc5ec7161b36206e438035e834e1698",
+      "queried": 308196,
+      "added": 12857,
+      "stillRejected": 0,
+      "clarinoSourceSha256": "89bb4f6ddf8edfb326269696b4d6cb85820af9337588e55734338399c8ad330a"
+    },
+    "nn": {
+      "publicSourceSha256": "32987494b77c54b5c3890e891b99e35d5a45a16643a5c1820cd5e02fd55b1b8d",
+      "candidateSha256": "908333e28229ebb51e29b3ca7b28ddac941e2bec9dae8d1ed708dbcb1e8cc76f",
+      "repairedSha256": "3341bb3071bdaeb7bb126eced0f1cc90ce31a51ac630b96acee5cf96f29c9f63",
+      "queried": 242787,
+      "added": 9310,
+      "stillRejected": 0,
+      "clarinoSourceSha256": "dac9f26a45c2fa260b5be772df4fd9911eb41a959c0f7b5e977ac3aefa054ae4"
+    }
+  },
+  "punctuationCoverage": {
+    "nb": {
+      "nonAlphabetic": 12482,
+      "frozenAccepted": 12482,
+      "originalCandidateAccepted": 10472,
+      "repairedCandidateAccepted": 12482,
+      "stillRejectedOfFrozen": 0,
+      "byCharacterType": {},
+      "rejectedSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "nn": {
+      "nonAlphabetic": 7323,
+      "frozenAccepted": 7323,
+      "originalCandidateAccepted": 5168,
+      "repairedCandidateAccepted": 7323,
+      "stillRejectedOfFrozen": 0,
+      "byCharacterType": {},
+      "rejectedSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  },
+  "fullCorpusCompatibility": {
+    "nb": {
+      "sourceForms": 708615,
+      "frozenAccepts": 708615,
+      "verifiedAccepts": 708615,
+      "missed": 0,
+      "probeSha256": "3fe18ab8ff73c12b12be1273e64b65dfd12bf14de278da64f152569e479ef717"
+    },
+    "nn": {
+      "sourceForms": 540664,
+      "frozenAccepts": 540664,
+      "verifiedAccepts": 540664,
+      "missed": 0,
+      "probeSha256": "1550e9591bf9c4d2537771723676c402624e22b0e998620277d791741d8c4e33"
+    }
+  },
+  "candidateDownloadInventoryAndRollback": {
+    "nb": {
+      "localCandidateInstalled": true,
+      "candidateInventoryReadByFrozen": true,
+      "originalHttpsRestoredByFrozen": true,
+      "repairedPack": "8b570436ddf5cb331cb7871a408ed602d2846775e4c4f5a50a0d76ff60de8d6e",
+      "restoredPack": "a662ae1451b8405416682e8aac4b036eaff09987e7cbcd3008f32915b678d40b"
+    },
+    "nn": {
+      "localCandidateInstalled": true,
+      "candidateInventoryReadByFrozen": true,
+      "originalHttpsRestoredByFrozen": true,
+      "repairedPack": "2363456d454a16a2f3b660ed4a104d5fde1cb63d4488f44aad83b418e490206b",
+      "restoredPack": "cb047afb24c0f2d9918e6d461deed17ed93519258e3486de55916e327f111710"
+    }
+  },
+  "windowsOriginalPackReinstall": {
+    "af": {
+      "source": "https://github.com/storytold/craft-i18n/releases/download/language-packs-2/af.tar.zst",
+      "sha256": "0198c0e3fd9f9e6468c6d26a3a90743c793da5f8c4d481a416cc4f97e8d17b36",
+      "licence": "LGPL-2.0-or-later AND MIT",
+      "members": 7,
+      "priorReinstall": true,
+      "desktop": {
+        "candidate": 1,
+        "frozen": 1
+      }
+    },
+    "nb": {
+      "source": "https://github.com/storytold/craft-i18n/releases/download/language-packs-2/nb.tar.zst",
+      "sha256": "a662ae1451b8405416682e8aac4b036eaff09987e7cbcd3008f32915b678d40b",
+      "licence": "GPL-2.0-only AND CC-BY-4.0 AND FSFAP",
+      "members": 9,
+      "priorReinstall": true,
+      "desktop": {
+        "candidate": 1,
+        "frozen": 1
+      }
+    },
+    "nn": {
+      "source": "https://github.com/storytold/craft-i18n/releases/download/language-packs-2/nn.tar.zst",
+      "sha256": "cb047afb24c0f2d9918e6d461deed17ed93519258e3486de55916e327f111710",
+      "licence": "GPL-2.0-only AND CC-BY-4.0 AND FSFAP",
+      "members": 9,
+      "priorReinstall": true,
+      "desktop": {
+        "candidate": 1,
+        "frozen": 1
+      }
+    },
+    "sw": {
+      "source": "https://github.com/storytold/craft-i18n/releases/download/language-packs-2/sw.tar.zst",
+      "sha256": "e7f47470764f20a017eea2dcb1f17108b280089faf1c71702367eeceb2de33ba",
+      "licence": "LGPL-2.1-or-later",
+      "members": 5,
+      "priorReinstall": true,
+      "desktop": {
+        "candidate": 1,
+        "frozen": 1
+      }
+    }
+  },
+  "libreOfficeDictionaryImports": {
+    "af": {
+      "4f1df64b2e8e14751aa7c2205d170ca016071315": {
+        "aff": {
+          "source": "https://raw.githubusercontent.com/LibreOffice/dictionaries/4f1df64b2e8e14751aa7c2205d170ca016071315/af_ZA/af_ZA.aff",
+          "sha256": "fdfcdd04d700fc4ac94be63930167fa942ee5ffb471b52a6f4e0c68362dd63d2",
+          "matchesFrozenPack": true
+        },
+        "dic": {
+          "source": "https://raw.githubusercontent.com/LibreOffice/dictionaries/4f1df64b2e8e14751aa7c2205d170ca016071315/af_ZA/af_ZA.dic",
+          "sha256": "8d806f90146059ea18b49c2352d188bd27dcc571a06815794facaa176aa5a5de",
+          "matchesFrozenPack": true
+        }
+      },
+      "892f0f402cf8347aa3273f774365c094c310cf1b": {
+        "aff": {
+          "source": "https://raw.githubusercontent.com/LibreOffice/dictionaries/892f0f402cf8347aa3273f774365c094c310cf1b/af_ZA/af_ZA.aff",
+          "sha256": "fdfcdd04d700fc4ac94be63930167fa942ee5ffb471b52a6f4e0c68362dd63d2",
+          "matchesFrozenPack": true
+        },
+        "dic": {
+          "source": "https://raw.githubusercontent.com/LibreOffice/dictionaries/892f0f402cf8347aa3273f774365c094c310cf1b/af_ZA/af_ZA.dic",
+          "sha256": "8d806f90146059ea18b49c2352d188bd27dcc571a06815794facaa176aa5a5de",
+          "matchesFrozenPack": true
+        }
+      }
+    },
+    "sw": {
+      "4f1df64b2e8e14751aa7c2205d170ca016071315": {
+        "aff": {
+          "source": "https://raw.githubusercontent.com/LibreOffice/dictionaries/4f1df64b2e8e14751aa7c2205d170ca016071315/sw_TZ/sw_TZ.aff",
+          "sha256": "1626aaf2b428ebcc6112abe742e95d4ebcc6576af65fad3ba2d32ddb403f3049",
+          "matchesFrozenPack": true
+        },
+        "dic": {
+          "source": "https://raw.githubusercontent.com/LibreOffice/dictionaries/4f1df64b2e8e14751aa7c2205d170ca016071315/sw_TZ/sw_TZ.dic",
+          "sha256": "e17d7c89fc5479198692d73aef8c23edd20d441347311a79befd67f79be62c28",
+          "matchesFrozenPack": true
+        }
+      },
+      "a4473e06b56bfe35187e302754f6baaa8d75e54f": {
+        "aff": {
+          "source": "https://raw.githubusercontent.com/LibreOffice/dictionaries/a4473e06b56bfe35187e302754f6baaa8d75e54f/sw_TZ/sw_TZ.aff",
+          "sha256": "1626aaf2b428ebcc6112abe742e95d4ebcc6576af65fad3ba2d32ddb403f3049",
+          "matchesFrozenPack": true
+        },
+        "dic": {
+          "source": "https://raw.githubusercontent.com/LibreOffice/dictionaries/a4473e06b56bfe35187e302754f6baaa8d75e54f/sw_TZ/sw_TZ.dic",
+          "sha256": "e17d7c89fc5479198692d73aef8c23edd20d441347311a79befd67f79be62c28",
+          "matchesFrozenPack": true
+        }
+      }
+    }
+  },
+  "remainingEvidence": {
+    "nbAndNn": "Exact provenance for remaining manual additions and generated source inputs",
+    "af": "PuzzleFoundry 2024 editable input and original Reinier de Vos BSD notice",
+    "sw": "TUKI and Kamusi inputs used by the 2005 Jambo build and downstream redistribution terms"
+  }
+}

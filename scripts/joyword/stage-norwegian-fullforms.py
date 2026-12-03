@@ -16,7 +16,7 @@ def digest(data):
     return hashlib.sha256(data).hexdigest()
 
 
-def fill_from_ordbank(reader, frozen, proposed, sources, output):
+def fill_from_sources(reader, frozen, proposed, sources, output, clarino):
     report = {}
     for locale in ("nb", "nn"):
         name = f"{locale}_NO"
@@ -25,8 +25,14 @@ def fill_from_ordbank(reader, frozen, proposed, sources, output):
         released = PROOF["WORDS"]((frozen / f"{name}.dic").read_bytes(), "utf-8-sig")
         current = dictionary.read_bytes()
         lemmas = PROOF["WORDS"](current, "iso-8859-1")
-        candidates = sorted(word for word in (NORWEGIAN["ordbank"](source) & released) - lemmas
-                            if word.isalpha() and max(map(ord, word)) <= 255)
+        forms = NORWEGIAN["ordbank"](source)
+        new_headwords = None
+        if clarino is not None:
+            new_headwords = clarino / f"{locale}.tsv"
+            forms.update(NORWEGIAN["clarino"](new_headwords))
+        candidates = sorted(word for word in (forms & released) - lemmas
+                            if any(ch.isalpha() for ch in word)
+                            and all(ch in "-." or (ch.isalpha() and ord(ch) <= 255) for ch in word))
         accepted = PROOF["check_words"](reader, affix, dictionary, candidates, timeout=450)
         missing = [word for word, ok in zip(candidates, accepted, strict=True) if not ok]
         header, _, entries = current.partition(b"\n")
@@ -47,18 +53,20 @@ def fill_from_ordbank(reader, frozen, proposed, sources, output):
         report[locale] = {"publicSourceSha256": digest(source.read_bytes()), "candidateSha256": digest(current),
                           "repairedSha256": digest(repaired), "queried": len(candidates),
                           "added": len(missing), "stillRejected": checked.count(False)}
+        if new_headwords is not None:
+            report[locale]["clarinoSourceSha256"] = digest(new_headwords.read_bytes())
     return report
 
 
 
-def stage(reader, frozen, proposed, sources, output):
+def stage(reader, frozen, proposed, sources, output, clarino=None):
     if output.exists():
         raise FileExistsError(output)
     output.parent.mkdir(parents=True, exist_ok=True)
     with TemporaryDirectory(dir=output.parent) as scratch:
         staged = Path(scratch) / "dictionaries"
         staged.mkdir()
-        report = fill_from_ordbank(reader, frozen, proposed, sources, staged)
+        report = fill_from_sources(reader, frozen, proposed, sources, staged, clarino)
         staged.rename(output)
     return report
 
@@ -67,6 +75,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ("affix_reader", "frozen_dictionaries", "proposed_dictionaries", "ordbank_archives", "output"):
         parser.add_argument(name, type=Path)
+    parser.add_argument("--clarino", type=Path, help="Directory with publisher releases nb.tsv and nn.tsv")
     args = parser.parse_args()
     print(json.dumps(stage(args.affix_reader.resolve(), args.frozen_dictionaries, args.proposed_dictionaries,
-                           args.ordbank_archives, args.output), indent=2))
+                           args.ordbank_archives, args.output, args.clarino), indent=2))
