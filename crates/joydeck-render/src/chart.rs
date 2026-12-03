@@ -24,6 +24,7 @@ mod date_positions;
 mod plot_labels;
 use date_positions::DatePositions;
 mod plot_segments;
+mod radar_stock;
 use plot_labels::{Legend, bar_data_label, pie_data_label};
 #[cfg(test)]
 use plot_labels::{Side, legend_entries, measure_label};
@@ -456,7 +457,7 @@ fn draw_inner(ctx: &mut RenderContext, rctx: &Ctx, c: &Chart, frame: ChartFrame<
         return;
     }
     if matches!(c.kind, ChartType::Radar | ChartType::FilledRadar) {
-        crate::radar::draw(ctx, rctx, c, m, area, base, text_col);
+        radar_stock::radar(ctx, rctx, c, m, area, base, text_col);
         return;
     }
     let combo = c.kind == ChartType::Combo;
@@ -717,15 +718,14 @@ fn draw_inner(ctx: &mut RenderContext, rctx: &Ctx, c: &Chart, frame: ChartFrame<
             } else {
                 i as f64
             };
-            crate::radar::stock_marks(
+            radar_stock::stock(
                 ctx,
                 rctx,
                 c,
                 m,
-                plot.x0 + band * (category_slot + 0.5),
-                band,
+                (plot.x0 + band * (category_slot + 0.5), band),
                 i,
-                &|v| to_axis(false, v),
+                |v| to_axis(false, v),
             );
         }
     }

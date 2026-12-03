@@ -1,0 +1,517 @@
+{
+  "frozen": "14cbb296",
+  "previous": "827d9b00",
+  "productTests": 1105,
+  "sourceAndPatternCheck": {
+    "identicalFrames": 54,
+    "sourceLedgerRecords": 195,
+    "mappedCompiledRustByCrate": {
+      "joydeck-anim": 12,
+      "joydeck-color": 1,
+      "joydeck-fonts": 5,
+      "joydeck-format": 2,
+      "joydeck-geom": 9,
+      "joydeck-metafile": 8,
+      "joydeck-model": 14,
+      "joydeck-pdf": 1,
+      "joydeck-pptx": 16,
+      "joydeck-render": 26,
+      "joydeck-text": 10,
+      "joydeck-ui-gpui": 1,
+      "joyoffice-metafile": 1
+    },
+    "mappedCompiledRust": 106,
+    "mappedBuildScripts": 0
+  },
+  "radarExplicitScale": {
+    "min": -2.0,
+    "max": 7.0,
+    "major": 2.0
+  },
+  "nativeCharts": [
+    -4151,
+    81,
+    82,
+    88,
+    89
+  ],
+  "chartPagePixels": [
+    {
+      "page": 1,
+      "samePixels": true,
+      "changedBounds": null,
+      "size": [
+        960,
+        540
+      ]
+    },
+    {
+      "page": 2,
+      "samePixels": false,
+      "changedBounds": [
+        248,
+        112,
+        452,
+        309
+      ],
+      "size": [
+        960,
+        540
+      ]
+    },
+    {
+      "page": 3,
+      "samePixels": true,
+      "changedBounds": null,
+      "size": [
+        960,
+        540
+      ]
+    },
+    {
+      "page": 4,
+      "samePixels": true,
+      "changedBounds": null,
+      "size": [
+        960,
+        540
+      ]
+    },
+    {
+      "page": 5,
+      "samePixels": true,
+      "changedBounds": null,
+      "size": [
+        960,
+        540
+      ]
+    }
+  ],
+  "embeddedChartParts": {
+    "preservedParts": 10,
+    "powerpointXlsx": {
+      "01-native-radar-stock-powerpoint.pptx": 5,
+      "02-渐变 保存重开-powerpoint.pptx": 5
+    }
+  },
+  "windowsDesktop": {
+    "binarySha256": "25041ec16189303357086934e5f8c8cbc9e6823c50637f8be682a0d3f4bfa772",
+    "originalSha256": "831d0cc2d002a4ff7111909ffee68ed8339dcd6806ff7d46c9b23c7139e0c863",
+    "resultSha256": "29bb216d90d0e9286da64e282e988322f794468691a84cb39bf6d0ab276bc357",
+    "openedSlides": 5,
+    "reopenedSlides": 6,
+    "undoRedo": true,
+    "retainedOriginalSlideParts": 5
+  },
+  "windowsPrint": {
+    "helperSha256": "eb029367675056f333390cfd40267ea5f3ae3fadaf84092580a1f8222755abb1",
+    "assistantStartError": 267,
+    "openedHelper": true,
+    "savedFileVerified": false
+  },
+  "exchange": {
+    "comparisonBase": "827d9b00",
+    "reads": 234,
+    "successfulFiles": 100,
+    "expectedRefusals": 0,
+    "exactUnpackedOutputPairs": 50,
+    "outputPartDifferences": []
+  },
+  "powerpoint": {
+    "version": "16.0.20625.20142",
+    "strictFrozenReferenceSlides": 10,
+    "nativeRadarAndStock": [
+      {
+        "slides": 5,
+        "powerpointHash": "e8d4824873d7b9ddd2f792c2732d33e375892d767fcc2408b264dd99eae28eb0",
+        "frozenDifferencesAlreadyInPrior": [
+          [
+            "slides",
+            0,
+            "shapes",
+            0,
+            "kind",
+            "series",
+            0,
+            "dataLabelPercent"
+          ],
+          [
+            "slides",
+            0,
+            "shapes",
+            0,
+            "kind",
+            "series",
+            1,
+            "dataLabelPercent"
+          ],
+          [
+            "slides",
+            1,
+            "shapes",
+            0,
+            "kind",
+            "series",
+            0,
+            "dataLabelPercent"
+          ],
+          [
+            "slides",
+            1,
+            "shapes",
+            0,
+            "kind",
+            "series",
+            1,
+            "dataLabelPercent"
+          ],
+          [
+            "slides",
+            2,
+            "shapes",
+            0,
+            "kind",
+            "series",
+            0,
+            "dataLabelPercent"
+          ],
+          [
+            "slides",
+            2,
+            "shapes",
+            0,
+            "kind",
+            "series",
+            1,
+            "dataLabelPercent"
+          ],
+          [
+            "slides",
+            3,
+            "shapes",
+            0,
+            "kind",
+            "dateCategories"
+          ],
+          [
+            "slides",
+            3,
+            "shapes",
+            0,
+            "kind",
+            "series",
+            0,
+            "dataLabelPercent"
+          ],
+          [
+            "slides",
+            3,
+            "shapes",
+            0,
+            "kind",
+            "series",
+            1,
+            "dataLabelPercent"
+          ],
+          [
+            "slides",
+            3,
+            "shapes",
+            0,
+            "kind",
+            "series",
+            2,
+            "dataLabelPercent"
+          ],
+          [
+            "slides",
+            3,
+            "shapes",
+            0,
+            "kind",
+            "xFormat"
+          ],
+          [
+            "slides",
+            4,
+            "shapes",
+            0,
+            "kind",
+            "dateCategories"
+          ],
+          [
+            "slides",
+            4,
+            "shapes",
+            0,
+            "kind",
+            "series",
+            0,
+            "dataLabelPercent"
+          ],
+          [
+            "slides",
+            4,
+            "shapes",
+            0,
+            "kind",
+            "series",
+            1,
+            "dataLabelPercent"
+          ],
+          [
+            "slides",
+            4,
+            "shapes",
+            0,
+            "kind",
+            "series",
+            2,
+            "dataLabelPercent"
+          ],
+          [
+            "slides",
+            4,
+            "shapes",
+            0,
+            "kind",
+            "series",
+            3,
+            "dataLabelPercent"
+          ],
+          [
+            "slides",
+            4,
+            "shapes",
+            0,
+            "kind",
+            "xFormat"
+          ]
+        ]
+      },
+      {
+        "slides": 6,
+        "powerpointHash": "daf83cc8f0636d981fe54d18461173f59da0a88eddcfffc18b18917d5009ac84",
+        "frozenDifferencesAlreadyInPrior": [
+          [
+            "slides",
+            0,
+            "shapes",
+            0,
+            "kind",
+            "series",
+            0,
+            "dataLabelPercent"
+          ],
+          [
+            "slides",
+            0,
+            "shapes",
+            0,
+            "kind",
+            "series",
+            1,
+            "dataLabelPercent"
+          ],
+          [
+            "slides",
+            2,
+            "shapes",
+            0,
+            "kind",
+            "series",
+            0,
+            "dataLabelPercent"
+          ],
+          [
+            "slides",
+            2,
+            "shapes",
+            0,
+            "kind",
+            "series",
+            1,
+            "dataLabelPercent"
+          ],
+          [
+            "slides",
+            3,
+            "shapes",
+            0,
+            "kind",
+            "series",
+            0,
+            "dataLabelPercent"
+          ],
+          [
+            "slides",
+            3,
+            "shapes",
+            0,
+            "kind",
+            "series",
+            1,
+            "dataLabelPercent"
+          ],
+          [
+            "slides",
+            4,
+            "shapes",
+            0,
+            "kind",
+            "dateCategories"
+          ],
+          [
+            "slides",
+            4,
+            "shapes",
+            0,
+            "kind",
+            "series",
+            0,
+            "dataLabelPercent"
+          ],
+          [
+            "slides",
+            4,
+            "shapes",
+            0,
+            "kind",
+            "series",
+            1,
+            "dataLabelPercent"
+          ],
+          [
+            "slides",
+            4,
+            "shapes",
+            0,
+            "kind",
+            "series",
+            2,
+            "dataLabelPercent"
+          ],
+          [
+            "slides",
+            4,
+            "shapes",
+            0,
+            "kind",
+            "xFormat"
+          ],
+          [
+            "slides",
+            5,
+            "shapes",
+            0,
+            "kind",
+            "dateCategories"
+          ],
+          [
+            "slides",
+            5,
+            "shapes",
+            0,
+            "kind",
+            "series",
+            0,
+            "dataLabelPercent"
+          ],
+          [
+            "slides",
+            5,
+            "shapes",
+            0,
+            "kind",
+            "series",
+            1,
+            "dataLabelPercent"
+          ],
+          [
+            "slides",
+            5,
+            "shapes",
+            0,
+            "kind",
+            "series",
+            2,
+            "dataLabelPercent"
+          ],
+          [
+            "slides",
+            5,
+            "shapes",
+            0,
+            "kind",
+            "series",
+            3,
+            "dataLabelPercent"
+          ],
+          [
+            "slides",
+            5,
+            "shapes",
+            0,
+            "kind",
+            "xFormat"
+          ]
+        ]
+      }
+    ]
+  },
+  "licenses": {
+    "downstreamEvidence": {
+      "pathfinder_geometry": {
+        "version": "0.5.1",
+        "registry": "https://static.crates.io/crates/pathfinder_geometry/pathfinder_geometry-0.5.1.crate",
+        "lockedSha256": "0b7b7e7b4ea703700ce73ebf128e1450eb69c3a8329199ffbfb9b2a0418e5ad3",
+        "registryFiles": 12,
+        "debianArchive": "https://deb.debian.org/debian/pool/main/r/rust-pathfinder-geometry/rust-pathfinder-geometry_0.5.1.orig.tar.gz",
+        "debianSha256": "0b7b7e7b4ea703700ce73ebf128e1450eb69c3a8329199ffbfb9b2a0418e5ad3",
+        "identicalFiles": 12,
+        "changed": [],
+        "onlyRegistry": [],
+        "onlyDebian": [],
+        "noticeAtArchiveRoot": []
+      },
+      "seahash": {
+        "version": "4.1.0",
+        "registry": "https://static.crates.io/crates/seahash/seahash-4.1.0.crate",
+        "lockedSha256": "1c107b6f4780854c8b126e228ea8869f4d7b71260f962fefb57b996b8959ba6b",
+        "registryFiles": 16,
+        "debianArchive": "https://deb.debian.org/debian/pool/main/r/rust-seahash/rust-seahash_4.1.0.orig.tar.gz",
+        "debianSha256": "1c107b6f4780854c8b126e228ea8869f4d7b71260f962fefb57b996b8959ba6b",
+        "identicalFiles": 16,
+        "changed": [],
+        "onlyRegistry": [],
+        "onlyDebian": [],
+        "noticeAtArchiveRoot": []
+      }
+    },
+    "mac": {
+      "desktop": [
+        "html5ever",
+        "gpui-base"
+      ],
+      "cli": [
+        "html5ever",
+        "joydeck-format"
+      ],
+      "version": "0.1.1"
+    },
+    "seahash": {
+      "desktop": [
+        "gpui-pre"
+      ],
+      "version": "4.1.0"
+    },
+    "pathfinder_geometry": {
+      "linuxDesktop": [
+        "zed-font-kit",
+        "gpui-pre-wgpu"
+      ],
+      "windowsDesktop": false,
+      "version": "0.5.1"
+    }
+  }
+}

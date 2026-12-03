@@ -37,7 +37,6 @@ mod preset_hatch;
 mod gradient_stops;
 mod pathgrad;
 mod placed;
-mod radar;
 mod table;
 mod transition;
 #[cfg(feature = "transition-gpu")]

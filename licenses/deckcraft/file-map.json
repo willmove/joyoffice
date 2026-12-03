@@ -1304,7 +1304,7 @@
       "source_path": "crates/render/src/chart.rs",
       "source_sha256": "e38397bb713239f024179b35c7ee404c5d749403f792361769353f8a37e2abd1",
       "target_path": "crates/joydeck-render/src/chart.rs",
-      "adapted_sha256": "ded6427d59299f95cb4d7d3bb53f51e4006ae68ee67f6dec794082346db662ab",
+      "adapted_sha256": "ab7749d8671d5140457832b8d172797aebfd3b41a62f477ede468b8e0c792e64",
       "changes": [
         "namespace and dependency alignment",
         "test assertion scope",
@@ -1315,7 +1315,8 @@
         "JoyDeck chart/category_bars.rs computes clustered and stacked ranges across multiple value axes.",
         "JoyDeck chart/cartesian_series.rs replaces point projection, stacked area baselines and bubble geometry.",
         "JoyDeck circular_series.rs computes pie and doughnut geometry.",
-        "Use the JoyDeck renderer for independently measured DrawingML presets."
+        "Use the JoyDeck renderer for independently measured DrawingML presets.",
+        "Route radar and stock marks through the JoyDeck chart renderer."
       ]
     },
     {
@@ -1413,7 +1414,7 @@
       "source_path": "crates/render/src/lib.rs",
       "source_sha256": "34736a5334491485d5026bfec7642fe44146d59332ea09a176ed0a10b3d1aa5b",
       "target_path": "crates/joydeck-render/src/lib.rs",
-      "adapted_sha256": "f1d8d4f94a4b3b278fee20a1261cd5ff789982d9b5cf75c6bab6c59f6b45fd34",
+      "adapted_sha256": "6322f184eee47e7761e6792d63ec3007436d0762192492b3b4e82241d2851f6b",
       "changes": [
         "namespace and dependency alignment",
         "test assertion scope",
@@ -1428,7 +1429,8 @@
         "Register the EMF+ glyph-run brush compositor.",
         "Route gradient stops through JoyDeck's measured DrawingML interpolation.",
         "Use the JoyDeck renderer for independently measured DrawingML presets.",
-        "Use the native JoyDeck canvas bounds and shared effect envelope."
+        "Use the native JoyDeck canvas bounds and shared effect envelope.",
+        "Route radar and stock marks through the JoyDeck chart renderer."
       ]
     },
     {
@@ -1563,8 +1565,11 @@
         "test assertion scope",
         "PPTX engine-dependent integration/CFB tests retained for R2 in tests-upstream",
         "R1: JoyOffice pinned APIs; scoped test/style lint adaptation; rustfmt/LF; see R1 evidence for renderer budgets, font asset replacement and deferred engine integration tests",
-        "JoyDeck uses shared radial axes and a single finite-price pass for stock ranges."
-      ]
+        "JoyDeck uses shared radial axes and a single finite-price pass for stock ranges.",
+        "Retire inherited radar and stock painting. JoyDeck now places radial grid rings and financial price marks in chart/radar_stock.rs."
+      ],
+      "retired": true,
+      "last_verified_in": "827d9b00"
     },
     {
       "source_path": "crates/render/src/ramp.rs",
