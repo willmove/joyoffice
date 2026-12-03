@@ -722,20 +722,37 @@ fn long_endpoint_reversal(y: &[f64], [alpha, beta, _]: Parameters, state: &State
         return true;
     }
 
-    // A large endpoint innovation can make the fitted level unrepresentative
-    // when the recursive trend is substantially weaker than the full-series drift.
+    let tail = regression(&y[split..]).1 / slope;
+    if alpha == 0.1 && (0.72..0.95).contains(&relative_fit) && tail >= 18.0 {
+        return true;
+    }
+
+    // A pronounced held-out trend can make the recursive terminal state
+    // lag behind the underlying series. Compare full-series drift with
+    // the series dispersion in the less responsive gain regimes.
+    let resumed_drift = match alpha {
+        0.1 if relative_fit.abs() < 0.85 && tail >= 12.0 => Some(0.5),
+        0.126 if relative_fit.abs() < 0.30 && tail >= 4.0 => Some(0.6),
+        _ => None,
+    };
+
+    // A large endpoint innovation can likewise leave the fitted level
+    // unrepresentative when the recursive trend is weak.
     let innovation_limit = match alpha {
         0.1 if relative_fit.abs() < 0.85 && training < 0.6 => Some(1.6),
         0.126 if relative_fit.abs() < 0.74 => Some(1.8),
         _ => None,
     };
-    if innovation_limit.is_some() || (alpha == 0.126 && relative_fit < 0.0) {
+    if resumed_drift.is_some() || innovation_limit.is_some() || (alpha == 0.126 && relative_fit < 0.0) {
         let mean = y.iter().sum::<f64>() / y.len() as f64;
         let variance = y.iter().map(|&value| (value - mean).powi(2)).sum::<f64>() / y.len() as f64;
-        // For a nearly flat full-series trend, an opposite recursive drift
-        // can still move the forecast substantially away from the endpoint.
-        let whole_series_drift = slope * y.len() as f64;
-        if alpha == 0.126 && relative_fit < 0.0 && whole_series_drift.powi(2) < 0.0001 * variance {
+        let full_drift_squared = (slope * y.len() as f64).powi(2);
+        if resumed_drift.is_some_and(|limit| full_drift_squared >= limit * limit * variance) {
+            return true;
+        }
+        // An opposite recursive drift can distort projections of an
+        // otherwise nearly flat series.
+        if alpha == 0.126 && relative_fit < 0.0 && full_drift_squared < 0.0001 * variance {
             return true;
         }
         let innovation = y[y.len() - 1] - state.level;

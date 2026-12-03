@@ -323,3 +323,21 @@ fn fast_drift_keeps_its_innovations_and_projects_the_end_of_a_long_walk() {
     close(ev("FORECAST.ETS", vec![n(82.0), range(&values), range(&dates), n(0.0)]), 53.383_992_773_261_07);
     close(ev("FORECAST.ETS.CONFINT", vec![n(90.0), range(&values), range(&dates), n(0.95), n(0.0)]), 41.189_558_383_509_6);
 }
+
+#[test]
+fn long_noisy_series_projects_the_observed_endpoint_when_trailing_drift_resumes() {
+    // Excel 16, archived 81-point long-endpoint sample, row 154.
+    let values = [
+        -3.3, 1.882, 4.964, 1.946, 2.928, -8.29, -6.808, -8.526, -5.544, 2.938, -6.78, 4.002, 8.284, 0.666, 8.448, -2.97, -6.588, -7.206, -2.924,
+        1.058, -9.36, -8.178, 3.004, 0.686, -9.432, 3.95, -8.768, -0.386, 6.396, -0.022, -8.04, 5.342, -4.176, -1.994, -4.312, -8.43, -1.148, 5.734,
+        4.616, -6.702, 6.38, 6.362, 7.044, -8.274, 7.508, -2.31, 2.672, -5.746, -8.364, 5.218, 2.8, -10.018, -4.436, -1.854, -5.072, 0.01, -0.308,
+        -9.726, -9.844, -0.962, 0.62, -3.798, -3.416, -1.534, 1.048, -9.07, 6.312, -1.406, 7.376, -9.242, 2.84, 5.422, 0.304, -9.714, -10.432, -0.95,
+        4.332, 1.714, -10.504, -9.022, -9.44,
+    ];
+    let dates = timeline(values.len());
+    close(ev("FORECAST.ETS.STAT", vec![range(&values), range(&dates), n(1.0), n(0.0)]), 0.1);
+    close(ev("FORECAST.ETS.STAT", vec![range(&values), range(&dates), n(2.0), n(0.0)]), 1E-3);
+    close(ev("FORECAST.ETS.STAT", vec![range(&values), range(&dates), n(7.0), n(0.0)]), 6.705_000_703_924_567);
+    close_tol(ev("FORECAST.ETS", vec![n(82.0), range(&values), range(&dates), n(0.0)]), -9.464_919_602_529_369, 1e-9);
+    close_tol(ev("FORECAST.ETS", vec![n(83.0), range(&values), range(&dates), n(0.0)]), -9.489_839_205_058_717, 1e-9);
+}
