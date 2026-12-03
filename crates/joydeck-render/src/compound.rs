@@ -33,83 +33,91 @@ fn right(t: Vec2) -> Option<Vec2> {
 /// miter point (bevelled when sharper than about 11°); curves are offset by kurbo; other joins are
 /// bridged by a straight line.
 pub fn offset(path: &BezPath, d: f64, tolerance: f64) -> BezPath {
-    let mut out = BezPath::new();
     if d.abs() < 1e-9 {
         return path.clone();
     }
-    // Each subpath as segments, offset one by one.
-    let mut segs: Vec<PathSeg> = Vec::new();
-    let mut closed = false;
-    let flush = |segs: &mut Vec<PathSeg>, closed: bool, out: &mut BezPath| {
-        let pieces: Vec<(PathSeg, BezPath)> = segs
-            .iter()
-            .filter_map(|s| offset_seg(*s, d, tolerance).map(|p| (*s, p)))
-            .collect();
-        let begin = out.elements().len();
-        for (i, (seg, piece)) in pieces.iter().enumerate() {
-            let Some(PathEl::MoveTo(p)) = piece.elements().first().copied() else {
-                continue;
-            };
-            match i.checked_sub(1).and_then(|j| pieces.get(j)) {
-                None => out.move_to(p),
-                Some((prev, _)) => join(out, *prev, *seg, p, d),
-            }
-            for e in piece.elements().iter().skip(1) {
-                out.push(*e);
-            }
-        }
-        if closed && let (Some((last, _)), Some((first, piece))) = (pieces.last(), pieces.first()) {
-            if let Some(PathEl::MoveTo(p)) = piece.elements().first().copied() {
-                // Lines meeting at the start: both ends move to their miter point.
-                match miter(*last, *first, d) {
-                    Some(m) if is_line(*last) && is_line(*first) => {
-                        set_last(out, m);
-                        if let Some(PathEl::MoveTo(_)) = out.elements().get(begin) {
-                            out.elements_mut()[begin] = PathEl::MoveTo(m);
-                        }
-                    }
-                    _ => out.line_to(p),
-                }
-            }
-            out.close_path();
-        }
-        segs.clear();
+
+    let mut writer = OffsetPath {
+        path: BezPath::new(),
+        start: None,
+        previous: None,
+        delta: d,
+        tolerance,
     };
-    let mut start = Point::ZERO;
-    let mut cur = Point::ZERO;
-    for el in path.elements() {
-        match *el {
-            PathEl::MoveTo(p) => {
-                flush(&mut segs, closed, &mut out);
-                closed = false;
-                start = p;
-                cur = p;
-            }
-            PathEl::LineTo(p) => {
-                segs.push(PathSeg::Line(kurbo::Line::new(cur, p)));
-                cur = p;
-            }
-            PathEl::QuadTo(a, b) => {
-                segs.push(PathSeg::Quad(kurbo::QuadBez::new(cur, a, b)));
-                cur = b;
-            }
-            PathEl::CurveTo(a, b, c) => {
-                segs.push(PathSeg::Cubic(CubicBez::new(cur, a, b, c)));
-                cur = c;
+    let mut origin = Point::ZERO;
+    let mut position = Point::ZERO;
+    for &element in path.elements() {
+        let segment = match element {
+            PathEl::MoveTo(point) => {
+                writer.finish(false);
+                origin = point;
+                position = point;
+                continue;
             }
             PathEl::ClosePath => {
-                if (cur - start).hypot() > 1e-9 {
-                    segs.push(PathSeg::Line(kurbo::Line::new(cur, start)));
+                if (position - origin).hypot() > 1e-9 {
+                    writer.append(PathSeg::Line(kurbo::Line::new(position, origin)));
                 }
-                closed = true;
-                flush(&mut segs, closed, &mut out);
-                closed = false;
-                cur = start;
+                writer.finish(true);
+                position = origin;
+                continue;
             }
+            PathEl::LineTo(point) => PathSeg::Line(kurbo::Line::new(position, point)),
+            PathEl::QuadTo(a, point) => PathSeg::Quad(kurbo::QuadBez::new(position, a, point)),
+            PathEl::CurveTo(a, b, point) => PathSeg::Cubic(CubicBez::new(position, a, b, point)),
+        };
+        position = segment.end();
+        writer.append(segment);
+    }
+    writer.path
+}
+
+struct OffsetPath {
+    path: BezPath,
+    // Track the initial move so closing a polygon can correct both ends of its
+    // closing corner without buffering the whole path.
+    start: Option<(usize, PathSeg, Point)>,
+    previous: Option<PathSeg>,
+    delta: f64,
+    tolerance: f64,
+}
+
+impl OffsetPath {
+    fn append(&mut self, segment: PathSeg) {
+        let Some(piece) = offset_seg(segment, self.delta, self.tolerance) else {
+            return;
+        };
+        let [PathEl::MoveTo(point), rest @ ..] = piece.elements() else {
+            return;
+        };
+        if let Some(previous) = self.previous {
+            join(&mut self.path, previous, segment, *point, self.delta);
+        } else {
+            self.start = Some((self.path.elements().len(), segment, *point));
+            self.path.move_to(*point);
+        }
+        self.path.extend(rest.iter().copied());
+        self.previous = Some(segment);
+    }
+
+    fn finish(&mut self, closed: bool) {
+        let start = self.start.take();
+        let previous = self.previous.take();
+        if closed && let (Some((index, first, point)), Some(last)) = (start, previous) {
+            if is_line(last)
+                && is_line(first)
+                && let Some(corner) = miter(last, first, self.delta)
+            {
+                set_last(&mut self.path, corner);
+                if let Some(moveto) = self.path.elements_mut().get_mut(index) {
+                    *moveto = PathEl::MoveTo(corner);
+                }
+            } else {
+                self.path.line_to(point);
+            }
+            self.path.close_path();
         }
     }
-    flush(&mut segs, closed, &mut out);
-    out
 }
 
 fn offset_seg(s: PathSeg, d: f64, tolerance: f64) -> Option<BezPath> {

@@ -5,7 +5,8 @@ use super::geometry::{
 use super::opts::{RenderOpts, ShapeState, SlideFields};
 use super::pixel_output::Image;
 use super::slide::{SlidePart, needs_filters, output_size};
-use super::stroke::{arrowheads, head_trims, stroke, trim_ends};
+use super::stroke;
+use super::stroke::{arrowheads, head_trims, trim_ends};
 use super::text_draw::{
     draw_layout_with, draw_text, line_bounds, preview_empty_bullets, prompt_body, text_transform,
     text_warp,
