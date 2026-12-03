@@ -11,14 +11,14 @@ import subprocess
 WORDS = runpy.run_path(str(Path(__file__).with_name("review-norwegian-wordlists.py")))["hunspell_words"]
 
 
-def check_words(reader, affix, dictionary, terms):
+def check_words(reader, affix, dictionary, terms, timeout=90):
     process = subprocess.run(
         [reader, "check", affix, dictionary],
         input="\n".join(terms) + "\n",
         encoding="utf-8",
         capture_output=True,
         check=True,
-        timeout=90,
+        timeout=timeout,
     )
     rows = [line.split("\t") for line in process.stdout.splitlines()]
     if [row[0] for row in rows] != terms or any(len(row) != 2 or row[1] not in ("0", "1") for row in rows):
@@ -26,14 +26,16 @@ def check_words(reader, affix, dictionary, terms):
     return [row[1] == "1" for row in rows]
 
 
-def compare(reader, frozen, proposed):
+def compare(reader, frozen, proposed, sample_reference=None):
+    sample_reference = sample_reference or proposed
     report = {}
     for locale in ("nb", "nn"):
         stem = f"{locale}_NO"
         frozen_aff, frozen_dic = frozen / f"{stem}.aff", frozen / f"{stem}.dic"
         proposed_aff, proposed_dic = proposed / f"{stem}.aff", proposed / f"{stem}.dic"
         frozen_forms = WORDS(frozen_dic.read_bytes(), "utf-8-sig")
-        proposed_heads = WORDS(proposed_dic.read_bytes(), "iso-8859-1")
+        reference_dic = sample_reference / f"{stem}.dic"
+        proposed_heads = WORDS(reference_dic.read_bytes(), "iso-8859-1")
         probes = (
             ("formsOutsideNewLiteralLemmas", frozen_forms - proposed_heads),
             ("sharedLiteralLemmas", frozen_forms & proposed_heads),
@@ -59,6 +61,8 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ("affix_reader", "frozen_dictionaries", "proposed_dictionaries"):
         parser.add_argument(name, type=Path)
+    parser.add_argument("--sample-reference", type=Path, help="Keep the original proposed dictionary as the sample population")
     args = parser.parse_args()
-    print(json.dumps(compare(args.affix_reader.resolve(), args.frozen_dictionaries, args.proposed_dictionaries),
+    print(json.dumps(compare(args.affix_reader.resolve(), args.frozen_dictionaries,
+                             args.proposed_dictionaries, args.sample_reference),
                      indent=2))
