@@ -1,19 +1,10 @@
-//! Hunspell dictionaries installed on the system, read at runtime.
-//!
-//! WordCraft doesn't bundle large spelling dictionaries. For languages with an affix dictionary
-//! (Polish, Russian), it reads the standard Hunspell `.aff`/`.dic` pair installed by the operating system,
-//! a package manager or LibreOffice, with [`crate::affix::AffixDict::from_hunspell`]. When none is
-//! installed the language has no spelling check (no marks, no errors), like Word without the
-//! language's proofing tools.
-//!
-//! Search order: the folder set with [`set_dictionary_dir`], the directory in
-//! `WORDCRAFT_DICTIONARIES`, WordCraft's own `dictionaries` folder under the user's application
-//! data (on every desktop system), then an installed Language pack ([`crate::packs`]), then the
-//! usual system locations. On the web there are only the first and the packs.
+//! Discovery and loading of installed Hunspell dictionary pairs.
 
+#[path = "affix_byte_flags.rs"]
+mod affix_byte_flags;
 #[path = "dictionary_codec.rs"]
 mod dictionary_codec;
-use dictionary_codec::{Encoding, flag_bytes, text_and_flags};
+use dictionary_codec::Encoding;
 
 use std::path::{Path, PathBuf};
 use std::sync::RwLock;
@@ -113,33 +104,29 @@ fn search_tiers(lo_exts: Option<&[String]>) -> (Vec<PathBuf>, Vec<PathBuf>) {
     if cfg!(target_arch = "wasm32") {
         return (dirs, system);
     }
-    if let Some(d) = std::env::var_os("WORDCRAFT_DICTIONARIES").filter(|v| !v.is_empty()) {
-        dirs.push(PathBuf::from(d));
-    }
+    dirs.extend(
+        ["JOYWORD_DICTIONARIES", "WORDCRAFT_DICTIONARIES"]
+            .into_iter()
+            .filter_map(location),
+    );
     // LibreOffice keeps each language under `…/share/extensions/<dict-xx>`.
     let lo_dirs = |prefix: &str| -> Vec<PathBuf> {
         lo_exts.map_or_else(Vec::new, |exts| {
             exts.iter().map(|e| PathBuf::from(prefix).join(e)).collect()
         })
     };
-    let home = std::env::var_os("HOME")
-        .filter(|v| !v.is_empty())
-        .map(PathBuf::from);
+    let home = location("HOME");
+    let mut legacy_dirs = Vec::new();
     if cfg!(windows) {
         for var in ["LOCALAPPDATA", "APPDATA"] {
-            if let Some(base) = std::env::var_os(var)
-                .filter(|v| !v.is_empty())
-                .map(PathBuf::from)
-            {
-                dirs.push(base.join("WordCraft").join("dictionaries"));
+            if let Some(base) = location(var) {
+                dirs.push(base.join("JoyWord/dictionaries"));
+                legacy_dirs.push(base.join("WordCraft/dictionaries"));
                 system.push(base.join("hunspell"));
             }
         }
         for var in ["ProgramFiles", "ProgramFiles(x86)"] {
-            if let Some(base) = std::env::var_os(var)
-                .filter(|v| !v.is_empty())
-                .map(PathBuf::from)
-            {
+            if let Some(base) = location(var) {
                 system.extend(lo_dirs(
                     &base
                         .join("LibreOffice")
@@ -154,9 +141,10 @@ fn search_tiers(lo_exts: Option<&[String]>) -> (Vec<PathBuf>, Vec<PathBuf>) {
         }));
     } else if cfg!(target_os = "macos") {
         if let Some(h) = &home {
-            // An app started from Finder or the Dock doesn't see `WORDCRAFT_DICTIONARIES`; this
+            // An app started from Finder or the Dock may lack `WORDCRAFT_DICTIONARIES`; this
             // folder needs no setting (#1063).
-            dirs.push(h.join("Library/Application Support/WordCraft/dictionaries"));
+            dirs.push(h.join("Library/Application Support/JoyWord/dictionaries"));
+            legacy_dirs.push(h.join("Library/Application Support/WordCraft/dictionaries"));
             system.push(h.join("Library/Spelling"));
         }
         system.push(PathBuf::from("/Library/Spelling"));
@@ -168,7 +156,8 @@ fn search_tiers(lo_exts: Option<&[String]>) -> (Vec<PathBuf>, Vec<PathBuf>) {
     } else {
         // Nor does one started from a desktop launcher (#1063).
         if let Some(data) = xdg_data_home(std::env::var_os("XDG_DATA_HOME"), home.as_deref()) {
-            dirs.push(data.join("wordcraft").join("dictionaries"));
+            dirs.push(data.join("joyword/dictionaries"));
+            legacy_dirs.push(data.join("wordcraft/dictionaries"));
         }
         if let Some(h) = &home {
             system.push(h.join(".local/share/hunspell"));
@@ -189,7 +178,22 @@ fn search_tiers(lo_exts: Option<&[String]>) -> (Vec<PathBuf>, Vec<PathBuf>) {
             system.extend(lo_dirs(d));
         }
     }
-    (dirs, system)
+    dirs.extend(legacy_dirs);
+    (unique_locations(dirs), unique_locations(system))
+}
+
+fn location(key: &str) -> Option<PathBuf> {
+    std::env::var_os(key)
+        .filter(|path| !path.is_empty())
+        .map(PathBuf::from)
+}
+
+fn unique_locations(locations: Vec<PathBuf>) -> Vec<PathBuf> {
+    let mut seen = std::collections::HashSet::new();
+    locations
+        .into_iter()
+        .filter(|path| seen.insert(path.clone()))
+        .collect()
 }
 
 /// LibreOffice's language folders (`<drive>:\Program Files\LibreOffice\share\extensions\<ext>`)
@@ -277,33 +281,14 @@ pub(crate) fn ordered(
     )
 }
 
-/// [`candidates`] in the folders the user keeps dictionaries in for WordCraft ([`user_dirs`])
-/// only, not the system locations.
+/// Dictionary pairs in user-supplied directories only.
 pub fn user_candidates(names: &[&str]) -> Vec<(PathBuf, PathBuf)> {
     candidates_in(&user_dirs(), names)
 }
 
-/// The folders of [`search_dirs`] the user keeps dictionaries in for WordCraft: the one set with
-/// [`set_dictionary_dir`], `WORDCRAFT_DICTIONARIES`, and WordCraft's own `dictionaries` folder
-/// under the user's application data. The rest are the system's (and LibreOffice's).
+/// Configured override and product dictionary directories, including legacy locations.
 pub fn user_dirs() -> Vec<PathBuf> {
-    let extra = EXTRA_DIR
-        .read()
-        .unwrap_or_else(std::sync::PoisonError::into_inner)
-        .clone();
-    let env = std::env::var_os("WORDCRAFT_DICTIONARIES")
-        .filter(|v| !v.is_empty())
-        .map(PathBuf::from);
-    let wordcraft_own = |d: &Path| {
-        d.file_name().is_some_and(|n| n == "dictionaries")
-            && d.parent()
-                .and_then(Path::file_name)
-                .is_some_and(|n| n.eq_ignore_ascii_case("wordcraft"))
-    };
-    search_dirs(None)
-        .into_iter()
-        .filter(|d| Some(d) == extra.as_ref() || Some(d) == env.as_ref() || wordcraft_own(d))
-        .collect()
+    search_tiers(None).0
 }
 
 /// Names take precedence over folders in explicit directory queries.
@@ -366,7 +351,7 @@ pub fn load_english(aff: &Path, dic: &Path) -> Result<AffixDict, String> {
 pub fn decode(aff: &[u8], dic: &[u8]) -> Result<(String, String), String> {
     match Encoding::read(aff)? {
         Encoding::ByteFlags => Ok((
-            decode_utf8_aff(aff)?,
+            affix_byte_flags::decode_affix(aff)?,
             dictionary_codec::decode_entries(dic)?,
         )),
         Encoding::Utf8 => {
@@ -380,163 +365,6 @@ pub fn decode(aff: &[u8], dic: &[u8]) -> Result<(String, String), String> {
         Encoding::Legacy { first, mapping } => {
             Ok(dictionary_codec::decode_legacy(aff, dic, first, mapping))
         }
-    }
-}
-
-/// Directives whose one argument is a flag.
-const FLAG_DIRECTIVES: &[&str] = &[
-    "CIRCUMFIX",
-    "COMPOUNDBEGIN",
-    "COMPOUNDEND",
-    "COMPOUNDFLAG",
-    "COMPOUNDFORBIDFLAG",
-    "COMPOUNDLAST",
-    "COMPOUNDFIRST",
-    "COMPOUNDMIDDLE",
-    "COMPOUNDPERMITFLAG",
-    "COMPOUNDROOT",
-    "FORBIDDENWORD",
-    "FORCEUCASE",
-    "GENERATE",
-    "HU_KOTOHANGZO",
-    "KEEPCASE",
-    "LEMMA_PRESENT",
-    "NEEDAFFIX",
-    "NOSUGGEST",
-    "ONLYINCOMPOUND",
-    "ONLYROOT",
-    "PSEUDOROOT",
-    "SUBSTANDARD",
-    "WARN",
-];
-
-/// Directives that only describe the dictionary; a non-UTF-8 byte in them (the Hungarian
-/// dictionary's `NAME` is ISO 8859-2) is replaced instead of failing the load.
-const METADATA_DIRECTIVES: &[&str] = &["NAME", "HOME", "VERSION", "LANG", "AM"];
-
-/// Split a line into fields on spaces and tabs, keeping the separators (so a line rebuilt from
-/// its parts is the original).
-fn fields(line: &[u8]) -> Vec<&[u8]> {
-    let mut out = Vec::new();
-    let mut start = 0;
-    let mut in_sep = line.first().is_some_and(|b| matches!(b, b' ' | b'\t'));
-    for (i, b) in line.iter().enumerate() {
-        let sep = matches!(b, b' ' | b'\t');
-        if sep != in_sep {
-            out.push(line.get(start..i).unwrap_or_default());
-            start = i;
-            in_sep = sep;
-        }
-    }
-    out.push(line.get(start..).unwrap_or_default());
-    out
-}
-
-/// A UTF-8 `.aff` with single-byte flags (see [`decode`]).
-fn decode_utf8_aff(aff: &[u8]) -> Result<String, String> {
-    let mut out = String::with_capacity(aff.len());
-    for (n, line) in aff.split(|&b| b == b'\n').enumerate() {
-        if n > 0 {
-            out.push('\n');
-        }
-        if let Ok(s) = std::str::from_utf8(line)
-            && s.is_ascii()
-        {
-            out.push_str(s);
-            continue;
-        }
-        let parts = fields(line);
-        // Field index among the non-separator parts.
-        let words: Vec<usize> = parts
-            .iter()
-            .enumerate()
-            .filter(|(_, p)| !p.first().is_some_and(|b| matches!(b, b' ' | b'\t')))
-            .map(|(i, _)| i)
-            .collect();
-        let dir = words
-            .first()
-            .and_then(|&i| parts.get(i))
-            .map(|p| {
-                String::from_utf8_lossy(p)
-                    .trim_start_matches('\u{feff}')
-                    .to_string()
-            })
-            .unwrap_or_default();
-        let what = || format!(".aff line {}", n + 1);
-        if dir.starts_with('#') || METADATA_DIRECTIVES.contains(&dir.as_str()) {
-            out.push_str(&String::from_utf8_lossy(line));
-            continue;
-        }
-        // A trailing `# comment` (the Hungarian `AF` lines number themselves) is never a word or
-        // a flag; from there on the line is kept as text. It can only start after the directive's
-        // own fields, since a field such as an affix condition may itself begin with `#`.
-        let field_text = |k: usize| {
-            words
-                .get(k)
-                .and_then(|&w| parts.get(w))
-                .map(|p| String::from_utf8_lossy(p).into_owned())
-        };
-        let first_free = comment_field(&dir, field_text);
-        let comment_at = words
-            .iter()
-            .skip(first_free)
-            .position(|&w| parts.get(w).is_some_and(|f| f.first() == Some(&b'#')))
-            .map(|k| k + first_free);
-        // The field index of the next non-separator part.
-        let mut next_field = 0;
-        for (i, p) in parts.iter().enumerate() {
-            let field = (!p.first().is_some_and(|b| matches!(b, b' ' | b'\t'))).then(|| {
-                next_field += 1;
-                next_field - 1
-            });
-            let in_comment = comment_at.is_some_and(|c| words.get(c).is_some_and(|&w| i >= w));
-            let decoded = match (dir.as_str(), field) {
-                _ if in_comment => String::from_utf8_lossy(p).into_owned(),
-                ("AF" | "COMPOUNDRULE" | "SYLLABLENUM", Some(1)) => flag_bytes(p),
-                ("PFX" | "SFX", Some(3)) | ("CHECKCOMPOUNDPATTERN", Some(1 | 2)) => {
-                    text_and_flags(p, what)?
-                }
-                // A field that names one flag keeps its first byte, as Hunspell's `decode_flag`
-                // does: `SFX é` is the flag 0xC3, the first of the two flags `kert/é` carries.
-                ("PFX" | "SFX", Some(1)) => flag_bytes(p.get(..1).unwrap_or_default()),
-                (d, Some(1)) if FLAG_DIRECTIVES.contains(&d) => {
-                    flag_bytes(p.get(..1).unwrap_or_default())
-                }
-                _ => std::str::from_utf8(p)
-                    .map_err(|e| format!("{}: not UTF-8: {e}", what()))?
-                    .to_string(),
-            };
-            out.push_str(&decoded);
-        }
-    }
-    Ok(out)
-}
-
-/// The first field of an `.aff` line where a trailing `# comment` may start: after the
-/// directive's own fields. A table's count line (`REP 12`, `PFX A Y 3`) has fewer fields than its
-/// rows (`REP a b`, `PFX A 0 x .`). `field(k)` is the line's `k`-th field.
-fn comment_field(dir: &str, field: impl Fn(usize) -> Option<String>) -> usize {
-    let number = |k: usize| field(k).is_some_and(|f| f.parse::<usize>().is_ok());
-    match dir {
-        "PFX" | "SFX" if field(2).is_some_and(|f| f == "Y" || f == "N") && number(3) => 4,
-        "PFX" | "SFX" => 5,
-        "REP"
-        | "ICONV"
-        | "OCONV"
-        | "PHONE"
-        | "MAP"
-        | "BREAK"
-        | "AF"
-        | "AM"
-        | "COMPOUNDRULE"
-        | "CHECKCOMPOUNDPATTERN"
-            if number(1) && field(2).is_none_or(|f| f.starts_with('#')) =>
-        {
-            2
-        }
-        "REP" | "ICONV" | "OCONV" | "PHONE" => 3,
-        "CHECKCOMPOUNDPATTERN" => 4,
-        _ => 2,
     }
 }
 
@@ -987,24 +815,6 @@ mod tests {
 
     #[test]
     fn comments_start_after_the_directive_fields() {
-        let f =
-            |line: &'static str| move |k: usize| line.split_whitespace().nth(k).map(str::to_string);
-        assert_eq!(comment_field("PFX", f("PFX A Y 3 # count")), 4);
-        assert_eq!(
-            comment_field("SFX", f("SFX A 0 # .")),
-            5,
-            "a rule's condition may be `#`"
-        );
-        assert_eq!(comment_field("AF", f("AF 1234 # aliases")), 2);
-        assert_eq!(comment_field("AF", f("AF Aa # 1")), 2);
-        assert_eq!(comment_field("REP", f("REP 12")), 2);
-        assert_eq!(comment_field("REP", f("REP # x")), 3);
-        assert_eq!(
-            comment_field("CHECKCOMPOUNDPATTERN", f("CHECKCOMPOUNDPATTERN a b c")),
-            4
-        );
-        assert_eq!(comment_field("KEEPCASE", f("KEEPCASE k")), 2);
-        // A byte flag after an append text that begins with `#` stays a flag, not a comment.
         let (a, _) = decode(
             b"SET UTF-8\nSFX \xd5 Y 1 # header\nSFX \xd5 0 #/\xe9 . # rule\n",
             b"",
