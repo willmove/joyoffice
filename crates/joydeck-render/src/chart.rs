@@ -109,7 +109,7 @@ fn fill_with(ctx: &mut RenderContext, p: &Paint, r: Rect, m: Affine) {
             ctx.fill_rect(&r);
         }
         Paint::Pattern(name, fg, bg) => {
-            crate::pattern::fill(ctx, name, *fg, *bg, 1.0, &r.to_path(0.1), m)
+            crate::preset_hatch::fill(ctx, name, *fg, *bg, 1.0, &r.to_path(0.1), m)
         }
         Paint::Nothing => {}
     }

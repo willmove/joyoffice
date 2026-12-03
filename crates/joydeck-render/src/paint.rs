@@ -151,7 +151,7 @@ pub fn fill_path(
         Fill::Pattern(p) => {
             let fg = rctx.color(&p.fg, ph);
             let bg = rctx.color(&p.bg, ph);
-            crate::pattern::fill(ctx, &p.preset, fg, bg, alpha, path, m);
+            crate::preset_hatch::fill(ctx, &p.preset, fg, bg, alpha, path, m);
         }
     }
 }

@@ -1304,7 +1304,7 @@
       "source_path": "crates/render/src/chart.rs",
       "source_sha256": "e38397bb713239f024179b35c7ee404c5d749403f792361769353f8a37e2abd1",
       "target_path": "crates/joydeck-render/src/chart.rs",
-      "adapted_sha256": "9a57745b68e5fbce34c66eca79f49d6480a68f03d12772ff3e959577254af756",
+      "adapted_sha256": "ded6427d59299f95cb4d7d3bb53f51e4006ae68ee67f6dec794082346db662ab",
       "changes": [
         "namespace and dependency alignment",
         "test assertion scope",
@@ -1314,7 +1314,8 @@
         "Coordinates, tick selection and reversal of irregular date categories use JoyDeck chart/date_positions.rs.",
         "JoyDeck chart/category_bars.rs computes clustered and stacked ranges across multiple value axes.",
         "JoyDeck chart/cartesian_series.rs replaces point projection, stacked area baselines and bubble geometry.",
-        "JoyDeck circular_series.rs computes pie and doughnut geometry."
+        "JoyDeck circular_series.rs computes pie and doughnut geometry.",
+        "Use the JoyDeck renderer for independently measured DrawingML presets."
       ]
     },
     {
@@ -1409,7 +1410,7 @@
       "source_path": "crates/render/src/lib.rs",
       "source_sha256": "34736a5334491485d5026bfec7642fe44146d59332ea09a176ed0a10b3d1aa5b",
       "target_path": "crates/joydeck-render/src/lib.rs",
-      "adapted_sha256": "1686e77b1678e1c95198f8aa4310cc06f787c0296666a76fa29821670c4566e0",
+      "adapted_sha256": "8e4bfd59f9ca556db971e8e1cb723f302c7b0f80ce38ddcb9ac61b7476d7b227",
       "changes": [
         "namespace and dependency alignment",
         "test assertion scope",
@@ -1422,7 +1423,8 @@
         "Register the independent physical glyph paint path.",
         "Register the independent metafile scene painter.",
         "Register the EMF+ glyph-run brush compositor.",
-        "Route gradient stops through JoyDeck's measured DrawingML interpolation."
+        "Route gradient stops through JoyDeck's measured DrawingML interpolation.",
+        "Use the JoyDeck renderer for independently measured DrawingML presets."
       ]
     },
     {
@@ -1495,13 +1497,14 @@
       "source_path": "crates/render/src/paint.rs",
       "source_sha256": "3e51bbf4ce89a8249e9ce41cc97301574693619800026d9db9d54eee8ea22e81",
       "target_path": "crates/joydeck-render/src/paint.rs",
-      "adapted_sha256": "7a99905a12eb25b10fbc5d6269cb12b457a91b41b00fa3c7d239f5d8b3148999",
+      "adapted_sha256": "3b4e42c8043a28599727011541a35654c157e5c028c8cfd527d7c1ce4a7718ca",
       "changes": [
         "namespace and dependency alignment",
         "test assertion scope",
         "PPTX engine-dependent integration/CFB tests retained for R2 in tests-upstream",
         "R1: JoyOffice pinned APIs; scoped test/style lint adaptation; rustfmt/LF; see R1 evidence for renderer budgets, font asset replacement and deferred engine integration tests",
-        "Route gradient stops through JoyDeck's measured DrawingML interpolation."
+        "Route gradient stops through JoyDeck's measured DrawingML interpolation.",
+        "Use the JoyDeck renderer for independently measured DrawingML presets."
       ]
     },
     {
@@ -1526,8 +1529,11 @@
         "namespace and dependency alignment",
         "test assertion scope",
         "PPTX engine-dependent integration/CFB tests retained for R2 in tests-upstream",
-        "R1: JoyOffice pinned APIs; scoped test/style lint adaptation; rustfmt/LF; see R1 evidence for renderer budgets, font asset replacement and deferred engine integration tests"
-      ]
+        "R1: JoyOffice pinned APIs; scoped test/style lint adaptation; rustfmt/LF; see R1 evidence for renderer budgets, font asset replacement and deferred engine integration tests",
+        "Retire inherited pattern painting. Preset masks are measured directly from 54 PowerPoint 16 exports and rendered by preset_hatch.rs."
+      ],
+      "retired": true,
+      "last_verified_in": "263efa59"
     },
     {
       "source_path": "crates/render/src/placed.rs",
