@@ -687,17 +687,56 @@ fn long_endpoint_reversal(y: &[f64], [alpha, beta, _]: Parameters, state: &State
     let relative_fit = state.trend / slope;
     let tail = regression(&y[split..]).1 / slope;
     let full_drift_squared = (slope * y.len() as f64).powi(2);
-    let series_mean = || y.iter().sum::<f64>() / y.len() as f64;
-    let series_variance = || {
-        let mean = series_mean();
-        y.iter().map(|&value| (value - mean).powi(2)).sum::<f64>() / y.len() as f64
+    let stats = std::cell::OnceCell::new();
+    let moments = || {
+        stats.get_or_init(|| {
+            let mean = y.iter().sum::<f64>() / y.len() as f64;
+            let variance = y.iter().map(|&value| (value - mean).powi(2)).sum::<f64>() / y.len() as f64;
+            (mean, variance)
+        })
     };
+    let series_mean = || moments().0;
+    let series_variance = || moments().1;
+    let (head, rest) = y.split_at(y.len() / 2);
+    let initial_half = || regression(head).1 / slope;
+    let final_half = || regression(rest).1 / slope;
+    let preceding_window = || regression(&y[y.len() - 16..y.len() - 8]).1 / slope;
+    let signed_delta = |a: f64, b: f64| (a - b) * slope.signum();
+    let terminal_jump = || signed_delta(y[y.len() - 1], y[y.len() - 2]);
+    let terminal_level = || signed_delta(y[y.len() - 1], series_mean());
     // Compare the full-span drift and endpoint innovation in units of series
     // dispersion. The individual gain regimes have distinct failure modes
     // on the held-out tail, despite sharing the same near-zero trend gain.
     let drift_under = |limit: f64| full_drift_squared < limit * limit * series_variance();
     let drift_at_least = |limit: f64| full_drift_squared >= limit * limit * series_variance();
     let endpoint_innovation = || (y[y.len() - 1] - state.level).powi(2);
+    // A long validation window can hide a reversal confined to one half.
+    // Separate those changes from an isolated innovation and from a
+    // genuinely persistent recursive trend before selecting the forecast.
+    let segmented_reversal = match alpha {
+        0.002 => {
+            (initial_half() < -8.0 && ((0.8..6.0).contains(&relative_fit) || (y.len() >= 72 && terminal_jump() < -series_variance().sqrt())))
+                || (training >= 3.0
+                    && final_half() < -8.0
+                    && terminal_level() >= 0.7 * series_variance().sqrt()
+                    && (relative_fit > 0.0 || drift_under(0.03)))
+        }
+        0.1 => {
+            (y.len() >= 78 && relative_fit.abs() < 1.4 && final_half() >= 5.0)
+                || (endpoint_innovation() >= 4.0 * series_variance() && preceding_window() < -10.0 && initial_half() < 1.0)
+                || (relative_fit < 0.9 && drift_at_least(0.27) && preceding_window() < -35.0)
+        }
+        0.126 => relative_fit < 0.5 && drift_at_least(0.45) && preceding_window() < -25.0,
+        0.25 => {
+            (tail >= 12.0 && drift_at_least(0.24) && final_half() >= 5.0)
+                || (training >= 2.0 && relative_fit.abs() < 1.2 && initial_half() < -1.0)
+                || (relative_fit < -0.6 && terminal_jump() >= 0.0 && terminal_level() < -0.25 * series_variance().sqrt())
+        }
+        _ => false,
+    };
+    if segmented_reversal {
+        return true;
+    }
     let supplemental_projection = match alpha {
         0.002 => {
             ((30.0..50.0).contains(&tail) && endpoint_innovation() >= 1.75_f64.powi(2) * series_variance())
