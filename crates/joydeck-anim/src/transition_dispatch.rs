@@ -1,5 +1,4 @@
-//! Slide transition dispatcher routing every PresentationML transition kind to
-//! its first-party JoyOffice layer generator.
+//! Dispatch authored and deterministic random transitions.
 use crate::transition::{Layer, Source};
 use crate::transition_surface::{smoothstep, unit_hash};
 
@@ -50,17 +49,14 @@ const RANDOM_KINDS: &[&str] = &[
     "flythrough",
 ];
 
-fn choose_random(seed_text: &str) -> (&'static str, &'static str) {
-    let mut state: u64 = 0xCBF2_9CE4_8422_2325;
-    for b in seed_text.bytes() {
-        state ^= u64::from(b);
-        state = state.wrapping_mul(0x0100_0000_01B3);
-    }
-    let idx = (unit_hash(state) * RANDOM_KINDS.len() as f64) as usize;
-    let kind = RANDOM_KINDS
-        .get(idx.min(RANDOM_KINDS.len() - 1))
-        .copied()
-        .unwrap_or("fade");
+fn resolve_random(seed_text: &str) -> (&'static str, &'static str) {
+    let key = seed_text
+        .bytes()
+        .fold(0xCBF2_9CE4_8422_2325_u64, |seed, byte| {
+            (seed ^ u64::from(byte)).wrapping_mul(0x0100_0000_01B3)
+        });
+    let selection = (unit_hash(key) * RANDOM_KINDS.len() as f64) as usize;
+    let kind = RANDOM_KINDS[selection.min(RANDOM_KINDS.len() - 1)];
     let option = joydeck_model::anim::TRANSITIONS
         .iter()
         .find(|entry| entry.0 == kind)
@@ -69,7 +65,12 @@ fn choose_random(seed_text: &str) -> (&'static str, &'static str) {
     (kind, option)
 }
 
-pub(crate) fn layers(kind: &str, option: &str, t: f64, aspect: f64, depth: u32) -> Vec<Layer> {
+pub(crate) fn layers(kind: &str, option: &str, t: f64, aspect: f64) -> Vec<Layer> {
+    let (kind, option) = if kind == "random" {
+        resolve_random(option)
+    } else {
+        (kind, option)
+    };
     if let Some(layers) = crate::slide_motion::layers(kind, option, t) {
         return layers;
     }
@@ -113,10 +114,6 @@ pub(crate) fn layers(kind: &str, option: &str, t: f64, aspect: f64, depth: u32) 
         "conveyor" => crate::transition_dynamic::conveyor(option == "r", t, aspect),
         "window" => crate::transition_dynamic::window(option == "horz", t, aspect),
         "flythrough" => crate::transition_dynamic::flythrough(option, t),
-        "random" if depth == 0 => {
-            let (chosen, opt) = choose_random(option);
-            layers(chosen, opt, t, aspect, depth + 1)
-        }
         _ => vec![
             Layer::full(Source::Old, 1.),
             Layer::full(Source::New, smoothstep(t)),

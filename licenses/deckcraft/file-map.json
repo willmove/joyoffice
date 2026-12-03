@@ -1097,7 +1097,7 @@
       "source_path": "crates/anim/src/lib.rs",
       "source_sha256": "960fee50af9c7cd413c62db1a8222a1500247882f2b855e0f0a7e688132d733c",
       "target_path": "crates/joydeck-anim/src/lib.rs",
-      "adapted_sha256": "a3cff04c03656044b012715f43523cc89e6481e681201577b45c3f18d7724ef2",
+      "adapted_sha256": "a0adecc6413a54db8576291c4b4e3ea3e74431c540d6bb0e3468405a16159035",
       "changes": [
         "namespace and dependency alignment",
         "test assertion scope",
@@ -1208,7 +1208,7 @@
       "source_path": "crates/anim/src/transition.rs",
       "source_sha256": "22d2b6bbe3d919ece4da60511ad0b69c003c175a29f9c546127b16296e60849d",
       "target_path": "crates/joydeck-anim/src/transition.rs",
-      "adapted_sha256": "d8f39d60db904c7526ccf577a90265a3e026368d2ee3cde2da341ffac14f83c1",
+      "adapted_sha256": "e9dbe3f1a06b10481f20495c9c8486ee8364c107991d6fec44b3022076254304",
       "changes": [
         "namespace and dependency alignment",
         "test assertion scope",
@@ -1235,7 +1235,9 @@
         "Retire the imported rigid wind and prestige cards. JoyOffice now carries the outgoing slide texture on a rippling sheet and a gathered canopy, measured on two PowerPoint slide sizes.",
         "Dispatch all twelve remaining p15 paper effects and file options to JoyOffice generators and remove the imported generators.",
         "Retire all remaining imported transition generators (reveal, flash, honeycomb, glitter, vortex, shred, switch, flip, gallery, doors, zoom, pan, ferris, conveyor, window, flythrough and random) and dispatch exclusively to first-party JoyOffice generators."
-      ]
+      ],
+      "retired": true,
+      "last_verified_in": "0c86a1a6"
     },
     {
       "source_path": "crates/anim/src/transition_geom.rs",
@@ -1252,13 +1254,15 @@
         "Remove the unused two-dimensional opacity grid and soft edge helpers once the final ripple caller retired.",
         "Retire the unused radial boundary and rectangular polygon helpers after replacing the old paper effects.",
         "Remove unused legacy transition helpers after all 49 transition kinds moved to first-party JoyOffice modules."
-      ]
+      ],
+      "retired": true,
+      "last_verified_in": "0c86a1a6"
     },
     {
       "source_path": "crates/anim/src/transition_tests.rs",
       "source_sha256": "25b1f239d26905c592bda30f8538d0daa3d08be9b864054f3c78814a5a24eac8",
       "target_path": "crates/joydeck-anim/src/transition_tests.rs",
-      "adapted_sha256": "667a5b48dc4819a80cec0dc877547ba72f6421f7e930c6ddb07997b752a8950f",
+      "adapted_sha256": "f2e58207189446768cf82d4611c4a46d710594e4eac70d6a19a49d62a8ad1fdd",
       "changes": [
         "namespace and dependency alignment",
         "test assertion scope",

@@ -1,7 +1,7 @@
 //! Textured paper fragments, crumpling, diagonal peels and bound page turns.
 //! All positions are in slide coordinates; CPU and GPU draw the same triangles.
 use crate::transition::{FULL, Layer, P, Source, corners};
-use crate::transition_geom::{clip, poly_layers, rnd, ss, win};
+use crate::transition_space::{clip, poly_layers, rnd, ss, win};
 use crate::transition_surface::{texture_grid, track};
 use std::f64::consts::PI;
 
