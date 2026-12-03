@@ -1,0 +1,88 @@
+{
+  "frozen": "14cbb296",
+  "product": "8a1f128d",
+  "orn": {
+    "nb": {
+      "additionalExactWordForms": 29,
+      "remaining": 1007,
+      "archiveSha256": "edb159b1c8f1310d9498d19c0f398ea4ea81eeca353cdc5d4dcaf7843fbc1ba4",
+      "frozenWords": 708615,
+      "fullformsOverlap": 613757,
+      "remainingSha256": "cf2604a38a4920dbeb08bbde8d0318adb9d43596ed8156ebced18fcf0e2e74ed",
+      "additionalSourceRows": {
+        "": 20,
+        "NAOB": 18
+      }
+    },
+    "nn": {
+      "additionalExactWordForms": 15,
+      "remaining": 1014,
+      "archiveSha256": "7e1ca8aa4bbe043b25da24ec9f5603d169003cd1e2acb1ef1518324b06046496",
+      "frozenWords": 540664,
+      "fullformsOverlap": 408776,
+      "remainingSha256": "c479476ec240b010a8d87a9d01410efd448a7a246029519028427c51b8e1a158",
+      "additionalSourceRows": {
+        "": 21,
+        "NO": 2
+      }
+    }
+  },
+  "afrikaans": {
+    "frozenWords": 100693,
+    "legacyOpenOfficeMatches": 86124,
+    "devosMatches": 69471,
+    "devosAddedMatches": 3014,
+    "bothHistoricMatches": 89138,
+    "sourceHashes": {
+      "devos.aff": "1535d9842d4680f64061c89d2456c32c1e45a70e3af639740f047be27a9d27cd",
+      "woordelys.gz": "c109e4125bfe4dea06f905d260b5161fb0037b03ae8c297c4a73bfa986beac0a",
+      "afr_ispell.html": "7b5f0f7962175570ce865dc7a0ed8271035a38c2a097a3d91b1c59433b292f96"
+    }
+  },
+  "rollback": {
+    "af": {
+      "source": "https://github.com/storytold/craft-i18n/releases/download/language-packs-2/af.tar.zst",
+      "sha256": "0198c0e3fd9f9e6468c6d26a3a90743c793da5f8c4d481a416cc4f97e8d17b36",
+      "licence": "LGPL-2.0-or-later AND MIT",
+      "members": 7,
+      "priorReinstall": true,
+      "desktop": {
+        "candidate": 1,
+        "frozen": 1
+      }
+    },
+    "nb": {
+      "source": "https://github.com/storytold/craft-i18n/releases/download/language-packs-2/nb.tar.zst",
+      "sha256": "a662ae1451b8405416682e8aac4b036eaff09987e7cbcd3008f32915b678d40b",
+      "licence": "GPL-2.0-only AND CC-BY-4.0 AND FSFAP",
+      "members": 9,
+      "priorReinstall": true,
+      "desktop": {
+        "candidate": 1,
+        "frozen": 1
+      }
+    },
+    "nn": {
+      "source": "https://github.com/storytold/craft-i18n/releases/download/language-packs-2/nn.tar.zst",
+      "sha256": "cb047afb24c0f2d9918e6d461deed17ed93519258e3486de55916e327f111710",
+      "licence": "GPL-2.0-only AND CC-BY-4.0 AND FSFAP",
+      "members": 9,
+      "priorReinstall": true,
+      "desktop": {
+        "candidate": 1,
+        "frozen": 1
+      }
+    },
+    "sw": {
+      "source": "https://github.com/storytold/craft-i18n/releases/download/language-packs-2/sw.tar.zst",
+      "sha256": "e7f47470764f20a017eea2dcb1f17108b280089faf1c71702367eeceb2de33ba",
+      "licence": "LGPL-2.1-or-later",
+      "members": 5,
+      "priorReinstall": true,
+      "desktop": {
+        "candidate": 1,
+        "frozen": 1
+      }
+    }
+  }
+}
