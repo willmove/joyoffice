@@ -1,0 +1,124 @@
+{
+  "frozen": "14cbb296",
+  "independent": 63,
+  "total": 75,
+  "sourceMatches": {
+    "af": {
+      "source": {
+        "file": "afrikaans.aff",
+        "sha256": "1535d9842d4680f64061c89d2456c32c1e45a70e3af639740f047be27a9d27cd",
+        "size": 7077,
+        "url": "https://downloads.sourceforge.net/project/afrikaansispellsupport/afrikaans.aff"
+      },
+      "readme": {
+        "file": "af-readme",
+        "sha256": "4894fe0db3ec2a87e4248dde67bc12277bd77c3158816d8b7755c87b871dd7fa",
+        "size": 538,
+        "url": "https://downloads.sourceforge.net/project/afrikaansispellsupport/README"
+      },
+      "legacyEditingList": {
+        "file": "woordelys.gz",
+        "sha256": "c109e4125bfe4dea06f905d260b5161fb0037b03ae8c297c4a73bfa986beac0a",
+        "size": 417724,
+        "url": "https://downloads.sourceforge.net/project/afrikaansispellsupport/woordelys.gz"
+      },
+      "licenseTextInAffixAndReadme": false,
+      "authorHeader": "Reinier de Vos; version 1.0 (February 2000)",
+      "coverage": {
+        "sourceUniqueTerms": 130086,
+        "sourceSingleTerms": 130005,
+        "exactHits": 69471,
+        "exactSingleHits": 69471,
+        "casefoldedHits": 70653
+      }
+    },
+    "nb": {
+      "license": "CLARIN_PUB-BY",
+      "record": "https://repo.clarino.uib.no/xmlui/handle/11509/152?show=full",
+      "source": {
+        "file": "no-nb.tsv",
+        "sha256": "89bb4f6ddf8edfb326269696b4d6cb85820af9337588e55734338399c8ad330a",
+        "size": 2048550,
+        "url": "https://repo.clarino.uib.no/xmlui/bitstream/handle/11509/152/nye_oppslagsord_Bokm%C3%A5lsordboka_Revisjonsprosjektet.tsv?sequence=1"
+      },
+      "coverage": {
+        "sourceUniqueTerms": 26731,
+        "sourceSingleTerms": 24978,
+        "exactHits": 23281,
+        "exactSingleHits": 23281,
+        "casefoldedHits": 23243
+      }
+    },
+    "nn": {
+      "license": "CLARIN_PUB-BY",
+      "record": "https://repo.clarino.uib.no/xmlui/handle/11509/151?show=full",
+      "source": {
+        "file": "no-nn.tsv",
+        "sha256": "dac9f26a45c2fa260b5be772df4fd9911eb41a959c0f7b5e977ac3aefa054ae4",
+        "size": 1379446,
+        "url": "https://repo.clarino.uib.no/xmlui/bitstream/handle/11509/151/nye_oppslagsord_Nynorskordboka_Revisjonsprosjektet.tsv?sequence=2"
+      },
+      "coverage": {
+        "sourceUniqueTerms": 18098,
+        "sourceSingleTerms": 16106,
+        "exactHits": 14604,
+        "exactSingleHits": 14604,
+        "casefoldedHits": 14573
+      }
+    },
+    "sw": {
+      "originalReadme": "https://github.com/elastic/hunspell/blob/master/dicts/sw/README_sw_TZ.txt",
+      "tukiCopyright": "https://darasahuru.net/tuki/eng-swa/index.html",
+      "kamusiPublisher": "https://kamusi.org/about",
+      "kamusiTerms": "https://kamusi.org/privacy",
+      "contemporaryResearch": "https://www.cs.brandeis.edu/~marc/misc/proceedings/lrec-2006/workshops/W03/african_languages.pdf",
+      "releaseTermsVerified": false
+    }
+  },
+  "desktop": {
+    "af": {
+      "source": "https://github.com/storytold/craft-i18n/releases/download/language-packs-2/af.tar.zst",
+      "sha256": "0198c0e3fd9f9e6468c6d26a3a90743c793da5f8c4d481a416cc4f97e8d17b36",
+      "licence": "LGPL-2.0-or-later AND MIT",
+      "members": 7,
+      "priorReinstall": true,
+      "desktop": {
+        "candidate": 1,
+        "frozen": 1
+      }
+    },
+    "nb": {
+      "source": "https://github.com/storytold/craft-i18n/releases/download/language-packs-2/nb.tar.zst",
+      "sha256": "a662ae1451b8405416682e8aac4b036eaff09987e7cbcd3008f32915b678d40b",
+      "licence": "GPL-2.0-only AND CC-BY-4.0 AND FSFAP",
+      "members": 9,
+      "priorReinstall": true,
+      "desktop": {
+        "candidate": 1,
+        "frozen": 1
+      }
+    },
+    "nn": {
+      "source": "https://github.com/storytold/craft-i18n/releases/download/language-packs-2/nn.tar.zst",
+      "sha256": "cb047afb24c0f2d9918e6d461deed17ed93519258e3486de55916e327f111710",
+      "licence": "GPL-2.0-only AND CC-BY-4.0 AND FSFAP",
+      "members": 9,
+      "priorReinstall": true,
+      "desktop": {
+        "candidate": 1,
+        "frozen": 1
+      }
+    },
+    "sw": {
+      "source": "https://github.com/storytold/craft-i18n/releases/download/language-packs-2/sw.tar.zst",
+      "sha256": "e7f47470764f20a017eea2dcb1f17108b280089faf1c71702367eeceb2de33ba",
+      "licence": "LGPL-2.1-or-later",
+      "members": 5,
+      "priorReinstall": true,
+      "desktop": {
+        "candidate": 1,
+        "frozen": 1
+      }
+    }
+  }
+}
