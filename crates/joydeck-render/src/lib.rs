@@ -83,6 +83,7 @@ mod renderer;
 pub mod scene;
 mod slide;
 mod stroke;
+mod stroke_dashes;
 mod text_draw;
 
 use geometry::shade;

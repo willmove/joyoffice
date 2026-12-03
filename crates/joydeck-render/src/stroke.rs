@@ -1,5 +1,6 @@
 use super::geometry::{color, scale_of};
 use super::*;
+use crate::stroke_dashes::square_dash_ends;
 
 /// Stroke `path` with `line`. A gradient line is laid out over `extent` (the untrimmed outline the
 /// line belongs to; `path` itself when `None`).
@@ -27,7 +28,8 @@ pub(crate) fn stroke(
         LineJoin::Miter => kurbo::Join::Miter,
     };
     // Hairlines stay visible at any zoom.
-    let min_w = 0.5 / scale_of(m).max(1e-6);
+    let device_scale = scale_of(m);
+    let min_w = 0.5 / device_scale.max(1e-6);
     let sw = lw.max(min_w);
     // PowerPoint's default miter limit is 8 widths (`a:miter lim="800000"`).
     let mut sk = kurbo::Stroke::new(sw)
@@ -66,8 +68,8 @@ pub(crate) fn stroke(
     }
     // Compound lines: each band stroked along the path moved to its place across the width.
     let compound = line.compound.unwrap_or_default();
-    if compound != joydeck_model::style::Compound::Single && lw * scale_of(m) >= 1.5 {
-        let tolerance = 0.1 / scale_of(m).max(1e-6);
+    if compound != joydeck_model::style::Compound::Single && lw * device_scale >= 1.5 {
+        let tolerance = 0.1 / device_scale.max(1e-6);
         for &(a, b) in compound::bands(compound) {
             let d = (-0.5 + (a + b) / 2.0) * lw;
             let mut band = sk.clone();
@@ -82,98 +84,6 @@ pub(crate) fn stroke(
     if let Some(ends) = square_ends {
         ctx.fill_path(&ends);
     }
-}
-
-/// The square caps of a dashed line drawn `width` wide with dash `pattern`: a half-width square
-/// past the start of each open sub-path (every dash pattern starts with a dash) and past its end
-/// when the pattern is in a dash there.
-fn square_dash_ends(path: &BezPath, pattern: &[f64], width: f64) -> BezPath {
-    use kurbo::{ParamCurve, ParamCurveArclen};
-    let mut out = BezPath::new();
-    let period: f64 = pattern.iter().sum();
-    let mut cap = |at: Point, dir: Vec2| {
-        let n = Vec2::new(-dir.y, dir.x) * (width / 2.0);
-        let back = dir * (width / 2.0);
-        out.move_to(at + n);
-        out.line_to(at + n + back);
-        out.line_to(at - n + back);
-        out.line_to(at - n);
-        out.close_path();
-    };
-    let dir = |seg: &kurbo::PathSeg, t0: f64, t1: f64| {
-        let d = seg.eval(t1) - seg.eval(t0);
-        let d = if d.hypot() > 1e-9 {
-            d
-        } else {
-            seg.end() - seg.start()
-        };
-        if d.hypot() > 1e-9 {
-            Some(d.normalize())
-        } else {
-            None
-        }
-    };
-    let mut subs: Vec<(Vec<kurbo::PathSeg>, bool)> = vec![];
-    let mut cur: Vec<kurbo::PathSeg> = vec![];
-    let mut closed = false;
-    let mut last = Point::ZERO;
-    let mut start = Point::ZERO;
-    for el in path.elements() {
-        let seg = match *el {
-            PathEl::MoveTo(p) => {
-                if !cur.is_empty() {
-                    subs.push((std::mem::take(&mut cur), closed));
-                }
-                closed = false;
-                last = p;
-                start = p;
-                continue;
-            }
-            PathEl::LineTo(p) => kurbo::PathSeg::Line(kurbo::Line::new(last, p)),
-            PathEl::QuadTo(a, p) => kurbo::PathSeg::Quad(kurbo::QuadBez::new(last, a, p)),
-            PathEl::CurveTo(a, b, p) => kurbo::PathSeg::Cubic(kurbo::CubicBez::new(last, a, b, p)),
-            PathEl::ClosePath => {
-                closed = true;
-                last = start;
-                continue;
-            }
-        };
-        last = seg.end();
-        cur.push(seg);
-    }
-    if !cur.is_empty() {
-        subs.push((cur, closed));
-    }
-    for segs in subs
-        .iter()
-        .filter(|(s, c)| !c && !s.is_empty())
-        .map(|(s, _)| s)
-    {
-        let (Some(first), Some(end)) = (segs.first(), segs.last()) else {
-            continue;
-        };
-        if let Some(d) = dir(first, 1e-3, 0.0) {
-            cap(first.start(), d);
-        }
-        let len: f64 = segs.iter().map(|s| s.arclen(1e-3)).sum();
-        if !(period > 0.0 && len.is_finite()) {
-            continue;
-        }
-        let mut pos = len % period;
-        // Ending exactly on a period boundary is the end of a gap.
-        let mut on = pos > period * 1e-6;
-        for v in pattern.iter().cycle().take(pattern.len()) {
-            if pos <= *v {
-                break;
-            }
-            pos -= v;
-            on = !on;
-        }
-        if on && let Some(d) = dir(end, 1.0 - 1e-3, 1.0) {
-            cap(end.end(), d);
-        }
-    }
-    out
 }
 
 /// A gradient line's paint: laid out, as PowerPoint lays it, over the box the stroke covers (the

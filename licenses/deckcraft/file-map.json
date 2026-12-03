@@ -1427,7 +1427,7 @@
       "source_path": "crates/render/src/lib.rs",
       "source_sha256": "34736a5334491485d5026bfec7642fe44146d59332ea09a176ed0a10b3d1aa5b",
       "target_path": "crates/joydeck-render/src/lib.rs",
-      "adapted_sha256": "6f3f76b35c2a1a24ee399e32eb2025d24a53a130bca0ef7fc5b7558b2e3d275f",
+      "adapted_sha256": "124773a3babed46ee33adc79f536fbd30d4468b29e7625e4e021834ae0c57322",
       "changes": [
         "namespace and dependency alignment",
         "test assertion scope",
@@ -1654,7 +1654,7 @@
       "source_path": "crates/render/src/stroke.rs",
       "source_sha256": "b86b59c17af89b018fe18f6e078cc268af5c7d97fe9478a18ecce4bf4d30017c",
       "target_path": "crates/joydeck-render/src/stroke.rs",
-      "adapted_sha256": "065a23b4ad2f10bd38e491835e6dfff9a4bea33f7b01be7a0cc9330b3bf64b9c",
+      "adapted_sha256": "7989cfcf01526404c59fae8c08ae227cb4cfb2bbee1c5b25e742d461cdd6de9f",
       "changes": [
         "namespace and dependency alignment",
         "test assertion scope",
