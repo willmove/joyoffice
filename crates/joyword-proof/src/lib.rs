@@ -769,23 +769,11 @@ pub fn words(text: &str) -> Vec<(usize, usize)> {
     word_ranges(text).collect()
 }
 
-/// Scan the original UTF-8 offsets once. Punctuation joins two word characters; at the
-/// ends it contributes no bytes to the result. Keep combining marks with the stored text.
+mod proof_tokens;
+pub(crate) use proof_tokens::is_address;
+
 fn word_ranges(text: &str) -> impl Iterator<Item = (usize, usize)> + '_ {
-    let mut chars = text.char_indices();
-    let core = |c: char| c.is_alphanumeric() || unicode_normalization::char::is_combining_mark(c);
-    std::iter::from_fn(move || {
-        let (start, first) = chars.find(|&(_, c)| core(c))?;
-        let mut end = start + first.len_utf8();
-        for (offset, c) in chars.by_ref() {
-            if core(c) {
-                end = offset + c.len_utf8();
-            } else if !matches!(c, '\'' | '’' | '-') {
-                break;
-            }
-        }
-        Some((start, end))
-    })
+    proof_tokens::ranges(text).map(|range| (range.start, range.end))
 }
 
 /// Spelling issues in a paragraph of English text (no suggestions; ask [`suggest`] on demand).
@@ -807,46 +795,22 @@ pub fn check_spelling_in(text: &str, lang: ProofLang) -> Vec<Issue> {
     spelling_issues(text, |_| lang, &Options::default())
 }
 
-/// Spelling issues of every word of `text`, each word spelled in `lang(word_start)`.
-///
-/// The web/e-mail classification of the whitespace-delimited token around a word is computed
-/// once per token and shared by every word punctuation splits out of it. Classifying per word
-/// rescanned the token each time, so a long whitespace-free run of punctuation-separated words
-/// cost quadratic scanning (#1335).
+/// Use the original paragraph offsets to select each token's proofing language.
 fn spelling_issues(text: &str, lang: impl Fn(usize) -> ProofLang, opts: &Options) -> Vec<Issue> {
-    let mut token = (0, 0, false);
-    word_ranges(text)
-        .filter_map(|(a, b)| {
-            if a < token.0 || a >= token.1 {
-                token = enclosing_token(text, a, b);
+    let mut issues = Vec::new();
+    for (offset, token) in proof_tokens::tokens(text) {
+        if opts.ignore_internet && is_address(token) {
+            continue;
+        }
+        for range in proof_tokens::ranges(token) {
+            let start = offset + range.start;
+            let end = offset + range.end;
+            if let Some(issue) = spelling_issue(&token[range], start, end, lang(start), opts) {
+                issues.push(issue);
             }
-            spelling_issue(text, a, b, lang(a), opts, token.2)
-        })
-        .collect()
-}
-
-/// The whitespace-delimited token enclosing the word at `a..b` of `text`: its byte range, and
-/// whether it looks like a web or e-mail address.
-fn enclosing_token(text: &str, a: usize, b: usize) -> (usize, usize, bool) {
-    // The token starts after the last white-space character, whatever its width (a no-break
-    // space is two bytes and an ideographic space is three).
-    let ts = text
-        .get(..a)
-        .and_then(|t| t.char_indices().rev().find(|(_, c)| c.is_whitespace()))
-        .map(|(i, c)| i + c.len_utf8())
-        .unwrap_or(0);
-    let te = text
-        .get(b..)
-        .and_then(|t| t.find(char::is_whitespace))
-        .map(|i| b + i)
-        .unwrap_or(text.len());
-    (ts, te, text.get(ts..te).is_some_and(is_address))
-}
-
-/// Does a whitespace-delimited token look like a web or e-mail address (`https://…`, `www.…`,
-/// `a@b.org`)? Spelling skips its words, and Spanish grammar its punctuation.
-pub(crate) fn is_address(token: &str) -> bool {
-    token.contains("://") || token.contains('@') || token.starts_with("www.")
+        }
+    }
+    issues
 }
 
 /// The spelling mark's message in `lang`: a built-in language's own, a pack language's when we
@@ -881,23 +845,9 @@ fn spelling_message(lang: ProofLang) -> &'static str {
     }
 }
 
-/// The spelling issue of the word at `a..b` of `text`, if it is misspelled in `lang`. Words in
-/// web and e-mail addresses are skipped (unless `opts` says otherwise); `internet` is the
-/// classification of the word's enclosing token, from [`enclosing_token`].
-fn spelling_issue(
-    text: &str,
-    a: usize,
-    b: usize,
-    lang: ProofLang,
-    opts: &Options,
-    internet: bool,
-) -> Option<Issue> {
-    let w = text.get(a..b)?;
-    // A word with a Vietnamese-only letter (a name like Nguyễn in English text) isn't English.
-    if (opts.ignore_internet && internet)
-        || (lang.is_english() && vi::is_vietnamese_word(w))
-        || is_correct_in_with(w, lang, opts)
-    {
+/// Check one word, reporting its original byte range on a spelling error.
+fn spelling_issue(w: &str, a: usize, b: usize, lang: ProofLang, opts: &Options) -> Option<Issue> {
+    if (lang.is_english() && vi::is_vietnamese_word(w)) || is_correct_in_with(w, lang, opts) {
         return None;
     }
     let message = spelling_message(lang);
