@@ -1654,12 +1654,13 @@
       "source_path": "crates/render/src/stroke.rs",
       "source_sha256": "b86b59c17af89b018fe18f6e078cc268af5c7d97fe9478a18ecce4bf4d30017c",
       "target_path": "crates/joydeck-render/src/stroke.rs",
-      "adapted_sha256": "7989cfcf01526404c59fae8c08ae227cb4cfb2bbee1c5b25e742d461cdd6de9f",
+      "adapted_sha256": "9e0da1bb4add2a2e3490ae0f7d96df04faffb89d6e307d1b9033495470c28c6c",
       "changes": [
         "namespace and dependency alignment",
         "test assertion scope",
         "PPTX engine-dependent integration/CFB tests retained for R2 in tests-upstream",
-        "R1: JoyOffice pinned APIs; scoped test/style lint adaptation; rustfmt/LF; see R1 evidence for renderer budgets, font asset replacement and deferred engine integration tests"
+        "R1: JoyOffice pinned APIs; scoped test/style lint adaptation; rustfmt/LF; see R1 evidence for renderer budgets, font asset replacement and deferred engine integration tests",
+        "Use JoyDeck’s streaming square-dash caps, path endpoint scan and subpath arrow trim. The remaining stroke styling still carries DeckCraft provenance."
       ]
     },
     {
@@ -1694,7 +1695,7 @@
       "source_path": "crates/render/src/tests_wild.rs",
       "source_sha256": "88cfa023aaba50b7fa98e79800f6001ec50cafaab4a2d1b4bd88ddb3b7db7e4b",
       "target_path": "crates/joydeck-render/src/tests_wild.rs",
-      "adapted_sha256": "9c97cea9cd64a0e872728315f8f0984880f77ef5e64c4307185c34cc3a78a917",
+      "adapted_sha256": "1925420b5ad193dfee9b3d6abc1ef84cbebf1260b370a232f347441077d8b198",
       "changes": [
         "namespace and dependency alignment",
         "test assertion scope",

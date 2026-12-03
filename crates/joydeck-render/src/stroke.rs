@@ -155,42 +155,33 @@ pub(crate) fn limit_dash_count(path: &BezPath, pat: Vec<f64>) -> Vec<f64> {
 }
 
 fn end_points(path: &BezPath) -> Option<((Point, Point), (Point, Point))> {
-    let els: Vec<PathEl> = path.elements().to_vec();
-    let mut pts: Vec<Point> = vec![];
-    for e in &els {
-        match e {
-            PathEl::MoveTo(p) | PathEl::LineTo(p) => pts.push(*p),
-            PathEl::QuadTo(a, b) => {
-                pts.push(*a);
-                pts.push(*b);
-            }
-            PathEl::CurveTo(a, b, c) => {
-                pts.push(*a);
-                pts.push(*b);
-                pts.push(*c);
-            }
-            PathEl::ClosePath => {}
-        }
-    }
-    if pts.len() < 2 {
-        return None;
-    }
-    let first = *pts.first()?;
-    let second = pts
-        .iter()
-        .skip(1)
-        .find(|p| (**p - first).hypot() > 1e-6)
-        .copied()
-        .unwrap_or(*pts.get(1)?);
-    let last = *pts.last()?;
-    let prev = pts
-        .iter()
-        .rev()
-        .skip(1)
-        .find(|p| (**p - last).hypot() > 1e-6)
-        .copied()
-        .unwrap_or(*pts.get(pts.len() - 2)?);
-    Some(((first, second), (last, prev)))
+    let points = || {
+        path.elements().iter().flat_map(|element| {
+            let slots = match *element {
+                PathEl::MoveTo(p) | PathEl::LineTo(p) => [Some(p), None, None],
+                PathEl::QuadTo(a, b) => [Some(a), Some(b), None],
+                PathEl::CurveTo(a, b, c) => [Some(a), Some(b), Some(c)],
+                PathEl::ClosePath => [None; 3],
+            };
+            slots.into_iter().flatten()
+        })
+    };
+    let mut front = points();
+    let first = front.next()?;
+    let second = front.next()?;
+    let near_start = std::iter::once(second)
+        .chain(front)
+        .find(|p| (*p - first).hypot() > 1e-6)
+        .unwrap_or(second);
+
+    let mut back = points().rev();
+    let last = back.next()?;
+    let previous = back.next()?;
+    let near_end = std::iter::once(previous)
+        .chain(back)
+        .find(|p| (*p - last).hypot() > 1e-6)
+        .unwrap_or(previous);
+    Some(((first, near_start), (last, near_end)))
 }
 
 /// An arrowhead's width and length for a line `lw` wide. PowerPoint sizes them in multiples of
@@ -244,78 +235,75 @@ pub(crate) fn head_trims(line: &Line, lw: f64) -> (f64, f64) {
 pub(crate) fn trim_ends(path: &BezPath, start: f64, end: f64) -> BezPath {
     use kurbo::{ParamCurve, ParamCurveArclen};
     const ACC: f64 = 1e-3;
-    let mut subs: Vec<(Vec<kurbo::PathSeg>, bool)> = vec![];
-    let (mut last, mut first) = (Point::ZERO, Point::ZERO);
-    for el in path.elements() {
-        let seg = match *el {
-            PathEl::MoveTo(p) => {
-                subs.push((vec![], false));
-                last = p;
-                first = p;
-                continue;
-            }
-            PathEl::ClosePath => {
-                if let Some(s) = subs.last_mut() {
-                    s.1 = true;
-                }
-                last = first;
-                continue;
-            }
-            PathEl::LineTo(p) => kurbo::PathSeg::Line(kurbo::Line::new(last, p)),
-            PathEl::QuadTo(a, p) => kurbo::PathSeg::Quad(kurbo::QuadBez::new(last, a, p)),
-            PathEl::CurveTo(a, b, p) => kurbo::PathSeg::Cubic(kurbo::CubicBez::new(last, a, b, p)),
-        };
-        last = seg.end();
-        if subs.is_empty() {
-            subs.push((vec![], false));
-        }
-        if let Some(s) = subs.last_mut() {
-            s.0.push(seg);
-        }
-    }
-    if let Some((segs, false)) = subs.first_mut()
-        && start > 0.0
-    {
-        let mut left = start;
-        let mut drop_count = 0;
-        for (i, seg) in segs.iter().enumerate() {
-            let l = seg.arclen(ACC);
-            if l > left {
-                let partial = seg.subsegment(seg.inv_arclen(left, ACC)..1.0);
-                segs.drain(..i);
-                segs[0] = partial;
-                drop_count = 0;
-                break;
-            }
-            left -= l;
-            drop_count = i + 1;
-        }
-        if drop_count > 0 {
-            segs.drain(..drop_count);
-        }
-    }
-    if let Some((segs, false)) = subs.last_mut()
-        && end > 0.0
-    {
-        let mut left = end;
-        while let Some(seg) = segs.last().copied() {
-            let l = seg.arclen(ACC);
-            if l > left {
-                if let Some(s1) = segs.last_mut() {
-                    *s1 = seg.subsegment(0.0..seg.inv_arclen(l - left, ACC));
-                }
-                break;
-            }
-            left -= l;
-            segs.pop();
-        }
-    }
+    let elements = path.elements();
+    let mut starts = elements
+        .iter()
+        .enumerate()
+        .skip(1)
+        .filter_map(|(i, element)| matches!(element, PathEl::MoveTo(_)).then_some(i))
+        .chain(std::iter::once(elements.len()));
+    let mut begin = 0;
     let mut out = BezPath::new();
-    for (segs, closed) in subs {
-        let Some(s0) = segs.first() else { continue };
-        out.move_to(s0.start());
-        for seg in &segs {
-            match seg {
+    let mut segments = Vec::new();
+    for stop in &mut starts {
+        let mut origin = Point::ZERO;
+        let mut position = Point::ZERO;
+        let mut closed = false;
+        segments.clear();
+        for &element in &elements[begin..stop] {
+            let segment = match element {
+                PathEl::MoveTo(p) => {
+                    origin = p;
+                    position = p;
+                    continue;
+                }
+                PathEl::ClosePath => {
+                    closed = true;
+                    position = origin;
+                    continue;
+                }
+                PathEl::LineTo(p) => kurbo::PathSeg::Line(kurbo::Line::new(position, p)),
+                PathEl::QuadTo(a, p) => kurbo::PathSeg::Quad(kurbo::QuadBez::new(position, a, p)),
+                PathEl::CurveTo(a, b, p) => {
+                    kurbo::PathSeg::Cubic(kurbo::CubicBez::new(position, a, b, p))
+                }
+            };
+            position = segment.end();
+            segments.push(segment);
+        }
+        let (mut lo, mut hi) = (0, segments.len());
+        if !closed && begin == 0 && start > 0.0 {
+            let mut remaining = start;
+            while lo < hi {
+                let segment = &mut segments[lo];
+                let length = segment.arclen(ACC);
+                if length > remaining {
+                    *segment = segment.subsegment(segment.inv_arclen(remaining, ACC)..1.0);
+                    break;
+                }
+                remaining -= length;
+                lo += 1;
+            }
+        }
+        if !closed && stop == elements.len() && end > 0.0 {
+            let mut remaining = end;
+            while lo < hi {
+                let segment = &mut segments[hi - 1];
+                let length = segment.arclen(ACC);
+                if length > remaining {
+                    *segment = segment.subsegment(0.0..segment.inv_arclen(length - remaining, ACC));
+                    break;
+                }
+                remaining -= length;
+                hi -= 1;
+            }
+        }
+        let kept = &segments[lo..hi];
+        begin = stop;
+        let Some(first) = kept.first() else { continue };
+        out.move_to(first.start());
+        for segment in kept {
+            match segment {
                 kurbo::PathSeg::Line(l) => out.line_to(l.p1),
                 kurbo::PathSeg::Quad(q) => out.quad_to(q.p1, q.p2),
                 kurbo::PathSeg::Cubic(c) => out.curve_to(c.p1, c.p2, c.p3),
