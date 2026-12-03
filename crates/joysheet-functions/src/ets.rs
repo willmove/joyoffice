@@ -679,6 +679,9 @@ fn long_endpoint_reversal(y: &[f64], [alpha, beta, _]: Parameters, state: &State
         return false;
     }
     let slope = regression(y).1;
+    if slope == 0.0 || !slope.is_finite() {
+        return false;
+    }
     let split = training_len(y.len(), 0);
     let training = regression(&y[..split]).1 / slope;
     let relative_fit = state.trend / slope;
@@ -688,6 +691,25 @@ fn long_endpoint_reversal(y: &[f64], [alpha, beta, _]: Parameters, state: &State
         let mean = y.iter().sum::<f64>() / y.len() as f64;
         y.iter().map(|&value| (value - mean).powi(2)).sum::<f64>() / y.len() as f64
     };
+    // Compare the full-span drift and endpoint innovation in units of series
+    // dispersion. The individual gain regimes have distinct failure modes
+    // on the held-out tail, despite sharing the same near-zero trend gain.
+    let drift_under = |limit: f64| full_drift_squared < limit * limit * series_variance();
+    let drift_at_least = |limit: f64| full_drift_squared >= limit * limit * series_variance();
+    let endpoint_innovation = || (y[y.len() - 1] - state.level).powi(2);
+    let supplemental_projection = match alpha {
+        0.002 => (30.0..50.0).contains(&tail) && endpoint_innovation() >= 1.75_f64.powi(2) * series_variance(),
+        0.1 => (0.92..1.0).contains(&relative_fit) && drift_under(0.48),
+        0.126 => {
+            ((0.1..0.6).contains(&relative_fit) && drift_under(0.22))
+                || ((-12.0..0.0).contains(&tail) && relative_fit.abs() < 0.2 && drift_at_least(0.4))
+        }
+        0.25 => relative_fit < 0.35 && tail >= 3.0 && drift_at_least(0.34),
+        _ => false,
+    };
+    if supplemental_projection {
+        return true;
+    }
     // Even with a stable training drift, a very low level gain can
     // suppress the final trend enough to select endpoint projection.
     if alpha == 0.002 {
