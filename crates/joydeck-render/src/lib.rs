@@ -29,10 +29,10 @@ mod metafile;
 mod metafile_glyphs;
 mod metafile_scene;
 mod metafile_text_paint;
-mod morph_text;
 mod outline_morph;
 mod paint;
 mod preset_hatch;
+mod text_transition;
 
 mod gradient_stops;
 mod pathgrad;
@@ -62,7 +62,6 @@ use vello_cpu::{RenderContext, Resources, peniko};
 pub use canvas_bounds::{Region, TILE, layout_extent, pasteboard_region, slide_extent};
 pub use images::{decode as decode_image, gif_frame};
 pub use joydeck_anim::{transition_frame, transition_layers, uses_slide_parts};
-pub use morph_text::TextMorph;
 pub use outline_morph::PathMorph;
 pub use placed::{
     Placed, PlacedLink, PlacedShape, PlacedText, editable_text, place_master_texts, place_slide,
@@ -72,6 +71,7 @@ pub use preset_hatch::{is_fg as pattern_is_fg, presets as pattern_presets, tile 
 pub use table::cell_body as table_cell_body;
 pub use table::cell_rects as table_cell_rects;
 pub use table::row_heights as table_row_heights;
+pub use text_transition::TextMorph;
 pub use transition::render_transition_between;
 pub use transition::{SlideParts, composite_transition, render_transition};
 

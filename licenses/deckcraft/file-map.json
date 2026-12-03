@@ -1415,7 +1415,7 @@
       "source_path": "crates/render/src/lib.rs",
       "source_sha256": "34736a5334491485d5026bfec7642fe44146d59332ea09a176ed0a10b3d1aa5b",
       "target_path": "crates/joydeck-render/src/lib.rs",
-      "adapted_sha256": "d9aab4f2393582fcc4340c8a2dfbfa1cbd9bdeaa835ac96d44492953eeb85f92",
+      "adapted_sha256": "6a3aae3343c24df9ec2ae240f447b0905b82fa1bd26b215cea4b6f0b7fb76db7",
       "changes": [
         "namespace and dependency alignment",
         "test assertion scope",
@@ -1432,7 +1432,8 @@
         "Use the JoyDeck renderer for independently measured DrawingML presets.",
         "Use the native JoyDeck canvas bounds and shared effect envelope.",
         "Route radar and stock marks through the JoyDeck chart renderer.",
-        "Use the JoyDeck per-object Morph outline adapter and verify reuse after edits."
+        "Use the JoyDeck per-object Morph outline adapter and verify reuse after edits.",
+        "Dispatch word and character Morph to the JoyDeck layout transition and verify mixed-run styling."
       ]
     },
     {
@@ -1489,8 +1490,11 @@
         "test assertion scope",
         "PPTX engine-dependent integration/CFB tests retained for R2 in tests-upstream",
         "R1: JoyOffice pinned APIs; scoped test/style lint adaptation; rustfmt/LF; see R1 evidence for renderer budgets, font asset replacement and deferred engine integration tests",
-        "Pair repeated tokens in reading order and sample shared glyph transforms and unmatched fades."
-      ]
+        "Pair repeated tokens in reading order and sample shared glyph transforms and unmatched fades.",
+        "Replace the inherited word and character placement with a per-cell transition that checks every glyph's appearance."
+      ],
+      "retired": true,
+      "last_verified_in": "65758b12"
     },
     {
       "source_path": "crates/render/src/opts.rs",
@@ -1610,7 +1614,7 @@
       "source_path": "crates/render/src/renderer.rs",
       "source_sha256": "6c42227ce19c97d04122d572f0a8b64f2866ade5de7df47660fe2c6066cefa65",
       "target_path": "crates/joydeck-render/src/renderer.rs",
-      "adapted_sha256": "c8c15831792aff4d6e4ed21213f6787bc3900d6bf7ffb1db2efc34fcc3908e96",
+      "adapted_sha256": "9006b4e8c9c7e4e6c8fba1f7808ebacb8ab7bea9a53697a5c569bbba5a3d68bd",
       "changes": [
         "namespace and dependency alignment",
         "test assertion scope",
@@ -1618,7 +1622,8 @@
         "R1: JoyOffice pinned APIs; scoped test/style lint adaptation; rustfmt/LF; see R1 evidence for renderer budgets, font asset replacement and deferred engine integration tests",
         "Stage 2: compose group rendering using the JoyDeck transform and child frame.",
         "Use the native JoyDeck canvas bounds and shared effect envelope.",
-        "Use the JoyDeck per-object Morph outline adapter and verify reuse after edits."
+        "Use the JoyDeck per-object Morph outline adapter and verify reuse after edits.",
+        "Dispatch word and character Morph to the JoyDeck layout transition and verify mixed-run styling."
       ]
     },
     {
@@ -1661,14 +1666,15 @@
       "source_path": "crates/render/src/tests.rs",
       "source_sha256": "597d0d476a1c774f659cff05c2ac10ea35a55d10f2d3e51582a0110b8b304535",
       "target_path": "crates/joydeck-render/src/tests.rs",
-      "adapted_sha256": "7bd06ad3b4b2d3ccf76256ba33ff9579d5679f9b55040441ac72515b016385a4",
+      "adapted_sha256": "0260594ee8481d2b18acdd411ec89c1004e38adfe5ab6099c3097e0e4c46b4fd",
       "changes": [
         "namespace and dependency alignment",
         "test assertion scope",
         "PPTX engine-dependent integration/CFB tests retained for R2 in tests-upstream",
         "R1: JoyOffice pinned APIs; scoped test/style lint adaptation; rustfmt/LF; see R1 evidence for renderer budgets, font asset replacement and deferred engine integration tests",
         "Check the original raster at both Morph cut endpoints.",
-        "Use the JoyDeck per-object Morph outline adapter and verify reuse after edits."
+        "Use the JoyDeck per-object Morph outline adapter and verify reuse after edits.",
+        "Dispatch word and character Morph to the JoyDeck layout transition and verify mixed-run styling."
       ],
       "dynamic_text_fields": "Support atomic dynamic text fields, native authoring, and separate rendered/source offsets."
     },

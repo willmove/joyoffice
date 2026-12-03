@@ -347,7 +347,7 @@ impl Renderer {
             let find = |id: ShapeId| shapes.iter().map(|(s, _)| s).find(|s| s.id == id);
             if let (Some(a), Some(b)) = (find(tm.old), find(tm.new)) {
                 let now = b.xfrm.unwrap_or_else(|| resolve::xfrm(&cn, b));
-                morph_text::draw(
+                text_transition::draw(
                     &mut ctx,
                     (&co, a, &fo.fields),
                     (&cn, b, &fnew.fields),

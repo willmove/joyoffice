@@ -1,8 +1,8 @@
 use super::{
     Ctx, Fields, Fill, Image, Opts, PathMorph, Point, RENDERER, Rect, Region, RenderOpts, Renderer,
     Rgba, ShapeState, SlideFields, TextMorph, crop_dest, dpi_for_scale, gif_frame, image_dpi,
-    images, morph_text, needs_filters, outline_morph, parse_path, pasteboard_region, place_slide,
-    render_blend, render_shapes, render_slide, render_slide_drawn, slide_extent, text_transform,
+    images, needs_filters, outline_morph, parse_path, pasteboard_region, place_slide, render_blend,
+    render_shapes, render_slide, render_slide_drawn, slide_extent, text_transform, text_transition,
 };
 use joydeck_model::chart::{ChartType, Trendline, TrendlineType};
 use joydeck_model::style::ColorRef;
@@ -1086,14 +1086,52 @@ fn morph_text_tokens_are_words_or_characters() {
         },
     );
     assert_eq!(
-        morph_text::token_keys(&l, false),
+        text_transition::token_keys(&l, false),
         ["Hello", "big", "world", "Hello"]
     );
     assert_eq!(
-        morph_text::token_keys(&l, true).concat(),
+        text_transition::token_keys(&l, true).concat(),
         "Hellobigworld".to_string() + "Hello"
     );
-    assert_eq!(morph_text::token_keys(&l, true).len(), 18);
+    assert_eq!(text_transition::token_keys(&l, true).len(), 18);
+}
+
+#[test]
+fn morph_text_detects_a_style_change_inside_a_word() {
+    let p = Presentation::default();
+    let ctx = Ctx::for_slide(&p, &p.slides[0]).unwrap();
+    let mut shape = text_shape(1, "Reden", 0.0, 0.0);
+    let text = shape.text.as_mut().unwrap();
+    let mut tail = text.paragraphs[0].runs[0].clone();
+    text.paragraphs[0].runs[0].text = "Re".into();
+    tail.text = "den".into();
+    tail.props.bold = Some(true);
+    text.paragraphs[0].runs.push(tail);
+    let layout = |s: &Shape| {
+        joydeck_text::layout(
+            &ctx,
+            s,
+            s.text.as_ref().unwrap(),
+            &Opts {
+                rect: Rect::new(0.0, 0.0, 600.0, 120.0),
+                fields: &joydeck_text::NoFields,
+                prompt_color: None,
+                no_shrink: false,
+            },
+        )
+    };
+    let first = layout(&shape);
+    let second = layout(&shape);
+    assert!(text_transition::word_styles_match(&first, &second));
+    let mut styled = second;
+    let tail = styled
+        .runs
+        .iter_mut()
+        .find(|run| run.cells.iter().any(|(i, _)| *i == 2))
+        .unwrap();
+    assert!(tail.cells.iter().all(|(i, _)| *i > 0));
+    tail.color = Rgba::rgb(162, 0, 97);
+    assert!(!text_transition::word_styles_match(&first, &styled));
 }
 
 #[test]
