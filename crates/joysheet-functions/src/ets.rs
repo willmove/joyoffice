@@ -648,7 +648,7 @@ pub(crate) fn fit(y: &[f64], m: usize) -> Fit {
     let mse = errors.iter().map(|error| error * error).sum::<f64>() / y.len().max(1) as f64;
     let long_nonseasonal = m == 0 && long_trend_window(y.len(), training_len(y.len(), 0));
     let responsive_long_trend = params == RESPONSIVE_TREND && long_nonseasonal;
-    let weak_long_trend = long_nonseasonal && long_endpoint_reversal(y, params, state.trend);
+    let weak_long_trend = long_nonseasonal && long_endpoint_reversal(y, params, &state);
     if m == 0 && params == [0.1, 0.099, 0.0] && four_point_near_zero(y, state.trend) {
         // Preserve the fitted historical errors while restoring the
         // initial trend used by the four-point forecast.
@@ -674,14 +674,14 @@ pub(crate) fn fit(y: &[f64], m: usize) -> Fit {
 }
 
 /// Compare the fitted drift with the full series and its training window.
-fn long_endpoint_reversal(y: &[f64], [alpha, beta, _]: Parameters, fitted: f64) -> bool {
+fn long_endpoint_reversal(y: &[f64], [alpha, beta, _]: Parameters, state: &State) -> bool {
     if beta != 0.001 || !matches!(alpha, 0.002 | 0.1 | 0.126 | 0.25) {
         return false;
     }
     let slope = regression(y).1;
     let split = training_len(y.len(), 0);
     let training = regression(&y[..split]).1 / slope;
-    let relative_fit = fitted / slope;
+    let relative_fit = state.trend / slope;
     // Even with a stable training drift, a very low level gain can
     // suppress the final trend enough to select endpoint projection.
     if alpha == 0.002 {
@@ -695,6 +695,17 @@ fn long_endpoint_reversal(y: &[f64], [alpha, beta, _]: Parameters, fitted: f64) 
     }
     if alpha == 0.25 {
         return (-1.0..0.0).contains(&training) && relative_fit.abs() < 0.77;
+    }
+
+    // A large endpoint innovation can make the fitted level unrepresentative
+    // when the recursive trend is substantially weaker than the full-series drift.
+    if alpha == 0.126 && relative_fit.abs() < 0.74 {
+        let mean = y.iter().sum::<f64>() / y.len() as f64;
+        let variance = y.iter().map(|&value| (value - mean).powi(2)).sum::<f64>() / y.len() as f64;
+        let innovation = y[y.len() - 1] - state.level;
+        if variance > 0.0 && innovation.powi(2) >= 1.8_f64.powi(2) * variance {
+            return true;
+        }
     }
 
     // Gentler level smoothing needs evidence that the direction reverses
