@@ -7,3 +7,10 @@
 - PowerPoint 16.0.20625.20142 创建 5 页、40 个线段和边框对象的原生样本，覆盖五种复合样式、四种虚线、有无箭头、透明度及旋转。合计七份文稿的 70 帧与上一个生产候选逐像素一致。
 - 五组 PPTX 保留另存或重新生成的解包部件逐字节一致。冻结版回退保留 3D 模型及预览图片。PowerPoint 16 回存新增描边样本、两种 DrawingML 另存结果及 3D 文稿，均可重开。
 - Windows 桌面打开五页原生样本，完成增页、撤销、重做、保存并在新进程重开六页。前五页 XML 部件完整保留。
+
+## Windows 本机交互打印
+
+从提交 `d1728703` 构建的 JoyDeck 0.4.0 Windows x64 本机包运行随包的三页样例 `samples/r4-r5/independent-complex.pptx`。通过系统打印窗口选择 Microsoft Print to PDF，并手工保存。打印进程返回 `submitted`。保存的 PDF 标题为 JoyDeck presentation，生成器为 Microsoft Print to PDF，三页均为横向 A4，共 373507 字节。
+
+- 本机 ZIP SHA-256 为 `b0980cd0a35cf78a6a47c72376d621741cbb7860df530e2b2e7301ede79c874a`。
+- 落盘 PDF SHA-256 为 `2bce01d8bb054b774d30320d4c7e2245e0863fffe2ee85aefbc66bcb5bc35811`。
