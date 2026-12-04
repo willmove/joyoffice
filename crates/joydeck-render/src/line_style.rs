@@ -55,13 +55,14 @@ pub(crate) fn stroke(
         outline = outline.with_dashes(0.0, lengths.iter().copied());
     }
 
-    let brush: vello_cpu::PaintType = match &line.fill {
-        Some(Fill::Solid { color: value }) => color(rctx.color(value, ph), alpha).into(),
-        Some(Fill::Gradient(gradient)) if !gradient.stops.is_empty() => {
-            line_gradient(rctx, gradient, ph, extent.unwrap_or(path), weight, alpha).into()
-        }
-        _ => color(Rgba::BLACK, alpha).into(),
-    };
+    let brush = stroke_brush(
+        rctx,
+        line.fill.as_ref(),
+        ph,
+        extent.unwrap_or(path),
+        weight,
+        alpha,
+    );
     ctx.set_transform(transform);
     ctx.set_paint(brush);
 
@@ -84,7 +85,24 @@ pub(crate) fn stroke(
     }
 }
 
-pub(super) fn line_gradient(
+pub(super) fn stroke_brush(
+    context: &Ctx,
+    fill: Option<&Fill>,
+    theme: Option<Rgba>,
+    reference: &BezPath,
+    width: f64,
+    alpha: f64,
+) -> vello_cpu::PaintType {
+    match fill {
+        Some(Fill::Solid { color: value }) => color(context.color(value, theme), alpha).into(),
+        Some(Fill::Gradient(g)) if !g.stops.is_empty() => {
+            line_gradient(context, g, theme, reference, width, alpha).into()
+        }
+        _ => color(Rgba::BLACK, alpha).into(),
+    }
+}
+
+fn line_gradient(
     context: &Ctx,
     gradient: &Gradient,
     placeholder: Option<Rgba>,

@@ -2,11 +2,12 @@ use super::geometry::{
     Caster, blur, border_outside, camera_turn, color, drawable, fill_opacity, outside_line,
     scale_of, shadow_local, shape_geometry,
 };
+use super::line_end::LineEnds;
 use super::opts::{RenderOpts, ShapeState, SlideFields};
 use super::pixel_output::Image;
 use super::slide::{SlidePart, needs_filters, output_size};
 use super::stroke;
-use super::stroke::{arrowheads, head_trims, trim_ends};
+use super::stroke_path::trim_ends;
 use super::text_draw::{
     draw_layout_with, draw_text, line_bounds, preview_empty_bullets, prompt_body, text_transform,
     text_warp,
@@ -1292,19 +1293,16 @@ impl Renderer {
                             .iter()
                             .any(|e| matches!(e, PathEl::ClosePath))
                     }));
-            let trims = if ends {
-                head_trims(&line, lw)
+            let decorations = if ends {
+                LineEnds::from_style(&line)
             } else {
-                (0.0, 0.0)
+                LineEnds::default()
             };
-            let has_heads = ends
-                && [&line.head, &line.tail]
-                    .iter()
-                    .any(|e| e.as_ref().is_some_and(|e| e.kind != "none"));
+            let trims = decorations.trims(lw, line.cap);
             // A see-through line and its arrowheads are one shape in PowerPoint: drawn opaque into
             // a layer that is then faded, so they don't darken where they meet.
             let see_through = match &line.fill {
-                Some(Fill::Solid { color: c }) if has_heads => {
+                Some(Fill::Solid { color: c }) if !decorations.is_empty() => {
                     Some(rctx.color(c, line_ph)).filter(|c| c.a < 255)
                 }
                 _ => None,
@@ -1373,8 +1371,17 @@ impl Renderer {
                     fade(i).stroke,
                 );
             }
-            if ends {
-                arrowheads(ctx, rctx, &line, line_ph, geo, rel, base, lw);
+            if let Some(path) = first_stroked.and_then(|index| geo.paths.get(index)) {
+                decorations.draw(
+                    ctx,
+                    rctx,
+                    line.fill.as_ref(),
+                    line_ph,
+                    &path.path,
+                    rel,
+                    base,
+                    lw,
+                );
             }
             if clipped {
                 ctx.pop_layer();

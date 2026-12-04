@@ -1360,13 +1360,14 @@
       "source_path": "crates/render/src/compound.rs",
       "source_sha256": "e08dff4c83bdf3b74c84036344234aa4c646e08497b3c2808ac2cb234af64cd6",
       "target_path": "crates/joydeck-render/src/compound.rs",
-      "adapted_sha256": "d9a4e2a1d5210ce2ee04e9652536ad590e73db4e4291300dd481bbbab632afe0",
+      "adapted_sha256": "68dce4538f2c55be2aa27011d36249ea0d0d977c02e04d7c82bfa98b9ab38579",
       "changes": [
         "namespace and dependency alignment",
         "test assertion scope",
         "PPTX engine-dependent integration/CFB tests retained for R2 in tests-upstream",
         "R1: JoyOffice pinned APIs; scoped test/style lint adaptation; rustfmt/LF; see R1 evidence for renderer budgets, font asset replacement and deferred engine integration tests",
-        "Stream compound-band offsets into the scene path and retain only the opening and previous segments for the closing join."
+        "Stream compound-band offsets into the scene path and retain only the opening and previous segments for the closing join.",
+        "Use a streaming contour with stack-backed line offsets, one reusable curve buffer and explicit opening and closing joins. Historical tests and provenance are retained."
       ]
     },
     {
@@ -1428,7 +1429,7 @@
       "source_path": "crates/render/src/lib.rs",
       "source_sha256": "34736a5334491485d5026bfec7642fe44146d59332ea09a176ed0a10b3d1aa5b",
       "target_path": "crates/joydeck-render/src/lib.rs",
-      "adapted_sha256": "11cfdd6aa2b06e2769e43be5ad508a344976d6d45575bcc48aab7fb45cb6dc2d",
+      "adapted_sha256": "2df6dd45cd40c1f8c448db77fcc3693f86b308f2dc40b181bb7eb32f61d439cc",
       "changes": [
         "namespace and dependency alignment",
         "test assertion scope",
@@ -1627,7 +1628,7 @@
       "source_path": "crates/render/src/renderer.rs",
       "source_sha256": "6c42227ce19c97d04122d572f0a8b64f2866ade5de7df47660fe2c6066cefa65",
       "target_path": "crates/joydeck-render/src/renderer.rs",
-      "adapted_sha256": "9767b2d4fbbefbeb99fd64fd55a1ef5c728d05de480cf4f22acb2b06ff3879d7",
+      "adapted_sha256": "0e27a9ba66ed798ffe62bd34cdf6c52c6f1623ebc32cb89d556609d0a1e6b08a",
       "changes": [
         "namespace and dependency alignment",
         "test assertion scope",
@@ -1662,8 +1663,11 @@
         "PPTX engine-dependent integration/CFB tests retained for R2 in tests-upstream",
         "R1: JoyOffice pinned APIs; scoped test/style lint adaptation; rustfmt/LF; see R1 evidence for renderer budgets, font asset replacement and deferred engine integration tests",
         "Use JoyDeck’s streaming square-dash caps, path endpoint scan and subpath arrow trim. The remaining stroke styling still carries DeckCraft provenance.",
-        "Move outline brush, cap, join and dash planning into JoyDeck line_style. Keep the existing arrow shapes and remaining provenance here."
-      ]
+        "Move outline brush, cap, join and dash planning into JoyDeck line_style. Keep the existing arrow shapes and remaining provenance here.",
+        "Retire the file after migrating arrowhead geometry and stroke-body clipping into JoyDeck line_end and stroke_path."
+      ],
+      "retired": true,
+      "last_verified_in": "2a278380"
     },
     {
       "source_path": "crates/render/src/table.rs",

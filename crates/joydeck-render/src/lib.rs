@@ -77,19 +77,22 @@ pub use transition::{SlideParts, composite_transition, render_transition};
 
 #[path = "shape_render_geometry.rs"]
 mod geometry;
+mod line_end;
 mod line_style;
 mod opts;
 mod pixel_output;
 mod renderer;
 pub mod scene;
 mod slide;
-mod stroke;
 mod stroke_dashes;
+mod stroke_path;
 mod text_draw;
 
 use geometry::shade;
 pub use geometry::{camera_turn, crop_dest, parse_path, shape_geometry};
 pub(crate) use geometry::{color, scale_of};
+#[cfg(test)]
+use line_end::head_size;
 pub(crate) use line_style::stroke;
 #[cfg(test)]
 use line_style::{MAX_DASHES, dash_with_caps, limit_dash_count};
@@ -104,7 +107,7 @@ pub use slide::{
     render_shapes, render_slide, render_slide_drawn, render_slide_part,
 };
 #[cfg(test)]
-use stroke::{head_size, trim_ends};
+use stroke_path::trim_ends;
 use text_draw::preview_empty_bullets;
 pub(crate) use text_draw::{draw_glyph, fill_deco, glyph, glyph_place};
 pub use text_draw::{draw_layout, draw_layout_with, draw_text, text_transform, text_warp};
