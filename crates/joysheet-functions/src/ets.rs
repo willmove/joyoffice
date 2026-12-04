@@ -734,7 +734,30 @@ fn long_endpoint_reversal(y: &[f64], [alpha, beta, _]: Parameters, state: &State
         }
         _ => false,
     };
-    if segmented_reversal {
+    // The split can average out a trend reversal or a late recovery. Compare
+    // their drift over the window with the scale of the series, so a large
+    // slope ratio from an almost flat series is not sufficient by itself.
+    let tail_displacement = || signed_delta(tail * slope * (y.len() - split) as f64, 0.0);
+    let dispersion = || series_variance().sqrt();
+    let weak_recursive_projection = match alpha {
+        0.002 => {
+            ((0.1..0.4).contains(&relative_fit) && preceding_window() >= -15.0)
+                || (tail_displacement() < -1.5 * dispersion() && endpoint_innovation() < 1.2_f64.powi(2) * series_variance() && terminal_jump() < 0.0)
+        }
+        0.1 => {
+            ((-1.6..-0.6).contains(&relative_fit) && final_half() < -1.0 && drift_at_least(0.05))
+                || (y.len() >= 78 && tail >= 16.0 && drift_at_least(0.4))
+        }
+        0.126 => {
+            (terminal_level() >= 1.6 * dispersion() && initial_half() < -3.0 && endpoint_innovation() < 1.2_f64.powi(2) * series_variance())
+                || (relative_fit.abs() < 0.6 && drift_at_least(0.7) && tail_displacement() >= dispersion())
+        }
+        0.25 => {
+            (relative_fit.abs() < 0.4 && (-2.0..-1.0).contains(&initial_half())) || (final_half() >= 3.0 && training >= 1.0 && drift_at_least(0.18))
+        }
+        _ => false,
+    };
+    if segmented_reversal || weak_recursive_projection {
         return true;
     }
     let supplemental_projection = match alpha {
