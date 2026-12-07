@@ -329,6 +329,12 @@ fn training_len(n: usize, period: usize) -> usize {
 
 const NEAR_UNIT_LEVEL: Parameters = [0.998, 0.001, 0.0];
 const RESPONSIVE_TREND: Parameters = [0.998, 0.099, 0.0];
+const THIRD_LEVEL: Parameters = [0.333_333, 0.166_667, 0.0];
+const HALF_LEVEL: Parameters = [0.5, 0.25, 0.0];
+const TWO_THIRDS_LEVEL: Parameters = [0.666_667, 0.166_667, 0.0];
+const STRONG_TWO_THIRDS_LEVEL: Parameters = [0.666_667, 0.5, 0.0];
+const EIGHTH_LEVEL_AND_TREND: Parameters = [0.126, 0.125, 0.0];
+
 const FAST_DRIFT: [Parameters; 2] = [[0.998, 0.249, 0.0], [0.998, 0.499, 0.0]];
 
 const LEVEL_TREND_GAINS: &[Parameters] = &[
@@ -506,6 +512,28 @@ fn validation_fit(y: &[f64], initial: &State, options: &[Parameters]) -> Paramet
             best_loss = loss;
         }
     }
+    if period == 0 && y.len() >= 16 {
+        // Evaluate intermediate level/trend combinations after fitting the
+        // standard grid. Admit extra gains only when they improve the
+        // training-plus-projection objective by a measurable margin.
+        let extra = [
+            (THIRD_LEVEL, 0.978, y.len() >= 40),
+            (HALF_LEVEL, 0.98, y.len() <= 40),
+            (TWO_THIRDS_LEVEL, 0.96, y.len() >= 60 || (y.len() >= 32 && y.len() < 40)),
+            (STRONG_TWO_THIRDS_LEVEL, 0.944, true),
+            (EIGHTH_LEVEL_AND_TREND, 0.96, true),
+        ];
+        let threshold_base = best_loss;
+        for (params, limit, eligible) in extra {
+            if eligible {
+                let loss = score(&params, &mut scratch);
+                if loss < best_loss && loss < threshold_base * limit {
+                    best = params;
+                    best_loss = loss;
+                }
+            }
+        }
+    }
     best
 }
 
@@ -649,6 +677,19 @@ pub(crate) fn fit(y: &[f64], m: usize) -> Fit {
     let long_nonseasonal = m == 0 && long_trend_window(y.len(), training_len(y.len(), 0));
     let responsive_long_trend = params == RESPONSIVE_TREND && long_nonseasonal;
     let weak_long_trend = long_nonseasonal && long_endpoint_reversal(y, params, &state);
+    let intermediate_projection = match params {
+        THIRD_LEVEL | HALF_LEVEL | TWO_THIRDS_LEVEL | STRONG_TWO_THIRDS_LEVEL => true,
+        EIGHTH_LEVEL_AND_TREND => {
+            let endpoint = y.last().copied().unwrap_or_default();
+            let slope = regression(y).1;
+            let mean = y.iter().sum::<f64>() / y.len() as f64;
+            let deviation = (y.iter().map(|value| (value - mean).powi(2)).sum::<f64>() / y.len() as f64).sqrt();
+            // A terminal observation far into the established direction can
+            // support keeping the fitted correction for this gain.
+            (endpoint - mean) * slope.signum() < 2.0 * deviation
+        }
+        _ => false,
+    };
     if m == 0 && params == [0.1, 0.099, 0.0] && four_point_near_zero(y, state.trend) {
         // Preserve the fitted historical errors while restoring the
         // initial trend used by the four-point forecast.
@@ -660,6 +701,7 @@ pub(crate) fn fit(y: &[f64], m: usize) -> Fit {
             || FAST_DRIFT.contains(&params)
             || responsive_long_trend
             || weak_long_trend
+            || intermediate_projection
             || (beta > 0.001 && sustained_level_shift(y)))
         && let Some(&last) = y.last()
     {
