@@ -206,9 +206,9 @@ pub fn draw(
     }
 }
 
-pub(super) fn wireframe_offset(raw: &str, preset: &str, w: f64, h: f64, pt: f64) -> Vec2 {
+pub(super) fn wireframe_back(raw: &str, preset: &str, w: f64, h: f64, pt: f64) -> Affine {
     let Some(extrusion) = from_raw(raw) else {
-        return Vec2::ZERO;
+        return Affine::IDENTITY;
     };
     let depth = extrusion.depth * pt;
     if let Some(cam) = camera::from_raw(raw)
@@ -216,35 +216,53 @@ pub(super) fn wireframe_offset(raw: &str, preset: &str, w: f64, h: f64, pt: f64)
         && turn.determinant().abs() > 1e-9
     {
         let inverse = turn.inverse();
-        return inverse * back_offset(&cam, depth, w, h).to_point() - inverse * Point::ZERO;
+        let offset = inverse * back_offset(&cam, depth, w, h).to_point() - inverse * Point::ZERO;
+        return Affine::translate(offset);
     }
 
-    // The native wireframe is commonly emitted with the legacy oblique top
-    // right camera. It shears the depth by 12 pt per 32 pt of extrusion.
-    let axis = match preset {
-        "legacyObliqueTopLeft" => (-1.0, -1.0),
-        "legacyObliqueTop" => (0.0, -1.0),
-        "legacyObliqueTopRight" => (1.0, -1.0),
-        "legacyObliqueLeft" => (-1.0, 0.0),
-        "legacyObliqueRight" => (1.0, 0.0),
-        "legacyObliqueBottomLeft" => (-1.0, 1.0),
-        "legacyObliqueBottom" => (0.0, 1.0),
-        "legacyObliqueBottomRight" => (1.0, 1.0),
+    // Fixed-front projections measured on PowerPoint 16. The named diagonal
+    // and cardinal directions have the same shear length on oblique cameras.
+    let (direction, shear, distance) = if let Some(direction) = preset.strip_prefix("legacyOblique")
+    {
+        (direction, 0.5, 0.0)
+    } else if let Some(direction) = preset.strip_prefix("oblique") {
+        (direction, 0.3, 0.0)
+    } else if let Some(direction) = preset.strip_prefix("legacyPerspective") {
+        (direction, 0.22, 6.25 * w.max(h))
+    } else {
+        return Affine::IDENTITY;
+    };
+    let diagonal = if distance > 0.0 {
+        1.0
+    } else {
+        std::f64::consts::FRAC_1_SQRT_2
+    };
+    let axis = match direction {
+        "TopLeft" => (-diagonal, -diagonal),
+        "Top" => (0.0, -1.0),
+        "TopRight" => (diagonal, -diagonal),
+        "Left" => (-1.0, 0.0),
+        "Right" => (1.0, 0.0),
+        "BottomLeft" => (-diagonal, diagonal),
+        "Bottom" => (0.0, 1.0),
+        "BottomRight" => (diagonal, diagonal),
         _ => (0.0, 0.0),
     };
-    Vec2::new(axis.0, axis.1) * (depth * 0.375)
+    let offset = Vec2::new(axis.0, axis.1) * (depth * shear);
+    if distance <= 0.0 {
+        return Affine::translate(offset);
+    }
+    let center = Vec2::new(w * 0.5, h * 0.5);
+    let scale = distance / (distance + depth);
+    Affine::translate(center + offset * scale) * Affine::scale(scale) * Affine::translate(-center)
 }
 
-fn wireframe_path(outline: &BezPath, offset: Vec2, pt: f64) -> BezPath {
+fn wireframe_path(outline: &BezPath, back: Affine, pt: f64) -> BezPath {
     let mut edges = outline.clone();
-    if offset.hypot() < 0.25 * pt {
+    if back == Affine::IDENTITY {
         return edges;
     }
-    edges.extend(
-        outline
-            .iter()
-            .map(|element| Affine::translate(offset) * element),
-    );
+    edges.extend(outline.iter().map(|element| back * element));
     if outline.elements().len() > MAX_EDGES {
         return edges;
     }
@@ -253,6 +271,7 @@ fn wireframe_path(outline: &BezPath, offset: Vec2, pt: f64) -> BezPath {
         .iter()
         .any(|element| matches!(element, PathEl::QuadTo(..) | PathEl::CurveTo(..)));
     let mut budget = 512;
+    let front = back.inverse();
     for ring in crate::contour::closed_rings(outline) {
         if ring.len() > MAX_EDGES {
             continue;
@@ -260,7 +279,7 @@ fn wireframe_path(outline: &BezPath, offset: Vec2, pt: f64) -> BezPath {
         if !smooth {
             for &point in &ring[..ring.len() - 1] {
                 edges.move_to(point);
-                edges.line_to(point + offset);
+                edges.line_to(back * point);
             }
             continue;
         }
@@ -278,11 +297,10 @@ fn wireframe_path(outline: &BezPath, offset: Vec2, pt: f64) -> BezPath {
             }
             while next < distance + length && budget > 0 {
                 let point = pair[0] + segment * ((next - distance) / length);
-                if outline.winding(point + offset * 0.5) == 0
-                    || outline.winding(point - offset * 0.5) == 0
-                {
+                let mid = point.midpoint(back * point);
+                if outline.winding(mid) == 0 || outline.winding(front * mid) == 0 {
                     edges.move_to(point);
-                    edges.line_to(point + offset);
+                    edges.line_to(back * point);
                 }
                 next += step;
                 budget -= 1;
@@ -303,13 +321,15 @@ pub(super) fn draw_wireframe(
     ctx: &mut RenderContext,
     outline: &BezPath,
     transform: Affine,
-    offset: Vec2,
+    back: Affine,
     pt: f64,
 ) {
     ctx.set_transform(transform);
     ctx.set_paint(crate::color(Rgba::rgb(0, 0, 0), 1.0));
-    ctx.set_stroke(Stroke::new(pt));
-    ctx.stroke_path(&wireframe_path(outline, offset, pt));
+    // Native wireframes use a narrow fixed-width pen, including curves,
+    // independent of the drawing's visible or hidden line width.
+    ctx.set_stroke(Stroke::new(1.375 * pt));
+    ctx.stroke_path(&wireframe_path(outline, back, pt));
 }
 
 #[cfg(test)]
@@ -326,14 +346,28 @@ mod tests {
     fn legacy_wireframe_keeps_front_back_and_corner_edges() {
         let rect = kurbo::Rect::new(0.0, 0.0, 135.0, 108.0).to_path(0.125);
         let raw = r#"<a:scene3d><a:camera prst="legacyObliqueTopRight"/></a:scene3d><a:sp3d prstMaterial="legacyWireframe" extrusionH="406400"/>"#;
-        let offset = wireframe_offset(raw, "legacyObliqueTopRight", 135.0, 108.0, 1.0);
-        assert_eq!(offset, Vec2::new(12.0, -12.0));
-        let edges = wireframe_path(&rect, offset, 1.0);
+        let back = wireframe_back(raw, "legacyObliqueTopRight", 135.0, 108.0, 1.0);
+        let shift = 16.0 * std::f64::consts::FRAC_1_SQRT_2;
+        assert_eq!(back * Point::ZERO, Point::new(shift, -shift));
+        let edges = wireframe_path(&rect, back, 1.0);
         assert_eq!(edges.elements().len(), rect.elements().len() * 2 + 8);
         assert_eq!(
             edges.bounding_box(),
-            kurbo::Rect::new(0.0, -12.0, 147.0, 108.0)
+            kurbo::Rect::new(0.0, -shift, 135.0 + shift, 108.0)
         );
+    }
+
+    #[test]
+    fn wireframe_camera_shear_and_perspective_project_the_rear_face() {
+        let raw = r#"<a:scene3d/><a:sp3d extrusionH="635000"/>"#;
+        let rect = kurbo::Rect::new(0.0, 0.0, 120.0, 120.0);
+        let cardinal = wireframe_back(raw, "legacyObliqueRight", 120.0, 120.0, 1.0);
+        assert_eq!(cardinal * rect.center(), Point::new(85.0, 60.0));
+        let modern = wireframe_back(raw, "obliqueTop", 120.0, 120.0, 1.0);
+        assert_eq!(modern * rect.center(), Point::new(60.0, 45.0));
+        let perspective = wireframe_back(raw, "legacyPerspectiveFront", 120.0, 120.0, 1.0);
+        assert_eq!(perspective * rect.center(), rect.center());
+        assert_eq!(perspective.transform_rect_bbox(rect).width(), 112.5);
     }
 
     #[test]

@@ -904,13 +904,10 @@ impl Renderer {
             && let Some(preset) = light::wireframe_camera(raw)
         {
             let pt = self.point_scale(&d);
-            let offset = extrude::wireframe_offset(raw, &preset, w, h, pt);
-            if offset.x.is_finite() && offset.y.is_finite() {
-                self.track(
-                    m * Affine::translate(offset),
-                    Rect::new(0.0, 0.0, w, h).inflate(1.0, 1.0),
-                );
-                extrude::draw_wireframe(ctx, &d.outline, m, offset, pt);
+            let back = extrude::wireframe_back(raw, &preset, w, h, pt);
+            if back.is_finite() {
+                self.track(m * back, Rect::new(0.0, 0.0, w, h).inflate(pt, pt));
+                extrude::draw_wireframe(ctx, &d.outline, m, back, pt);
             }
             self.draw_text_body(ctx, &d);
             return;
@@ -1238,10 +1235,8 @@ impl Renderer {
         let effects = &d.effects;
         let outline = &d.outline;
         // A 3-D bevel: the face and a band inside the outline lit as surfaces.
-        if let Some(bv) = effects
-            .as_ref()
-            .and_then(|e| e.raw3d.as_deref())
-            .and_then(bevel::from_raw)
+        if let Some(raw) = effects.as_ref().and_then(|e| e.raw3d.as_deref())
+            && let Some(bv) = bevel::from_raw(raw)
         {
             let bv = bevel::Bevel {
                 w: bv.w * pt,
@@ -1269,6 +1264,7 @@ impl Renderer {
                     Rect::new(0.0, 0.0, w, h),
                     m,
                     1.0,
+                    raw,
                 );
             }
         }

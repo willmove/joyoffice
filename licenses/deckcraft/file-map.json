@@ -1290,15 +1290,17 @@
       "source_path": "crates/render/src/bevel.rs",
       "source_sha256": "4bd6263179c96b4d9b29a9d0309dc1b4f214fe7dd31abf7379724ded3abc2736",
       "target_path": "crates/joydeck-render/src/bevel.rs",
-      "adapted_sha256": "4a5324a013dbc2f412f32ed0f9285f4534cdaecebfa34952089ab822dd3b4668",
+      "adapted_sha256": "2ea8ddbdf234f9bc2414582e9dda633656cacfc4a10ef18d7cae7dd50d107517",
       "changes": [
         "namespace and dependency alignment",
         "test assertion scope",
         "PPTX engine-dependent integration/CFB tests retained for R2 in tests-upstream",
         "R1: JoyOffice pinned APIs; scoped test/style lint adaptation; rustfmt/LF; see R1 evidence for renderer budgets, font asset replacement and deferred engine integration tests",
         "Use the JoyDeck closed contour collector for bevel boundaries.",
-        "Evaluate bevel profiles with precomputed edge normals and an active band per raster scanline."
-      ]
+        "Evaluate bevel profiles with precomputed edge normals and an active band per raster scanline.",
+        "separate smooth-face lighting from the beveled band and pass camera evidence through"
+      ],
+      "last_verified_in": "dc2cd4e5"
     },
     {
       "source_path": "crates/render/src/camera.rs",
@@ -1391,7 +1393,7 @@
       "source_path": "crates/render/src/extrude.rs",
       "source_sha256": "7a4376fedaee9078a88338615fed6889b8d6edd0a17c100e4d7ce8c3153f489a",
       "target_path": "crates/joydeck-render/src/extrude.rs",
-      "adapted_sha256": "32b45cdfefc5a85afcaaed17fdfbce450084963c10bbb321ddb5a1fedbebbaf2",
+      "adapted_sha256": "ea52baf65978d578b8dfbb598dce316388233473ca6b569687e63e26a6d66bf6",
       "changes": [
         "namespace and dependency alignment",
         "test assertion scope",
@@ -1399,8 +1401,10 @@
         "R1: JoyOffice pinned APIs; scoped test/style lint adaptation; rustfmt/LF; see R1 evidence for renderer budgets, font asset replacement and deferred engine integration tests",
         "Use the same JoyDeck closed contour collector for extruded outlines.",
         "Sort compact side-face records and reuse a single drawing path for extrusion.",
-        "Draw classic wireframe faces as outlines with projected corner and curved side edges."
-      ]
+        "Draw classic wireframe faces as outlines with projected corner and curved side edges.",
+        "calibrated rear wireframe projection for oblique and legacy perspective cameras and measured the pen width"
+      ],
+      "last_verified_in": "dc2cd4e5"
     },
     {
       "source_path": "crates/render/src/geometry.rs",
@@ -1459,7 +1463,7 @@
       "source_path": "crates/render/src/light.rs",
       "source_sha256": "e8b9f52981335dcd21e5bae556f1d237cf18802af6152a53a7361158b376c010",
       "target_path": "crates/joydeck-render/src/light.rs",
-      "adapted_sha256": "f528712e6ec7b6088f4b1f1f71b655a3bd063e718ff3314985cc168d37e439d4",
+      "adapted_sha256": "0c752edcc7c21c00f0dc5ba47fd53f968bb834abd54e080a165fd4031284b255",
       "changes": [
         "namespace and dependency alignment",
         "test assertion scope",
@@ -1468,8 +1472,10 @@
         "Resolve directional lamps and specular half vectors once per light rig.",
         "Resolve DrawingML lamp and surface attributes by namespace and hierarchy, and honor axial light rig rotation.",
         "Calibrate solid legacy material ramps from native PowerPoint exports and rotate rig vectors in three dimensions.",
-        "Fit 27 front-face light-rig gains to PowerPoint 16 matte export ramps and resolve legacy wireframe material."
-      ]
+        "Fit 27 front-face light-rig gains to PowerPoint 16 matte export ramps and resolve legacy wireframe material.",
+        "use rig reference gain for smooth classic matte and fit warm-matte tilt highlights"
+      ],
+      "last_verified_in": "dc2cd4e5"
     },
     {
       "source_path": "crates/render/src/metafile.rs",
@@ -1639,7 +1645,7 @@
       "source_path": "crates/render/src/renderer.rs",
       "source_sha256": "6c42227ce19c97d04122d572f0a8b64f2866ade5de7df47660fe2c6066cefa65",
       "target_path": "crates/joydeck-render/src/renderer.rs",
-      "adapted_sha256": "e5097e6f0df4fe47c5f8c6d1a50c7219927ddfb41230f57175f365e8e012c097",
+      "adapted_sha256": "b8818e5b2db16beeb15b560fe9d4c443bbbff90a64815950a83e775fc22d754b",
       "changes": [
         "namespace and dependency alignment",
         "test assertion scope",
@@ -1649,8 +1655,10 @@
         "Use the native JoyDeck canvas bounds and shared effect envelope.",
         "Use the JoyDeck per-object Morph outline adapter and verify reuse after edits.",
         "Dispatch word and character Morph to the JoyDeck layout transition and verify mixed-run styling.",
-        "Route classic wireframe shapes through the edge renderer and retained text drawing."
-      ]
+        "Route classic wireframe shapes through the edge renderer and retained text drawing.",
+        "pass rear face projection and smooth-face lighting inputs through the shared scene"
+      ],
+      "last_verified_in": "dc2cd4e5"
     },
     {
       "source_path": "crates/render/src/slide.rs",

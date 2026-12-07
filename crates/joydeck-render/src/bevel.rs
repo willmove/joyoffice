@@ -164,17 +164,17 @@ pub fn draw(
     bounds: Rect,
     m: Affine,
     alpha: f64,
+    raw: &str,
 ) {
     let lit = &bevel.lighting;
     if bounds.width() <= 0.0 || bounds.height() <= 0.0 || !bounds.is_finite() {
         return;
     }
-    // No bevel: only the face, one lit colour (as PowerPoint lights a 3-D shape's front face,
-    // whichever way the camera turns it, within about 10 levels).
+    // An unbeveled face has one lit color across the shape.
     if bevel.w <= 0.0 {
         if let Some(c) = fill {
             ctx.set_transform(m);
-            ctx.set_paint(crate::color(lit.shade(c, [0.0, 0.0, 1.0]), alpha));
+            ctx.set_paint(crate::color(lit.smooth_face(c, raw), alpha));
             ctx.fill_path(path);
         }
         return;

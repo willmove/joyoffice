@@ -378,6 +378,37 @@ impl Lighting {
         }
     }
 
+    /// Some smooth materials use the rig's reference face color independent
+    /// of tilt. Warm matte keeps that diffuse color and adds camera-local
+    /// highlights. Bevel bands and extrusion sides use their own normals.
+    pub(super) fn smooth_face(&self, color: Rgba, raw: &str) -> Rgba {
+        let surface = SurfaceLight::read(raw);
+        if !surface.scene {
+            return self.shade(color, [0.0, 0.0, 1.0]);
+        }
+        let rig = surface.rig.as_deref();
+        let gain = rig.and_then(measured_rig_gain);
+        match surface.material.as_deref() {
+            Some("legacyMatte") if gain.is_some() => {
+                face_channels(color, gain.unwrap_or([1.0; 3]), 0.0)
+            }
+            Some("warmMatte")
+                if rig == Some("threePt")
+                    && surface.direction.as_deref().unwrap_or("t") == "t"
+                    && surface.rotation.is_none() =>
+            {
+                let normal = crate::camera::from_raw(raw).map_or([0.0, 0.0, 1.0], |camera| {
+                    crate::camera::rotate(
+                        &crate::camera::Camera { rev: 0.0, ..camera },
+                        [0.0, 0.0, 1.0],
+                    )
+                });
+                face_channels(color, [1.039; 3], warm_matte_highlight(normal))
+            }
+            _ => self.shade(color, [0.0, 0.0, 1.0]),
+        }
+    }
+
     /// The diffuse brightness factor for unit normal `n` (the three-point matte rig: 0.453 +
     /// 0.731 · max(0, n · L)).
     pub fn factor(&self, n: [f64; 3]) -> f64 {
@@ -420,6 +451,29 @@ impl Lighting {
     }
 }
 
+fn face_channels(color: Rgba, gain: [f64; 3], lift: f64) -> Rgba {
+    let channel = |v: u8, g: f64| (f64::from(v) * g + lift).round().clamp(0.0, 255.0) as u8;
+    Rgba::rgba(
+        channel(color.r, gain[0]),
+        channel(color.g, gain[1]),
+        channel(color.b, gain[2]),
+        color.a,
+    )
+}
+
+/// Fitted from a PowerPoint 16 warm-matte tilt sweep under the top three-point
+/// rig. The lobe axes are in the unrolled camera frame.
+fn warm_matte_highlight(normal: [f64; 3]) -> f64 {
+    [
+        ([-0.34202, -0.65277, 0.67596], 6, 84.48),
+        ([0.40674, 0.84702, 0.34222], 6, 48.13),
+        ([0.34202, -0.74049, 0.57853], 16, 11.91),
+    ]
+    .iter()
+    .map(|&(axis, power, strength)| strength * dot(normal, axis).max(0.0).powi(power))
+    .sum()
+}
+
 #[cfg(test)]
 #[allow(
     clippy::unwrap_used,
@@ -429,6 +483,21 @@ impl Lighting {
 )]
 mod tests {
     use super::*;
+
+    #[test]
+    fn warm_matte_face_highlight_follows_tilt_without_roll() {
+        let source = Rgba::rgb(48, 80, 112);
+        let face_at = |lat, rev| {
+            let raw = format!(
+                r#"<a:scene3d><a:camera prst="orthographicFront"><a:rot lat="{lat}" lon="1200000" rev="{rev}"/></a:camera><a:lightRig rig="threePt" dir="t"/></a:scene3d><a:sp3d prstMaterial="warmMatte"/>"#
+            );
+            Lighting::from_raw(&raw).smooth_face(source, &raw)
+        };
+        let toward = face_at(19_200_000, 0);
+        let away = face_at(2_400_000, 0);
+        assert!(toward.r > away.r + 50);
+        assert_eq!(face_at(19_200_000, 3_000_000), toward);
+    }
 
     #[test]
     fn three_point_matte_is_the_measured_formula() {
