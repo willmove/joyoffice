@@ -744,7 +744,10 @@ fn drift_endpoint(y: &[f64], [alpha, beta, _]: Parameters, state: &State, errors
             let high_terminal_error = y.len() >= 53 && tail_error >= variance * 0.25 && jump < variance.sqrt();
             let endpoint_in_direction = (y[y.len() - 1] - state.level) * slope.signum() >= 0.0;
             let comparable_validation = endpoint_loss(y, split, slope) < 1.6 * tail_error * (y.len() - split) as f64;
-            high_terminal_error || (endpoint_in_direction && comparable_validation && regression(&y[..split]).1 / slope < 8.0)
+            let relative_fit = state.trend / slope;
+            let early_direction = regression(&y[..y.len() / 2]).1 / slope;
+            let sustained_fit = (0.7..1.2).contains(&relative_fit) && early_direction < 8.0;
+            high_terminal_error || sustained_fit || (endpoint_in_direction && comparable_validation && regression(&y[..split]).1 / slope < 8.0)
         }
         _ => false,
     }
@@ -812,10 +815,16 @@ fn long_endpoint_reversal(y: &[f64], [alpha, beta, _]: Parameters, state: &State
     // A sharp last observation can contradict the preceding fitted level;
     // it does not always justify carrying that abrupt shift into prediction.
     let keep_recursive = match alpha {
-        0.002 => tail < -12.0 && y.len() < 72 && training < 2.0,
+        0.002 => {
+            (tail < -12.0 && y.len() < 72 && training < 2.0)
+                || fitted_level() >= 0.2 * dispersion()
+                || (initial_half() < -2.0 && tail_rmse() >= 1.4 * dispersion())
+        }
         0.1 => {
             (innovation_along_trend() >= 1.25 * dispersion() && tail < 8.0 && terminal_jump() >= 0.2 * dispersion())
                 || (recent() < -25.0 && preceding_window() < 3.0 && lag_correlation(&y[split..]) < -0.25)
+                || (initial_half() >= 0.0 && final_half() < 0.0 && drift_at_least(0.35))
+                || ((-0.5..0.75).contains(&training) && tail_rmse() >= 1.4 * dispersion() && preceding_window() < 20.0)
                 || (tail_displacement() >= 1.5 * dispersion()
                     && training < 0.25
                     && tail_rmse() >= 1.2 * dispersion()
@@ -828,10 +837,12 @@ fn long_endpoint_reversal(y: &[f64], [alpha, beta, _]: Parameters, state: &State
                 && terminal_jump().abs() < 3.0 * dispersion())
                 || (drift_under(0.27) && y.len() < 78 && endpoint_innovation() >= 0.2_f64.powi(2) * series_variance())
                 || (fit_displacement() >= 0.25 * dispersion() && recent() < -5.0 && tail < 2.0)
+                || (relative_fit.abs() >= 0.3 && endpoint_innovation() >= 0.2_f64.powi(2) * series_variance() && tail_rmse() >= 1.4 * dispersion())
         }
         0.25 => {
             (y.len() < 64 && relative_fit >= 0.4 && tail > 0.0 && terminal_jump() >= -0.8 * dispersion())
                 || (tail >= 16.0 && drift_at_least(0.15) && terminal_jump() < -0.4 * dispersion() && relative_fit.abs() >= 0.6)
+                || (drift_at_least(0.5) && tail < 2.0)
         }
         _ => false,
     };
@@ -845,6 +856,9 @@ fn long_endpoint_reversal(y: &[f64], [alpha, beta, _]: Parameters, state: &State
             (final_half() < -5.0 && relative_fit < 0.6 && tail_variance() >= 1.2_f64.powi(2) * series_variance())
                 || (fitted_level() < 0.2 * dispersion() && drift_at_least(0.5) && recent() >= 5.0 && tail >= 5.0)
                 || (fitted_level() < 0.0 && fit_displacement() >= 0.25 * dispersion())
+                || (relative_fit.abs() < 0.2 && training >= 0.5 && y.len() < 68)
+                || (training < -3.0 && tail_rmse() >= 1.2 * dispersion() && relative_fit >= -3.0)
+                || ((0.2..0.6).contains(&relative_fit) && final_half() >= 5.0)
         }
         0.1 => {
             (relative_fit.abs() < 0.3 && drift_at_least(0.4) && final_half() >= 0.0)
@@ -854,12 +868,18 @@ fn long_endpoint_reversal(y: &[f64], [alpha, beta, _]: Parameters, state: &State
                     && relative_fit < 1.0)
                 || (recent() < -70.0 && y.len() < 72 && endpoint_loss(y, split, slope) < 1.2 * residual_sum())
                 || (final_half() >= 5.0 && drift_at_least(0.35) && endpoint_innovation() < series_variance())
+                || (final_half() < -2.0 && relative_fit.abs() < 0.6 && endpoint_innovation() < 1.6_f64.powi(2) * series_variance())
+                || (relative_fit.abs() < 0.4 && y.len() >= 80 && lag_correlation(&y[split..]) < 0.05)
         }
         0.126 => {
             (fitted_level() >= 0.5 * dispersion() && fit_displacement() < 0.5 * dispersion() && (tail < 2.0 || initial_half() >= 0.0))
                 || (initial_half() < -3.0 && tail_displacement() < -0.4 * dispersion() && preceding_window() >= -5.0)
                 || (relative_fit < -0.2 && drift_at_least(0.4) && terminal_level() < -0.25 * dispersion() && final_half() >= -4.0)
+                || (y.len() >= 90 && fit_displacement() < 0.5 * dispersion() && training < 0.75 && fitted_level() < 0.7 * dispersion())
+                || (fit_displacement() < 0.25 * dispersion() && drift_at_least(0.45) && endpoint_innovation() >= 1.2_f64.powi(2) * series_variance())
+                || (training < -10.0 && endpoint_innovation() < 0.6_f64.powi(2) * series_variance() && y.len() >= 66)
         }
+        0.25 => training < -0.5 && relative_fit >= 0.8 && fit_displacement() < 0.5 * dispersion() && tail > 0.0,
         _ => false,
     };
     if endpoint_preferred {
