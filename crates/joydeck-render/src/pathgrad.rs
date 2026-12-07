@@ -12,7 +12,7 @@
 use std::sync::Arc;
 
 use joydeck_color::Rgba;
-use kurbo::{Affine, BezPath, PathEl, Point, Rect};
+use kurbo::{Affine, BezPath, PathEl, Point, Rect, Vec2};
 use vello_cpu::{Pixmap, RenderContext, peniko};
 
 /// Longest side of the rasterised gradient, in pixels (bilinear sampling smooths the rest).
@@ -25,114 +25,130 @@ const MAX_EDGE_WORK: u64 = 64_000_000;
 /// Fewest edges a simplified polygon keeps, so a coarse outline still has a shape.
 const MIN_POLY_EDGES: usize = 8;
 
-/// Colour position (0 at the focus, 1 at the edge) of `p` for path `kind` in `bounds` with the
-/// focus rect `focus` (fractions inset from left, top, right, bottom), `outline` being the
-/// shape's flattened polygon(s) for `shape`.
-pub fn position(
-    kind: &str,
-    bounds: Rect,
-    focus: [f64; 4],
-    outline: &[Vec<Point>],
-    p: Point,
-) -> f64 {
-    let f = Rect::new(
-        bounds.x0 + bounds.width() * focus[0].clamp(0.0, 1.0),
-        bounds.y0 + bounds.height() * focus[1].clamp(0.0, 1.0),
-        bounds.x1 - bounds.width() * focus[2].clamp(0.0, 1.0),
-        bounds.y1 - bounds.height() * focus[3].clamp(0.0, 1.0),
-    );
-    let f = if f.x0 <= f.x1 && f.y0 <= f.y1 {
-        f
-    } else {
-        Rect::from_center_size(f.center(), (0.0, 0.0))
-    };
-    match kind {
-        "shape" if !outline.is_empty() => {
-            // A focus rectangle (not a point) is the first colour throughout, as PowerPoint draws
-            // it; outside, the colour runs from the rectangle's edge to the outline along the ray
-            // from its centre.
-            if f.width() > 1e-9 && f.height() > 1e-9 {
-                if f.contains(p) {
+#[derive(Clone, Copy)]
+struct RayEdge {
+    from_center: Vec2,
+    tangent: Vec2,
+    numerator: f64,
+}
+
+enum PathField {
+    Rectangle { bounds: Rect, inner: Rect },
+    Outline { inner: Rect, edges: Vec<RayEdge> },
+}
+
+impl PathField {
+    fn build(kind: &str, bounds: Rect, focus: [f64; 4], outline: &[Vec<Point>]) -> Self {
+        let raw = Rect::new(
+            bounds.x0 + bounds.width() * focus[0].clamp(0.0, 1.0),
+            bounds.y0 + bounds.height() * focus[1].clamp(0.0, 1.0),
+            bounds.x1 - bounds.width() * focus[2].clamp(0.0, 1.0),
+            bounds.y1 - bounds.height() * focus[3].clamp(0.0, 1.0),
+        );
+        let inner = if raw.x0 <= raw.x1 && raw.y0 <= raw.y1 {
+            raw
+        } else {
+            Rect::from_center_size(raw.center(), (0.0, 0.0))
+        };
+        if kind != "shape" || outline.is_empty() {
+            return Self::Rectangle { bounds, inner };
+        }
+        let center = inner.center();
+        let edges = outline
+            .iter()
+            .flat_map(|polygon| polygon.windows(2))
+            .map(|pair| {
+                let from_center = pair[0] - center;
+                let tangent = pair[1] - pair[0];
+                RayEdge {
+                    from_center,
+                    tangent,
+                    numerator: from_center.cross(tangent),
+                }
+            })
+            .collect();
+        Self::Outline { inner, edges }
+    }
+
+    fn at(&self, point: Point) -> f64 {
+        match self {
+            Self::Rectangle { bounds, inner } => {
+                let x = rectangle_share(point.x, inner.x0, inner.x1, bounds.x0, bounds.x1);
+                let y = rectangle_share(point.y, inner.y0, inner.y1, bounds.y0, bounds.y1);
+                x.max(y).clamp(0.0, 1.0)
+            }
+            Self::Outline { inner, edges } => {
+                let box_focus = inner.width() > 1e-9 && inner.height() > 1e-9;
+                if box_focus && inner.contains(point) {
                     return 0.0;
                 }
-                let c = f.center();
-                let to_outline = shape_position(outline, c, p);
-                let d = (p - c).hypot();
-                if to_outline <= 0.0 || d <= 0.0 {
+                let ray = point - inner.center();
+                let share = outline_share(edges, ray);
+                if !box_focus {
+                    return share;
+                }
+                if share <= 0.0 || ray.hypot() <= 0.0 {
                     return 1.0;
                 }
-                // Where the ray leaves the focus rectangle, as a share of the way to `p`.
-                let v = p - c;
-                let kx = if v.x.abs() > 1e-12 {
-                    (f.width() / 2.0) / v.x.abs()
-                } else {
-                    f64::INFINITY
-                };
-                let ky = if v.y.abs() > 1e-12 {
-                    (f.height() / 2.0) / v.y.abs()
-                } else {
-                    f64::INFINITY
-                };
-                let rect_share = kx.min(ky).min(1.0);
-                // p is `to_outline` of the way to the outline; the rectangle edge `rect_share` of
-                // the way to p.
-                let outline_share = 1.0 / to_outline; // outline distance in units of |p - c|
-                return ((1.0 - rect_share) / (outline_share - rect_share).max(1e-9))
-                    .clamp(0.0, 1.0);
+                // Project both boundaries onto the same ray, with the
+                // sample at distance 1. The inner rectangle is solid.
+                let inner_x = extent_along_ray(inner.width() / 2.0, ray.x);
+                let inner_y = extent_along_ray(inner.height() / 2.0, ray.y);
+                let start = inner_x.min(inner_y).min(1.0);
+                ((1.0 - start) / (share.recip() - start).max(1e-9)).clamp(0.0, 1.0)
             }
-            shape_position(outline, f.center(), p)
-        }
-        _ => {
-            // Distance outside the focus rect along each axis, over the room to that side's edge.
-            let axis = |v: f64, lo: f64, hi: f64, edge_lo: f64, edge_hi: f64| {
-                if v < lo {
-                    (lo - v) / (lo - edge_lo).max(1e-9)
-                } else if v > hi {
-                    (v - hi) / (edge_hi - hi).max(1e-9)
-                } else {
-                    0.0
-                }
-            };
-            axis(p.x, f.x0, f.x1, bounds.x0, bounds.x1)
-                .max(axis(p.y, f.y0, f.y1, bounds.y0, bounds.y1))
-                .clamp(0.0, 1.0)
         }
     }
 }
 
-/// The share of the way from `c` to the outline along the ray through `p` (1 when the ray meets
-/// no edge).
-fn shape_position(outline: &[Vec<Point>], c: Point, p: Point) -> f64 {
-    let d = p - c;
-    let len = d.hypot();
-    if len < 1e-9 {
+fn rectangle_share(pixel: f64, inner_min: f64, inner_max: f64, min: f64, max: f64) -> f64 {
+    if pixel < inner_min {
+        (inner_min - pixel) / (inner_min - min).max(1e-9)
+    } else if pixel > inner_max {
+        (pixel - inner_max) / (max - inner_max).max(1e-9)
+    } else {
+        0.0
+    }
+}
+
+fn extent_along_ray(half_extent: f64, direction: f64) -> f64 {
+    if direction.abs() > 1e-12 {
+        half_extent / direction.abs()
+    } else {
+        f64::INFINITY
+    }
+}
+
+fn outline_share(edges: &[RayEdge], ray: Vec2) -> f64 {
+    if ray.hypot() < 1e-9 {
         return 0.0;
     }
-    // The outline scaled about `c` by t reaches `p` first (smallest t) where the ray's farthest
-    // crossing does: the only crossing for a focus inside a convex outline, and the one that
-    // still works for a focus off the shape (a corner of an ellipse's box).
-    let mut best = f64::INFINITY;
-    for poly in outline {
-        for w in poly.windows(2) {
-            let (a, b) = (w[0], w[1]);
-            let e = b - a;
-            let den = d.cross(e);
-            if den.abs() < 1e-12 {
-                continue;
-            }
-            let ac = a - c;
-            let s = ac.cross(e) / den;
-            let u = ac.cross(d) / den;
-            if s > 1e-9 && (-1e-9..=1.0 + 1e-9).contains(&u) {
-                best = if best.is_finite() { best.max(s) } else { s };
-            }
+    // Concave outlines and an off-shape focus can have multiple crossings.
+    // The farthest positive crossing defines the first scaled contour.
+    let mut farthest = 0.0_f64;
+    for edge in edges {
+        let denominator = ray.cross(edge.tangent);
+        if denominator.abs() < 1e-12 {
+            continue;
+        }
+        let distance = edge.numerator / denominator;
+        let along_edge = edge.from_center.cross(ray) / denominator;
+        if distance.is_finite() && distance > 1e-9 && (-1e-9..=1.0 + 1e-9).contains(&along_edge) {
+            farthest = farthest.max(distance);
         }
     }
-    if best.is_finite() {
-        (1.0 / best).clamp(0.0, 1.0)
-    } else {
-        1.0
-    }
+    farthest.recip().clamp(0.0, 1.0)
+}
+
+#[cfg(test)]
+fn position(
+    kind: &str,
+    bounds: Rect,
+    focus: [f64; 4],
+    outline: &[Vec<Point>],
+    point: Point,
+) -> f64 {
+    PathField::build(kind, bounds, focus, outline).at(point)
 }
 
 /// The outline flattened into closed polygons.
@@ -292,29 +308,36 @@ pub fn fill(
     } else {
         Vec::new()
     };
-    let lut = ramp(stops);
-    let a = alpha.clamp(0.0, 1.0);
+    let field = PathField::build(kind, bounds, focus, &outline);
+    let opacity = alpha.clamp(0.0, 1.0);
+    let lut: Vec<_> = ramp(stops)
+        .into_iter()
+        .map(|color| {
+            let alpha = (f64::from(color.a) * opacity).round() as u8;
+            let premultiply = |channel| ((u16::from(channel) * u16::from(alpha) + 127) / 255) as u8;
+            vello_cpu::color::PremulRgba8 {
+                r: premultiply(color.r),
+                g: premultiply(color.g),
+                b: premultiply(color.b),
+                a: alpha,
+            }
+        })
+        .collect();
+    let center = |offset, count, origin, length| {
+        origin + (f64::from(offset) + 0.5) / f64::from(count) * length
+    };
+    let columns: Vec<_> = (0..pw)
+        .map(|i| center(i, pw, bounds.x0, bounds.width()))
+        .collect();
     let mut data = Vec::with_capacity((pw * ph) as usize);
-    for j in 0..ph {
-        for i in 0..pw {
-            let p = Point::new(
-                bounds.x0 + (i as f64 + 0.5) / pw as f64 * bounds.width(),
-                bounds.y0 + (j as f64 + 0.5) / ph as f64 * bounds.height(),
-            );
-            let t = position(kind, bounds, focus, &outline, p);
-            let c = lut
-                .get((t * 255.0).round().clamp(0.0, 255.0) as usize)
-                .copied()
-                .unwrap_or(Rgba::BLACK);
-            let ca = (c.a as f64 * a).round().clamp(0.0, 255.0);
-            let mul = |v: u8| (v as f64 * ca / 255.0).round().clamp(0.0, 255.0) as u8;
-            data.push(vello_cpu::color::PremulRgba8 {
-                r: mul(c.r),
-                g: mul(c.g),
-                b: mul(c.b),
-                a: ca as u8,
-            });
-        }
+    for row in 0..ph {
+        let y = center(row, ph, bounds.y0, bounds.height());
+        data.extend(columns.iter().map(|&x| {
+            let index = (field.at(Point::new(x, y)) * 255.0)
+                .round()
+                .clamp(0.0, 255.0) as usize;
+            lut[index]
+        }));
     }
     let pm = Arc::new(Pixmap::from_parts(data, pw as u16, ph as u16));
     ctx.set_transform(m);

@@ -1540,13 +1540,14 @@
       "source_path": "crates/render/src/pathgrad.rs",
       "source_sha256": "1131b29be7d30c373948be2dde8e067aefbc072fb91e446dc04a04996a9cc101",
       "target_path": "crates/joydeck-render/src/pathgrad.rs",
-      "adapted_sha256": "de1411ac86739cb7fd7b85c636c2b44fcf2617a7f8667090e913dfdc945102f7",
+      "adapted_sha256": "0088ed2891a8c4f56e0da06d601370f344609276551a7d3497361f257d6e1579",
       "changes": [
         "namespace and dependency alignment",
         "test assertion scope",
         "PPTX engine-dependent integration/CFB tests retained for R2 in tests-upstream",
         "R1: JoyOffice pinned APIs; scoped test/style lint adaptation; rustfmt/LF; see R1 evidence for renderer budgets, font asset replacement and deferred engine integration tests",
-        "Route gradient stops through JoyDeck's measured DrawingML interpolation."
+        "Route gradient stops through JoyDeck's measured DrawingML interpolation.",
+        "Replace DrawingML rectangle/outline path sampling with precomputed ray edges and a premultiplied color ramp. Retain source attribution for contour flattening and simplification."
       ]
     },
     {
