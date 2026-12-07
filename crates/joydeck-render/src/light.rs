@@ -7,6 +7,8 @@
 //! directional lights with an ambient level and a colour tint, each material scales the diffuse
 //! and ambient terms and adds a specular highlight.
 
+mod smooth;
+
 use joydeck_color::Rgba;
 use quick_xml::{
     NsReader, XmlVersion,
@@ -388,25 +390,31 @@ impl Lighting {
         }
         let rig = surface.rig.as_deref();
         let gain = rig.and_then(measured_rig_gain);
-        match surface.material.as_deref() {
-            Some("legacyMatte") if gain.is_some() => {
-                face_channels(color, gain.unwrap_or([1.0; 3]), 0.0)
-            }
-            Some("warmMatte")
-                if rig == Some("threePt")
-                    && surface.direction.as_deref().unwrap_or("t") == "t"
-                    && surface.rotation.is_none() =>
-            {
-                let normal = crate::camera::from_raw(raw).map_or([0.0, 0.0, 1.0], |camera| {
-                    crate::camera::rotate(
-                        &crate::camera::Camera { rev: 0.0, ..camera },
-                        [0.0, 0.0, 1.0],
-                    )
-                });
-                face_channels(color, [1.039; 3], warm_matte_highlight(normal))
-            }
-            _ => self.shade(color, [0.0, 0.0, 1.0]),
+        if surface.material.as_deref() == Some("legacyMatte")
+            && let Some(gain) = gain
+        {
+            return face_channels(color, gain, 0.0);
         }
+        // The response was measured on flat, unbeveled faces with a fixed
+        // top light rig and the orthographic camera's explicit tilt. Keep
+        // side normals and the existing response for independently turned rays.
+        if (surface.camera.as_deref() == Some("orthographicFront")
+            || (rig == Some("threePt") && surface.material.as_deref() == Some("warmMatte")))
+            && surface.direction.as_deref().unwrap_or("t") == "t"
+            && surface.rotation.is_none()
+            && let (Some(rig), Some(material)) = (rig, surface.material.as_deref())
+        {
+            let normal = crate::camera::from_raw(raw).map_or([0.0, 0.0, 1.0], |camera| {
+                crate::camera::rotate(
+                    &crate::camera::Camera { rev: 0.0, ..camera },
+                    [0.0, 0.0, 1.0],
+                )
+            });
+            if let Some(shaded) = smooth::shade(rig, material, color, normal) {
+                return shaded;
+            }
+        }
+        self.shade(color, [0.0, 0.0, 1.0])
     }
 
     /// The diffuse brightness factor for unit normal `n` (the three-point matte rig: 0.453 +
@@ -461,19 +469,6 @@ fn face_channels(color: Rgba, gain: [f64; 3], lift: f64) -> Rgba {
     )
 }
 
-/// Fitted from a PowerPoint 16 warm-matte tilt sweep under the top three-point
-/// rig. The lobe axes are in the unrolled camera frame.
-fn warm_matte_highlight(normal: [f64; 3]) -> f64 {
-    [
-        ([-0.34202, -0.65277, 0.67596], 6, 84.48),
-        ([0.40674, 0.84702, 0.34222], 6, 48.13),
-        ([0.34202, -0.74049, 0.57853], 16, 11.91),
-    ]
-    .iter()
-    .map(|&(axis, power, strength)| strength * dot(normal, axis).max(0.0).powi(power))
-    .sum()
-}
-
 #[cfg(test)]
 #[allow(
     clippy::unwrap_used,
@@ -483,6 +478,24 @@ fn warm_matte_highlight(normal: [f64; 3]) -> f64 {
 )]
 mod tests {
     use super::*;
+
+    #[test]
+    fn classic_materials_share_the_specular_response_and_keep_their_tints() {
+        let draw = |material, color| {
+            let raw = format!(
+                r#"<a:scene3d><a:camera prst="orthographicFront"><a:rot lat="19200000" lon="1200000" rev="0"/></a:camera><a:lightRig rig="legacyFlat1" dir="t"/></a:scene3d><a:sp3d prstMaterial="{material}"/>"#
+            );
+            Lighting::from_raw(&raw).smooth_face(color, &raw)
+        };
+        let black = Rgba::rgb(0, 0, 0);
+        assert_eq!(draw("legacyPlastic", black), draw("legacyMetal", black));
+        assert!(draw("legacyMetal", black).r.abs_diff(35) <= 1);
+        let color = Rgba::rgba(27, 57, 87, 211);
+        let plastic = draw("legacyPlastic", color);
+        let metal = draw("legacyMetal", color);
+        assert!(plastic.r > metal.r);
+        assert_eq!((plastic.a, metal.a), (211, 211));
+    }
 
     #[test]
     fn warm_matte_face_highlight_follows_tilt_without_roll() {

@@ -1463,7 +1463,7 @@
       "source_path": "crates/render/src/light.rs",
       "source_sha256": "e8b9f52981335dcd21e5bae556f1d237cf18802af6152a53a7361158b376c010",
       "target_path": "crates/joydeck-render/src/light.rs",
-      "adapted_sha256": "0c752edcc7c21c00f0dc5ba47fd53f968bb834abd54e080a165fd4031284b255",
+      "adapted_sha256": "d453825f03813f99337e93fb689a73fa024e669d947217142ad568c6543a8b8c",
       "changes": [
         "namespace and dependency alignment",
         "test assertion scope",
@@ -1473,9 +1473,10 @@
         "Resolve DrawingML lamp and surface attributes by namespace and hierarchy, and honor axial light rig rotation.",
         "Calibrate solid legacy material ramps from native PowerPoint exports and rotate rig vectors in three dimensions.",
         "Fit 27 front-face light-rig gains to PowerPoint 16 matte export ramps and resolve legacy wireframe material.",
-        "use rig reference gain for smooth classic matte and fit warm-matte tilt highlights"
+        "use rig reference gain for smooth classic matte and fit warm-matte tilt highlights",
+        "load measured legacy plastic, legacy metal and warm matte smooth-face response from local preset data"
       ],
-      "last_verified_in": "dc2cd4e5"
+      "last_verified_in": "e43fb354"
     },
     {
       "source_path": "crates/render/src/metafile.rs",
