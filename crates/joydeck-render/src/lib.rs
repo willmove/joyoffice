@@ -24,6 +24,7 @@ mod light;
 
 mod canvas_bounds;
 mod compound;
+mod contour;
 mod images;
 mod metafile;
 mod metafile_glyphs;

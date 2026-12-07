@@ -150,7 +150,7 @@ pub fn draw(
         ((bounds.width() * s).ceil() as u32).clamp(1, 2048),
         ((bounds.height() * s).ceil() as u32).clamp(1, 2048),
     );
-    let polys = crate::pathgrad::polygons(path);
+    let polys = crate::contour::closed_rings(path);
     if polys.is_empty() {
         return;
     }

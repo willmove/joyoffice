@@ -150,7 +150,7 @@ pub fn draw(
     if !px.is_finite() || px < 0.25 {
         return;
     }
-    let polys = crate::pathgrad::polygons(outline);
+    let polys = crate::contour::closed_rings(outline);
     let size = w.max(h);
     let mut quads: Vec<(f64, BezPath, Rgba)> = vec![];
     for poly in &polys {

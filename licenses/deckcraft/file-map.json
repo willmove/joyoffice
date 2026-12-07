@@ -1290,12 +1290,13 @@
       "source_path": "crates/render/src/bevel.rs",
       "source_sha256": "4bd6263179c96b4d9b29a9d0309dc1b4f214fe7dd31abf7379724ded3abc2736",
       "target_path": "crates/joydeck-render/src/bevel.rs",
-      "adapted_sha256": "40d024f5e6fc6a0dc31afc631489ef6538f7b8ffb9b3936066cb25d7384eff15",
+      "adapted_sha256": "666d15875e49931cbbafd4c27cbb342316c8e1a938554802cca33cd67697f8c5",
       "changes": [
         "namespace and dependency alignment",
         "test assertion scope",
         "PPTX engine-dependent integration/CFB tests retained for R2 in tests-upstream",
-        "R1: JoyOffice pinned APIs; scoped test/style lint adaptation; rustfmt/LF; see R1 evidence for renderer budgets, font asset replacement and deferred engine integration tests"
+        "R1: JoyOffice pinned APIs; scoped test/style lint adaptation; rustfmt/LF; see R1 evidence for renderer budgets, font asset replacement and deferred engine integration tests",
+        "Use the JoyDeck closed contour collector for bevel boundaries."
       ]
     },
     {
@@ -1389,12 +1390,13 @@
       "source_path": "crates/render/src/extrude.rs",
       "source_sha256": "7a4376fedaee9078a88338615fed6889b8d6edd0a17c100e4d7ce8c3153f489a",
       "target_path": "crates/joydeck-render/src/extrude.rs",
-      "adapted_sha256": "3dc78e319d7ed4edd34cdba9fe1b5402ee18930cb41872a82e9c3200e6f1184c",
+      "adapted_sha256": "2b72bfd4ddbd8ccb7975772d9955f1094fba8459d7ce370c675021777706becb",
       "changes": [
         "namespace and dependency alignment",
         "test assertion scope",
         "PPTX engine-dependent integration/CFB tests retained for R2 in tests-upstream",
-        "R1: JoyOffice pinned APIs; scoped test/style lint adaptation; rustfmt/LF; see R1 evidence for renderer budgets, font asset replacement and deferred engine integration tests"
+        "R1: JoyOffice pinned APIs; scoped test/style lint adaptation; rustfmt/LF; see R1 evidence for renderer budgets, font asset replacement and deferred engine integration tests",
+        "Use the same JoyDeck closed contour collector for extruded outlines."
       ]
     },
     {
@@ -1429,7 +1431,7 @@
       "source_path": "crates/render/src/lib.rs",
       "source_sha256": "34736a5334491485d5026bfec7642fe44146d59332ea09a176ed0a10b3d1aa5b",
       "target_path": "crates/joydeck-render/src/lib.rs",
-      "adapted_sha256": "2df6dd45cd40c1f8c448db77fcc3693f86b308f2dc40b181bb7eb32f61d439cc",
+      "adapted_sha256": "ee504da76b63e59baf6292a7a07cb7e5fba6c2f60b814fc7d21276b2bb82ff03",
       "changes": [
         "namespace and dependency alignment",
         "test assertion scope",
@@ -1540,14 +1542,15 @@
       "source_path": "crates/render/src/pathgrad.rs",
       "source_sha256": "1131b29be7d30c373948be2dde8e067aefbc072fb91e446dc04a04996a9cc101",
       "target_path": "crates/joydeck-render/src/pathgrad.rs",
-      "adapted_sha256": "0088ed2891a8c4f56e0da06d601370f344609276551a7d3497361f257d6e1579",
+      "adapted_sha256": "e8d02083f12440bc59c310e61d96f4b2273d739d2a07f013af448c94687c2a53",
       "changes": [
         "namespace and dependency alignment",
         "test assertion scope",
         "PPTX engine-dependent integration/CFB tests retained for R2 in tests-upstream",
         "R1: JoyOffice pinned APIs; scoped test/style lint adaptation; rustfmt/LF; see R1 evidence for renderer budgets, font asset replacement and deferred engine integration tests",
         "Route gradient stops through JoyDeck's measured DrawingML interpolation.",
-        "Replace DrawingML rectangle/outline path sampling with precomputed ray edges and a premultiplied color ramp. Retain source attribution for contour flattening and simplification."
+        "Replace DrawingML rectangle/outline path sampling with precomputed ray edges and a premultiplied color ramp. Retain source attribution for contour flattening and simplification.",
+        "Use JoyDeck bounded closed contours and in-place simplification for path sampling. Traverse sorted gradient stops once when building the color ramp."
       ]
     },
     {

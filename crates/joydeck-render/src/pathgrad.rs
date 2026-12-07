@@ -12,8 +12,10 @@
 use std::sync::Arc;
 
 use joydeck_color::Rgba;
-use kurbo::{Affine, BezPath, PathEl, Point, Rect, Vec2};
+use kurbo::{Affine, BezPath, Point, Rect, Vec2};
 use vello_cpu::{Pixmap, RenderContext, peniko};
+
+use crate::contour::{MIN_POLY_EDGES, closed_rings, fit_budget};
 
 /// Longest side of the rasterised gradient, in pixels (bilinear sampling smooths the rest).
 const MAX_SIDE: f64 = 384.0;
@@ -21,9 +23,6 @@ const MAX_SIDE: f64 = 384.0;
 /// Most pixel × outline-edge tests one `shape` gradient may cost; a denser outline is simplified
 /// to fit (each pixel tests every edge).
 const MAX_EDGE_WORK: u64 = 64_000_000;
-
-/// Fewest edges a simplified polygon keeps, so a coarse outline still has a shape.
-const MIN_POLY_EDGES: usize = 8;
 
 #[derive(Clone, Copy)]
 struct RayEdge {
@@ -151,124 +150,34 @@ fn position(
     PathField::build(kind, bounds, focus, outline).at(point)
 }
 
-/// The outline flattened into closed polygons.
-pub fn polygons(path: &BezPath) -> Vec<Vec<Point>> {
-    let mut out: Vec<Vec<Point>> = Vec::new();
-    let mut cur: Vec<Point> = Vec::new();
-    kurbo::flatten(path.iter(), 0.25, |el| match el {
-        PathEl::MoveTo(p) => {
-            if cur.len() > 1 {
-                out.push(std::mem::take(&mut cur));
-            }
-            cur = vec![p];
-        }
-        PathEl::LineTo(p) => cur.push(p),
-        PathEl::ClosePath => {
-            if let Some(f) = cur.first().copied() {
-                cur.push(f);
-            }
-        }
-        _ => {}
-    });
-    if cur.len() > 1 {
-        out.push(cur);
-    }
-    for poly in &mut out {
-        if let (Some(f), Some(l)) = (poly.first().copied(), poly.last().copied())
-            && (f - l).hypot() > 1e-9
-        {
-            poly.push(f);
-        }
-    }
-    out.retain(|p| p.len() > 2 && p.len() < 100_000);
-    out
-}
-
-/// `outline` cut down to at most about `max_edges` edges in total: first by dropping points
-/// closer than `tol` to the last kept one (detail finer than a raster pixel), then, if still too
-/// many, by keeping every k-th point. Each polygon stays closed. Returns it unchanged when it fits.
-fn simplify(outline: Vec<Vec<Point>>, tol: f64, max_edges: usize) -> Vec<Vec<Point>> {
-    let edges = |o: &[Vec<Point>]| o.iter().map(|p| p.len().saturating_sub(1)).sum::<usize>();
-    if edges(&outline) <= max_edges {
-        return outline;
-    }
-    let tol = if tol.is_finite() && tol > 0.0 {
-        tol
-    } else {
-        0.0
-    };
-    let mut out: Vec<Vec<Point>> = outline
-        .into_iter()
-        .map(|poly| {
-            let mut kept: Vec<Point> = Vec::with_capacity(poly.len());
-            let last = poly.last().copied();
-            for p in poly {
-                if kept.last().is_none_or(|q| (p - *q).hypot() >= tol) {
-                    kept.push(p);
-                }
-            }
-            if let (Some(l), Some(k)) = (last, kept.last().copied())
-                && k != l
-            {
-                kept.push(l);
-            }
-            kept
-        })
-        .filter(|p| p.len() > 2)
-        .collect();
-    let total = edges(&out);
-    if total > max_edges {
-        let k = total.div_ceil(max_edges.max(1)).max(2);
-        for poly in &mut out {
-            let n = poly.len();
-            if n <= MIN_POLY_EDGES + 1 {
-                continue;
-            }
-            let k = k.min((n - 1) / MIN_POLY_EDGES).max(1);
-            let last = poly.last().copied();
-            let mut kept: Vec<Point> = poly.iter().step_by(k).copied().collect();
-            if let (Some(l), Some(q)) = (last, kept.last().copied())
-                && q != l
-            {
-                kept.push(l);
-            }
-            *poly = kept;
-        }
-        // Polygons too small to thin stay whole; drop the smallest ones if they alone overflow.
-        if edges(&out) > max_edges {
-            out.sort_by_key(|p| std::cmp::Reverse(p.len()));
-            let mut sum = 0usize;
-            out.retain(|p| {
-                sum = sum.saturating_add(p.len().saturating_sub(1));
-                sum <= max_edges
-            });
-        }
-    }
-    out
-}
-
 /// A 256-entry colour ramp for the sorted, already expanded `stops` (linear in sRGB between them).
 pub fn ramp(stops: &[(f64, Rgba)]) -> Vec<Rgba> {
+    let mut upper = 0;
     (0..256)
-        .map(|i| {
-            let t = i as f64 / 255.0;
-            let after = stops.iter().position(|s| s.0 >= t);
-            match after {
-                Some(0) | None => stops
-                    .get(after.unwrap_or(stops.len().saturating_sub(1)))
-                    .map(|s| s.1)
-                    .unwrap_or(Rgba::BLACK),
-                Some(j) => {
-                    let (Some(a), Some(b)) = (stops.get(j - 1), stops.get(j)) else {
-                        return Rgba::BLACK;
-                    };
-                    let k = if b.0 - a.0 > 1e-12 {
-                        (t - a.0) / (b.0 - a.0)
+        .map(|index| {
+            let position = f64::from(index) / 255.0;
+            while stops.get(upper).is_some_and(|stop| {
+                stop.0
+                    .partial_cmp(&position)
+                    .is_none_or(|order| order.is_lt())
+            }) {
+                upper += 1;
+            }
+            match (
+                upper.checked_sub(1).and_then(|i| stops.get(i)),
+                stops.get(upper),
+            ) {
+                (Some(&(left, first)), Some(&(right, last))) => {
+                    let span = right - left;
+                    let mix = if span > 1e-12 {
+                        (position - left) / span
                     } else {
                         1.0
                     };
-                    a.1.lerp(b.1, k)
+                    first.lerp(last, mix)
                 }
+                (Some(&(_, color)), None) | (None, Some(&(_, color))) => color,
+                (None, None) => Rgba::BLACK,
             }
         })
         .collect()
@@ -304,7 +213,7 @@ pub fn fill(
             .unwrap_or(usize::MAX)
             .max(MIN_POLY_EDGES);
         let pixel = (bounds.width() / f64::from(pw)).min(bounds.height() / f64::from(ph));
-        simplify(polygons(path), pixel, max_edges)
+        fit_budget(closed_rings(path), pixel, max_edges)
     } else {
         Vec::new()
     };
@@ -389,7 +298,7 @@ mod tests {
     #[test]
     fn shape_paths_follow_the_outline() {
         let b = Rect::new(0.0, 0.0, 280.0, 200.0);
-        let ellipse = polygons(&kurbo::Ellipse::from_rect(b).to_path(0.01));
+        let ellipse = closed_rings(&kurbo::Ellipse::from_rect(b).to_path(0.01));
         let at = |x: f64, y: f64| position("shape", b, CENTRE, &ellipse, Point::new(x, y));
         assert!((at(160.0, 100.0) - 20.0 / 140.0).abs() < 0.01);
         assert!((at(140.0, 120.0) - 0.2).abs() < 0.01);
@@ -402,14 +311,14 @@ mod tests {
         tri.line_to((280.0, 200.0));
         tri.line_to((0.0, 200.0));
         tri.close_path();
-        let polys = polygons(&tri);
+        let polys = closed_rings(&tri);
         assert!((position("shape", b, CENTRE, &polys, Point::new(140.0, 50.0)) - 0.5).abs() < 1e-6);
     }
 
     #[test]
     fn shape_paths_from_off_the_shape_or_a_focus_box() {
         let b = Rect::new(0.0, 0.0, 280.0, 200.0);
-        let ellipse = polygons(&kurbo::Ellipse::from_rect(b).to_path(0.01));
+        let ellipse = closed_rings(&kurbo::Ellipse::from_rect(b).to_path(0.01));
         // Focus on the box's corner, outside the ellipse: contours are the ellipse shrunk towards
         // the corner, so its far edge is the end and its middle part way (it was all the end
         // colour).
@@ -453,10 +362,10 @@ mod tests {
     #[test]
     fn dense_outlines_are_simplified_to_the_work_budget() {
         // Below the per-polygon flatten cap, so the simplifier has to do the work.
-        let polys = polygons(&many_segment_square(20_000));
+        let polys = closed_rings(&many_segment_square(20_000));
         assert!(polys.iter().map(|p| p.len() - 1).sum::<usize>() >= 80_000);
         let b = Rect::new(0.0, 0.0, 200.0, 200.0);
-        let simple = simplify(polys, 200.0 / 384.0, 400);
+        let simple = fit_budget(polys, 200.0 / 384.0, 400);
         let edges: usize = simple.iter().map(|p| p.len() - 1).sum();
         assert!((MIN_POLY_EDGES..=400).contains(&edges), "{edges}");
         // Still the square: half way to a side or a corner is 0.5.
@@ -475,7 +384,7 @@ mod tests {
             Point::new(0.0, 1.0),
             Point::new(0.0, 0.0),
         ]];
-        assert_eq!(simplify(tri.clone(), 10.0, 400), tri);
+        assert_eq!(fit_budget(tri.clone(), 10.0, 400), tri);
     }
 
     #[test]
