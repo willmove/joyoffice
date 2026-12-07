@@ -1276,7 +1276,7 @@
       "source_path": "crates/render/Cargo.toml",
       "source_sha256": "8aa25ab13f507069d45d9a06d68cefd43d412b84c7d3cd7fdfb25ce738886133",
       "target_path": "crates/joydeck-render/Cargo.toml",
-      "adapted_sha256": "3af21813fe3780f362be49eac37004cd9c0bd1a5d50d379b04f2fe4fd3dbcdaf",
+      "adapted_sha256": "8dfe4c71fff54d4173705c211f7fc436e93b63718e8f2ba6a697e1d7381958c7",
       "changes": [
         "namespace and dependency alignment",
         "test assertion scope",
@@ -1458,13 +1458,14 @@
       "source_path": "crates/render/src/light.rs",
       "source_sha256": "e8b9f52981335dcd21e5bae556f1d237cf18802af6152a53a7361158b376c010",
       "target_path": "crates/joydeck-render/src/light.rs",
-      "adapted_sha256": "b9fc4b1474a8c9d62f09806951ddad5d4c5b2d7fb1a4ca361e8791442d231444",
+      "adapted_sha256": "a782cf395c73fe8d5cb45905ac4eaf7fd09e58ea5d55601da1fbe77d6187cf22",
       "changes": [
         "namespace and dependency alignment",
         "test assertion scope",
         "PPTX engine-dependent integration/CFB tests retained for R2 in tests-upstream",
         "R1: JoyOffice pinned APIs; scoped test/style lint adaptation; rustfmt/LF; see R1 evidence for renderer budgets, font asset replacement and deferred engine integration tests",
-        "Resolve directional lamps and specular half vectors once per light rig."
+        "Resolve directional lamps and specular half vectors once per light rig.",
+        "Resolve DrawingML lamp and surface attributes by namespace and hierarchy, and honor axial light rig rotation."
       ]
     },
     {

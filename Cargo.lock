@@ -4008,6 +4008,7 @@ dependencies = [
  "kurbo 0.13.1",
  "log",
  "pollster 0.4.0",
+ "quick-xml",
  "serde",
  "serde_json",
  "sha2 0.10.9",

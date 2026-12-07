@@ -8,6 +8,11 @@
 //! and ambient terms and adds a specular highlight.
 
 use joydeck_color::Rgba;
+use quick_xml::{
+    NsReader, XmlVersion,
+    events::{BytesStart, Event},
+    name::ResolveResult,
+};
 
 /// A light rig and material: what lights a 3-D surface.
 #[derive(Clone, Debug, PartialEq)]
@@ -64,10 +69,107 @@ fn dir(az: f64, el: f64) -> [f64; 3] {
     [el.cos() * az.cos(), el.cos() * az.sin(), el.sin()]
 }
 
-fn value_after<'a>(raw: &'a str, key: &str) -> Option<&'a str> {
-    let s = raw.find(key)? + key.len();
-    let rest = raw.get(s..)?;
-    rest.get(..rest.find('"')?)
+const DRAWINGML: &[u8] = b"http://schemas.openxmlformats.org/drawingml/2006/main";
+const STRICT_DRAWINGML: &[u8] = b"http://purl.oclc.org/ooxml/drawingml/main";
+
+#[derive(Default)]
+struct SurfaceLight {
+    rig: Option<String>,
+    direction: Option<String>,
+    material: Option<String>,
+    roll: Option<f64>,
+}
+
+fn attribute(element: &BytesStart<'_>, key: &[u8]) -> Option<String> {
+    let value = element.try_get_attribute(key).ok()??;
+    value
+        .decoded_and_normalized_value(XmlVersion::Implicit1_0, element.decoder())
+        .ok()
+        .map(|value| value.trim().to_owned())
+}
+
+impl SurfaceLight {
+    /// The model stores scene3d and sp3d as sibling fragments for lossless writing.
+    fn read(raw: &str) -> Self {
+        let mut reader = NsReader::from_str(raw);
+        let mut light = Self::default();
+        let mut depth = 0usize;
+        let mut scene = false;
+        let mut rig = false;
+        while let Ok((namespace, event)) = reader.read_resolved_event() {
+            let drawing = match namespace {
+                ResolveResult::Bound(ns) => matches!(ns.as_ref(), DRAWINGML | STRICT_DRAWINGML),
+                // Native projects created before import attached their fragments without declarations.
+                ResolveResult::Unknown(prefix) => prefix == b"a",
+                ResolveResult::Unbound => true,
+            };
+            match event {
+                Event::Start(ref element) | Event::Empty(ref element) => {
+                    let name = element.local_name();
+                    match (depth, drawing, name.as_ref()) {
+                        (0, _, _) => {
+                            scene = drawing && name.as_ref() == b"scene3d";
+                            if drawing && name.as_ref() == b"sp3d" {
+                                light.material = attribute(element, b"prstMaterial");
+                            }
+                        }
+                        (1, _, _) => {
+                            rig = scene && drawing && name.as_ref() == b"lightRig";
+                            if rig {
+                                light.rig = attribute(element, b"rig");
+                                light.direction = attribute(element, b"dir");
+                                light.roll = None;
+                            }
+                        }
+                        (2, true, b"rot") if rig => {
+                            light.roll = attribute(element, b"rev")
+                                .and_then(|angle| angle.parse::<i32>().ok())
+                                .map(|angle| f64::from(angle.rem_euclid(21_600_000)) / 60_000.0);
+                        }
+                        _ => {}
+                    }
+                    if matches!(event, Event::Start(_)) {
+                        depth += 1;
+                    }
+                }
+                Event::End(_) => depth = depth.saturating_sub(1),
+                Event::Eof => break,
+                _ => {}
+            }
+        }
+        light
+    }
+}
+
+#[derive(Clone, Copy)]
+struct Material {
+    diffuse: f64,
+    ambient: f64,
+    reflectance: f64,
+    gloss: f64,
+    flat: bool,
+}
+
+impl Material {
+    fn preset(name: Option<&str>) -> Self {
+        let (diffuse, ambient, reflectance, gloss) = match name {
+            Some("plastic") => (1.0, 1.0, 0.45, 24.0),
+            Some("metal") => (0.8, 0.9, 0.7, 40.0),
+            Some("softmetal") => (0.9, 0.95, 0.35, 12.0),
+            Some("powder" | "translucentPowder") => (0.85, 1.12, 0.0, 1.0),
+            Some("dkEdge") => (1.12, 0.8, 0.1, 8.0),
+            Some("softEdge") => (0.9, 1.08, 0.05, 6.0),
+            Some("clear") => (0.9, 1.0, 0.6, 50.0),
+            _ => (1.0, 1.0, 0.0, 1.0),
+        };
+        Self {
+            diffuse,
+            ambient,
+            reflectance,
+            gloss,
+            flat: name == Some("flat"),
+        }
+    }
 }
 
 /// The rig's lights as (azimuth, elevation, strength), its ambient level and tint.
@@ -116,32 +218,25 @@ impl Lighting {
     /// The lighting of 3-D XML kept from the file; the three-point rig and warm matte material
     /// when unset.
     pub fn from_raw(raw: &str) -> Lighting {
-        let rig_name = value_after(raw, "rig=\"").unwrap_or("threePt");
-        let turn = dir_turn(value_after(raw, " dir=\"").unwrap_or("t"));
-        let material = value_after(raw, "prstMaterial=\"").unwrap_or("warmMatte");
-        let (lights, ambient, tint) = rig(rig_name);
-        let (dk, ak, specular, shininess) = match material {
-            "plastic" => (1.0, 1.0, 0.45, 24.0),
-            "metal" => (0.8, 0.9, 0.7, 40.0),
-            "softmetal" => (0.9, 0.95, 0.35, 12.0),
-            "powder" | "translucentPowder" => (0.85, 1.12, 0.0, 1.0),
-            "dkEdge" => (1.12, 0.8, 0.1, 8.0),
-            "softEdge" => (0.9, 1.08, 0.05, 6.0),
-            "clear" => (0.9, 1.0, 0.6, 50.0),
-            _ => (1.0, 1.0, 0.0, 1.0),
-        };
+        let surface = SurfaceLight::read(raw);
+        let rig_name = surface.rig.as_deref().unwrap_or("threePt");
+        let (lamps, ambient, tint) = rig(rig_name);
+        let material = Material::preset(surface.material.as_deref());
+        let turn = surface
+            .roll
+            .unwrap_or_else(|| dir_turn(surface.direction.as_deref().unwrap_or("t")));
         Lighting {
-            lights: lights
+            lights: lamps
                 .iter()
                 .map(|&(az, el, strength)| Lamp::new(az + turn, el, strength))
                 .collect(),
-            ambient: ambient * ak,
-            diffuse: 0.731 * dk,
+            ambient: ambient * material.ambient,
+            diffuse: 0.731 * material.diffuse,
             lift: 14.7,
             tint,
-            specular,
-            shininess,
-            flat: rig_name == "flat" || material == "flat",
+            specular: material.reflectance,
+            shininess: material.gloss,
+            flat: rig_name == "flat" || material.flat,
         }
     }
 
@@ -209,16 +304,36 @@ mod tests {
     }
 
     #[test]
+    fn light_and_material_attributes_are_scoped_to_the_drawingml_elements() {
+        let fragment = r#"
+            <d:scene3d xmlns:d='http://purl.oclc.org/ooxml/drawingml/main' xmlns:x='urn:extension'>
+                <d:camera dir='t'><d:rot rev='9000000'/></d:camera>
+                <x:lightRig rig='flat'/>
+                <d:lightRig rig = 'two&#x50;t' dir='t'><d:rot lat='0' lon='0' rev='5400000'/></d:lightRig>
+            </d:scene3d>
+            <a:sp3d prstMaterial = 'metal'>
+                <a:extLst><a:ext><a:sp3d prstMaterial='flat'/></a:ext></a:extLst>
+            </a:sp3d>"#;
+        let equivalent = r#"<a:scene3d><a:lightRig rig="twoPt" dir="r"/></a:scene3d><a:sp3d prstMaterial="metal"/>"#;
+        assert_eq!(Lighting::from_raw(fragment), Lighting::from_raw(equivalent));
+        let fake = r#"<a:scene3d><!-- rig="flat" --><a:camera prstMaterial="flat"/></a:scene3d>"#;
+        assert_eq!(Lighting::from_raw(fake), Lighting::from_raw(""));
+    }
+
+    #[test]
     fn rigs_and_materials_differ_as_named() {
         let face = [0.0, 0.0, 1.0];
-        let f = |raw: &str| Lighting::from_raw(raw).factor(face);
+        let f = |raw: &str| {
+            Lighting::from_raw(&format!("<a:scene3d><a:lightRig {raw}/></a:scene3d>")).factor(face)
+        };
         assert!(
             f(r#"rig="brightRoom""#) > f(r#"rig="threePt""#),
             "a bright room is brighter"
         );
         assert!(f(r#"rig="harsh""#) < f(r#"rig="soft""#) + 0.2);
         assert_eq!(
-            Lighting::from_raw(r#"rig="flat""#).shade(Rgba::rgb(10, 20, 30), face),
+            Lighting::from_raw(r#"<a:scene3d><a:lightRig rig="flat"/></a:scene3d>"#)
+                .shade(Rgba::rgb(10, 20, 30), face),
             Rgba::rgb(10, 20, 30)
         );
         // Metal shines where plastic shines less and matte not at all.
@@ -228,16 +343,23 @@ mod tests {
             let l = (h[0] * h[0] + h[1] * h[1] + h[2] * h[2]).sqrt();
             [h[0] / l, h[1] / l, h[2] / l]
         };
-        let hi = |m: &str| Lighting::from_raw(&format!(r#"prstMaterial="{m}""#)).highlight(up_left);
+        let hi = |m: &str| {
+            Lighting::from_raw(&format!(r#"<a:sp3d prstMaterial="{m}"/>"#)).highlight(up_left)
+        };
         assert!(hi("metal") > hi("plastic") && hi("plastic") > 0.0 && hi("matte") == 0.0);
         // Turning the rig to the right moves the key light: a right-facing surface gets brighter.
         let right = [0.7, 0.0, 0.7];
         assert!(
-            Lighting::from_raw(r#"rig="threePt" dir="r""#).factor(right)
-                > Lighting::from_raw(r#"rig="threePt" dir="t""#).factor(right)
+            Lighting::from_raw(r#"<a:scene3d><a:lightRig rig="threePt" dir="r"/></a:scene3d>"#)
+                .factor(right)
+                > Lighting::from_raw(
+                    r#"<a:scene3d><a:lightRig rig="threePt" dir="t"/></a:scene3d>"#
+                )
+                .factor(right)
         );
         // Sunset is warm.
-        let warm = Lighting::from_raw(r#"rig="sunset""#).shade(Rgba::rgb(200, 200, 200), face);
+        let warm = Lighting::from_raw(r#"<a:scene3d><a:lightRig rig="sunset"/></a:scene3d>"#)
+            .shade(Rgba::rgb(200, 200, 200), face);
         assert!(warm.r > warm.b);
     }
 }
