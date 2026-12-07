@@ -823,6 +823,7 @@ fn long_endpoint_reversal(y: &[f64], [alpha, beta, _]: Parameters, state: &State
                 || fitted_level() >= 0.2 * dispersion()
                 || (initial_half() < -2.0 && tail_rmse() >= 1.4 * dispersion())
                 || (training >= 2.0 && (y.len() < 64 || (final_half() >= -2.0 && recent() < 3.0)))
+                || ((0.0..3.0).contains(&preceding_window()) && tail < -3.0)
         }
         0.1 => {
             (innovation_along_trend() >= 1.25 * dispersion() && tail < 8.0 && terminal_jump() >= 0.2 * dispersion())
@@ -830,6 +831,7 @@ fn long_endpoint_reversal(y: &[f64], [alpha, beta, _]: Parameters, state: &State
                 || (initial_half() >= 0.0 && final_half() < 0.0 && drift_at_least(0.35))
                 || (relative_fit < 0.0 && final_half() >= 1.5 && tail >= 5.0)
                 || (y.len() >= 82 && recent() >= 35.0 && terminal_jump() >= -1.5 * dispersion())
+                || (relative_fit >= 1.4 && recent() >= -25.0)
                 || ((-0.5..0.75).contains(&training) && tail_rmse() >= 1.4 * dispersion() && preceding_window() < 20.0)
                 || (tail_displacement() >= 1.5 * dispersion()
                     && training < 0.25
@@ -874,6 +876,8 @@ fn long_endpoint_reversal(y: &[f64], [alpha, beta, _]: Parameters, state: &State
                 || (fitted_level() < 0.2 * dispersion() && drift_at_least(0.8) && terminal_jump() < -0.4 * dispersion())
                 || (training < -3.0 && tail_rmse() >= 1.2 * dispersion() && relative_fit.abs() >= 4.0)
                 || (y.len() >= 90 && preceding_window() >= 35.0 && terminal_jump() >= dispersion())
+                || (training < -3.0 && y.len() < 64 && tail < -70.0)
+                || (recent() >= 35.0 && y.len() >= 90 && endpoint_innovation() < 0.6_f64.powi(2) * series_variance())
         }
         0.1 => {
             (relative_fit.abs() < 0.3 && drift_at_least(0.4) && final_half() >= 0.0)
@@ -891,6 +895,9 @@ fn long_endpoint_reversal(y: &[f64], [alpha, beta, _]: Parameters, state: &State
                 || (training >= 4.0 && y.len() < 76 && lag_correlation(&y[split..]) < -0.35)
                 || (initial_half() >= 8.0 && tail_rmse() >= 1.4 * dispersion() && endpoint_loss(y, split, slope) < 2.0 * residual_sum())
                 || (relative_fit.abs() < 0.4 && terminal_jump() >= 2.0 * dispersion() && training >= 1.0)
+                || (recent() >= 70.0 && y.len() >= 86 && lag_correlation(&y[split..]) >= -0.05)
+                || (tail_rmse() >= 1.4 * dispersion() && initial_half() < -2.0 && terminal_level() < 1.3 * dispersion())
+                || (final_half() >= 8.0 && training >= -2.0 && relative_fit.abs() < 1.6)
         }
         0.126 => {
             (fitted_level() >= 0.5 * dispersion() && fit_displacement() < 0.5 * dispersion() && (tail < 2.0 || initial_half() >= 0.0))
@@ -905,6 +912,9 @@ fn long_endpoint_reversal(y: &[f64], [alpha, beta, _]: Parameters, state: &State
                 || (initial_half() < -10.0 && relative_fit >= -0.25 && preceding_window() < -55.0)
                 || (tail >= 20.0 && drift_at_least(0.45))
                 || (y.len() < 64 && relative_fit.abs() < 0.4 && training >= -0.5)
+                || (tail < -12.0 && relative_fit.abs() < 0.6 && training < 1.25)
+                || (relative_fit.abs() < 0.4 && innovation_along_trend() < -0.4 * dispersion() && recent() >= -5.0)
+                || (relative_fit.abs() < 0.3 && tail_rmse() >= 1.4 * dispersion() && y.len() < 76)
         }
         0.25 => {
             (training < -0.5 && relative_fit >= 0.8 && fit_displacement() < 0.5 * dispersion() && tail > 0.0)
