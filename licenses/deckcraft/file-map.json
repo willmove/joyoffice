@@ -1391,14 +1391,15 @@
       "source_path": "crates/render/src/extrude.rs",
       "source_sha256": "7a4376fedaee9078a88338615fed6889b8d6edd0a17c100e4d7ce8c3153f489a",
       "target_path": "crates/joydeck-render/src/extrude.rs",
-      "adapted_sha256": "c0d5a9278e610f2c3c4e195bbd387462220e74bdcf11aee691488b958f6fe135",
+      "adapted_sha256": "32b45cdfefc5a85afcaaed17fdfbce450084963c10bbb321ddb5a1fedbebbaf2",
       "changes": [
         "namespace and dependency alignment",
         "test assertion scope",
         "PPTX engine-dependent integration/CFB tests retained for R2 in tests-upstream",
         "R1: JoyOffice pinned APIs; scoped test/style lint adaptation; rustfmt/LF; see R1 evidence for renderer budgets, font asset replacement and deferred engine integration tests",
         "Use the same JoyDeck closed contour collector for extruded outlines.",
-        "Sort compact side-face records and reuse a single drawing path for extrusion."
+        "Sort compact side-face records and reuse a single drawing path for extrusion.",
+        "Draw classic wireframe faces as outlines with projected corner and curved side edges."
       ]
     },
     {
@@ -1458,7 +1459,7 @@
       "source_path": "crates/render/src/light.rs",
       "source_sha256": "e8b9f52981335dcd21e5bae556f1d237cf18802af6152a53a7361158b376c010",
       "target_path": "crates/joydeck-render/src/light.rs",
-      "adapted_sha256": "5c12b7cd378a0db3eac640751ed897e06b0716731eb4872943d35d98312e220c",
+      "adapted_sha256": "f528712e6ec7b6088f4b1f1f71b655a3bd063e718ff3314985cc168d37e439d4",
       "changes": [
         "namespace and dependency alignment",
         "test assertion scope",
@@ -1466,7 +1467,8 @@
         "R1: JoyOffice pinned APIs; scoped test/style lint adaptation; rustfmt/LF; see R1 evidence for renderer budgets, font asset replacement and deferred engine integration tests",
         "Resolve directional lamps and specular half vectors once per light rig.",
         "Resolve DrawingML lamp and surface attributes by namespace and hierarchy, and honor axial light rig rotation.",
-        "Calibrate solid legacy material ramps from native PowerPoint exports and rotate rig vectors in three dimensions."
+        "Calibrate solid legacy material ramps from native PowerPoint exports and rotate rig vectors in three dimensions.",
+        "Fit 27 front-face light-rig gains to PowerPoint 16 matte export ramps and resolve legacy wireframe material."
       ]
     },
     {
@@ -1637,7 +1639,7 @@
       "source_path": "crates/render/src/renderer.rs",
       "source_sha256": "6c42227ce19c97d04122d572f0a8b64f2866ade5de7df47660fe2c6066cefa65",
       "target_path": "crates/joydeck-render/src/renderer.rs",
-      "adapted_sha256": "0e27a9ba66ed798ffe62bd34cdf6c52c6f1623ebc32cb89d556609d0a1e6b08a",
+      "adapted_sha256": "e5097e6f0df4fe47c5f8c6d1a50c7219927ddfb41230f57175f365e8e012c097",
       "changes": [
         "namespace and dependency alignment",
         "test assertion scope",
@@ -1646,7 +1648,8 @@
         "Stage 2: compose group rendering using the JoyDeck transform and child frame.",
         "Use the native JoyDeck canvas bounds and shared effect envelope.",
         "Use the JoyDeck per-object Morph outline adapter and verify reuse after edits.",
-        "Dispatch word and character Morph to the JoyDeck layout transition and verify mixed-run styling."
+        "Dispatch word and character Morph to the JoyDeck layout transition and verify mixed-run styling.",
+        "Route classic wireframe shapes through the edge renderer and retained text drawing."
       ]
     },
     {

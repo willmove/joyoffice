@@ -9,7 +9,7 @@
 use joydeck_color::{Rgba, SchemeSlot};
 use joydeck_model::ColorRef;
 use joydeck_model::resolve::Ctx;
-use kurbo::{Affine, BezPath, Point, Stroke, Vec2};
+use kurbo::{Affine, BezPath, PathEl, Point, Shape, Stroke, Vec2};
 use vello_cpu::RenderContext;
 
 use crate::camera::{self, Camera};
@@ -206,6 +206,112 @@ pub fn draw(
     }
 }
 
+pub(super) fn wireframe_offset(raw: &str, preset: &str, w: f64, h: f64, pt: f64) -> Vec2 {
+    let Some(extrusion) = from_raw(raw) else {
+        return Vec2::ZERO;
+    };
+    let depth = extrusion.depth * pt;
+    if let Some(cam) = camera::from_raw(raw)
+        && let Some(turn) = camera::affine(&cam, w, h)
+        && turn.determinant().abs() > 1e-9
+    {
+        let inverse = turn.inverse();
+        return inverse * back_offset(&cam, depth, w, h).to_point() - inverse * Point::ZERO;
+    }
+
+    // The native wireframe is commonly emitted with the legacy oblique top
+    // right camera. It shears the depth by 12 pt per 32 pt of extrusion.
+    let axis = match preset {
+        "legacyObliqueTopLeft" => (-1.0, -1.0),
+        "legacyObliqueTop" => (0.0, -1.0),
+        "legacyObliqueTopRight" => (1.0, -1.0),
+        "legacyObliqueLeft" => (-1.0, 0.0),
+        "legacyObliqueRight" => (1.0, 0.0),
+        "legacyObliqueBottomLeft" => (-1.0, 1.0),
+        "legacyObliqueBottom" => (0.0, 1.0),
+        "legacyObliqueBottomRight" => (1.0, 1.0),
+        _ => (0.0, 0.0),
+    };
+    Vec2::new(axis.0, axis.1) * (depth * 0.375)
+}
+
+fn wireframe_path(outline: &BezPath, offset: Vec2, pt: f64) -> BezPath {
+    let mut edges = outline.clone();
+    if offset.hypot() < 0.25 * pt {
+        return edges;
+    }
+    edges.extend(
+        outline
+            .iter()
+            .map(|element| Affine::translate(offset) * element),
+    );
+    if outline.elements().len() > MAX_EDGES {
+        return edges;
+    }
+    let smooth = outline
+        .elements()
+        .iter()
+        .any(|element| matches!(element, PathEl::QuadTo(..) | PathEl::CurveTo(..)));
+    let mut budget = 512;
+    for ring in crate::contour::closed_rings(outline) {
+        if ring.len() > MAX_EDGES {
+            continue;
+        }
+        if !smooth {
+            for &point in &ring[..ring.len() - 1] {
+                edges.move_to(point);
+                edges.line_to(point + offset);
+            }
+            continue;
+        }
+
+        // Sample curved side edges at fixed point intervals. Keep the back
+        // and front outlines open, without diagonals through their interiors.
+        let step = (8.0 * pt).max(0.25);
+        let mut distance = 0.0;
+        let mut next = 0.0;
+        for pair in ring.windows(2) {
+            let segment = pair[1] - pair[0];
+            let length = segment.hypot();
+            if length <= f64::EPSILON {
+                continue;
+            }
+            while next < distance + length && budget > 0 {
+                let point = pair[0] + segment * ((next - distance) / length);
+                if outline.winding(point + offset * 0.5) == 0
+                    || outline.winding(point - offset * 0.5) == 0
+                {
+                    edges.move_to(point);
+                    edges.line_to(point + offset);
+                }
+                next += step;
+                budget -= 1;
+            }
+            if budget == 0 {
+                break;
+            }
+            distance += length;
+        }
+        if budget == 0 {
+            break;
+        }
+    }
+    edges
+}
+
+pub(super) fn draw_wireframe(
+    ctx: &mut RenderContext,
+    outline: &BezPath,
+    transform: Affine,
+    offset: Vec2,
+    pt: f64,
+) {
+    ctx.set_transform(transform);
+    ctx.set_paint(crate::color(Rgba::rgb(0, 0, 0), 1.0));
+    ctx.set_stroke(Stroke::new(pt));
+    ctx.stroke_path(&wireframe_path(outline, offset, pt));
+}
+
 #[cfg(test)]
 #[allow(
     clippy::unwrap_used,
@@ -215,6 +321,20 @@ pub fn draw(
 )]
 mod tests {
     use super::*;
+
+    #[test]
+    fn legacy_wireframe_keeps_front_back_and_corner_edges() {
+        let rect = kurbo::Rect::new(0.0, 0.0, 135.0, 108.0).to_path(0.125);
+        let raw = r#"<a:scene3d><a:camera prst="legacyObliqueTopRight"/></a:scene3d><a:sp3d prstMaterial="legacyWireframe" extrusionH="406400"/>"#;
+        let offset = wireframe_offset(raw, "legacyObliqueTopRight", 135.0, 108.0, 1.0);
+        assert_eq!(offset, Vec2::new(12.0, -12.0));
+        let edges = wireframe_path(&rect, offset, 1.0);
+        assert_eq!(edges.elements().len(), rect.elements().len() * 2 + 8);
+        assert_eq!(
+            edges.bounding_box(),
+            kurbo::Rect::new(0.0, -12.0, 147.0, 108.0)
+        );
+    }
 
     #[test]
     fn reads_depth_and_colour() {

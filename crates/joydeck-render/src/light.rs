@@ -76,6 +76,8 @@ struct SurfaceLight {
     rig: Option<String>,
     direction: Option<String>,
     material: Option<String>,
+    camera: Option<String>,
+    scene: bool,
     rotation: Option<RigRotation>,
 }
 
@@ -151,12 +153,16 @@ impl SurfaceLight {
                     match (depth, drawing, name.as_ref()) {
                         (0, _, _) => {
                             scene = drawing && name.as_ref() == b"scene3d";
+                            light.scene |= scene;
                             if drawing && name.as_ref() == b"sp3d" {
                                 light.material = attribute(element, b"prstMaterial");
                             }
                         }
                         (1, _, _) => {
                             rig = scene && drawing && name.as_ref() == b"lightRig";
+                            if scene && drawing && name.as_ref() == b"camera" {
+                                light.camera = attribute(element, b"prst");
+                            }
                             if rig {
                                 light.rig = attribute(element, b"rig");
                                 light.direction = attribute(element, b"dir");
@@ -181,6 +187,14 @@ impl SurfaceLight {
     }
 }
 
+/// The classic wireframe material is rendered as geometry edges. Legacy
+/// oblique cameras shift depth while leaving the face parallel to the screen.
+pub(super) fn wireframe_camera(raw: &str) -> Option<String> {
+    let surface = SurfaceLight::read(raw);
+    (surface.scene && surface.material.as_deref() == Some("legacyWireframe"))
+        .then(|| surface.camera.unwrap_or_else(|| "orthographicFront".into()))
+}
+
 #[derive(Clone, Copy)]
 struct Material {
     diffuse: f64,
@@ -189,6 +203,7 @@ struct Material {
     gloss: f64,
     lift: f64,
     flat: bool,
+    preserve_gain: bool,
 }
 
 impl Material {
@@ -213,6 +228,7 @@ impl Material {
                 gloss: 1.0,
                 lift: 0.0,
                 flat: false,
+                preserve_gain: matches!(rig, "threePt" | "legacyFlat1"),
             };
         }
         let (diffuse, ambient, reflectance, gloss) = match name {
@@ -232,6 +248,7 @@ impl Material {
             gloss,
             lift: 14.7,
             flat: name == Some("flat"),
+            preserve_gain: false,
         }
     }
 }
@@ -264,6 +281,42 @@ fn rig(name: &str) -> DirectionalRig {
     }
 }
 
+/// Per-channel response of a front-facing matte surface, fitted to PowerPoint
+/// 16 grayscale ramps. Normalize before tilting, so the fitted front response
+/// leaves the angular curve and the calibrated legacy-material presets intact.
+fn measured_rig_gain(name: &str) -> Option<[f64; 3]> {
+    Some(match name {
+        "legacyFlat1" => [1.461; 3],
+        "legacyFlat2" => [0.725; 3],
+        "legacyFlat3" => [0.7573; 3],
+        "legacyFlat4" => [0.725; 3],
+        "legacyNormal1" => [1.186; 3],
+        "legacyNormal2" => [0.461; 3],
+        "legacyNormal3" => [0.5; 3],
+        "legacyNormal4" => [0.461; 3],
+        "legacyHarsh1" => [1.0635; 3],
+        "legacyHarsh2" => [0.211; 3],
+        "legacyHarsh3" => [0.2573; 3],
+        "legacyHarsh4" => [0.211; 3],
+        "threePt" => [1.039; 3],
+        "balanced" => [0.9505; 3],
+        "soft" => [0.9667; 3],
+        "harsh" => [0.836; 3],
+        "flood" => [0.8578; 3],
+        "contrasting" => [1.0; 3],
+        "morning" => [0.875, 0.85, 0.764],
+        "sunrise" => [0.8417, 0.789, 0.664],
+        "sunset" => [0.8578, 0.6938, 0.539],
+        "chilly" => [1.0, 0.9927, 1.0463],
+        "freezing" => [0.6713, 0.75, 0.875],
+        "flat" => [1.0; 3],
+        "twoPt" => [0.9828; 3],
+        "glow" => [1.0; 3],
+        "brightRoom" => [1.0; 3],
+        _ => return None,
+    })
+}
+
 /// The rig direction (`dir`) turns the lights about the view axis.
 fn dir_turn(d: &str) -> f64 {
     match d {
@@ -286,6 +339,22 @@ impl Lighting {
         let rig_name = surface.rig.as_deref().unwrap_or("threePt");
         let (lamps, ambient, tint) = rig(rig_name);
         let material = Material::preset(surface.material.as_deref(), rig_name);
+        let matte = surface.material.as_deref() == Some("matte");
+        let calibrated = surface
+            .rig
+            .as_deref()
+            .and_then(measured_rig_gain)
+            .filter(|_| !material.preserve_gain && (matte || rig_name != "threePt"));
+        let unrotated = ambient
+            + 0.731
+                * lamps
+                    .iter()
+                    .map(|&(_, el, strength)| el.to_radians().sin().max(0.0) * strength)
+                    .sum::<f64>();
+        let (gain, tint) = calibrated.map_or((1.0, tint), |rgb| {
+            let peak = rgb.into_iter().fold(0.0, f64::max);
+            (peak / unrotated, rgb.map(|channel| channel / peak))
+        });
         let rotation = surface.rotation.unwrap_or_else(|| RigRotation {
             rev: dir_turn(surface.direction.as_deref().unwrap_or("t")),
             ..RigRotation::default()
@@ -295,9 +364,13 @@ impl Lighting {
                 .iter()
                 .map(|&(az, el, strength)| Lamp::new(rotation.direction(az, el), strength))
                 .collect(),
-            ambient: ambient * material.ambient,
-            diffuse: 0.731 * material.diffuse,
-            lift: material.lift,
+            ambient: ambient * material.ambient * gain,
+            diffuse: 0.731 * material.diffuse * gain,
+            lift: if matte && calibrated.is_some() {
+                0.0
+            } else {
+                material.lift
+            },
             tint,
             specular: material.reflectance,
             shininess: material.gloss,
@@ -433,15 +506,31 @@ mod tests {
     }
 
     #[test]
+    fn calibrated_rigs_apply_channel_gain_and_black_remains_black() {
+        let face = [0.0, 0.0, 1.0];
+        // PowerPoint matte exports for these rigs with an input gray of 80.
+        for (rig, expected) in [
+            ("legacyHarsh2", Rgba::rgb(17, 17, 17)),
+            ("legacyFlat1", Rgba::rgb(117, 117, 117)),
+            ("chilly", Rgba::rgb(80, 79, 84)),
+            ("sunset", Rgba::rgb(69, 56, 43)),
+            ("brightRoom", Rgba::rgb(80, 80, 80)),
+        ] {
+            let light = Lighting::from_raw(&format!(
+                r#"<a:scene3d><a:lightRig rig="{rig}" dir="t"/></a:scene3d><a:sp3d prstMaterial="matte"/>"#
+            ));
+            assert_eq!(light.shade(Rgba::rgb(80, 80, 80), face), expected);
+            assert_eq!(light.shade(Rgba::rgb(0, 0, 0), face), Rgba::rgb(0, 0, 0));
+        }
+    }
+
+    #[test]
     fn rigs_and_materials_differ_as_named() {
         let face = [0.0, 0.0, 1.0];
         let f = |raw: &str| {
             Lighting::from_raw(&format!("<a:scene3d><a:lightRig {raw}/></a:scene3d>")).factor(face)
         };
-        assert!(
-            f(r#"rig="brightRoom""#) > f(r#"rig="threePt""#),
-            "a bright room is brighter"
-        );
+        assert!((f(r#"rig="brightRoom""#) - 1.0).abs() < 1e-9);
         assert!(f(r#"rig="harsh""#) < f(r#"rig="soft""#) + 0.2);
         assert_eq!(
             Lighting::from_raw(r#"<a:scene3d><a:lightRig rig="flat"/></a:scene3d>"#)

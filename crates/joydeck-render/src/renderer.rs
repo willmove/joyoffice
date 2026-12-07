@@ -897,6 +897,24 @@ impl Renderer {
             is_pic,
             empty_ph,
         };
+        if let Some(raw) = d
+            .effects
+            .as_ref()
+            .and_then(|effects| effects.raw3d.as_deref())
+            && let Some(preset) = light::wireframe_camera(raw)
+        {
+            let pt = self.point_scale(&d);
+            let offset = extrude::wireframe_offset(raw, &preset, w, h, pt);
+            if offset.x.is_finite() && offset.y.is_finite() {
+                self.track(
+                    m * Affine::translate(offset),
+                    Rect::new(0.0, 0.0, w, h).inflate(1.0, 1.0),
+                );
+                extrude::draw_wireframe(ctx, &d.outline, m, offset, pt);
+            }
+            self.draw_text_body(ctx, &d);
+            return;
+        }
         self.cast_effects(ctx, &d);
         let soft = d
             .effects
