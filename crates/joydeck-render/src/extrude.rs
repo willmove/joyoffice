@@ -9,7 +9,7 @@
 use joydeck_color::{Rgba, SchemeSlot};
 use joydeck_model::ColorRef;
 use joydeck_model::resolve::Ctx;
-use kurbo::{Affine, BezPath, Vec2};
+use kurbo::{Affine, BezPath, Point, Stroke, Vec2};
 use vello_cpu::RenderContext;
 
 use crate::camera::{self, Camera};
@@ -150,53 +150,59 @@ pub fn draw(
     if !px.is_finite() || px < 0.25 {
         return;
     }
-    let polys = crate::contour::closed_rings(outline);
-    let size = w.max(h);
-    let mut quads: Vec<(f64, BezPath, Rgba)> = vec![];
-    for poly in &polys {
-        if poly.len() > MAX_EDGES {
+    struct Side {
+        front: [Point; 2],
+        depth: f64,
+        color: Rgba,
+    }
+
+    let mut sides = Vec::new();
+    for ring in crate::contour::closed_rings(outline) {
+        if ring.len() > MAX_EDGES {
             continue;
         }
-        let area: f64 = poly
-            .windows(2)
-            .map(|q| q[0].x * q[1].y - q[1].x * q[0].y)
-            .sum::<f64>()
-            / 2.0;
-        for e in poly.windows(2) {
-            let (a, b) = (e[0], e[1]);
-            let d = b - a;
-            let len = d.hypot();
-            if len < 1e-9 {
+        let orientation = if crate::contour::clockwise(&ring) {
+            1.0
+        } else {
+            -1.0
+        };
+        for pair in ring.windows(2) {
+            let a = pair[0];
+            let b = pair[1];
+            let edge = b - a;
+            let length = edge.hypot();
+            if !length.is_finite() || length < 1e-9 {
                 continue;
             }
-            // Outward normal in the shape's plane (as in the bevel), turned by the camera.
-            let n = kurbo::Vec2::new(d.y, -d.x) / len;
-            let n = if area > 0.0 { n } else { -n };
-            let vn = camera::rotate(cam, [n.x, n.y, 0.0]);
-            if vn[2] < -0.02 {
+            let outward = (Vec2::new(edge.y, -edge.x) / length) * orientation;
+            let normal = camera::rotate(cam, [outward.x, outward.y, 0.0]);
+            if normal[2] < -0.02 {
                 continue;
             }
             let mid = a.midpoint(b);
-            let z = camera::rotate(cam, [mid.x - w / 2.0, mid.y - h / 2.0, -depth / 2.0])[2];
-            let (fa, fb) = (turn * a, turn * b);
-            let mut q = BezPath::new();
-            q.move_to(fa);
-            q.line_to(fb);
-            q.line_to(fb + offset);
-            q.line_to(fa + offset);
-            q.close_path();
-            quads.push((z, q, lit.shade(side, vn)));
+            sides.push(Side {
+                front: [turn * a, turn * b],
+                depth: camera::rotate(cam, [mid.x - w / 2.0, mid.y - h / 2.0, -depth / 2.0])[2],
+                color: lit.shade(side, normal),
+            });
         }
     }
-    let _ = size;
-    quads.sort_by(|a, b| a.0.total_cmp(&b.0));
+    sides.sort_by(|a, b| a.depth.total_cmp(&b.depth));
     ctx.set_transform(pre);
-    for (_, q, c) in &quads {
-        ctx.set_paint(crate::color(*c, 1.0));
-        ctx.fill_path(q);
-        // Close the hairline seams between neighbouring quads.
-        ctx.set_stroke(kurbo::Stroke::new(0.6 / crate::scale_of(pre).max(1e-6)));
-        ctx.stroke_path(q);
+    ctx.set_stroke(Stroke::new(0.6 / crate::scale_of(pre).max(1e-6)));
+    let mut path = BezPath::new();
+    for face in sides {
+        let [a, b] = face.front;
+        path.truncate(0);
+        path.move_to(a);
+        path.line_to(b);
+        path.line_to(b + offset);
+        path.line_to(a + offset);
+        path.close_path();
+        ctx.set_paint(crate::color(face.color, 1.0));
+        ctx.fill_path(&path);
+        // Close the antialiasing seams between adjacent faces.
+        ctx.stroke_path(&path);
     }
 }
 

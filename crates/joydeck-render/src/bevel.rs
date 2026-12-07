@@ -11,7 +11,7 @@
 use std::sync::Arc;
 
 use joydeck_color::Rgba;
-use kurbo::{Affine, BezPath, Point, Rect};
+use kurbo::{Affine, BezPath, Point, Rect, Vec2};
 use vello_cpu::{Pixmap, RenderContext, peniko};
 
 use crate::light::Lighting;
@@ -89,30 +89,67 @@ fn slope(preset: &str, u: f64) -> f64 {
     }
 }
 
-/// Lighting factor and outward edge normal at each position, for a polygon set: distance to the
-/// nearest edge and that edge's outward normal (edges oriented by each polygon's signed area).
-fn nearest_edge(polys: &[Vec<Point>], areas: &[f64], p: Point) -> Option<(f64, kurbo::Vec2)> {
-    let mut best: Option<(f64, kurbo::Vec2)> = None;
-    for (poly, area) in polys.iter().zip(areas) {
-        for w in poly.windows(2) {
-            let (a, b) = (w[0], w[1]);
-            let e = b - a;
-            let l2 = e.hypot2();
-            if l2 < 1e-12 {
-                continue;
-            }
-            let t = ((p - a).dot(e) / l2).clamp(0.0, 1.0);
-            let d = (p - (a + e * t)).hypot();
-            if best.is_none_or(|(bd, _)| d < bd) {
-                // Outward normal: for a polygon of positive (clockwise on screen, y down) area the
-                // outside is to the left of each edge's direction.
-                let n = kurbo::Vec2::new(e.y, -e.x) / l2.sqrt();
-                let n = if *area > 0.0 { n } else { -n };
-                best = Some((d, n));
+struct BevelEdge {
+    start: Point,
+    direction: Vec2,
+    length_squared: f64,
+    outward: Vec2,
+    reach: Rect,
+}
+
+fn band_edges(rings: &[Vec<Point>], width: f64) -> Vec<BevelEdge> {
+    let mut edges = Vec::new();
+    for ring in rings {
+        let orientation = if crate::contour::clockwise(ring) {
+            1.0
+        } else {
+            -1.0
+        };
+        for pair in ring.windows(2) {
+            let start = pair[0];
+            let end = pair[1];
+            let direction = end - start;
+            let length_squared = direction.hypot2();
+            if length_squared >= 1e-12 && length_squared.is_finite() {
+                edges.push(BevelEdge {
+                    start,
+                    direction,
+                    length_squared,
+                    outward: (Vec2::new(direction.y, -direction.x) / length_squared.sqrt())
+                        * orientation,
+                    reach: Rect::from_points(start, end).inflate(width, width),
+                });
             }
         }
     }
-    best
+    edges
+}
+
+/// Evaluate the profile only inside its band. The caller keeps the edge
+/// order on each scanline, so equal-distance corner samples are stable.
+fn band_normal(edges: &[&BevelEdge], point: Point, bevel: &Bevel, rise: f64) -> [f64; 3] {
+    let mut nearest = bevel.w;
+    let mut outward = Vec2::ZERO;
+    for edge in edges {
+        if point.x < edge.reach.x0 || point.x > edge.reach.x1 {
+            continue;
+        }
+        let along =
+            ((point - edge.start).dot(edge.direction) / edge.length_squared).clamp(0.0, 1.0);
+        let distance = (point - (edge.start + edge.direction * along)).hypot();
+        if distance < nearest {
+            nearest = distance;
+            outward = edge.outward;
+        }
+    }
+    if nearest == bevel.w {
+        return [0.0, 0.0, 1.0];
+    }
+    let incline = slope(&bevel.preset, nearest / bevel.w) * rise;
+    let x = outward.x * incline;
+    let y = outward.y * incline;
+    let length = (x * x + y * y + 1.0).sqrt();
+    [x / length, y / length, 1.0 / length]
 }
 
 /// Draw the lit face and bevel band over a shape filled with `fill` (a solid colour, or `None`
@@ -154,43 +191,29 @@ pub fn draw(
     if polys.is_empty() {
         return;
     }
-    let areas: Vec<f64> = polys
-        .iter()
-        .map(|p| {
-            p.windows(2)
-                .map(|w| w[0].x * w[1].y - w[1].x * w[0].y)
-                .sum::<f64>()
-                / 2.0
-        })
-        .collect();
+    let edges = band_edges(&polys, bevel.w);
     let face = lit.factor([0.0, 0.0, 1.0]);
-    let ratio = if bevel.w > 0.0 {
-        bevel.h / bevel.w
-    } else {
-        0.0
-    };
-    let a = alpha.clamp(0.0, 1.0);
+    let ratio = bevel.h / bevel.w;
+    let opacity = alpha.clamp(0.0, 1.0);
     let mut data = Vec::with_capacity((pw * ph) as usize);
+    let columns: Vec<_> = (0..pw)
+        .map(|i| bounds.x0 + (f64::from(i) + 0.5) / f64::from(pw) * bounds.width())
+        .collect();
+    let mut active = Vec::new();
     for j in 0..ph {
-        for i in 0..pw {
-            let p = Point::new(
-                bounds.x0 + (i as f64 + 0.5) / pw as f64 * bounds.width(),
-                bounds.y0 + (j as f64 + 0.5) / ph as f64 * bounds.height(),
-            );
-            let n = match nearest_edge(&polys, &areas, p) {
-                Some((d, e)) if d < bevel.w => {
-                    let z = slope(&bevel.preset, d / bevel.w) * ratio;
-                    let n = [e.x * z, e.y * z, 1.0];
-                    let len = (n[0] * n[0] + n[1] * n[1] + n[2] * n[2]).sqrt();
-                    [n[0] / len, n[1] / len, n[2] / len]
-                }
-                _ => [0.0, 0.0, 1.0],
-            };
-            let f = lit.factor(n);
+        let y = bounds.y0 + (f64::from(j) + 0.5) / f64::from(ph) * bounds.height();
+        active.clear();
+        active.extend(
+            edges
+                .iter()
+                .filter(|edge| y >= edge.reach.y0 && y <= edge.reach.y1),
+        );
+        for &x in &columns {
+            let n = band_normal(&active, Point::new(x, y), bevel, ratio);
             let px = match fill {
                 Some(c) => {
                     let lc = lit.shade(c, n);
-                    let ca = c.a as f64 * a / 255.0;
+                    let ca = f64::from(c.a) * opacity / 255.0;
                     let pm = |v: u8| (f64::from(v) * ca).round().clamp(0.0, 255.0) as u8;
                     vello_cpu::color::PremulRgba8 {
                         r: pm(lc.r),
@@ -201,8 +224,8 @@ pub fn draw(
                 }
                 None => {
                     // A veil: white where the band is lighter than the face, black where darker.
-                    let d = ((f - face) * 1.5).clamp(-1.0, 1.0);
-                    let va = (d.abs() * a * 255.0).round().clamp(0.0, 255.0) as u8;
+                    let d = ((lit.factor(n) - face) * 1.5).clamp(-1.0, 1.0);
+                    let va = (d.abs() * opacity * 255.0).round().clamp(0.0, 255.0) as u8;
                     let v = if d > 0.0 { va } else { 0 };
                     vello_cpu::color::PremulRgba8 {
                         r: v,

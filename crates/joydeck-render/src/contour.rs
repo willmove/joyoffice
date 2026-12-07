@@ -64,6 +64,14 @@ pub(super) fn closed_rings(path: &BezPath) -> Vec<Vec<Point>> {
     output
 }
 
+/// Orientation of a closed ring in drawing coordinates (positive is clockwise).
+pub(super) fn clockwise(ring: &[Point]) -> bool {
+    ring.windows(2)
+        .map(|pair| pair[0].x * pair[1].y - pair[1].x * pair[0].y)
+        .sum::<f64>()
+        > 0.0
+}
+
 fn edges(rings: &[Vec<Point>]) -> usize {
     rings.iter().map(|ring| ring.len().saturating_sub(1)).sum()
 }

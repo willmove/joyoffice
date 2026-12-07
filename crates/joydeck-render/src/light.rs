@@ -12,9 +12,7 @@ use joydeck_color::Rgba;
 /// A light rig and material: what lights a 3-D surface.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Lighting {
-    /// Unit directions from the surface towards each light (x right, y down, z to the viewer)
-    /// and their strengths.
-    pub lights: Vec<([f64; 3], f64)>,
+    lights: Vec<Lamp>,
     pub ambient: f64,
     pub diffuse: f64,
     /// Added to every channel (the measured lift of the three-point rig).
@@ -25,6 +23,40 @@ pub struct Lighting {
     pub shininess: f64,
     /// `flat`: no shading at all.
     pub flat: bool,
+}
+
+#[derive(Clone, Debug, PartialEq)]
+struct Lamp {
+    direction: [f64; 3],
+    strength: f64,
+    halfway: [f64; 3],
+    halfway_length: f64,
+}
+
+impl Lamp {
+    fn new(azimuth: f64, elevation: f64, strength: f64) -> Self {
+        let direction = dir(azimuth, elevation);
+        let halfway = [direction[0], direction[1], direction[2] + 1.0];
+        Self {
+            direction,
+            strength,
+            halfway,
+            halfway_length: dot(halfway, halfway).sqrt().max(1e-9),
+        }
+    }
+
+    fn diffuse(&self, normal: [f64; 3]) -> f64 {
+        self.strength * dot(normal, self.direction).max(0.0)
+    }
+
+    fn highlight(&self, normal: [f64; 3], shininess: f64) -> f64 {
+        let aligned = (dot(normal, self.halfway) / self.halfway_length).max(0.0);
+        self.strength * aligned.powf(shininess)
+    }
+}
+
+fn dot(a: [f64; 3], b: [f64; 3]) -> f64 {
+    a[0] * b[0] + a[1] * b[1] + a[2] * b[2]
 }
 
 fn dir(az: f64, el: f64) -> [f64; 3] {
@@ -39,28 +71,30 @@ fn value_after<'a>(raw: &'a str, key: &str) -> Option<&'a str> {
 }
 
 /// The rig's lights as (azimuth, elevation, strength), its ambient level and tint.
-fn rig(name: &str) -> (Vec<(f64, f64, f64)>, f64, [f64; 3]) {
+type DirectionalRig = (&'static [(f64, f64, f64)], f64, [f64; 3]);
+
+fn rig(name: &str) -> DirectionalRig {
     const WHITE: [f64; 3] = [1.0, 1.0, 1.0];
     match name {
         "balanced" => (
-            vec![(240.0, 40.0, 0.75), (300.0, 40.0, 0.35), (90.0, 30.0, 0.25)],
+            &[(240.0, 40.0, 0.75), (300.0, 40.0, 0.35), (90.0, 30.0, 0.25)],
             0.47,
             WHITE,
         ),
-        "soft" => (vec![(270.0, 60.0, 0.6)], 0.58, WHITE),
-        "harsh" => (vec![(225.0, 30.0, 1.15)], 0.3, WHITE),
-        "flood" => (vec![(270.0, 70.0, 0.8), (240.0, 40.0, 0.35)], 0.5, WHITE),
-        "contrasting" => (vec![(210.0, 30.0, 1.05), (30.0, 20.0, 0.3)], 0.33, WHITE),
-        "morning" => (vec![(240.0, 35.0, 0.9)], 0.45, [1.0, 0.95, 0.85]),
-        "sunrise" => (vec![(200.0, 20.0, 0.95)], 0.42, [1.0, 0.88, 0.75]),
-        "sunset" => (vec![(340.0, 20.0, 0.95)], 0.42, [1.0, 0.82, 0.7]),
-        "chilly" => (vec![(240.0, 45.0, 0.85)], 0.45, [0.88, 0.94, 1.0]),
-        "freezing" => (vec![(240.0, 45.0, 0.85)], 0.45, [0.8, 0.9, 1.0]),
-        "twoPt" => (vec![(225.0, 45.0, 0.8), (315.0, 45.0, 0.45)], 0.42, WHITE),
-        "glow" => (vec![(270.0, 85.0, 0.55)], 0.68, WHITE),
-        "brightRoom" => (vec![(270.0, 60.0, 0.45)], 0.75, WHITE),
+        "soft" => (&[(270.0, 60.0, 0.6)], 0.58, WHITE),
+        "harsh" => (&[(225.0, 30.0, 1.15)], 0.3, WHITE),
+        "flood" => (&[(270.0, 70.0, 0.8), (240.0, 40.0, 0.35)], 0.5, WHITE),
+        "contrasting" => (&[(210.0, 30.0, 1.05), (30.0, 20.0, 0.3)], 0.33, WHITE),
+        "morning" => (&[(240.0, 35.0, 0.9)], 0.45, [1.0, 0.95, 0.85]),
+        "sunrise" => (&[(200.0, 20.0, 0.95)], 0.42, [1.0, 0.88, 0.75]),
+        "sunset" => (&[(340.0, 20.0, 0.95)], 0.42, [1.0, 0.82, 0.7]),
+        "chilly" => (&[(240.0, 45.0, 0.85)], 0.45, [0.88, 0.94, 1.0]),
+        "freezing" => (&[(240.0, 45.0, 0.85)], 0.45, [0.8, 0.9, 1.0]),
+        "twoPt" => (&[(225.0, 45.0, 0.8), (315.0, 45.0, 0.45)], 0.42, WHITE),
+        "glow" => (&[(270.0, 85.0, 0.55)], 0.68, WHITE),
+        "brightRoom" => (&[(270.0, 60.0, 0.45)], 0.75, WHITE),
         // threePt and the legacy rigs.
-        _ => (vec![(240.0, 45.0, 1.0)], 0.453, WHITE),
+        _ => (&[(240.0, 45.0, 1.0)], 0.453, WHITE),
     }
 }
 
@@ -98,8 +132,8 @@ impl Lighting {
         };
         Lighting {
             lights: lights
-                .into_iter()
-                .map(|(az, el, s)| (dir(az + turn, el), s))
+                .iter()
+                .map(|&(az, el, strength)| Lamp::new(az + turn, el, strength))
                 .collect(),
             ambient: ambient * ak,
             diffuse: 0.731 * dk,
@@ -117,8 +151,7 @@ impl Lighting {
         if self.flat {
             return 1.0;
         }
-        let dot = |l: &[f64; 3]| (n[0] * l[0] + n[1] * l[1] + n[2] * l[2]).max(0.0);
-        self.ambient + self.diffuse * self.lights.iter().map(|(l, s)| s * dot(l)).sum::<f64>()
+        self.ambient + self.diffuse * self.lights.iter().map(|lamp| lamp.diffuse(n)).sum::<f64>()
     }
 
     /// The specular highlight (0–1) for unit normal `n`, seen from the front.
@@ -128,12 +161,7 @@ impl Lighting {
         }
         self.lights
             .iter()
-            .map(|(l, s)| {
-                let h = [l[0], l[1], l[2] + 1.0];
-                let len = (h[0] * h[0] + h[1] * h[1] + h[2] * h[2]).sqrt().max(1e-9);
-                let d = ((n[0] * h[0] + n[1] * h[1] + n[2] * h[2]) / len).max(0.0);
-                s * d.powf(self.shininess)
-            })
+            .map(|lamp| lamp.highlight(n, self.shininess))
             .sum::<f64>()
             * self.specular
     }
