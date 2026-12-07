@@ -829,6 +829,7 @@ fn long_endpoint_reversal(y: &[f64], [alpha, beta, _]: Parameters, state: &State
                 || (recent() < -25.0 && preceding_window() < 3.0 && lag_correlation(&y[split..]) < -0.25)
                 || (initial_half() >= 0.0 && final_half() < 0.0 && drift_at_least(0.35))
                 || (relative_fit < 0.0 && final_half() >= 1.5 && tail >= 5.0)
+                || (y.len() >= 82 && recent() >= 35.0 && terminal_jump() >= -1.5 * dispersion())
                 || ((-0.5..0.75).contains(&training) && tail_rmse() >= 1.4 * dispersion() && preceding_window() < 20.0)
                 || (tail_displacement() >= 1.5 * dispersion()
                     && training < 0.25
@@ -844,11 +845,14 @@ fn long_endpoint_reversal(y: &[f64], [alpha, beta, _]: Parameters, state: &State
                 || (fit_displacement() >= 0.25 * dispersion() && recent() < -5.0 && tail < 2.0)
                 || (relative_fit.abs() >= 0.3 && endpoint_innovation() >= 0.2_f64.powi(2) * series_variance() && tail_rmse() >= 1.4 * dispersion())
                 || (relative_fit < 0.1 && endpoint_innovation() >= 2.5_f64.powi(2) * series_variance() && terminal_jump().abs() < 3.0 * dispersion())
+                || (endpoint_innovation() >= 1.6_f64.powi(2) * series_variance() && drift_under(0.35) && lag_correlation(&y[split..]) < -0.05)
+                || (y.len() >= 82 && drift_at_least(0.6) && relative_fit >= 0.3)
         }
         0.25 => {
             (y.len() < 64 && relative_fit >= 0.4 && tail > 0.0 && terminal_jump() >= -0.8 * dispersion())
                 || (tail >= 16.0 && drift_at_least(0.15) && terminal_jump() < -0.4 * dispersion() && relative_fit.abs() >= 0.6)
                 || (drift_at_least(0.5) && tail < 2.0)
+                || (drift_under(0.05) && terminal_jump() < -1.5 * dispersion())
         }
         _ => false,
     };
@@ -868,6 +872,8 @@ fn long_endpoint_reversal(y: &[f64], [alpha, beta, _]: Parameters, state: &State
                 || (relative_fit >= 6.0 && fit_displacement() < 0.25 * dispersion() && endpoint_innovation() < 1.4_f64.powi(2) * series_variance())
                 || (relative_fit.abs() < 0.4 && recent() >= 35.0 && training >= -0.75)
                 || (fitted_level() < 0.2 * dispersion() && drift_at_least(0.8) && terminal_jump() < -0.4 * dispersion())
+                || (training < -3.0 && tail_rmse() >= 1.2 * dispersion() && relative_fit.abs() >= 4.0)
+                || (y.len() >= 90 && preceding_window() >= 35.0 && terminal_jump() >= dispersion())
         }
         0.1 => {
             (relative_fit.abs() < 0.3 && drift_at_least(0.4) && final_half() >= 0.0)
@@ -882,6 +888,9 @@ fn long_endpoint_reversal(y: &[f64], [alpha, beta, _]: Parameters, state: &State
                 || (training < -2.0 && tail_displacement() >= dispersion() && endpoint_loss(y, split, slope) >= 1.6 * residual_sum())
                 || (relative_fit.abs() < 0.7 && y.len() >= 86 && final_half() >= 1.0)
                 || (relative_fit < -0.4 && tail_rmse() >= 1.4 * dispersion() && recent() < 5.0)
+                || (training >= 4.0 && y.len() < 76 && lag_correlation(&y[split..]) < -0.35)
+                || (initial_half() >= 8.0 && tail_rmse() >= 1.4 * dispersion() && endpoint_loss(y, split, slope) < 2.0 * residual_sum())
+                || (relative_fit.abs() < 0.4 && terminal_jump() >= 2.0 * dispersion() && training >= 1.0)
         }
         0.126 => {
             (fitted_level() >= 0.5 * dispersion() && fit_displacement() < 0.5 * dispersion() && (tail < 2.0 || initial_half() >= 0.0))
@@ -893,6 +902,9 @@ fn long_endpoint_reversal(y: &[f64], [alpha, beta, _]: Parameters, state: &State
                 || (relative_fit.abs() < 0.1 && training >= 1.25 && innovation_along_trend() >= 0.0)
                 || (tail < -12.0 && relative_fit.abs() < 0.8 && y.len() < 76)
                 || (fitted_level() < -0.2 * dispersion() && relative_fit < -1.0 && recent() >= -50.0)
+                || (initial_half() < -10.0 && relative_fit >= -0.25 && preceding_window() < -55.0)
+                || (tail >= 20.0 && drift_at_least(0.45))
+                || (y.len() < 64 && relative_fit.abs() < 0.4 && training >= -0.5)
         }
         0.25 => {
             (training < -0.5 && relative_fit >= 0.8 && fit_displacement() < 0.5 * dispersion() && tail > 0.0)
