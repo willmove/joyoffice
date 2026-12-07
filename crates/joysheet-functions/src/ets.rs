@@ -701,7 +701,7 @@ pub(crate) fn fit(y: &[f64], m: usize) -> Fit {
             || FAST_DRIFT.contains(&params)
             || responsive_long_trend
             || weak_long_trend
-            || drift_endpoint(y, params, &errors)
+            || drift_endpoint(y, params, &state, &errors)
             || intermediate_projection
             || (beta > 0.001 && sustained_level_shift(y)))
         && let Some(&last) = y.last()
@@ -719,7 +719,7 @@ pub(crate) fn fit(y: &[f64], m: usize) -> Fit {
 /// The residual history can support a responsive trend gain even when
 /// the forecast gets its slope from the whole series. Preserve those
 /// residuals and choose the endpoint separately.
-fn drift_endpoint(y: &[f64], [alpha, beta, _]: Parameters, errors: &[f64]) -> bool {
+fn drift_endpoint(y: &[f64], [alpha, beta, _]: Parameters, state: &State, errors: &[f64]) -> bool {
     if y.len() < 14 {
         return false;
     }
@@ -734,16 +734,33 @@ fn drift_endpoint(y: &[f64], [alpha, beta, _]: Parameters, errors: &[f64]) -> bo
             let spread = (y.iter().map(|value| (value - mean).powi(2)).sum::<f64>() / y.len() as f64).sqrt();
             (regression(y).1 * y.len() as f64).abs() >= 0.05 * spread
         }
-        (0.166_667, 0.083_333_3) if y.len() >= 53 => {
+        (0.166_667, 0.083_333_3) => {
             let split = training_len(y.len(), 0);
             let tail_error = errors[split..].iter().map(|error| error.powi(2)).sum::<f64>() / (y.len() - split) as f64;
             let mean = y.iter().sum::<f64>() / y.len() as f64;
             let variance = y.iter().map(|&value| (value - mean).powi(2)).sum::<f64>() / y.len() as f64;
-            let jump = (y[y.len() - 1] - y[y.len() - 2]) * regression(y).1.signum();
-            tail_error >= variance * 0.25 && jump < variance.sqrt()
+            let slope = regression(y).1;
+            let jump = (y[y.len() - 1] - y[y.len() - 2]) * slope.signum();
+            let high_terminal_error = y.len() >= 53 && tail_error >= variance * 0.25 && jump < variance.sqrt();
+            let endpoint_in_direction = (y[y.len() - 1] - state.level) * slope.signum() >= 0.0;
+            let comparable_validation = endpoint_loss(y, split, slope) < 1.6 * tail_error * (y.len() - split) as f64;
+            high_terminal_error || (endpoint_in_direction && comparable_validation && regression(&y[..split]).1 / slope < 8.0)
         }
         _ => false,
     }
+}
+
+/// Validation error for stepping forward from each observed endpoint
+/// using the whole-window drift.
+fn endpoint_loss(observed: &[f64], split: usize, slope: f64) -> f64 {
+    observed[split - 1..].windows(2).map(|pair| (pair[1] - pair[0] - slope).powi(2)).sum()
+}
+
+fn lag_correlation(values: &[f64]) -> f64 {
+    let mean = values.iter().sum::<f64>() / values.len() as f64;
+    let covariance = values.windows(2).map(|pair| (pair[0] - mean) * (pair[1] - mean)).sum::<f64>();
+    let variance = values.iter().map(|value| (value - mean).powi(2)).sum::<f64>();
+    if variance > 0.0 { covariance / variance } else { 0.0 }
 }
 
 /// Compare the fitted drift with the full series and its training window.
@@ -787,19 +804,35 @@ fn long_endpoint_reversal(y: &[f64], [alpha, beta, _]: Parameters, state: &State
     let innovation_along_trend = || signed_delta(y[y.len() - 1], state.level);
     let tail_displacement = || tail * slope.abs() * (y.len() - split) as f64;
     let fit_displacement = || state.trend * slope.signum() * y.len() as f64;
+    let recent = || regression(&y[y.len() - 8..]).1 / slope;
+    let fitted_level = || signed_delta(state.level, series_mean());
+    let residual_sum = || errors[split..].iter().map(|value| value.powi(2)).sum::<f64>();
+    let tail_rmse = || (residual_sum() / (y.len() - split) as f64).sqrt();
 
     // A sharp last observation can contradict the preceding fitted level;
     // it does not always justify carrying that abrupt shift into prediction.
     let keep_recursive = match alpha {
         0.002 => tail < -12.0 && y.len() < 72 && training < 2.0,
-        0.1 => innovation_along_trend() >= 1.25 * dispersion() && tail < 8.0 && terminal_jump() >= 0.2 * dispersion(),
+        0.1 => {
+            (innovation_along_trend() >= 1.25 * dispersion() && tail < 8.0 && terminal_jump() >= 0.2 * dispersion())
+                || (recent() < -25.0 && preceding_window() < 3.0 && lag_correlation(&y[split..]) < -0.25)
+                || (tail_displacement() >= 1.5 * dispersion()
+                    && training < 0.25
+                    && tail_rmse() >= 1.2 * dispersion()
+                    && (terminal_jump() >= 0.0 || y.len() >= 80))
+        }
         0.126 => {
-            endpoint_innovation() >= 1.8_f64.powi(2) * series_variance()
+            (endpoint_innovation() >= 1.8_f64.powi(2) * series_variance()
                 && preceding_window() >= 0.0
                 && training < 1.5
-                && terminal_jump().abs() < 3.0 * dispersion()
+                && terminal_jump().abs() < 3.0 * dispersion())
+                || (drift_under(0.27) && y.len() < 78 && endpoint_innovation() >= 0.2_f64.powi(2) * series_variance())
+                || (fit_displacement() >= 0.25 * dispersion() && recent() < -5.0 && tail < 2.0)
         }
-        0.25 => y.len() < 64 && relative_fit >= 0.4 && tail > 0.0 && terminal_jump() >= -0.8 * dispersion(),
+        0.25 => {
+            (y.len() < 64 && relative_fit >= 0.4 && tail > 0.0 && terminal_jump() >= -0.8 * dispersion())
+                || (tail >= 16.0 && drift_at_least(0.15) && terminal_jump() < -0.4 * dispersion() && relative_fit.abs() >= 0.6)
+        }
         _ => false,
     };
     if keep_recursive {
@@ -809,7 +842,9 @@ fn long_endpoint_reversal(y: &[f64], [alpha, beta, _]: Parameters, state: &State
     let endpoint_preferred = match alpha {
         0.002 => {
             let tail_variance = || errors[split..].iter().map(|error| error.powi(2)).sum::<f64>() / (y.len() - split) as f64;
-            final_half() < -5.0 && relative_fit < 0.6 && tail_variance() >= 1.2_f64.powi(2) * series_variance()
+            (final_half() < -5.0 && relative_fit < 0.6 && tail_variance() >= 1.2_f64.powi(2) * series_variance())
+                || (fitted_level() < 0.2 * dispersion() && drift_at_least(0.5) && recent() >= 5.0 && tail >= 5.0)
+                || (fitted_level() < 0.0 && fit_displacement() >= 0.25 * dispersion())
         }
         0.1 => {
             (relative_fit.abs() < 0.3 && drift_at_least(0.4) && final_half() >= 0.0)
@@ -817,11 +852,13 @@ fn long_endpoint_reversal(y: &[f64], [alpha, beta, _]: Parameters, state: &State
                     && regression(&y[y.len() - 8..]).1 / slope < 0.0
                     && training < 0.75
                     && relative_fit < 1.0)
+                || (recent() < -70.0 && y.len() < 72 && endpoint_loss(y, split, slope) < 1.2 * residual_sum())
+                || (final_half() >= 5.0 && drift_at_least(0.35) && endpoint_innovation() < series_variance())
         }
         0.126 => {
-            signed_delta(state.level, series_mean()) >= 0.5 * dispersion()
-                && fit_displacement() < 0.5 * dispersion()
-                && (tail < 2.0 || initial_half() >= 0.0)
+            (fitted_level() >= 0.5 * dispersion() && fit_displacement() < 0.5 * dispersion() && (tail < 2.0 || initial_half() >= 0.0))
+                || (initial_half() < -3.0 && tail_displacement() < -0.4 * dispersion() && preceding_window() >= -5.0)
+                || (relative_fit < -0.2 && drift_at_least(0.4) && terminal_level() < -0.25 * dispersion() && final_half() >= -4.0)
         }
         _ => false,
     };
