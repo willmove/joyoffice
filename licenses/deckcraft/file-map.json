@@ -1458,14 +1458,15 @@
       "source_path": "crates/render/src/light.rs",
       "source_sha256": "e8b9f52981335dcd21e5bae556f1d237cf18802af6152a53a7361158b376c010",
       "target_path": "crates/joydeck-render/src/light.rs",
-      "adapted_sha256": "a782cf395c73fe8d5cb45905ac4eaf7fd09e58ea5d55601da1fbe77d6187cf22",
+      "adapted_sha256": "5c12b7cd378a0db3eac640751ed897e06b0716731eb4872943d35d98312e220c",
       "changes": [
         "namespace and dependency alignment",
         "test assertion scope",
         "PPTX engine-dependent integration/CFB tests retained for R2 in tests-upstream",
         "R1: JoyOffice pinned APIs; scoped test/style lint adaptation; rustfmt/LF; see R1 evidence for renderer budgets, font asset replacement and deferred engine integration tests",
         "Resolve directional lamps and specular half vectors once per light rig.",
-        "Resolve DrawingML lamp and surface attributes by namespace and hierarchy, and honor axial light rig rotation."
+        "Resolve DrawingML lamp and surface attributes by namespace and hierarchy, and honor axial light rig rotation.",
+        "Calibrate solid legacy material ramps from native PowerPoint exports and rotate rig vectors in three dimensions."
       ]
     },
     {

@@ -3,7 +3,7 @@
 //!
 //! The three-point rig with the matte material is fitted to PowerPoint's exports (see
 //! [`crate::bevel`]): `c · (0.453 + 0.731 · max(0, n · L)) + 14.7` with the key light from the upper
-//! left. The other rigs and materials are modelled on it, not measured: each rig is a set of
+//! left. The classic solid materials are also fitted to PowerPoint exports. Each rig is a set of
 //! directional lights with an ambient level and a colour tint, each material scales the diffuse
 //! and ambient terms and adds a specular highlight.
 
@@ -39,8 +39,7 @@ struct Lamp {
 }
 
 impl Lamp {
-    fn new(azimuth: f64, elevation: f64, strength: f64) -> Self {
-        let direction = dir(azimuth, elevation);
+    fn new(direction: [f64; 3], strength: f64) -> Self {
         let halfway = [direction[0], direction[1], direction[2] + 1.0];
         Self {
             direction,
@@ -77,7 +76,50 @@ struct SurfaceLight {
     rig: Option<String>,
     direction: Option<String>,
     material: Option<String>,
-    roll: Option<f64>,
+    rotation: Option<RigRotation>,
+}
+
+#[derive(Clone, Copy, Default)]
+struct RigRotation {
+    lat: f64,
+    lon: f64,
+    rev: f64,
+}
+
+impl RigRotation {
+    fn read(element: &BytesStart<'_>) -> Option<Self> {
+        let angle = |name: &[u8]| {
+            attribute(element, name)
+                .and_then(|value| value.parse::<i32>().ok())
+                .map(|value| f64::from(value.rem_euclid(21_600_000)) / 60_000.0)
+        };
+        Some(Self {
+            lat: angle(b"lat").unwrap_or_default(),
+            lon: angle(b"lon").unwrap_or_default(),
+            rev: angle(b"rev")?,
+        })
+    }
+
+    fn direction(self, az: f64, el: f64) -> [f64; 3] {
+        if self.lat == 0.0 && self.lon == 0.0 {
+            return dir(az + self.rev, el);
+        }
+        // The DrawingML light rig tilts about the horizontal axis, then the
+        // vertical axis, then spins about the viewing axis (screen y down).
+        let (lat_s, lat_c) = self.lat.to_radians().sin_cos();
+        let (lon_s, lon_c) = self.lon.to_radians().sin_cos();
+        let (rev_s, rev_c) = self.rev.to_radians().sin_cos();
+        let [x, y, z] = dir(az, el);
+        let tilted_y = lat_c * y - lat_s * z;
+        let tilted_z = lat_s * y + lat_c * z;
+        let turned_x = lon_c * x + lon_s * tilted_z;
+        let turned_z = lon_c * tilted_z - lon_s * x;
+        [
+            rev_c * turned_x - rev_s * tilted_y,
+            rev_s * turned_x + rev_c * tilted_y,
+            turned_z,
+        ]
+    }
 }
 
 fn attribute(element: &BytesStart<'_>, key: &[u8]) -> Option<String> {
@@ -118,13 +160,11 @@ impl SurfaceLight {
                             if rig {
                                 light.rig = attribute(element, b"rig");
                                 light.direction = attribute(element, b"dir");
-                                light.roll = None;
+                                light.rotation = None;
                             }
                         }
                         (2, true, b"rot") if rig => {
-                            light.roll = attribute(element, b"rev")
-                                .and_then(|angle| angle.parse::<i32>().ok())
-                                .map(|angle| f64::from(angle.rem_euclid(21_600_000)) / 60_000.0);
+                            light.rotation = RigRotation::read(element);
                         }
                         _ => {}
                     }
@@ -147,11 +187,34 @@ struct Material {
     ambient: f64,
     reflectance: f64,
     gloss: f64,
+    lift: f64,
     flat: bool,
 }
 
 impl Material {
-    fn preset(name: Option<&str>) -> Self {
+    fn preset(name: Option<&str>, rig: &str) -> Self {
+        // Legacy materials use a multiplicative color model on their front
+        // face. Calibrate against PowerPoint grayscale ramps, including
+        // the distinct response of its legacy flat light rig.
+        let legacy_gain = match (name, rig) {
+            (Some("legacyMatte"), "legacyFlat1") => Some(1.51),
+            (Some("legacyPlastic"), "legacyFlat1") => Some(2.24),
+            (Some("legacyMetal"), "legacyFlat1") => Some(1.74),
+            (Some("legacyMatte"), _) => Some(1.56),
+            (Some("legacyPlastic"), _) => Some(1.97),
+            (Some("legacyMetal"), _) => Some(1.46),
+            _ => None,
+        };
+        if let Some(gain) = legacy_gain {
+            return Self {
+                diffuse: gain,
+                ambient: gain,
+                reflectance: 0.0,
+                gloss: 1.0,
+                lift: 0.0,
+                flat: false,
+            };
+        }
         let (diffuse, ambient, reflectance, gloss) = match name {
             Some("plastic") => (1.0, 1.0, 0.45, 24.0),
             Some("metal") => (0.8, 0.9, 0.7, 40.0),
@@ -167,6 +230,7 @@ impl Material {
             ambient,
             reflectance,
             gloss,
+            lift: 14.7,
             flat: name == Some("flat"),
         }
     }
@@ -221,18 +285,19 @@ impl Lighting {
         let surface = SurfaceLight::read(raw);
         let rig_name = surface.rig.as_deref().unwrap_or("threePt");
         let (lamps, ambient, tint) = rig(rig_name);
-        let material = Material::preset(surface.material.as_deref());
-        let turn = surface
-            .roll
-            .unwrap_or_else(|| dir_turn(surface.direction.as_deref().unwrap_or("t")));
+        let material = Material::preset(surface.material.as_deref(), rig_name);
+        let rotation = surface.rotation.unwrap_or_else(|| RigRotation {
+            rev: dir_turn(surface.direction.as_deref().unwrap_or("t")),
+            ..RigRotation::default()
+        });
         Lighting {
             lights: lamps
                 .iter()
-                .map(|&(az, el, strength)| Lamp::new(az + turn, el, strength))
+                .map(|&(az, el, strength)| Lamp::new(rotation.direction(az, el), strength))
                 .collect(),
             ambient: ambient * material.ambient,
             diffuse: 0.731 * material.diffuse,
-            lift: 14.7,
+            lift: material.lift,
             tint,
             specular: material.reflectance,
             shininess: material.gloss,
@@ -318,6 +383,53 @@ mod tests {
         assert_eq!(Lighting::from_raw(fragment), Lighting::from_raw(equivalent));
         let fake = r#"<a:scene3d><!-- rig="flat" --><a:camera prstMaterial="flat"/></a:scene3d>"#;
         assert_eq!(Lighting::from_raw(fake), Lighting::from_raw(""));
+    }
+
+    #[test]
+    fn non_axial_light_rig_coordinates_tilt_the_face() {
+        let sample = |lat, lon, rev| {
+            Lighting::from_raw(&format!(
+                r#"<a:scene3d><a:lightRig rig="threePt" dir="b"><a:rot lat="{lat}" lon="{lon}" rev="{rev}"/></a:lightRig></a:scene3d>"#
+            ))
+        };
+        let face = [0.0, 0.0, 1.0];
+        let reference = sample(0, 0, 0).factor(face);
+        assert!(sample(1_800_000, 0, 0).factor(face) < reference);
+        assert!(sample(19_800_000, 0, 0).factor(face) > reference);
+        assert!(sample(0, 1_800_000, 0).factor(face) > sample(0, 19_800_000, 0).factor(face));
+        assert_eq!(
+            sample(1_800_000, 2_100_000, 0).factor(face),
+            sample(1_800_000, 2_100_000, 4_200_000).factor(face)
+        );
+        let rotation = RigRotation {
+            lat: 30.0,
+            lon: 35.0,
+            rev: 70.0,
+        };
+        let vector = rotation.direction(240.0, 45.0);
+        assert!((dot(vector, vector) - 1.0).abs() < 1e-12);
+    }
+
+    #[test]
+    fn classic_solid_materials_match_the_native_gray_ramp_on_the_face() {
+        let face = [0.0, 0.0, 1.0];
+        for (rig, means) in [
+            ("threePt", [121, 153, 113]),
+            ("legacyFlat1", [117, 174, 135]),
+        ] {
+            for (preset, expected) in ["legacyMatte", "legacyPlastic", "legacyMetal"]
+                .into_iter()
+                .zip(means)
+            {
+                let light = Lighting::from_raw(&format!(
+                    r#"<a:scene3d><a:lightRig rig="{rig}" dir="t"/></a:scene3d><a:sp3d prstMaterial="{preset}"/>"#
+                ));
+                let color = light.shade(Rgba::rgba(80, 80, 80, 90), face);
+                assert!(i32::from(color.r).abs_diff(expected) <= 1);
+                assert_eq!(light.shade(Rgba::rgb(0, 0, 0), face), Rgba::rgb(0, 0, 0));
+                assert_eq!(color.a, 90);
+            }
+        }
     }
 
     #[test]
