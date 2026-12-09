@@ -366,7 +366,21 @@ fn embedded_video_inspect_play_seek_and_composite() {
         let audio_path = repo_root()
             .join("tests/fixtures/joydeck/media")
             .join(fixture);
-        let audio_info = inspect(&audio_path).unwrap();
+        let audio_info = match inspect(&audio_path) {
+            Ok(info) => info,
+            #[cfg(windows)]
+            Err(error)
+                if matches!(
+                    std::env::var("RUNNER_ENVIRONMENT").as_deref(),
+                    Ok("github-hosted")
+                ) && error.contains("0xC00D11BA") =>
+            {
+                // A hosted Windows VM can lack the endpoint WPF needs for audio-only files.
+                eprintln!("{fixture}: WPF sound device unavailable on hosted Windows: {error}");
+                continue;
+            }
+            Err(error) => panic!("{fixture}: {error}"),
+        };
         assert_eq!(audio_info["ready"], true, "{fixture}");
         assert_eq!(audio_info["audio"], expect_audio, "{fixture}");
         assert_eq!(audio_info["video"], false, "{fixture}");
