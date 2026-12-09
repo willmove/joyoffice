@@ -148,7 +148,7 @@ joydeck-model = { path = "crates/joydeck-model" }
 joydeck-engine = { path = "crates/joydeck-engine" }
 joydeck-shell = { path = "crates/joydeck-shell" }
 serde = { version = "=1.0.228", features = ["derive", "rc"] }
-serde_json = "=1.0.154"
+serde_json = "=1.0.157"
 zip = { version = "=9.0.5", default-features = false, features = ["deflate-flate2"] }
 roxmltree = "=0.21.1"
 resvg = "=0.45.1"
