@@ -79,7 +79,9 @@ def main():
     if sys.platform in {'win32', 'darwin'} or media_tools:
         probe=json.loads(run(['media-inspect',source/'original-h264-aac.mp4']))
         assert probe['ready'] and probe['video']
-        if sys.platform == 'darwin':
+        if sys.platform == 'win32':
+            assert probe['backend'] == 'Windows WPF MediaPlayer' and probe['audio'] and probe['duration'] > 0
+        elif sys.platform == 'darwin':
             assert probe['backend'] == 'macOS AVFoundation' and probe['audio'] and probe['duration'] > 0
         elif sys.platform.startswith('linux'):
             assert probe['backend'] == 'Linux FFmpeg' and probe['audio'] and probe['duration'] > 0

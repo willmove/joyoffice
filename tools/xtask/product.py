@@ -211,8 +211,6 @@ def main(argv=None):
             run(["cargo", "clippy", *selected, *lint_targets, "--locked", *options, "--", "-D", "warnings"])
         run(["cargo", "test", *selected, "--locked", *options])
     elif args.command == "run":
-        if args.product == "joydeck" and sys.platform == "win32" and not args.headless:
-            run([sys.executable, "scripts/joydeck/build-windows-helpers.py", "--output", Path(data["target_directory"]) / ("release" if args.release else "debug")])
         if extra[:1] == ["--"]:
             extra = extra[1:]
         if sys.platform == "darwin" and not args.headless:
