@@ -15,4 +15,3 @@
 日期分类点的实际时间间隔布局和其他系列绘制分支继续列入后续替换。原始样本及逐项结果位于工作树的 target/craft-followup/round2。
 
 [横轴读写](../../../../crates/joydeck-pptx/src/chart_axes.rs) · [嵌入工作簿实现](../../../../crates/joydeck-pptx/src/chart_workbook.rs) · [趋势线裁剪](../../../../crates/joydeck-render/src/chart/plot_segments.rs)
-

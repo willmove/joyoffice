@@ -471,3 +471,18 @@ crates/joydeck-shell/src/output.rs:596:serde_json::from_slice(&std::fs::read(pat
 crates/joydeck-shell/src/output.rs:602:let expected = doc.render_output(slide, 0.5, false, &cancel).unwrap();
 crates/joydeck-shell/src/output.rs:604:std::fs::read(scratch.0.join(file)).unwrap(),
 crates/joydeck-shell/src/output.rs:608:let interrupted = crate::helpers::Scratch::new().unwrap();
+crates/joydeck-format/src/chart_parts_tests.rs:116:let saved = save(&deck).unwrap();
+crates/joydeck-format/src/chart_parts_tests.rs:117:let mut zip = zip::ZipArchive::new(Cursor::new(saved.as_slice())).unwrap();
+crates/joydeck-format/src/chart_parts_tests.rs:118:assert!(zip.by_name("presentation.json").unwrap().size() < 128 * 1024);
+crates/joydeck-format/src/chart_parts_tests.rs:119:let mut segments = read_entry(&mut zip, "chart-xml/0/0").unwrap();
+crates/joydeck-format/src/chart_parts_tests.rs:121:segments.extend(read_entry(&mut zip, "chart-xml/0/1").unwrap());
+crates/joydeck-format/src/chart_parts_tests.rs:123:assert_eq!(load(&saved).unwrap(), deck);
+crates/joydeck-pptx/src/chart_exchange_tests.rs:290:let mut reopened = crate::import(&bytes).expect("reopen histogram");
+crates/joydeck-render/src/canvas_bounds.rs:314:.unwrap()
+crates/joydeck-render/src/canvas_bounds.rs:330:.unwrap();
+crates/joydeck-render/src/tests_wild.rs:297:panic!("missing start of the first subpath");
+crates/joydeck-render/src/tests_wild.rs:300:panic!("missing end of the last subpath");
+crates/joydeck-shell/src/native/recovery_backup.rs:137:.unwrap();
+crates/joydeck-shell/src/native/recovery_backup.rs:142:.unwrap();
+crates/joydeck-shell/src/native/recovery_backup.rs:143:let delta = compact(&original, &current).unwrap();
+crates/joydeck-shell/src/native/recovery_backup.rs:145:assert_eq!(expand(&delta, &current).unwrap(), original);
