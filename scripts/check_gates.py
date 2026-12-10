@@ -199,6 +199,9 @@ DECK_FS_REVIEW = {'tools/xtask/src/main.rs': 'product engineering subprocess inv
 DECK_FS_REVIEW["crates/joydeck-ui-gpui/src/native_clipboard_linux.rs"] = (
     "read clipboard MIME offers via owned xclip or wl-paste child with time and output budgets"
 )
+DECK_FS_REVIEW["crates/joydeck-shell/build.rs"] = (
+    "compile the checked-in Windows adapters with the system C# compiler and SDK into Cargo OUT_DIR"
+)
 FS_ALLOW.update(DECK_FS_REVIEW)
 
 # Exact imported Sheet adapters, reviewed in JOYSHEET-GATE-AUDIT.md. Pure model,

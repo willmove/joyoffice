@@ -1,5 +1,5 @@
 //! Private stdio media protocol, kill-on-drop ownership and bounded native frame delivery.
-use crate::helpers::{self, Scratch};
+use crate::helpers::{self, Adapter, Scratch};
 use base64::Engine;
 use serde_json::{Value, json};
 use std::{
@@ -43,14 +43,14 @@ struct HelperBackend {
 }
 
 impl HelperBackend {
-    fn new(helper: PathBuf, file: &Path) -> Result<(Self, Value), String> {
-        let mut child = helpers::command(helper)
+    fn new(mut command: Command, file: &Path) -> Result<(Self, Value), String> {
+        let mut child = command
             .arg(helpers::native_path(file)?)
             .stdin(Stdio::piped())
             .stdout(Stdio::piped())
             .stderr(Stdio::null())
             .spawn()
-            .map_err(|e| e.to_string())?;
+            .map_err(|error| format!("Cannot launch the media adapter: {error}"))?;
         let input = child.stdin.take().ok_or("missing media input")?;
         let stdout = child.stdout.take().ok_or("missing media output")?;
         let (tx, responses) = mpsc::sync_channel(2);
@@ -713,37 +713,27 @@ impl Player {
         let scratch = Scratch::new()?;
         let file = scratch.0.join(format!("media.{extension}"));
         std::fs::write(&file, bytes).map_err(|e| e.to_string())?;
-        match helpers::find("media") {
-            Ok(helper) => match HelperBackend::new(helper, &file) {
-                Ok((backend, info)) => Ok(Self {
-                    backend: Backend::Helper(backend),
-                    info,
-                    _scratch: scratch,
-                }),
-                Err(helper_err) => match FfmpegBackend::new(file) {
-                    Ok((backend, info)) => Ok(Self {
-                        backend: Backend::Ffmpeg(Box::new(backend)),
-                        info,
-                        _scratch: scratch,
-                    }),
-                    Err(_) => Err(helper_err),
-                },
-            },
-            Err(helper_err) => match FfmpegBackend::new(file) {
-                Ok((backend, info)) => Ok(Self {
-                    backend: Backend::Ffmpeg(Box::new(backend)),
-                    info,
-                    _scratch: scratch,
-                }),
-                Err(ffmpeg_err) => {
+        let (backend, info) = match scratch
+            .adapter_command(Adapter::Media)
+            .and_then(|command| HelperBackend::new(command, &file))
+        {
+            Ok((backend, info)) => (Backend::Helper(backend), info),
+            Err(helper_error) => {
+                let (backend, info) = FfmpegBackend::new(file).map_err(|ffmpeg_error| {
                     if cfg!(any(target_os = "windows", target_os = "macos")) {
-                        Err(helper_err)
+                        helper_error
                     } else {
-                        Err(ffmpeg_err)
+                        ffmpeg_error
                     }
-                }
-            },
-        }
+                })?;
+                (Backend::Ffmpeg(Box::new(backend)), info)
+            }
+        };
+        Ok(Self {
+            backend,
+            info,
+            _scratch: scratch,
+        })
     }
 
     pub fn control(&mut self, value: Value) -> Result<Value, String> {

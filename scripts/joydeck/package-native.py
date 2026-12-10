@@ -20,6 +20,9 @@ from package_installers import build_linux_deb, build_macos_dmg, create_tar_gz_f
 from product_icons import BRAND, bundle_icon, copy_logo, copy_linux_installer, linux_launcher  # noqa: E402
 
 
+WINDOWS_ADAPTERS = ('media', 'print', 'video')
+
+
 def sha256(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
@@ -64,13 +67,39 @@ def build_binary(package, profile, validation=False):
         command += ['--features', 'validation']
     result = subprocess.run(command, cwd=ROOT, env=native_environment(), check=True, stdout=subprocess.PIPE, encoding='utf-8')
     artifacts = []
+    adapter_outputs = []
     for line in result.stdout.splitlines():
         message = json.loads(line)
         if message.get('reason') == 'compiler-artifact' and message.get('target', {}).get('name') == package and message.get('executable'):
             artifacts.append(Path(message['executable']))
+        elif message.get('reason') == 'build-script-executed':
+            environment = dict(message['env'])
+            if 'JOYDECK_WINDOWS_CSC' in environment and 'JOYDECK_WINDOWS_WINMD' in environment:
+                adapter_outputs.append((Path(message['out_dir']), environment))
     if len(artifacts) != 1:
         raise ValueError(f'Cargo did not report one executable for {package}')
-    return artifacts[0]
+    binary = artifacts[0]
+    if '-windows-' not in host:
+        return binary, None
+    if len(adapter_outputs) != 1:
+        raise ValueError(f'Cargo did not report one Windows adapter build for {package}')
+    return binary, embedded_windows_adapters(binary, *adapter_outputs[0])
+
+
+def embedded_windows_adapters(binary, output, environment):
+    content = binary.read_bytes()
+    hashes = {}
+    for adapter in WINDOWS_ADAPTERS:
+        name = f'joydeck-{adapter}-windows.exe'
+        payload = (output / name).read_bytes()
+        if not payload.startswith(b'MZ') or payload not in content:
+            raise ValueError(f'{binary.name} is missing the compiled {adapter} adapter')
+        hashes[name] = hashlib.sha256(payload).hexdigest()
+    compiler = Path(environment['JOYDECK_WINDOWS_CSC'])
+    metadata = Path(environment['JOYDECK_WINDOWS_WINMD'])
+    return {'compiler': str(compiler), 'compiler_sha256': sha256(compiler),
+            'sdk_metadata': str(metadata), 'sdk_metadata_sha256': sha256(metadata),
+            'adapters': hashes}
 
 
 def sbom(target):
@@ -105,7 +134,7 @@ def main():
         raise ValueError('Application and CLI versions must match')
     subprocess.run([sys.executable, ROOT / 'scripts/joydeck/check_sources.py'], cwd=ROOT, env=native_environment(), check=True)
     before = source_snapshot()
-    binaries = [build_binary(package, args.profile, args.validation) for package in ['joydeck', 'joydeck-cli']]
+    builds = [build_binary(package, args.profile, args.validation) for package in ['joydeck', 'joydeck-cli']]
     rustc = subprocess.check_output(['rustc', '-vV'], cwd=ROOT, encoding='utf-8')
     target = next(line.split(': ', 1)[1] for line in rustc.splitlines() if line.startswith('host:'))
     dependencies = sbom(target)
@@ -126,15 +155,17 @@ def main():
         raise FileExistsError(f'Existing output is preserved: {output}')
     output.mkdir(parents=True)
     if system == 'windows':
-        import importlib.util
-        spec = importlib.util.spec_from_file_location('windows_helpers', ROOT / 'scripts/joydeck/build-windows-helpers.py')
-        helpers = importlib.util.module_from_spec(spec)
-        spec.loader.exec_module(helpers)
-        helpers.build(output)
+        native_report = {
+            'system_framework': 'Windows .NET Framework 4.x / WPF / WinForms / WinRT',
+            'embedded_in': {binary.name: adapters for binary, adapters in builds},
+            'sources': {f'{adapter}-windows.cs': sha256(ROOT / 'crates/joydeck-shell/native' / f'{adapter}-windows.cs')
+                        for adapter in WINDOWS_ADAPTERS},
+        }
+        (output / 'native-helpers.json').write_text(json.dumps(native_report, indent=2) + '\n', encoding='utf-8')
     elif system == 'macos':
         subprocess.run([sys.executable, ROOT / 'scripts/joydeck/build-macos-helpers.py',
                         '--output', output, '--target', target], check=True)
-    for binary in binaries:
+    for binary, _adapters in builds:
         shutil.copy2(binary, output / binary.name)
     for file in ['LICENSE', 'THIRD_PARTY-JOYDECK.md', 'Cargo.lock', 'rust-toolchain.toml']:
         shutil.copy2(ROOT / file, output / file)

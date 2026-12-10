@@ -1,20 +1,40 @@
 //! Owned helper discovery and scratch lifetime, adapted from JoyOffice platform helpers/playback.
 use std::{path::PathBuf, process::Command};
 
-pub fn find(kind: &str) -> Result<PathBuf, String> {
-    if !["print", "media", "video"].contains(&kind) {
-        return Err("unknown helper".into());
+pub enum Adapter {
+    Media,
+    Print,
+    Video,
+}
+
+impl Adapter {
+    fn name(&self) -> &'static str {
+        match self {
+            Self::Media => "media",
+            Self::Print => "print",
+            Self::Video => "video",
+        }
     }
-    let suffix = if cfg!(target_os = "windows") {
-        "windows.exe"
-    } else if cfg!(target_os = "macos") && matches!(kind, "video" | "media") {
-        "macos"
-    } else {
+
+    #[cfg(windows)]
+    fn embedded(&self) -> &'static [u8] {
+        match self {
+            Self::Media => include_bytes!(concat!(env!("OUT_DIR"), "/joydeck-media-windows.exe")),
+            Self::Print => include_bytes!(concat!(env!("OUT_DIR"), "/joydeck-print-windows.exe")),
+            Self::Video => include_bytes!(concat!(env!("OUT_DIR"), "/joydeck-video-windows.exe")),
+        }
+    }
+}
+
+#[cfg(not(windows))]
+fn find_macos_adapter(adapter: Adapter) -> Result<PathBuf, String> {
+    let kind = adapter.name();
+    if !cfg!(target_os = "macos") || matches!(adapter, Adapter::Print) {
         return Err(format!("{kind} adapter is unavailable on this platform"));
-    };
+    }
     let exe = std::env::current_exe().map_err(|e| e.to_string())?;
     let parent = exe.parent().ok_or("executable directory missing")?;
-    let name = format!("joydeck-{kind}-{suffix}");
+    let name = format!("joydeck-{kind}-macos");
     let path = parent.join(&name);
     if path.is_file() {
         return Ok(path);
@@ -32,7 +52,7 @@ pub fn find(kind: &str) -> Result<PathBuf, String> {
         path.display()
     ))
 }
-pub fn command(path: impl AsRef<std::ffi::OsStr>) -> Command {
+fn command(path: impl AsRef<std::ffi::OsStr>) -> Command {
     let command = Command::new(path);
     #[cfg(windows)]
     let command = {
@@ -68,6 +88,28 @@ impl Scratch {
         std::fs::create_dir(&path).map_err(|e| e.to_string())?;
         Ok(Self(path))
     }
+
+    pub fn adapter_command(&self, adapter: Adapter) -> Result<Command, String> {
+        #[cfg(windows)]
+        {
+            use std::io::Write;
+
+            let kind = adapter.name();
+            let path = self.0.join(format!("joydeck-{kind}-windows.exe"));
+            std::fs::File::create_new(&path)
+                .and_then(|mut file| file.write_all(adapter.embedded()))
+                .map_err(|error| {
+                    format!("Cannot prepare the built-in Windows {kind} adapter: {error}")
+                })?;
+            let mut command = command(&path);
+            command.current_dir(&self.0);
+            Ok(command)
+        }
+        #[cfg(not(windows))]
+        {
+            find_macos_adapter(adapter).map(command)
+        }
+    }
 }
 impl Drop for Scratch {
     fn drop(&mut self) {
@@ -79,5 +121,27 @@ impl Drop for Scratch {
         {
             let _ = std::fs::remove_dir_all(&self.0);
         }
+    }
+}
+
+#[cfg(all(test, windows))]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn windows_adapters_are_staged_inside_the_owned_scratch_directory() -> Result<(), String> {
+        let scratch = Scratch::new()?;
+        let directory = scratch.0.clone();
+        for adapter in [Adapter::Media, Adapter::Print, Adapter::Video] {
+            let command = scratch.adapter_command(adapter)?;
+            let executable = std::path::Path::new(command.get_program());
+            assert_eq!(executable.parent(), Some(directory.as_path()));
+            assert_eq!(command.get_current_dir(), Some(directory.as_path()));
+            let bytes = std::fs::read(executable).map_err(|error| error.to_string())?;
+            assert!(bytes.starts_with(b"MZ"));
+        }
+        drop(scratch);
+        assert!(!directory.exists());
+        Ok(())
     }
 }

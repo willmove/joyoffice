@@ -1,8 +1,21 @@
 """Independent pypdf/Poppler and Windows decoder QA for outputs of verify-r6-r7.py."""
 from pathlib import Path
-import argparse,base64,hashlib,json,queue,struct,subprocess,threading,time
+import argparse,base64,hashlib,json,os,queue,struct,subprocess,tempfile,threading,time
 from pypdf import PdfReader
 from PIL import Image,ImageChops,ImageStat
+
+ROOT = Path(__file__).resolve().parents[2]
+
+
+def build_media_fixture(directory):
+    framework = Path(os.environ['WINDIR']) / 'Microsoft.NET/Framework64/v4.0.30319'
+    target = directory / 'decoder.exe'
+    references = ['System.Web.Extensions.dll', 'WPF/WindowsBase.dll', 'WPF/PresentationCore.dll']
+    subprocess.run([framework / 'csc.exe', '/nologo', '/target:exe', '/optimize+', '/platform:anycpu',
+                    f'/out:{target}', *(f'/reference:{framework / ref}' for ref in references),
+                    ROOT / 'crates/joydeck-shell/native/media-windows.cs'], check=True)
+    return target
+
 
 def main():
     ap=argparse.ArgumentParser(description=__doc__);ap.add_argument('--verification',type=Path,required=True);ap.add_argument('--evidence',type=Path,required=True);args=ap.parse_args();run=json.loads(args.verification.read_text(encoding='utf-8'));work=Path(run['work']);out=args.evidence.parent/'pdf';out.mkdir(exist_ok=True);records=[]
@@ -22,7 +35,7 @@ def main():
         prefix=out/layout;subprocess.run(['pdftoppm','-r','72','-f','1','-singlefile','-png',str(path),str(prefix)],check=True,capture_output=True)
         records.append(dict(layout=layout,pages=pages,geometry=[float(v) for v in pdf.pages[0].mediabox],fonts=sorted(set(fonts)),embedded=True,to_unicode=True,bookmarks=len(pdf.outline),links=links,text=alltext))
     # Read the same page through Poppler; compare its artwork to the CPU reference at 72 dpi.
-    cli=run['cli'];ref=work/'pdf-reference';subprocess.run([cli,'render',str(Path(__file__).resolve().parents[2]/'tests/fixtures/joydeck/r6-r7/delivery-media.pptx'),'--page','1','--output',str(ref)],check=True,capture_output=True)
+    cli=run['cli'];ref=work/'pdf-reference';subprocess.run([cli,'render',str(ROOT/'tests/fixtures/joydeck/r6-r7/delivery-media.pptx'),'--page','1','--output',str(ref)],check=True,capture_output=True)
     a=Image.open(out/'slides.png').convert('RGB');b=Image.open(ref/'slide-0001.png').convert('RGB');assert a.size==b.size
     diff=ImageChops.difference(a,b);mean=sum(ImageStat.Stat(diff).mean)/3;assert mean<5,mean
     # ISO BMFF metadata is read independently of the producer. The static MP4 has video and no audio.
@@ -40,8 +53,7 @@ def main():
         if kind!='trak':continue
         children=dict(boxes(track));mdia=dict(boxes(children['mdia']));handler=mdia['hdlr'][8:12].decode('ascii');tracks.append(handler)
     assert tracks==['vide'],tracks
-    helper=Path(cli).parent/'joydeck-media-windows.exe'
-    def decode(path):
+    def decode(helper,path):
         process=subprocess.Popen([str(helper),str(path)],stdin=subprocess.PIPE,stdout=subprocess.PIPE,stderr=subprocess.PIPE,text=True,encoding='utf-8',creationflags=getattr(subprocess,'CREATE_NO_WINDOW',0));q=queue.Queue()
         threading.Thread(target=lambda:[q.put(line) for line in process.stdout],daemon=True).start()
         def receive():
@@ -54,7 +66,10 @@ def main():
             command(dict(command='volume',value=0));command(dict(command='play'));time.sleep(.15);playing=command(dict(command='status'));assert not playing['paused'];command(dict(command='pause'))
             return dict(info=info,frame=first,frame_sha256=hashlib.sha256(pixels).hexdigest(),seek_frame=second,seek_sha256=hashlib.sha256(other).hexdigest(),seek_changed=True)
         finally:process.stdin.close();process.wait(timeout=15);assert process.returncode==0
-    media=decode(Path(__file__).resolve().parents[2]/'tests/fixtures/joydeck/r6-r7/original-h264-aac.mp4');video=decode(work/'mp4-slides.mp4')
+    with tempfile.TemporaryDirectory(prefix='joydeck-decoder-qa-') as scratch:
+        helper = build_media_fixture(Path(scratch))
+        media = decode(helper, ROOT/'tests/fixtures/joydeck/r6-r7/original-h264-aac.mp4')
+        video = decode(helper, work/'mp4-slides.mp4')
     report=dict(cli_sha256=run['cli_sha256'],pdf=records,poppler_cpu_mean_absolute_channel_error=mean,mp4=dict(bytes=len(data),tracks=tracks,decoder=video),media=media)
     args.evidence.write_bytes((json.dumps(report,ensure_ascii=False,indent=2)+'\n').encode());print('Independent PDF/artwork/font/link and MP4/media decode passed',mean)
 if __name__=='__main__':main()
