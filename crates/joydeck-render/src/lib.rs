@@ -22,22 +22,22 @@ mod colr;
 mod extrude;
 mod light;
 
+mod canvas_bounds;
 mod compound;
-mod extent;
+mod contour;
 mod images;
 mod metafile;
 mod metafile_glyphs;
 mod metafile_scene;
 mod metafile_text_paint;
-mod morph_path;
-mod morph_text;
+mod outline_morph;
 mod paint;
-mod pattern;
+mod preset_hatch;
+mod text_transition;
 
+mod gradient_stops;
 mod pathgrad;
 mod placed;
-mod radar;
-mod ramp;
 mod table;
 mod transition;
 #[cfg(feature = "transition-gpu")]
@@ -60,37 +60,46 @@ use kurbo::{Affine, BezPath, PathEl, Point, Rect, Shape as _, Vec2};
 use vello_common::filter_effects::{EdgeMode, Filter, FilterPrimitive};
 use vello_cpu::{RenderContext, Resources, peniko};
 
-pub use extent::{Region, TILE, layout_extent, pasteboard_region, slide_extent};
+pub use canvas_bounds::{Region, TILE, layout_extent, pasteboard_region, slide_extent};
 pub use images::{decode as decode_image, gif_frame};
 pub use joydeck_anim::{transition_frame, transition_layers, uses_slide_parts};
-pub use morph_path::PathMorph;
-pub use morph_text::TextMorph;
-pub use pattern::{is_fg as pattern_is_fg, presets as pattern_presets, tile as pattern_tile};
+pub use outline_morph::PathMorph;
 pub use placed::{
     Placed, PlacedLink, PlacedShape, PlacedText, editable_text, place_master_texts, place_slide,
     place_slide_with_fields, text_outline,
 };
+pub use preset_hatch::{is_fg as pattern_is_fg, presets as pattern_presets, tile as pattern_tile};
 pub use table::cell_body as table_cell_body;
 pub use table::cell_rects as table_cell_rects;
 pub use table::row_heights as table_row_heights;
+pub use text_transition::TextMorph;
 pub use transition::render_transition_between;
 pub use transition::{SlideParts, composite_transition, render_transition};
 
+#[path = "shape_render_geometry.rs"]
 mod geometry;
+mod line_end;
+mod line_style;
 mod opts;
-mod raster;
+mod pixel_output;
 mod renderer;
 pub mod scene;
 mod slide;
-mod stroke;
+mod stroke_dashes;
+mod stroke_path;
 mod text_draw;
 
 use geometry::shade;
 pub use geometry::{camera_turn, crop_dest, parse_path, shape_geometry};
 pub(crate) use geometry::{color, scale_of};
+#[cfg(test)]
+use line_end::head_size;
+pub(crate) use line_style::stroke;
+#[cfg(test)]
+use line_style::{MAX_DASHES, dash_with_caps, limit_dash_count};
 use opts::SlideFields;
 pub use opts::{ParaState, RenderOpts, ShapeState};
-pub use raster::{Image, MAX_SIDE, dpi_for_scale, image_dpi};
+pub use pixel_output::{Image, MAX_SIDE, dpi_for_scale, image_dpi};
 #[cfg(test)]
 use renderer::RENDERER;
 pub use renderer::Renderer;
@@ -98,9 +107,8 @@ pub use slide::{
     SlidePart, needs_filters, panics_caught, render_blend, render_layout, render_shape,
     render_shapes, render_slide, render_slide_drawn, render_slide_part,
 };
-pub(crate) use stroke::stroke;
 #[cfg(test)]
-use stroke::{MAX_DASHES, dash_with_caps, head_size, limit_dash_count, trim_ends};
+use stroke_path::trim_ends;
 use text_draw::preview_empty_bullets;
 pub(crate) use text_draw::{draw_glyph, fill_deco, glyph, glyph_place};
 pub use text_draw::{draw_layout, draw_layout_with, draw_text, text_transform, text_warp};

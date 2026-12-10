@@ -165,6 +165,27 @@ fn chartex_readable(ch: &El) -> bool {
         .any(|g| g.attr("uri").is_some_and(|u| u.ends_with("/chartex")))
 }
 
+const REGION_MAP_CHOICE_NS: &str = "http://schemas.microsoft.com/office/drawing/2016/5/10/chartex";
+
+fn region_map_choice(choice: &El, parts: Option<(&Package, &Rels)>) -> bool {
+    let Some((pkg, rels)) = parts else {
+        return false;
+    };
+    let mut data = Vec::new();
+    choice.find_all("graphicData", &mut data);
+    data.into_iter()
+        .filter(|graphic| graphic.attr("uri") == Some(crate::chartex_write::NS_CX))
+        .any(|graphic| {
+            graphic
+                .child("chart")
+                .and_then(|chart| rels.get(chart.attr("r:id")?))
+                .filter(|rel| !rel.external && rel.kind == "chartEx")
+                .and_then(|rel| pkg.xml_bytes(&rel.target))
+                .and_then(read_chartex_xml)
+                .is_some_and(|chart| chart.kind == joydeck_model::chart::ChartType::RegionMap)
+        })
+}
+
 /// Add-in tags named by `holder`'s `p:custDataLst`: the name/value pairs of each tags part.
 pub fn tags(imp: &Imp, part: &Part, holder: &El) -> Vec<(String, String)> {
     let Some(list) = holder.child("custDataLst") else {
@@ -296,7 +317,7 @@ pub fn resolve_mc(el: &mut El, depth: usize) {
     resolve_mc_rels(el, depth, None);
 }
 
-fn resolve_mc_rels(el: &mut El, depth: usize, rels: Option<&Rels>) {
+fn resolve_mc_rels(el: &mut El, depth: usize, parts: Option<(&Package, &Rels)>) {
     if depth > crate::xml::MAX_DEPTH {
         return;
     }
@@ -309,7 +330,7 @@ fn resolve_mc_rels(el: &mut El, depth: usize, rels: Option<&Rels>) {
         for c in std::mem::take(&mut el.children) {
             match c {
                 Node::El(ac) if ac.is("AlternateContent") => {
-                    if rels.is_some_and(|rels| {
+                    if parts.is_some_and(|(_, rels)| {
                         ac.children_named("Choice")
                             .any(|ch| crate::model3d_part::recognizes_choice(ch, rels))
                     }) {
@@ -317,11 +338,21 @@ fn resolve_mc_rels(el: &mut El, depth: usize, rels: Option<&Rels>) {
                         continue;
                     }
                     let choice = ac.children_named("Choice").find(|ch| {
-                        let req_ok = ch
-                            .attr("Requires")
-                            .unwrap_or("")
-                            .split_whitespace()
-                            .all(|r| SUPPORTED_MC.contains(&r));
+                        let req_ok =
+                            ch.attr("Requires")
+                                .unwrap_or("")
+                                .split_whitespace()
+                                .all(|r| {
+                                    SUPPORTED_MC.contains(&r) || {
+                                        let declaration = format!("xmlns:{r}");
+                                        let binding = ch
+                                            .attr(&declaration)
+                                            .or_else(|| ac.attr(&declaration))
+                                            .or_else(|| el.attr(&declaration));
+                                        binding == Some(REGION_MAP_CHOICE_NS)
+                                            && region_map_choice(ch, parts)
+                                    }
+                                });
                         // Ink content parts are not modelled; prefer their fallback picture.
                         let modelled = !ch.elements().any(|e| e.is("contentPart"))
                             && (!ch.attr("Requires").unwrap_or("").contains("cx1")
@@ -352,14 +383,14 @@ fn resolve_mc_rels(el: &mut El, depth: usize, rels: Option<&Rels>) {
         el.children = out;
     }
     for c in el.elements_mut() {
-        resolve_mc_rels(c, depth + 1, rels);
+        resolve_mc_rels(c, depth + 1, parts);
     }
 }
 
 pub(super) fn load(pkg: &Package, name: &str) -> Option<Doc> {
     let mut d = pkg.xml(name)?;
     let rels = pkg.rels(name);
-    resolve_mc_rels(&mut d.root, 0, Some(&rels));
+    resolve_mc_rels(&mut d.root, 0, Some((pkg, &rels)));
     Some(d)
 }
 

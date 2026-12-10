@@ -1,6 +1,6 @@
 //! Whole-slide cuts, dissolves and translations. A track is expressed in units
 //! of slide width and height, independent of texture dimensions and DPI.
-use crate::{Layer, Source, easing::smooth, transition::FULL};
+use crate::{Layer, Source, time_curve::smooth, transition::FULL};
 
 #[derive(Clone, Copy)]
 enum Travel {

@@ -2,7 +2,7 @@
 
 use std::collections::HashMap;
 
-use joydeck_model::chart::{Chart, ChartType};
+use joydeck_model::chart::{Chart, ChartType, DateAxis, DateUnit};
 
 use crate::chart_cache::format_number;
 use crate::read::chart::rich_text;
@@ -110,6 +110,34 @@ impl<'a> AxisIndex<'a> {
                 .and_then(|scale| scale.child_val("orientation"))
                 == Some("maxMin");
             chart.axis_titles.0 = caption(axis);
+            chart.date_categories = axis.is("dateAx");
+            if chart.date_categories {
+                let scale = axis.child("scaling");
+                let between =
+                    self.primary
+                        .and_then(|value| match value.child_val("crossBetween")? {
+                            "between" => Some(true),
+                            "midCat" => Some(false),
+                            _ => None,
+                        });
+                chart.date_axis = DateAxis {
+                    min: scale.and_then(|node| finite(node, "min")),
+                    max: scale.and_then(|node| finite(node, "max")),
+                    base: time_unit(axis.child_val("baseTimeUnit")).unwrap_or_default(),
+                    major: finite(axis, "majorUnit"),
+                    major_time_unit: time_unit(axis.child_val("majorTimeUnit")),
+                    minor: finite(axis, "minorUnit"),
+                    minor_time_unit: time_unit(axis.child_val("minorTimeUnit")),
+                    between: between.filter(|&value| value != chart.dates_between_categories()),
+                    hidden: axis.child("delete").and_then(|node| node.bool("val")) == Some(true)
+                        || axis.child_val("tickLblPos") == Some("none"),
+                };
+            }
+            if axis.is("valAx") || chart.date_categories {
+                let field = if chart.date_categories { "cat" } else { "xVal" };
+                chart.x_format = number_code(axis, self.plot, &[field])
+                    .filter(|code| !code.eq_ignore_ascii_case("General"));
+            }
         }
         (self.primary, self.category)
     }
@@ -141,6 +169,23 @@ fn finite(node: &El, name: &str) -> Option<f64> {
     node.child(name)?.f64("val")
 }
 
+fn time_unit(name: Option<&str>) -> Option<DateUnit> {
+    match name? {
+        "days" => Some(DateUnit::Days),
+        "months" => Some(DateUnit::Months),
+        "years" => Some(DateUnit::Years),
+        _ => None,
+    }
+}
+
+fn time_unit_code(unit: DateUnit) -> &'static str {
+    match unit {
+        DateUnit::Days => "days",
+        DateUnit::Months => "months",
+        DateUnit::Years => "years",
+    }
+}
+
 struct Scale {
     min: Option<f64>,
     max: Option<f64>,
@@ -152,38 +197,41 @@ struct Scale {
 impl Scale {
     fn read(axis: &El, plot: &El) -> Self {
         let limits = axis.child("scaling");
-        let number_format = axis.child("numFmt");
-        let format = number_format
-            .and_then(|node| node.attr("formatCode"))
-            .map(str::to_owned);
-        let inherited = || {
-            let id = axis_id(axis)?;
-            plot.elements()
-                .filter(|group| {
-                    group
-                        .children_named("axId")
-                        .any(|ref_id| ref_id.attr("val") == Some(id))
-                })
-                .flat_map(|group| group.children_named("ser"))
-                .find_map(|series| {
-                    let values = series.child("val").or_else(|| series.child("yVal"))?;
-                    Some(values.find("numCache")?.child("formatCode")?.text())
-                })
-                .filter(|code| !code.is_empty() && code != "General")
-        };
         Self {
             min: limits.and_then(|node| finite(node, "min")),
             max: limits.and_then(|node| finite(node, "max")),
             major: finite(axis, "majorUnit"),
-            format: if number_format.is_none_or(|node| node.bool("sourceLinked") == Some(true)) {
-                inherited().or(format)
-            } else {
-                format
-            },
+            format: number_code(axis, plot, &["val", "yVal"]),
             hidden: axis.child("delete").and_then(|node| node.bool("val")) == Some(true)
                 || axis.child_val("tickLblPos") == Some("none"),
         }
     }
+}
+
+fn number_code(axis: &El, plot: &El, fields: &[&str]) -> Option<String> {
+    let number_format = axis.child("numFmt");
+    let explicit = number_format.and_then(|node| node.attr("formatCode"));
+    if number_format.is_some_and(|node| node.bool("sourceLinked") != Some(true)) {
+        return explicit.map(str::to_owned);
+    }
+    let inherited = axis_id(axis).and_then(|id| {
+        plot.elements()
+            .filter(|group| {
+                group
+                    .children_named("axId")
+                    .any(|axis| axis.attr("val") == Some(id))
+            })
+            .flat_map(|group| group.children_named("ser"))
+            .find_map(|series| {
+                let values = fields.iter().find_map(|field| series.child(field))?;
+                let cache = values.find("numCache").or_else(|| values.find("numLit"))?;
+                Some(cache.child("formatCode")?.text())
+            })
+            .filter(|code| !code.is_empty() && code != "General")
+    });
+    inherited
+        .or_else(|| explicit.map(str::to_owned))
+        .filter(|code| !code.is_empty())
 }
 
 #[derive(Clone, Copy)]
@@ -215,22 +263,65 @@ impl AxisPair {
             (false, false) => ("b", "l"),
             (false, true) => ("t", "r"),
         };
-        let category_tag = if xy { "c:valAx" } else { "c:catAx" };
+        let date = !xy && !self.secondary && chart.date_categories;
+        let category_tag = if xy {
+            "c:valAx"
+        } else if date {
+            "c:dateAx"
+        } else {
+            "c:catAx"
+        };
         xml.open0(category_tag);
         xml.val("c:axId", self.category);
-        scaling(xml, chart.cat_reversed && !xy, None, None, None);
-        xml.val("c:delete", u8::from(self.secondary));
+        let date_axis = date.then_some(&chart.date_axis);
+        scaling(
+            xml,
+            chart.cat_reversed && !xy,
+            date_axis.and_then(|a| a.min),
+            date_axis.and_then(|a| a.max),
+            None,
+        );
+        xml.val(
+            "c:delete",
+            u8::from(self.secondary || date_axis.is_some_and(|a| a.hidden)),
+        );
         xml.val("c:axPos", category_position);
         if !self.secondary
             && let Some(caption) = &chart.axis_titles.0
         {
             title(xml, caption, chart);
         }
-        number_format(xml, None, "General");
+        let format = (xy || date).then_some(chart.x_format.as_deref()).flatten();
+        number_format(xml, format, if date { "m/d/yy" } else { "General" });
         label_settings(xml, chart, if xy { "out" } else { "none" });
         crossing(xml, self.value, self.secondary);
         if xy {
             xml.val("c:crossBetween", "midCat");
+        } else if let Some(axis) = date_axis {
+            xml.val("c:auto", 1);
+            xml.val("c:lblOffset", 100);
+            xml.val("c:baseTimeUnit", time_unit_code(axis.base));
+            for (tag, unit, count, time) in [
+                (
+                    "c:majorUnit",
+                    "c:majorTimeUnit",
+                    axis.major,
+                    axis.major_time_unit,
+                ),
+                (
+                    "c:minorUnit",
+                    "c:minorTimeUnit",
+                    axis.minor,
+                    axis.minor_time_unit,
+                ),
+            ] {
+                if let Some(count) = count.filter(|v| v.is_finite() && *v > 0.0) {
+                    xml.val(tag, format_number(count));
+                }
+                if let Some(time) = time {
+                    xml.val(unit, time_unit_code(time));
+                }
+            }
         } else {
             xml.val("c:auto", 1);
             xml.val("c:lblAlgn", "ctr");
@@ -277,15 +368,15 @@ impl AxisPair {
         number_format(xml, format, if kind.percent() { "0%" } else { "General" });
         label_settings(xml, chart, "none");
         crossing(xml, self.category, self.secondary);
-        let between = if matches!(
-            kind,
-            ChartType::Area | ChartType::StackedArea | ChartType::Scatter
-        ) {
-            "midCat"
+        let between = if date {
+            chart.dates_between_categories()
         } else {
-            "between"
+            !matches!(
+                kind,
+                ChartType::Area | ChartType::StackedArea | ChartType::Scatter
+            )
         };
-        xml.val("c:crossBetween", between);
+        xml.val("c:crossBetween", if between { "between" } else { "midCat" });
         if let Some(unit) = major.filter(|unit| unit.is_finite() && *unit > 0.0) {
             xml.val("c:majorUnit", format_number(unit));
         }

@@ -8,7 +8,7 @@
 //!
 //! The motions, curves, directions and option meanings were measured frame by frame on
 //! PowerPoint's video export of synthetic decks (`plan/powerpoint/tools/synth_transitions.ps1`).
-//! The effects themselves live in [`crate::transition_fx`].
+//! The effects themselves live in [`crate::transition_dispatch`].
 
 use serde::{Deserialize, Serialize};
 
@@ -203,7 +203,7 @@ pub fn transition_frame(kind: &str, option: &str, t: f64, aspect: f64) -> Vec<La
     } else if t <= 0.0 {
         vec![Layer::full(Source::Old, 1.0)]
     } else {
-        crate::transition_fx::layers(kind, option, t, aspect, 0)
+        crate::transition_dispatch::layers(kind, option, t, aspect)
     };
     v.into_iter()
         .map(Layer::sanitized)

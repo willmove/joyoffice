@@ -52,7 +52,7 @@
       "source_path": "crates/geom/src/lib.rs",
       "source_sha256": "28929d4b6a2f93a402ffb96d4193beaa2b7dc3040ab700e2e70dbb0909e55449",
       "target_path": "crates/joydeck-geom/src/lib.rs",
-      "adapted_sha256": "ea4c89e8fa62fb226039f2dd2cf883594dc582aa9bf919ed4e0efdb24ca3e8b9",
+      "adapted_sha256": "99cfc072cf21520e8866333f8e3ef04573dbd44c64b0d95e3479bd4ab0ab398f",
       "changes": [
         "crate/import namespace deckcraft -> joydeck",
         "LF normalization",
@@ -60,7 +60,8 @@
         "rustfmt using repository Unix newline policy",
         "test-only assertion lint allowances; production no-panic guards retained",
         "Expose fill winding with shared endpoints for native pointer hit testing on rotated shapes.",
-        "Stage 2: retire the imported shape and group transform bodies, keeping the existing Xfrm API on the JoyDeck implementation."
+        "Stage 2: retire the imported shape and group transform bodies, keeping the existing Xfrm API on the JoyDeck implementation.",
+        "Expose the first-party native outline decoder used by PPTX and the renderer."
       ]
     },
     {
@@ -272,13 +273,18 @@
       "source_path": "crates/model/src/chart.rs",
       "source_sha256": "116161d8208a9e578fc85bb4c1e099e4a1c1289cee9b84245a9f85d9dc67d870",
       "target_path": "crates/joydeck-model/src/chart.rs",
-      "adapted_sha256": "71ef10206b0ae27b3109b2029f798a9b0ce54e4fd2f6439a18683d18848d19db",
+      "adapted_sha256": "62caee497915cb338d43731c28fd698ab31fb91cd48c0563ca01509ed092ca4e",
       "changes": [
         "crate/import namespace deckcraft -> joydeck",
         "LF normalization",
         "package description credits origin",
         "rustfmt using repository Unix newline policy",
-        "test-only assertion lint allowances; production no-panic guards retained"
+        "test-only assertion lint allowances; production no-panic guards retained",
+        "Store DrawingML bounds, units, direction and crossing behavior for calendar axes.",
+        "Bucket ChartEx box observations by category and compute finite quartiles, fences and means.",
+        "Replace the histogram and Pareto frequency and axis projection with chart/histogram.rs.",
+        "Retain ChartEx bin limits and region value colors in the chart model.",
+        "Retain the native ChartEx region value-color stop count when rebuilding a chart."
       ]
     },
     {
@@ -312,7 +318,7 @@
       "source_path": "crates/model/src/lib.rs",
       "source_sha256": "4b5a99b737768e630d877382837063a3f43ca12f9385ee8834e9437ed53b16d2",
       "target_path": "crates/joydeck-model/src/lib.rs",
-      "adapted_sha256": "d3838e93104dc0937cd1108d7b59d3813225263f789fe95631b9553cbf9a3ddf",
+      "adapted_sha256": "47066550a390af4bcea663de0c120285c67a10703b1afd87c9bc95428a79c7ea",
       "changes": [
         "crate/import namespace deckcraft -> joydeck",
         "LF normalization",
@@ -343,12 +349,15 @@
       "source_sha256": "9a2f381bc781cee896ef080754b78e52dfefc4ac996653a82904beaa96b36a50",
       "target_path": "crates/joydeck-model/src/numfmt.rs",
       "adapted_sha256": "e1f989508bbd4c3d0b68539646df158a37dd03b5de8bc450132efa7c38555e62",
+      "retired": true,
+      "last_verified_in": "76192687",
       "changes": [
         "crate/import namespace deckcraft -> joydeck",
         "LF normalization",
         "package description credits origin",
         "rustfmt using repository Unix newline policy",
-        "test-only assertion lint allowances; production no-panic guards retained"
+        "test-only assertion lint allowances; production no-panic guards retained",
+        "The production chart number formatter moved to chart_number.rs. The historical compatibility assertions are retained."
       ]
     },
     {
@@ -704,21 +713,25 @@
         "namespace and dependency alignment",
         "test assertion scope",
         "PPTX engine-dependent integration/CFB tests retained for R2 in tests-upstream",
-        "R1: JoyOffice pinned APIs; scoped test/style lint adaptation; rustfmt/LF; see R1 evidence for renderer budgets, font asset replacement and deferred engine integration tests"
-      ]
+        "R1: JoyOffice pinned APIs; scoped test/style lint adaptation; rustfmt/LF; see R1 evidence for renderer budgets, font asset replacement and deferred engine integration tests",
+        "Retire the inherited external manifest reader and its test fixture. Registered font assets and system discovery remain the production font inputs."
+      ],
+      "retired": true,
+      "last_verified_in": "36127a04"
     },
     {
       "source_path": "crates/fonts/Cargo.toml",
       "source_sha256": "a194d97837f02d615456d5cd181ba03ac4c462a99b9fd1cd04038e7d3b114fd7",
       "target_path": "crates/joydeck-fonts/Cargo.toml",
-      "adapted_sha256": "9c5df264cf502fca803dbac2c05f722f4cef7879bbe7cb09d19ebfe3424c28a6",
+      "adapted_sha256": "5e69727f1e404ac7933fae631b45e17829004d1d231007fae5895f62d8d1c970",
       "changes": [
         "namespace and dependency alignment",
         "test assertion scope",
         "PPTX engine-dependent integration/CFB tests retained for R2 in tests-upstream",
         "R9: host workspace feature wiring and sole shared-library implementation",
         "Exact font bytes, face and variation identity with live system font refresh",
-        "Share platform font roots and exact byte-and-face identity; retain Office caches and product-specific fallback."
+        "Share platform font roots and exact byte-and-face identity; retain Office caches and product-specific fallback.",
+        "Remove the generated external font catalog from production and preserve the empty catalog contract."
       ]
     },
     {
@@ -755,7 +768,7 @@
       "source_path": "crates/fonts/src/lib.rs",
       "source_sha256": "e308aad6f535be7a88b91eeef87243b752e2b32500a85ac92086684200fff819",
       "target_path": "crates/joydeck-fonts/src/lib.rs",
-      "adapted_sha256": "6dc637698ce957a74ce483bc3de6c40fe1f983f56f9cf4aac95197f038b432b1",
+      "adapted_sha256": "095abb828205ebffa3797cb2d15c222ee354cb1181111455f8b3db4003d36bbc",
       "changes": [
         "namespace and dependency alignment",
         "test assertion scope",
@@ -763,7 +776,8 @@
         "R1: JoyOffice pinned APIs; scoped test/style lint adaptation; rustfmt/LF; see R1 evidence for renderer budgets, font asset replacement and deferred engine integration tests",
         "Exact font bytes, face and variation identity with live system font refresh",
         "Preserve invisible whitespace while reporting missing visible glyphs",
-        "Route standalone shaping by explicit direction or the paragraph's bidi spans."
+        "Route standalone shaping by explicit direction or the paragraph's bidi spans.",
+        "Remove the generated external font catalog from production and preserve the empty catalog contract."
       ]
     },
     {
@@ -815,8 +829,11 @@
         "namespace and dependency alignment",
         "test assertion scope",
         "PPTX engine-dependent integration/CFB tests retained for R2 in tests-upstream",
-        "R1: JoyOffice pinned APIs; scoped test/style lint adaptation; rustfmt/LF; see R1 evidence for renderer budgets, font asset replacement and deferred engine integration tests"
-      ]
+        "R1: JoyOffice pinned APIs; scoped test/style lint adaptation; rustfmt/LF; see R1 evidence for renderer budgets, font asset replacement and deferred engine integration tests",
+        "Retire the parser test harness together with the unavailable external font input."
+      ],
+      "retired": true,
+      "last_verified_in": "36127a04"
     },
     {
       "source_path": "crates/fonts/tests/fixtures/latin-families.txt",
@@ -826,8 +843,11 @@
       "changes": [
         "namespace and dependency alignment",
         "test assertion scope",
-        "PPTX engine-dependent integration/CFB tests retained for R2 in tests-upstream"
-      ]
+        "PPTX engine-dependent integration/CFB tests retained for R2 in tests-upstream",
+        "Retire the inherited external manifest reader and its test fixture. Registered font assets and system discovery remain the production font inputs."
+      ],
+      "retired": true,
+      "last_verified_in": "36127a04"
     },
     {
       "source_path": "crates/fonts/tests/fixtures/legacy-regular.ttf",
@@ -1042,13 +1062,15 @@
         "test assertion scope",
         "PPTX engine-dependent integration/CFB tests retained for R2 in tests-upstream",
         "Integrate a normalized velocity ramp and select the terminal bounce curve before sampling."
-      ]
+      ],
+      "retired": true,
+      "last_verified_in": "e6cfddfa"
     },
     {
       "source_path": "crates/anim/src/effects.rs",
       "source_sha256": "116fcd66d7b31f191821e9de13af0a10798647516a744a6ede3fe8fc637e125f",
       "target_path": "crates/joydeck-anim/src/effects.rs",
-      "adapted_sha256": "17a242f3e462896451ff1a97877acbbe85d8953df4cde750787b54efc9433747",
+      "adapted_sha256": "8c8019d4ff5312ed9aafc079d54c5259bf425a3332e22a42cbe3cd9f7477bf66",
       "changes": [
         "namespace and dependency alignment",
         "test assertion scope",
@@ -1075,7 +1097,7 @@
       "source_path": "crates/anim/src/lib.rs",
       "source_sha256": "960fee50af9c7cd413c62db1a8222a1500247882f2b855e0f0a7e688132d733c",
       "target_path": "crates/joydeck-anim/src/lib.rs",
-      "adapted_sha256": "acdf69673c9ad0f86a8618f8a30ff46bf631a2fc79b9196c3bd3a418450a8c69",
+      "adapted_sha256": "a0adecc6413a54db8576291c4b4e3ea3e74431c540d6bb0e3468405a16159035",
       "changes": [
         "namespace and dependency alignment",
         "test assertion scope",
@@ -1101,13 +1123,15 @@
         "test assertion scope",
         "PPTX engine-dependent integration/CFB tests retained for R2 in tests-upstream",
         "R1: JoyOffice pinned APIs; scoped test/style lint adaptation; rustfmt/LF; see R1 evidence for renderer budgets, font asset replacement and deferred engine integration tests"
-      ]
+      ],
+      "retired": true,
+      "last_verified_in": "e6cfddfa"
     },
     {
       "source_path": "crates/anim/src/morph.rs",
       "source_sha256": "c89e90da006371bb77d4e2fb5a9f2f3682764f8332bb73787dd87e7dbbe6f30b",
       "target_path": "crates/joydeck-anim/src/morph.rs",
-      "adapted_sha256": "01b00fda93afa09c0617d70030d7157d3a2cc07c97e781363b48994c89b90726",
+      "adapted_sha256": "a16570653098919a1c1417324a4afa1a360b73a2331d18742428c8ff609be801",
       "changes": [
         "namespace and dependency alignment",
         "test assertion scope",
@@ -1126,7 +1150,9 @@
         "test assertion scope",
         "PPTX engine-dependent integration/CFB tests retained for R2 in tests-upstream",
         "R1: JoyOffice pinned APIs; scoped test/style lint adaptation; rustfmt/LF; see R1 evidence for renderer budgets, font asset replacement and deferred engine integration tests"
-      ]
+      ],
+      "retired": true,
+      "last_verified_in": "e6cfddfa"
     },
     {
       "source_path": "crates/anim/src/show.rs",
@@ -1182,7 +1208,7 @@
       "source_path": "crates/anim/src/transition.rs",
       "source_sha256": "22d2b6bbe3d919ece4da60511ad0b69c003c175a29f9c546127b16296e60849d",
       "target_path": "crates/joydeck-anim/src/transition.rs",
-      "adapted_sha256": "d8f39d60db904c7526ccf577a90265a3e026368d2ee3cde2da341ffac14f83c1",
+      "adapted_sha256": "e9dbe3f1a06b10481f20495c9c8486ee8364c107991d6fec44b3022076254304",
       "changes": [
         "namespace and dependency alignment",
         "test assertion scope",
@@ -1209,13 +1235,15 @@
         "Retire the imported rigid wind and prestige cards. JoyOffice now carries the outgoing slide texture on a rippling sheet and a gathered canopy, measured on two PowerPoint slide sizes.",
         "Dispatch all twelve remaining p15 paper effects and file options to JoyOffice generators and remove the imported generators.",
         "Retire all remaining imported transition generators (reveal, flash, honeycomb, glitter, vortex, shred, switch, flip, gallery, doors, zoom, pan, ferris, conveyor, window, flythrough and random) and dispatch exclusively to first-party JoyOffice generators."
-      ]
+      ],
+      "retired": true,
+      "last_verified_in": "0c86a1a6"
     },
     {
       "source_path": "crates/anim/src/transition_geom.rs",
       "source_sha256": "5b1f243f755182dfdf10a93ac36764b2f1b93bb6d964e7f22e31605e99ac77a2",
       "target_path": "crates/joydeck-anim/src/transition_geom.rs",
-      "adapted_sha256": "ad45efb349f645c62a62ec08989a5294081b91840905e33c60d65cf834720bb7",
+      "adapted_sha256": "81fac4e5dcd8441a80e4ace2ba387948281f9781e11cb12c3e112c88c9dadbf0",
       "changes": [
         "namespace and dependency alignment",
         "test assertion scope",
@@ -1226,13 +1254,15 @@
         "Remove the unused two-dimensional opacity grid and soft edge helpers once the final ripple caller retired.",
         "Retire the unused radial boundary and rectangular polygon helpers after replacing the old paper effects.",
         "Remove unused legacy transition helpers after all 49 transition kinds moved to first-party JoyOffice modules."
-      ]
+      ],
+      "retired": true,
+      "last_verified_in": "0c86a1a6"
     },
     {
       "source_path": "crates/anim/src/transition_tests.rs",
       "source_sha256": "25b1f239d26905c592bda30f8538d0daa3d08be9b864054f3c78814a5a24eac8",
       "target_path": "crates/joydeck-anim/src/transition_tests.rs",
-      "adapted_sha256": "667a5b48dc4819a80cec0dc877547ba72f6421f7e930c6ddb07997b752a8950f",
+      "adapted_sha256": "f2e58207189446768cf82d4611c4a46d710594e4eac70d6a19a49d62a8ad1fdd",
       "changes": [
         "namespace and dependency alignment",
         "test assertion scope",
@@ -1246,7 +1276,7 @@
       "source_path": "crates/render/Cargo.toml",
       "source_sha256": "8aa25ab13f507069d45d9a06d68cefd43d412b84c7d3cd7fdfb25ce738886133",
       "target_path": "crates/joydeck-render/Cargo.toml",
-      "adapted_sha256": "3af21813fe3780f362be49eac37004cd9c0bd1a5d50d379b04f2fe4fd3dbcdaf",
+      "adapted_sha256": "8dfe4c71fff54d4173705c211f7fc436e93b63718e8f2ba6a697e1d7381958c7",
       "changes": [
         "namespace and dependency alignment",
         "test assertion scope",
@@ -1260,13 +1290,17 @@
       "source_path": "crates/render/src/bevel.rs",
       "source_sha256": "4bd6263179c96b4d9b29a9d0309dc1b4f214fe7dd31abf7379724ded3abc2736",
       "target_path": "crates/joydeck-render/src/bevel.rs",
-      "adapted_sha256": "40d024f5e6fc6a0dc31afc631489ef6538f7b8ffb9b3936066cb25d7384eff15",
+      "adapted_sha256": "2ea8ddbdf234f9bc2414582e9dda633656cacfc4a10ef18d7cae7dd50d107517",
       "changes": [
         "namespace and dependency alignment",
         "test assertion scope",
         "PPTX engine-dependent integration/CFB tests retained for R2 in tests-upstream",
-        "R1: JoyOffice pinned APIs; scoped test/style lint adaptation; rustfmt/LF; see R1 evidence for renderer budgets, font asset replacement and deferred engine integration tests"
-      ]
+        "R1: JoyOffice pinned APIs; scoped test/style lint adaptation; rustfmt/LF; see R1 evidence for renderer budgets, font asset replacement and deferred engine integration tests",
+        "Use the JoyDeck closed contour collector for bevel boundaries.",
+        "Evaluate bevel profiles with precomputed edge normals and an active band per raster scanline.",
+        "separate smooth-face lighting from the beveled band and pass camera evidence through"
+      ],
+      "last_verified_in": "dc2cd4e5"
     },
     {
       "source_path": "crates/render/src/camera.rs",
@@ -1284,24 +1318,34 @@
       "source_path": "crates/render/src/chart.rs",
       "source_sha256": "e38397bb713239f024179b35c7ee404c5d749403f792361769353f8a37e2abd1",
       "target_path": "crates/joydeck-render/src/chart.rs",
-      "adapted_sha256": "5a178fd47e795313305f72634d10d4476c50c51f06dfa8050e1588585ade3db2",
+      "adapted_sha256": "ab7749d8671d5140457832b8d172797aebfd3b41a62f477ede468b8e0c792e64",
       "changes": [
         "namespace and dependency alignment",
         "test assertion scope",
         "PPTX engine-dependent integration/CFB tests retained for R2 in tests-upstream",
-        "R1: JoyOffice pinned APIs; scoped test/style lint adaptation; rustfmt/LF; see R1 evidence for renderer budgets, font asset replacement and deferred engine integration tests"
+        "R1: JoyOffice pinned APIs; scoped test/style lint adaptation; rustfmt/LF; see R1 evidence for renderer budgets, font asset replacement and deferred engine integration tests",
+        "JoyDeck stages and paints legends and data captions through chart/plot_labels.rs. The main chart renderer still contains imported plot code.",
+        "Coordinates, tick selection and reversal of irregular date categories use JoyDeck chart/date_positions.rs.",
+        "JoyDeck chart/category_bars.rs computes clustered and stacked ranges across multiple value axes.",
+        "JoyDeck chart/cartesian_series.rs replaces point projection, stacked area baselines and bubble geometry.",
+        "JoyDeck circular_series.rs computes pie and doughnut geometry.",
+        "Use the JoyDeck renderer for independently measured DrawingML presets.",
+        "Route radar and stock marks through the JoyDeck chart renderer."
       ]
     },
     {
       "source_path": "crates/render/src/chartex.rs",
       "source_sha256": "1ffbcce739071c63ddb47cf9fd1c15652c9084ccace55dc3c37a5c99155d2408",
       "target_path": "crates/joydeck-render/src/chartex.rs",
-      "adapted_sha256": "f3bca674bf40279e98c18d6be8881068e1078f9b7e7abc8db8cf0458d8142393",
+      "adapted_sha256": "f87615f770939f17ae386795c7b31abb38d468302c548734d7b73cff685bbf4e",
       "changes": [
         "namespace and dependency alignment",
         "test assertion scope",
         "PPTX engine-dependent integration/CFB tests retained for R2 in tests-upstream",
-        "R1: JoyOffice pinned APIs; scoped test/style lint adaptation; rustfmt/LF; see R1 evidence for renderer budgets, font asset replacement and deferred engine integration tests"
+        "R1: JoyOffice pinned APIs; scoped test/style lint adaptation; rustfmt/LF; see R1 evidence for renderer budgets, font asset replacement and deferred engine integration tests",
+        "JoyDeck chartex/hierarchy.rs lays out treemap rows and sunburst sectors with bounded proportional weights.",
+        "Delegate funnel and box projection to the independent ChartEx statistical geometry.",
+        "Draw the offline geographic preview through the independently projected tile, ramp and labels."
       ]
     },
     {
@@ -1320,12 +1364,14 @@
       "source_path": "crates/render/src/compound.rs",
       "source_sha256": "e08dff4c83bdf3b74c84036344234aa4c646e08497b3c2808ac2cb234af64cd6",
       "target_path": "crates/joydeck-render/src/compound.rs",
-      "adapted_sha256": "07954748a3e77e33824d850308c02ebaf73de769c7e515f58d6bb289cb87aaca",
+      "adapted_sha256": "68dce4538f2c55be2aa27011d36249ea0d0d977c02e04d7c82bfa98b9ab38579",
       "changes": [
         "namespace and dependency alignment",
         "test assertion scope",
         "PPTX engine-dependent integration/CFB tests retained for R2 in tests-upstream",
-        "R1: JoyOffice pinned APIs; scoped test/style lint adaptation; rustfmt/LF; see R1 evidence for renderer budgets, font asset replacement and deferred engine integration tests"
+        "R1: JoyOffice pinned APIs; scoped test/style lint adaptation; rustfmt/LF; see R1 evidence for renderer budgets, font asset replacement and deferred engine integration tests",
+        "Stream compound-band offsets into the scene path and retain only the opening and previous segments for the closing join.",
+        "Use a streaming contour with stack-backed line offsets, one reusable curve buffer and explicit opening and closing joins. Historical tests and provenance are retained."
       ]
     },
     {
@@ -1337,32 +1383,44 @@
         "namespace and dependency alignment",
         "test assertion scope",
         "PPTX engine-dependent integration/CFB tests retained for R2 in tests-upstream",
-        "R1: JoyOffice pinned APIs; scoped test/style lint adaptation; rustfmt/LF; see R1 evidence for renderer budgets, font asset replacement and deferred engine integration tests"
-      ]
+        "R1: JoyOffice pinned APIs; scoped test/style lint adaptation; rustfmt/LF; see R1 evidence for renderer budgets, font asset replacement and deferred engine integration tests",
+        "Replace the inherited editor viewport and extent implementation with canvas_bounds.rs. The compatibility tests are retained there."
+      ],
+      "retired": true,
+      "last_verified_in": "7ea0c6b3"
     },
     {
       "source_path": "crates/render/src/extrude.rs",
       "source_sha256": "7a4376fedaee9078a88338615fed6889b8d6edd0a17c100e4d7ce8c3153f489a",
       "target_path": "crates/joydeck-render/src/extrude.rs",
-      "adapted_sha256": "3dc78e319d7ed4edd34cdba9fe1b5402ee18930cb41872a82e9c3200e6f1184c",
+      "adapted_sha256": "ea52baf65978d578b8dfbb598dce316388233473ca6b569687e63e26a6d66bf6",
       "changes": [
         "namespace and dependency alignment",
         "test assertion scope",
         "PPTX engine-dependent integration/CFB tests retained for R2 in tests-upstream",
-        "R1: JoyOffice pinned APIs; scoped test/style lint adaptation; rustfmt/LF; see R1 evidence for renderer budgets, font asset replacement and deferred engine integration tests"
-      ]
+        "R1: JoyOffice pinned APIs; scoped test/style lint adaptation; rustfmt/LF; see R1 evidence for renderer budgets, font asset replacement and deferred engine integration tests",
+        "Use the same JoyDeck closed contour collector for extruded outlines.",
+        "Sort compact side-face records and reuse a single drawing path for extrusion.",
+        "Draw classic wireframe faces as outlines with projected corner and curved side edges.",
+        "calibrated rear wireframe projection for oblique and legacy perspective cameras and measured the pen width"
+      ],
+      "last_verified_in": "dc2cd4e5"
     },
     {
       "source_path": "crates/render/src/geometry.rs",
       "source_sha256": "4e04a8c04465cbcae66cc013f94fc2e11813cbca78230f3f1080d10abd1e88c6",
       "target_path": "crates/joydeck-render/src/geometry.rs",
-      "adapted_sha256": "f3082c61cd01120a18c0a1b946f7c3014721f410d7b50b06a5fc3accb40169ff",
+      "adapted_sha256": "63c383a3d0fd4d0a33836ac019c7f8c197fa165f106b7cbdf85f16a69553e9a9",
       "changes": [
         "namespace and dependency alignment",
         "test assertion scope",
         "PPTX engine-dependent integration/CFB tests retained for R2 in tests-upstream",
-        "R1: JoyOffice pinned APIs; scoped test/style lint adaptation; rustfmt/LF; see R1 evidence for renderer budgets, font asset replacement and deferred engine integration tests"
-      ]
+        "R1: JoyOffice pinned APIs; scoped test/style lint adaptation; rustfmt/LF; see R1 evidence for renderer budgets, font asset replacement and deferred engine integration tests",
+        "Use the same first-party custom outline command stream as PPTX export.",
+        "Use the JoyDeck per-object Morph outline adapter and verify reuse after edits."
+      ],
+      "retired": true,
+      "last_verified_in": "298600ed"
     },
     {
       "source_path": "crates/render/src/images.rs",
@@ -1380,7 +1438,7 @@
       "source_path": "crates/render/src/lib.rs",
       "source_sha256": "34736a5334491485d5026bfec7642fe44146d59332ea09a176ed0a10b3d1aa5b",
       "target_path": "crates/joydeck-render/src/lib.rs",
-      "adapted_sha256": "fe6bf63891e22a5c2806853add2b617143e973ba4b26949a4479dacf8446c975",
+      "adapted_sha256": "ee504da76b63e59baf6292a7a07cb7e5fba6c2f60b814fc7d21276b2bb82ff03",
       "changes": [
         "namespace and dependency alignment",
         "test assertion scope",
@@ -1392,20 +1450,33 @@
         "Expose the optional JoyOffice device transition compositor. The standalone renderer and CLI keep CPU-only normal dependencies.",
         "Register the independent physical glyph paint path.",
         "Register the independent metafile scene painter.",
-        "Register the EMF+ glyph-run brush compositor."
+        "Register the EMF+ glyph-run brush compositor.",
+        "Route gradient stops through JoyDeck's measured DrawingML interpolation.",
+        "Use the JoyDeck renderer for independently measured DrawingML presets.",
+        "Use the native JoyDeck canvas bounds and shared effect envelope.",
+        "Route radar and stock marks through the JoyDeck chart renderer.",
+        "Use the JoyDeck per-object Morph outline adapter and verify reuse after edits.",
+        "Dispatch word and character Morph to the JoyDeck layout transition and verify mixed-run styling."
       ]
     },
     {
       "source_path": "crates/render/src/light.rs",
       "source_sha256": "e8b9f52981335dcd21e5bae556f1d237cf18802af6152a53a7361158b376c010",
       "target_path": "crates/joydeck-render/src/light.rs",
-      "adapted_sha256": "13ff4000e18b888c3263229c96d89440773ed785d00063e5220ced5fa1097154",
+      "adapted_sha256": "d453825f03813f99337e93fb689a73fa024e669d947217142ad568c6543a8b8c",
       "changes": [
         "namespace and dependency alignment",
         "test assertion scope",
         "PPTX engine-dependent integration/CFB tests retained for R2 in tests-upstream",
-        "R1: JoyOffice pinned APIs; scoped test/style lint adaptation; rustfmt/LF; see R1 evidence for renderer budgets, font asset replacement and deferred engine integration tests"
-      ]
+        "R1: JoyOffice pinned APIs; scoped test/style lint adaptation; rustfmt/LF; see R1 evidence for renderer budgets, font asset replacement and deferred engine integration tests",
+        "Resolve directional lamps and specular half vectors once per light rig.",
+        "Resolve DrawingML lamp and surface attributes by namespace and hierarchy, and honor axial light rig rotation.",
+        "Calibrate solid legacy material ramps from native PowerPoint exports and rotate rig vectors in three dimensions.",
+        "Fit 27 front-face light-rig gains to PowerPoint 16 matte export ramps and resolve legacy wireframe material.",
+        "use rig reference gain for smooth classic matte and fit warm-matte tilt highlights",
+        "load measured legacy plastic, legacy metal and warm matte smooth-face response from local preset data"
+      ],
+      "last_verified_in": "e43fb354"
     },
     {
       "source_path": "crates/render/src/metafile.rs",
@@ -1433,8 +1504,11 @@
         "namespace and dependency alignment",
         "test assertion scope",
         "PPTX engine-dependent integration/CFB tests retained for R2 in tests-upstream",
-        "R1: JoyOffice pinned APIs; scoped test/style lint adaptation; rustfmt/LF; see R1 evidence for renderer budgets, font asset replacement and deferred engine integration tests"
-      ]
+        "R1: JoyOffice pinned APIs; scoped test/style lint adaptation; rustfmt/LF; see R1 evidence for renderer budgets, font asset replacement and deferred engine integration tests",
+        "Replaced the inherited outline alignment adapter with a shape-keyed frame cache."
+      ],
+      "retired": true,
+      "last_verified_in": "c2197491"
     },
     {
       "source_path": "crates/render/src/morph_text.rs",
@@ -1446,8 +1520,11 @@
         "test assertion scope",
         "PPTX engine-dependent integration/CFB tests retained for R2 in tests-upstream",
         "R1: JoyOffice pinned APIs; scoped test/style lint adaptation; rustfmt/LF; see R1 evidence for renderer budgets, font asset replacement and deferred engine integration tests",
-        "Pair repeated tokens in reading order and sample shared glyph transforms and unmatched fades."
-      ]
+        "Pair repeated tokens in reading order and sample shared glyph transforms and unmatched fades.",
+        "Replace the inherited word and character placement with a per-cell transition that checks every glyph's appearance."
+      ],
+      "retired": true,
+      "last_verified_in": "65758b12"
     },
     {
       "source_path": "crates/render/src/opts.rs",
@@ -1465,24 +1542,29 @@
       "source_path": "crates/render/src/paint.rs",
       "source_sha256": "3e51bbf4ce89a8249e9ce41cc97301574693619800026d9db9d54eee8ea22e81",
       "target_path": "crates/joydeck-render/src/paint.rs",
-      "adapted_sha256": "22220d10e1e7d2e98ba7d53178b04ffc6e43924d4e6d866146b8d711e7f7011e",
+      "adapted_sha256": "3b4e42c8043a28599727011541a35654c157e5c028c8cfd527d7c1ce4a7718ca",
       "changes": [
         "namespace and dependency alignment",
         "test assertion scope",
         "PPTX engine-dependent integration/CFB tests retained for R2 in tests-upstream",
-        "R1: JoyOffice pinned APIs; scoped test/style lint adaptation; rustfmt/LF; see R1 evidence for renderer budgets, font asset replacement and deferred engine integration tests"
+        "R1: JoyOffice pinned APIs; scoped test/style lint adaptation; rustfmt/LF; see R1 evidence for renderer budgets, font asset replacement and deferred engine integration tests",
+        "Route gradient stops through JoyDeck's measured DrawingML interpolation.",
+        "Use the JoyDeck renderer for independently measured DrawingML presets."
       ]
     },
     {
       "source_path": "crates/render/src/pathgrad.rs",
       "source_sha256": "1131b29be7d30c373948be2dde8e067aefbc072fb91e446dc04a04996a9cc101",
       "target_path": "crates/joydeck-render/src/pathgrad.rs",
-      "adapted_sha256": "1515079d784bf0e42487904a4f8f9470e6fead6748bececd6f02d7572e28c31b",
+      "adapted_sha256": "e8d02083f12440bc59c310e61d96f4b2273d739d2a07f013af448c94687c2a53",
       "changes": [
         "namespace and dependency alignment",
         "test assertion scope",
         "PPTX engine-dependent integration/CFB tests retained for R2 in tests-upstream",
-        "R1: JoyOffice pinned APIs; scoped test/style lint adaptation; rustfmt/LF; see R1 evidence for renderer budgets, font asset replacement and deferred engine integration tests"
+        "R1: JoyOffice pinned APIs; scoped test/style lint adaptation; rustfmt/LF; see R1 evidence for renderer budgets, font asset replacement and deferred engine integration tests",
+        "Route gradient stops through JoyDeck's measured DrawingML interpolation.",
+        "Replace DrawingML rectangle/outline path sampling with precomputed ray edges and a premultiplied color ramp. Retain source attribution for contour flattening and simplification.",
+        "Use JoyDeck bounded closed contours and in-place simplification for path sampling. Traverse sorted gradient stops once when building the color ramp."
       ]
     },
     {
@@ -1494,8 +1576,11 @@
         "namespace and dependency alignment",
         "test assertion scope",
         "PPTX engine-dependent integration/CFB tests retained for R2 in tests-upstream",
-        "R1: JoyOffice pinned APIs; scoped test/style lint adaptation; rustfmt/LF; see R1 evidence for renderer budgets, font asset replacement and deferred engine integration tests"
-      ]
+        "R1: JoyOffice pinned APIs; scoped test/style lint adaptation; rustfmt/LF; see R1 evidence for renderer budgets, font asset replacement and deferred engine integration tests",
+        "Retire inherited pattern painting. Preset masks are measured directly from 54 PowerPoint 16 exports and rendered by preset_hatch.rs."
+      ],
+      "retired": true,
+      "last_verified_in": "263efa59"
     },
     {
       "source_path": "crates/render/src/placed.rs",
@@ -1515,13 +1600,17 @@
       "source_path": "crates/render/src/radar.rs",
       "source_sha256": "20b22ed3bf83a07a90d70ffc85e8844dad714ca14eac9488421836705bd2d7d2",
       "target_path": "crates/joydeck-render/src/radar.rs",
-      "adapted_sha256": "deecd9e5dfec318fedd72879fbb2b894d0f9f42f698c2a737b388ced279489cb",
+      "adapted_sha256": "8ce0093d7eaa9afa67b09ad58bd93949d561d3aa79fdadc847818aa202fd75f3",
       "changes": [
         "namespace and dependency alignment",
         "test assertion scope",
         "PPTX engine-dependent integration/CFB tests retained for R2 in tests-upstream",
-        "R1: JoyOffice pinned APIs; scoped test/style lint adaptation; rustfmt/LF; see R1 evidence for renderer budgets, font asset replacement and deferred engine integration tests"
-      ]
+        "R1: JoyOffice pinned APIs; scoped test/style lint adaptation; rustfmt/LF; see R1 evidence for renderer budgets, font asset replacement and deferred engine integration tests",
+        "JoyDeck uses shared radial axes and a single finite-price pass for stock ranges.",
+        "Retire inherited radar and stock painting. JoyDeck now places radial grid rings and financial price marks in chart/radar_stock.rs."
+      ],
+      "retired": true,
+      "last_verified_in": "827d9b00"
     },
     {
       "source_path": "crates/render/src/ramp.rs",
@@ -1532,8 +1621,11 @@
         "namespace and dependency alignment",
         "test assertion scope",
         "PPTX engine-dependent integration/CFB tests retained for R2 in tests-upstream",
-        "R1: JoyOffice pinned APIs; scoped test/style lint adaptation; rustfmt/LF; see R1 evidence for renderer budgets, font asset replacement and deferred engine integration tests"
-      ]
+        "R1: JoyOffice pinned APIs; scoped test/style lint adaptation; rustfmt/LF; see R1 evidence for renderer budgets, font asset replacement and deferred engine integration tests",
+        "Retire the inherited endpoint ramp. PowerPoint 16 measurements drive the independent gradient_stops module and alpha interpolation."
+      ],
+      "retired": true,
+      "last_verified_in": "5d906684"
     },
     {
       "source_path": "crates/render/src/raster.rs",
@@ -1544,27 +1636,36 @@
         "namespace and dependency alignment",
         "test assertion scope",
         "PPTX engine-dependent integration/CFB tests retained for R2 in tests-upstream",
-        "R1: JoyOffice pinned APIs; scoped test/style lint adaptation; rustfmt/LF; see R1 evidence for renderer budgets, font asset replacement and deferred engine integration tests"
-      ]
+        "R1: JoyOffice pinned APIs; scoped test/style lint adaptation; rustfmt/LF; see R1 evidence for renderer budgets, font asset replacement and deferred engine integration tests",
+        "Retire the imported raster exporter. pixel_output.rs owns straight RGBA readback, image encoders and density policy."
+      ],
+      "retired": true,
+      "last_verified_in": "7a68cc1a"
     },
     {
       "source_path": "crates/render/src/renderer.rs",
       "source_sha256": "6c42227ce19c97d04122d572f0a8b64f2866ade5de7df47660fe2c6066cefa65",
       "target_path": "crates/joydeck-render/src/renderer.rs",
-      "adapted_sha256": "f0bd1598fb626a9fdd0375e84b3dbaf69a336d58e28b3702e9977fc78fdc846e",
+      "adapted_sha256": "b8818e5b2db16beeb15b560fe9d4c443bbbff90a64815950a83e775fc22d754b",
       "changes": [
         "namespace and dependency alignment",
         "test assertion scope",
         "PPTX engine-dependent integration/CFB tests retained for R2 in tests-upstream",
         "R1: JoyOffice pinned APIs; scoped test/style lint adaptation; rustfmt/LF; see R1 evidence for renderer budgets, font asset replacement and deferred engine integration tests",
-        "Stage 2: compose group rendering using the JoyDeck transform and child frame."
-      ]
+        "Stage 2: compose group rendering using the JoyDeck transform and child frame.",
+        "Use the native JoyDeck canvas bounds and shared effect envelope.",
+        "Use the JoyDeck per-object Morph outline adapter and verify reuse after edits.",
+        "Dispatch word and character Morph to the JoyDeck layout transition and verify mixed-run styling.",
+        "Route classic wireframe shapes through the edge renderer and retained text drawing.",
+        "pass rear face projection and smooth-face lighting inputs through the shared scene"
+      ],
+      "last_verified_in": "dc2cd4e5"
     },
     {
       "source_path": "crates/render/src/slide.rs",
       "source_sha256": "30308066436cc109fd0cd4ae89add083a40ece77f66d5e345d5445629441435d",
       "target_path": "crates/joydeck-render/src/slide.rs",
-      "adapted_sha256": "b982b7b369fb516ea28c8789a8dfa9958eef0152ed9ef67783923467bc508461",
+      "adapted_sha256": "e8e9d29b90be7ee88bf47c8b098d6ce7c666bfadd16d01615eeb39306070dc11",
       "changes": [
         "namespace and dependency alignment",
         "test assertion scope",
@@ -1576,13 +1677,18 @@
       "source_path": "crates/render/src/stroke.rs",
       "source_sha256": "b86b59c17af89b018fe18f6e078cc268af5c7d97fe9478a18ecce4bf4d30017c",
       "target_path": "crates/joydeck-render/src/stroke.rs",
-      "adapted_sha256": "065a23b4ad2f10bd38e491835e6dfff9a4bea33f7b01be7a0cc9330b3bf64b9c",
+      "adapted_sha256": "de792d3be6d5d25b58a4bb9dd94aecddb66ff4b7dfa251f58359b9a5542ae22f",
       "changes": [
         "namespace and dependency alignment",
         "test assertion scope",
         "PPTX engine-dependent integration/CFB tests retained for R2 in tests-upstream",
-        "R1: JoyOffice pinned APIs; scoped test/style lint adaptation; rustfmt/LF; see R1 evidence for renderer budgets, font asset replacement and deferred engine integration tests"
-      ]
+        "R1: JoyOffice pinned APIs; scoped test/style lint adaptation; rustfmt/LF; see R1 evidence for renderer budgets, font asset replacement and deferred engine integration tests",
+        "Use JoyDeck’s streaming square-dash caps, path endpoint scan and subpath arrow trim. The remaining stroke styling still carries DeckCraft provenance.",
+        "Move outline brush, cap, join and dash planning into JoyDeck line_style. Keep the existing arrow shapes and remaining provenance here.",
+        "Retire the file after migrating arrowhead geometry and stroke-body clipping into JoyDeck line_end and stroke_path."
+      ],
+      "retired": true,
+      "last_verified_in": "2a278380"
     },
     {
       "source_path": "crates/render/src/table.rs",
@@ -1600,13 +1706,15 @@
       "source_path": "crates/render/src/tests.rs",
       "source_sha256": "597d0d476a1c774f659cff05c2ac10ea35a55d10f2d3e51582a0110b8b304535",
       "target_path": "crates/joydeck-render/src/tests.rs",
-      "adapted_sha256": "1b25ae45614d98a09bd6d3865b014914e2ae4b057eecb4ffc67666b1a0fb02cc",
+      "adapted_sha256": "0260594ee8481d2b18acdd411ec89c1004e38adfe5ab6099c3097e0e4c46b4fd",
       "changes": [
         "namespace and dependency alignment",
         "test assertion scope",
         "PPTX engine-dependent integration/CFB tests retained for R2 in tests-upstream",
         "R1: JoyOffice pinned APIs; scoped test/style lint adaptation; rustfmt/LF; see R1 evidence for renderer budgets, font asset replacement and deferred engine integration tests",
-        "Check the original raster at both Morph cut endpoints."
+        "Check the original raster at both Morph cut endpoints.",
+        "Use the JoyDeck per-object Morph outline adapter and verify reuse after edits.",
+        "Dispatch word and character Morph to the JoyDeck layout transition and verify mixed-run styling."
       ],
       "dynamic_text_fields": "Support atomic dynamic text fields, native authoring, and separate rendered/source offsets."
     },
@@ -1614,7 +1722,7 @@
       "source_path": "crates/render/src/tests_wild.rs",
       "source_sha256": "88cfa023aaba50b7fa98e79800f6001ec50cafaab4a2d1b4bd88ddb3b7db7e4b",
       "target_path": "crates/joydeck-render/src/tests_wild.rs",
-      "adapted_sha256": "9c97cea9cd64a0e872728315f8f0984880f77ef5e64c4307185c34cc3a78a917",
+      "adapted_sha256": "1925420b5ad193dfee9b3d6abc1ef84cbebf1260b370a232f347441077d8b198",
       "changes": [
         "namespace and dependency alignment",
         "test assertion scope",
@@ -1719,7 +1827,7 @@
       "source_path": "crates/format/src/chart_parts_tests.rs",
       "source_sha256": "a3b7d83750c8b37d025367c72153f2b792d1d3d15ee7a8f6389260c618c6b0b6",
       "target_path": "crates/joydeck-format/src/chart_parts_tests.rs",
-      "adapted_sha256": "5bba8a6d77d6d592438d52a8a0bfd9c3aa80891de57b31f7ca85987f79103e80",
+      "adapted_sha256": "6e0b07d2c29a573454ba9bd4cdbfeef057ee67ef2e9ab60c6ab269fa3d769cea",
       "changes": [
         "namespace and dependency alignment",
         "test assertion scope",
@@ -1773,7 +1881,7 @@
       "source_path": "crates/format/src/tests.rs",
       "source_sha256": "42cb351be917bc7b74ee3999cde0d834d2930a9c26fa952ae8e45355fb2e3e26",
       "target_path": "crates/joydeck-format/src/tests.rs",
-      "adapted_sha256": "0066b0008833f8f569ffc1a68bde45a4c4e15ddc72c82fba60042b4a11bce179",
+      "adapted_sha256": "e035703b62ddd8f363e38499d2cf6dc9b9b4f8c37ab17c79d0d79209eda346ff",
       "changes": [
         "namespace and dependency alignment",
         "test assertion scope",
@@ -1822,8 +1930,12 @@
         "PPTX engine-dependent integration/CFB tests retained for R2 in tests-upstream",
         "R1: JoyOffice pinned APIs; scoped test/style lint adaptation; rustfmt/LF; see R1 evidence for renderer budgets, font asset replacement and deferred engine integration tests",
         "Read custom path guides and elliptical arcs through JoyOffice DrawingML and reuse repeated path dimensions.",
-        "Route shape geometry, rich text, diagrams and Office 3-D payloads through the DrawingML exchange codecs."
-      ]
+        "Route shape geometry, rich text, diagrams and Office 3-D payloads through the DrawingML exchange codecs.",
+        "Select and validate the native Office ChartEx region-map compatibility branch.",
+        "Retire the imported custom geometry codec. JoyDeck's DrawingML reader and writer share the native outline decoder with rendering."
+      ],
+      "retired": true,
+      "last_verified_in": "76192687"
     },
     {
       "source_path": "crates/pptx/src/dgm.rs",
@@ -1842,7 +1954,7 @@
       "source_path": "crates/pptx/src/lib.rs",
       "source_sha256": "7886430c0095c036472d8a84d8b4d2eccf001b0c8660e5c2b43572f6a0f79c1f",
       "target_path": "crates/joydeck-pptx/src/lib.rs",
-      "adapted_sha256": "355aad82ddbf53bb0fb0d75c38e4ed8aade88074f2b0f89eec5f87d369baa53b",
+      "adapted_sha256": "478f2a5bb141ce9a33dff9f74d9a145bb9a49db9d9acf7b5b3433612e2bf4a9e",
       "changes": [
         "namespace and dependency alignment",
         "test assertion scope",
@@ -1857,7 +1969,8 @@
         "Route object effects and their timing nodes through the PresentationML sequence codec.",
         "Add a standalone OPC relationship codec used by the reader and preserving writeback.",
         "Replace the inherited XML DOM and output with first-party tree and writer modules.",
-        "Register the generated OPC inventory writer and the table style codec."
+        "Register the generated OPC inventory writer and the table style codec.",
+        "Route custom DrawingML geometry through the first-party path codec."
       ],
       "safety_integration": "Register footer import and preservation regression tests (d28049dc)."
     },
@@ -1907,7 +2020,7 @@
       "source_path": "crates/pptx/src/read/chart.rs",
       "source_sha256": "5b8801d22c205a63cf49ad9e87896eb7156f6a4beff7a0dada409b10694f5e3e",
       "target_path": "crates/joydeck-pptx/src/read/chart.rs",
-      "adapted_sha256": "eec10981b6f23f962d023c9454b3a157fe20b58669c7376fffc2aafd7c5efacd",
+      "adapted_sha256": "2b234c44f905c36eebea4cb69eadb6d9176e4687bdf15004d85c092dc8fb34d4",
       "changes": [
         "namespace and dependency alignment",
         "test assertion scope",
@@ -1950,7 +2063,7 @@
       "source_path": "crates/pptx/src/read/shapes.rs",
       "source_sha256": "9df34bf672f801a9fe96569f10829fa82486d39b225c9231da2adbb0b4ced9f8",
       "target_path": "crates/joydeck-pptx/src/read/shapes.rs",
-      "adapted_sha256": "33eead14740785bdbd98187c51eea44789066155adf0f33e3baaf037009bf52f",
+      "adapted_sha256": "a61ee9893cf472d5ec3b59e14d299442988ab2691a41f39f7ca21dc164d97791",
       "changes": [
         "namespace and dependency alignment",
         "test assertion scope",
@@ -1996,7 +2109,7 @@
       "source_path": "crates/pptx/src/read.rs",
       "source_sha256": "db5e0ece9be0db36fedf36fbd6efa95d9536be8060cce414b28ee94e298640ff",
       "target_path": "crates/joydeck-pptx/src/read.rs",
-      "adapted_sha256": "67cf9ffb83475cdde1def8be9039829a70fc78387fac2f5db64b88acec0cedd7",
+      "adapted_sha256": "4068fcde4f7c1133232b3ca9492f64c568e0c850a3f7fb9280cbf4de6634a5fa",
       "changes": [
         "namespace and dependency alignment",
         "test assertion scope",
@@ -2033,7 +2146,7 @@
       "source_path": "crates/pptx/src/write/chart.rs",
       "source_sha256": "200e062c4bd2928c99200b4eb36004367be3f5923656e276fee393f4d728d4a9",
       "target_path": "crates/joydeck-pptx/src/write/chart.rs",
-      "adapted_sha256": "4aad66f0c4c3de096282e3095e72af907f2be63d8e09c1006f84278021d138e3",
+      "adapted_sha256": "a56bd7abb0bf51a532755c063140d1394c88882995f27667b98af517eb518416",
       "changes": [
         "namespace and dependency alignment",
         "test assertion scope",
@@ -2061,7 +2174,7 @@
       "source_path": "crates/pptx/src/write/shapes.rs",
       "source_sha256": "386f88a4a3ca7b7b1434028d1360f17ff16af7c0eca4b75cb5e73a38e7aced1a",
       "target_path": "crates/joydeck-pptx/src/write/shapes.rs",
-      "adapted_sha256": "697d6af011c1185f7112ae8ac991334d7fb5de6cf1dd6573bb62ce169bf6b31c",
+      "adapted_sha256": "15cd445de2dd0508839f49d81ddfa801a0fefd1903868f8447c9b494edcafde2",
       "changes": [
         "namespace and dependency alignment",
         "test assertion scope",
@@ -2516,10 +2629,11 @@
       "source_path": "crates/render/src/placed.rs",
       "source_sha256": "f2851a72da1ed824bfadafcc409a6ebbaa9a711671021ebdb4d46696d0f31f0c",
       "target_path": "crates/joydeck-render/src/scene.rs",
-      "adapted_sha256": "04a1305f5d371fa71e4775d068010f5ea149fdf0b88936361e0f68ab61a164b3",
+      "adapted_sha256": "1a2873c3dbe463883cf79695aa2c8fa6573b8dc3b9a2783a71a1ef4fed1f3b44",
       "changes": [
         "R4/R5 adapts shared text-outline placement to a neutral per-object scene; exact FontFace retained; adds bounded cache and explicit fallback",
-        "Cache media digests by allocation and check same-ID replacement and undo against rendered pixels."
+        "Cache media digests by allocation and check same-ID replacement and undo against rendered pixels.",
+        "Use the native JoyDeck canvas bounds and shared effect envelope."
       ]
     },
     {

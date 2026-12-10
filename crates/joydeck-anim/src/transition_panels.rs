@@ -1,7 +1,7 @@
 //! Tiled and banded slide transitions. Each face samples its own rectangle of
 //! the original slide, so positions remain continuous as the face turns.
 use crate::transition::{Layer, P, R, Source};
-use crate::transition_geom::{Cam, card, center, offset};
+use crate::transition_space::{Cam, card, center, offset};
 use std::f64::consts::TAU;
 
 fn band(vertical: bool, i: usize, count: usize) -> R {

@@ -1,0 +1,459 @@
+{
+  "frozen": "14cbb296",
+  "productBase": "5d906684",
+  "powerpointBuild": {
+    "office": "16.0",
+    "build": "16.0.20625.20142",
+    "slides": 11
+  },
+  "gradientRaster": [
+    {
+      "name": "Black-white",
+      "frozen": {
+        "max": 12,
+        "mae": 1.266
+      },
+      "previous": {
+        "max": 12,
+        "mae": 1.266
+      },
+      "candidate-final": {
+        "max": 12,
+        "mae": 1.266
+      }
+    },
+    {
+      "name": "Red-blue",
+      "frozen": {
+        "max": 12,
+        "mae": 0.867
+      },
+      "previous": {
+        "max": 12,
+        "mae": 0.867
+      },
+      "candidate-final": {
+        "max": 12,
+        "mae": 0.867
+      }
+    },
+    {
+      "name": "Blue-orange",
+      "frozen": {
+        "max": 3,
+        "mae": 0.584
+      },
+      "previous": {
+        "max": 3,
+        "mae": 0.584
+      },
+      "candidate-final": {
+        "max": 3,
+        "mae": 0.584
+      }
+    },
+    {
+      "name": "Double-stop",
+      "frozen": {
+        "max": 2,
+        "mae": 0.301
+      },
+      "previous": {
+        "max": 2,
+        "mae": 0.301
+      },
+      "candidate-final": {
+        "max": 2,
+        "mae": 0.301
+      }
+    },
+    {
+      "name": "Off-edge",
+      "frozen": {
+        "max": 1,
+        "mae": 0.213
+      },
+      "previous": {
+        "max": 1,
+        "mae": 0.213
+      },
+      "candidate-final": {
+        "max": 1,
+        "mae": 0.213
+      }
+    },
+    {
+      "name": "Transparent",
+      "frozen": {
+        "max": 50,
+        "mae": 23.354
+      },
+      "previous": {
+        "max": 50,
+        "mae": 23.354
+      },
+      "candidate-final": {
+        "max": 5,
+        "mae": 1.533
+      }
+    },
+    {
+      "name": "Vertical",
+      "frozen": {
+        "max": 11,
+        "mae": 1.256
+      },
+      "previous": {
+        "max": 11,
+        "mae": 1.256
+      },
+      "candidate-final": {
+        "max": 11,
+        "mae": 1.256
+      }
+    },
+    {
+      "name": "Reverse-alpha",
+      "frozen": {
+        "max": 51,
+        "mae": 23.365
+      },
+      "previous": {
+        "max": 51,
+        "mae": 23.365
+      },
+      "candidate-final": {
+        "max": 5,
+        "mae": 1.894
+      }
+    },
+    {
+      "name": "Equal-alpha",
+      "frozen": {
+        "max": 32,
+        "mae": 13.843
+      },
+      "previous": {
+        "max": 32,
+        "mae": 13.843
+      },
+      "candidate-final": {
+        "max": 2,
+        "mae": 0.264
+      }
+    },
+    {
+      "name": "Partial-alpha",
+      "frozen": {
+        "max": 34,
+        "mae": 16.47
+      },
+      "previous": {
+        "max": 34,
+        "mae": 16.47
+      },
+      "candidate-final": {
+        "max": 5,
+        "mae": 1.599
+      }
+    },
+    {
+      "name": "Three-alpha",
+      "frozen": {
+        "max": 45,
+        "mae": 12.846
+      },
+      "previous": {
+        "max": 45,
+        "mae": 12.846
+      },
+      "candidate-final": {
+        "max": 6,
+        "mae": 1.782
+      }
+    }
+  ],
+  "unchangedAtPixelLevel": [
+    "slide-0001.png",
+    "slide-0002.png",
+    "slide-0003.png",
+    "slide-0004.png",
+    "slide-0005.png",
+    "slide-0007.png"
+  ],
+  "maximumAlphaChannelError": {
+    "previous": 51,
+    "current": 6
+  },
+  "powerpointRoundTrip": {
+    "version": "16.0.20625.20142",
+    "applicationVersion": "16.0",
+    "frozenCliSha256": "f8fd32a31570e241f17ced00dbce66f7e2ae53739b18e3c70bea03c2e78794f7",
+    "candidateCliSha256": "44ba7e4c642f0700c4eece7234ce92c1bbf4b31880bd802bdb72e2e0b251e4cb",
+    "cases": [
+      {
+        "input": "native-gradient-r2/渐变 保存重开.pptx",
+        "inputSha256": "044d54033d0fb0b6e649e58a08d1004ebf7e6548a12bd8992995d72d0c79d77e",
+        "output": "01-渐变 保存重开-powerpoint.pptx",
+        "outputSha256": "31c6a3671f7df0a68d3a3254bfa776bd2cce9419bfd101065681c544a9d017f4",
+        "slides": [
+          {
+            "id": 256,
+            "shapeTypes": [
+              1
+            ],
+            "effects": 0,
+            "notes": 3,
+            "drawingObjects": []
+          },
+          {
+            "id": 267,
+            "shapeTypes": [],
+            "effects": 0,
+            "notes": 3,
+            "drawingObjects": []
+          },
+          {
+            "id": 257,
+            "shapeTypes": [
+              1
+            ],
+            "effects": 0,
+            "notes": 3,
+            "drawingObjects": []
+          },
+          {
+            "id": 258,
+            "shapeTypes": [
+              1
+            ],
+            "effects": 0,
+            "notes": 3,
+            "drawingObjects": []
+          },
+          {
+            "id": 259,
+            "shapeTypes": [
+              1
+            ],
+            "effects": 0,
+            "notes": 3,
+            "drawingObjects": []
+          },
+          {
+            "id": 260,
+            "shapeTypes": [
+              1
+            ],
+            "effects": 0,
+            "notes": 3,
+            "drawingObjects": []
+          },
+          {
+            "id": 261,
+            "shapeTypes": [
+              1
+            ],
+            "effects": 0,
+            "notes": 3,
+            "drawingObjects": []
+          },
+          {
+            "id": 262,
+            "shapeTypes": [
+              1
+            ],
+            "effects": 0,
+            "notes": 3,
+            "drawingObjects": []
+          },
+          {
+            "id": 263,
+            "shapeTypes": [
+              1
+            ],
+            "effects": 0,
+            "notes": 3,
+            "drawingObjects": []
+          },
+          {
+            "id": 264,
+            "shapeTypes": [
+              1
+            ],
+            "effects": 0,
+            "notes": 3,
+            "drawingObjects": []
+          },
+          {
+            "id": 265,
+            "shapeTypes": [
+              1
+            ],
+            "effects": 0,
+            "notes": 3,
+            "drawingObjects": []
+          },
+          {
+            "id": 266,
+            "shapeTypes": [
+              1
+            ],
+            "effects": 0,
+            "notes": 3,
+            "drawingObjects": []
+          }
+        ],
+        "seriesOrderDifference": false
+      },
+      {
+        "input": "gradient3/regenerated.pptx",
+        "inputSha256": "c04d25958b02cde85563f085fa908bd87a8d4e055868c03307ec2cdbd2c25398",
+        "output": "02-regenerated-powerpoint.pptx",
+        "outputSha256": "b099607baac905949b75f7bbdffcb06ab4847765edc0715cc29df87a178f0814",
+        "slides": [
+          {
+            "id": 256,
+            "shapeTypes": [
+              1
+            ],
+            "effects": 0,
+            "notes": 3,
+            "drawingObjects": []
+          },
+          {
+            "id": 257,
+            "shapeTypes": [
+              1
+            ],
+            "effects": 0,
+            "notes": 3,
+            "drawingObjects": []
+          },
+          {
+            "id": 258,
+            "shapeTypes": [
+              1
+            ],
+            "effects": 0,
+            "notes": 3,
+            "drawingObjects": []
+          },
+          {
+            "id": 259,
+            "shapeTypes": [
+              1
+            ],
+            "effects": 0,
+            "notes": 3,
+            "drawingObjects": []
+          },
+          {
+            "id": 260,
+            "shapeTypes": [
+              1
+            ],
+            "effects": 0,
+            "notes": 3,
+            "drawingObjects": []
+          },
+          {
+            "id": 261,
+            "shapeTypes": [
+              1
+            ],
+            "effects": 0,
+            "notes": 3,
+            "drawingObjects": []
+          },
+          {
+            "id": 262,
+            "shapeTypes": [
+              1
+            ],
+            "effects": 0,
+            "notes": 3,
+            "drawingObjects": []
+          },
+          {
+            "id": 263,
+            "shapeTypes": [
+              1
+            ],
+            "effects": 0,
+            "notes": 3,
+            "drawingObjects": []
+          },
+          {
+            "id": 264,
+            "shapeTypes": [
+              1
+            ],
+            "effects": 0,
+            "notes": 3,
+            "drawingObjects": []
+          },
+          {
+            "id": 265,
+            "shapeTypes": [
+              1
+            ],
+            "effects": 0,
+            "notes": 3,
+            "drawingObjects": []
+          },
+          {
+            "id": 266,
+            "shapeTypes": [
+              1
+            ],
+            "effects": 0,
+            "notes": 3,
+            "drawingObjects": []
+          }
+        ],
+        "seriesOrderDifference": false
+      }
+    ]
+  },
+  "exchange": {
+    "samples": 17,
+    "logicalReads": 234,
+    "writes": 100,
+    "byteIdenticalUnpackedPairs": 50
+  },
+  "windowsDesktop": {
+    "binarySha256": "07eb749c8bca7556ab92828c79625d6083d094bb41b775cb9964243f19edba1d",
+    "originalSha256": "e38d92d0abd95cc1286d05333ee8afab2be13e199a2ec462e97bcad047ea6f3d",
+    "resultSha256": "044d54033d0fb0b6e649e58a08d1004ebf7e6548a12bd8992995d72d0c79d77e",
+    "openedSlides": 11,
+    "reopenedSlides": 12,
+    "undoRedo": true,
+    "retainedOriginalSlideParts": 11
+  },
+  "productionMappedSources": {
+    "runtime": 109,
+    "byCrate": {
+      "joydeck-anim": 12,
+      "joydeck-color": 1,
+      "joydeck-fonts": 5,
+      "joydeck-format": 2,
+      "joydeck-geom": 9,
+      "joydeck-metafile": 8,
+      "joydeck-model": 14,
+      "joydeck-pdf": 1,
+      "joydeck-pptx": 16,
+      "joydeck-render": 29,
+      "joydeck-text": 10,
+      "joydeck-ui-gpui": 1,
+      "joyoffice-metafile": 1
+    },
+    "buildScripts": 0
+  },
+  "additionalLicenseWitness": {
+    "package": "seahash@4.1.0",
+    "kind": "Debian distribution packaging; distinct from the upstream release",
+    "url": "https://sources.debian.org/src/rust-seahash/4.1.0-1/debian/copyright/",
+    "sha256": "268296361f3ec03e3dfb8a893c35318226119c818f5e8b7866d209e24beda60f"
+  }
+}

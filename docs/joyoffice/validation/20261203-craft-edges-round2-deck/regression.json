@@ -1,0 +1,2185 @@
+{
+  "frozen": "14cbb296",
+  "productBase": "263efa59",
+  "powerpoint": {
+    "version": "16.0",
+    "build": "16.0.20625.20142",
+    "slides": 54
+  },
+  "pixelCases": [
+    {
+      "officeId": 1,
+      "preset": "pct5",
+      "pixelsIdenticalToPrevious": true,
+      "nativeMaxChannelError": 112,
+      "nativeMeanChannelError": 7
+    },
+    {
+      "officeId": 2,
+      "preset": "pct10",
+      "pixelsIdenticalToPrevious": true,
+      "nativeMaxChannelError": 112,
+      "nativeMeanChannelError": 14
+    },
+    {
+      "officeId": 3,
+      "preset": "pct20",
+      "pixelsIdenticalToPrevious": true,
+      "nativeMaxChannelError": 112,
+      "nativeMeanChannelError": 28
+    },
+    {
+      "officeId": 4,
+      "preset": "pct25",
+      "pixelsIdenticalToPrevious": true,
+      "nativeMaxChannelError": 112,
+      "nativeMeanChannelError": 56
+    },
+    {
+      "officeId": 5,
+      "preset": "pct30",
+      "pixelsIdenticalToPrevious": true,
+      "nativeMaxChannelError": 112,
+      "nativeMeanChannelError": 76
+    },
+    {
+      "officeId": 6,
+      "preset": "pct40",
+      "pixelsIdenticalToPrevious": true,
+      "nativeMaxChannelError": 112,
+      "nativeMeanChannelError": 91
+    },
+    {
+      "officeId": 7,
+      "preset": "pct50",
+      "pixelsIdenticalToPrevious": true,
+      "nativeMaxChannelError": 96,
+      "nativeMeanChannelError": 96
+    },
+    {
+      "officeId": 8,
+      "preset": "pct60",
+      "pixelsIdenticalToPrevious": true,
+      "nativeMaxChannelError": 112,
+      "nativeMeanChannelError": 76
+    },
+    {
+      "officeId": 9,
+      "preset": "pct70",
+      "pixelsIdenticalToPrevious": true,
+      "nativeMaxChannelError": 112,
+      "nativeMeanChannelError": 56
+    },
+    {
+      "officeId": 10,
+      "preset": "pct75",
+      "pixelsIdenticalToPrevious": true,
+      "nativeMaxChannelError": 112,
+      "nativeMeanChannelError": 28
+    },
+    {
+      "officeId": 11,
+      "preset": "pct80",
+      "pixelsIdenticalToPrevious": true,
+      "nativeMaxChannelError": 112,
+      "nativeMeanChannelError": 14
+    },
+    {
+      "officeId": 12,
+      "preset": "pct90",
+      "pixelsIdenticalToPrevious": true,
+      "nativeMaxChannelError": 112,
+      "nativeMeanChannelError": 7
+    },
+    {
+      "officeId": 13,
+      "preset": "dkHorz",
+      "pixelsIdenticalToPrevious": true,
+      "nativeMaxChannelError": 64,
+      "nativeMeanChannelError": 32
+    },
+    {
+      "officeId": 14,
+      "preset": "dkVert",
+      "pixelsIdenticalToPrevious": true,
+      "nativeMaxChannelError": 64,
+      "nativeMeanChannelError": 32
+    },
+    {
+      "officeId": 15,
+      "preset": "dkDnDiag",
+      "pixelsIdenticalToPrevious": true,
+      "nativeMaxChannelError": 112,
+      "nativeMeanChannelError": 56
+    },
+    {
+      "officeId": 16,
+      "preset": "dkUpDiag",
+      "pixelsIdenticalToPrevious": true,
+      "nativeMaxChannelError": 112,
+      "nativeMeanChannelError": 56
+    },
+    {
+      "officeId": 17,
+      "preset": "smCheck",
+      "pixelsIdenticalToPrevious": true,
+      "nativeMaxChannelError": 96,
+      "nativeMeanChannelError": 56
+    },
+    {
+      "officeId": 18,
+      "preset": "trellis",
+      "pixelsIdenticalToPrevious": true,
+      "nativeMaxChannelError": 112,
+      "nativeMeanChannelError": 44
+    },
+    {
+      "officeId": 19,
+      "preset": "ltHorz",
+      "pixelsIdenticalToPrevious": true,
+      "nativeMaxChannelError": 64,
+      "nativeMeanChannelError": 32
+    },
+    {
+      "officeId": 20,
+      "preset": "ltVert",
+      "pixelsIdenticalToPrevious": true,
+      "nativeMaxChannelError": 64,
+      "nativeMeanChannelError": 32
+    },
+    {
+      "officeId": 21,
+      "preset": "ltDnDiag",
+      "pixelsIdenticalToPrevious": true,
+      "nativeMaxChannelError": 112,
+      "nativeMeanChannelError": 52
+    },
+    {
+      "officeId": 22,
+      "preset": "ltUpDiag",
+      "pixelsIdenticalToPrevious": true,
+      "nativeMaxChannelError": 112,
+      "nativeMeanChannelError": 52
+    },
+    {
+      "officeId": 23,
+      "preset": "smGrid",
+      "pixelsIdenticalToPrevious": true,
+      "nativeMaxChannelError": 112,
+      "nativeMeanChannelError": 46
+    },
+    {
+      "officeId": 24,
+      "preset": "dotDmnd",
+      "pixelsIdenticalToPrevious": true,
+      "nativeMaxChannelError": 112,
+      "nativeMeanChannelError": 21
+    },
+    {
+      "officeId": 25,
+      "preset": "wdDnDiag",
+      "pixelsIdenticalToPrevious": true,
+      "nativeMaxChannelError": 112,
+      "nativeMeanChannelError": 28
+    },
+    {
+      "officeId": 26,
+      "preset": "wdUpDiag",
+      "pixelsIdenticalToPrevious": true,
+      "nativeMaxChannelError": 112,
+      "nativeMeanChannelError": 28
+    },
+    {
+      "officeId": 27,
+      "preset": "dashUpDiag",
+      "pixelsIdenticalToPrevious": true,
+      "nativeMaxChannelError": 112,
+      "nativeMeanChannelError": 26.5
+    },
+    {
+      "officeId": 28,
+      "preset": "dashDnDiag",
+      "pixelsIdenticalToPrevious": true,
+      "nativeMaxChannelError": 112,
+      "nativeMeanChannelError": 26.5
+    },
+    {
+      "officeId": 29,
+      "preset": "narVert",
+      "pixelsIdenticalToPrevious": true,
+      "nativeMaxChannelError": 64,
+      "nativeMeanChannelError": 64
+    },
+    {
+      "officeId": 30,
+      "preset": "narHorz",
+      "pixelsIdenticalToPrevious": true,
+      "nativeMaxChannelError": 64,
+      "nativeMeanChannelError": 64
+    },
+    {
+      "officeId": 31,
+      "preset": "dashVert",
+      "pixelsIdenticalToPrevious": true,
+      "nativeMaxChannelError": 112,
+      "nativeMeanChannelError": 19
+    },
+    {
+      "officeId": 32,
+      "preset": "dashHorz",
+      "pixelsIdenticalToPrevious": true,
+      "nativeMaxChannelError": 112,
+      "nativeMeanChannelError": 19
+    },
+    {
+      "officeId": 33,
+      "preset": "lgConfetti",
+      "pixelsIdenticalToPrevious": true,
+      "nativeMaxChannelError": 112,
+      "nativeMeanChannelError": 44.5
+    },
+    {
+      "officeId": 34,
+      "preset": "lgGrid",
+      "pixelsIdenticalToPrevious": true,
+      "nativeMaxChannelError": 112,
+      "nativeMeanChannelError": 27.5
+    },
+    {
+      "officeId": 35,
+      "preset": "horzBrick",
+      "pixelsIdenticalToPrevious": true,
+      "nativeMaxChannelError": 112,
+      "nativeMeanChannelError": 39
+    },
+    {
+      "officeId": 36,
+      "preset": "lgCheck",
+      "pixelsIdenticalToPrevious": true,
+      "nativeMaxChannelError": 96,
+      "nativeMeanChannelError": 30
+    },
+    {
+      "officeId": 37,
+      "preset": "smConfetti",
+      "pixelsIdenticalToPrevious": true,
+      "nativeMaxChannelError": 112,
+      "nativeMeanChannelError": 28
+    },
+    {
+      "officeId": 38,
+      "preset": "zigZag",
+      "pixelsIdenticalToPrevious": true,
+      "nativeMaxChannelError": 112,
+      "nativeMeanChannelError": 47
+    },
+    {
+      "officeId": 39,
+      "preset": "solidDmnd",
+      "pixelsIdenticalToPrevious": true,
+      "nativeMaxChannelError": 112,
+      "nativeMeanChannelError": 24.5
+    },
+    {
+      "officeId": 40,
+      "preset": "diagBrick",
+      "pixelsIdenticalToPrevious": true,
+      "nativeMaxChannelError": 112,
+      "nativeMeanChannelError": 33.25
+    },
+    {
+      "officeId": 41,
+      "preset": "openDmnd",
+      "pixelsIdenticalToPrevious": true,
+      "nativeMaxChannelError": 112,
+      "nativeMeanChannelError": 45
+    },
+    {
+      "officeId": 42,
+      "preset": "plaid",
+      "pixelsIdenticalToPrevious": true,
+      "nativeMaxChannelError": 112,
+      "nativeMeanChannelError": 57.5
+    },
+    {
+      "officeId": 43,
+      "preset": "sphere",
+      "pixelsIdenticalToPrevious": true,
+      "nativeMaxChannelError": 112,
+      "nativeMeanChannelError": 45.5
+    },
+    {
+      "officeId": 44,
+      "preset": "weave",
+      "pixelsIdenticalToPrevious": true,
+      "nativeMaxChannelError": 112,
+      "nativeMeanChannelError": 61
+    },
+    {
+      "officeId": 45,
+      "preset": "dotGrid",
+      "pixelsIdenticalToPrevious": true,
+      "nativeMaxChannelError": 112,
+      "nativeMeanChannelError": 24.5
+    },
+    {
+      "officeId": 46,
+      "preset": "divot",
+      "pixelsIdenticalToPrevious": true,
+      "nativeMaxChannelError": 112,
+      "nativeMeanChannelError": 20
+    },
+    {
+      "officeId": 47,
+      "preset": "shingle",
+      "pixelsIdenticalToPrevious": true,
+      "nativeMaxChannelError": 112,
+      "nativeMeanChannelError": 35.5
+    },
+    {
+      "officeId": 48,
+      "preset": "wave",
+      "pixelsIdenticalToPrevious": true,
+      "nativeMaxChannelError": 112,
+      "nativeMeanChannelError": 41
+    },
+    {
+      "officeId": 49,
+      "preset": "horz",
+      "pixelsIdenticalToPrevious": true,
+      "nativeMaxChannelError": 64,
+      "nativeMeanChannelError": 16
+    },
+    {
+      "officeId": 50,
+      "preset": "vert",
+      "pixelsIdenticalToPrevious": true,
+      "nativeMaxChannelError": 64,
+      "nativeMeanChannelError": 16
+    },
+    {
+      "officeId": 51,
+      "preset": "cross",
+      "pixelsIdenticalToPrevious": true,
+      "nativeMaxChannelError": 112,
+      "nativeMeanChannelError": 27.5
+    },
+    {
+      "officeId": 52,
+      "preset": "dnDiag",
+      "pixelsIdenticalToPrevious": true,
+      "nativeMaxChannelError": 91,
+      "nativeMeanChannelError": 19.375
+    },
+    {
+      "officeId": 53,
+      "preset": "upDiag",
+      "pixelsIdenticalToPrevious": true,
+      "nativeMaxChannelError": 91,
+      "nativeMeanChannelError": 19.375
+    },
+    {
+      "officeId": 54,
+      "preset": "diagCross",
+      "pixelsIdenticalToPrevious": true,
+      "nativeMaxChannelError": 91,
+      "nativeMeanChannelError": 28.062
+    }
+  ],
+  "presetMasks": {
+    "pct5": {
+      "officeIds": [
+        1
+      ],
+      "rows": [
+        128,
+        0,
+        0,
+        0,
+        8,
+        0,
+        0,
+        0
+      ]
+    },
+    "pct10": {
+      "officeIds": [
+        2
+      ],
+      "rows": [
+        128,
+        0,
+        8,
+        0,
+        128,
+        0,
+        8,
+        0
+      ]
+    },
+    "pct20": {
+      "officeIds": [
+        3
+      ],
+      "rows": [
+        136,
+        0,
+        34,
+        0,
+        136,
+        0,
+        34,
+        0
+      ]
+    },
+    "pct25": {
+      "officeIds": [
+        4
+      ],
+      "rows": [
+        136,
+        34,
+        136,
+        34,
+        136,
+        34,
+        136,
+        34
+      ]
+    },
+    "pct30": {
+      "officeIds": [
+        5
+      ],
+      "rows": [
+        170,
+        68,
+        170,
+        17,
+        170,
+        68,
+        170,
+        17
+      ]
+    },
+    "pct40": {
+      "officeIds": [
+        6
+      ],
+      "rows": [
+        170,
+        85,
+        170,
+        81,
+        170,
+        85,
+        170,
+        21
+      ]
+    },
+    "pct50": {
+      "officeIds": [
+        7
+      ],
+      "rows": [
+        170,
+        85,
+        170,
+        85,
+        170,
+        85,
+        170,
+        85
+      ]
+    },
+    "pct60": {
+      "officeIds": [
+        8
+      ],
+      "rows": [
+        238,
+        85,
+        187,
+        85,
+        238,
+        85,
+        187,
+        85
+      ]
+    },
+    "pct70": {
+      "officeIds": [
+        9
+      ],
+      "rows": [
+        119,
+        221,
+        119,
+        221,
+        119,
+        221,
+        119,
+        221
+      ]
+    },
+    "pct75": {
+      "officeIds": [
+        10
+      ],
+      "rows": [
+        119,
+        255,
+        221,
+        255,
+        119,
+        255,
+        221,
+        255
+      ]
+    },
+    "pct80": {
+      "officeIds": [
+        11
+      ],
+      "rows": [
+        239,
+        255,
+        254,
+        255,
+        239,
+        255,
+        254,
+        255
+      ]
+    },
+    "pct90": {
+      "officeIds": [
+        12
+      ],
+      "rows": [
+        255,
+        255,
+        255,
+        247,
+        255,
+        255,
+        255,
+        127
+      ]
+    },
+    "dkHorz": {
+      "officeIds": [
+        13
+      ],
+      "rows": [
+        255,
+        255,
+        0,
+        0,
+        255,
+        255,
+        0,
+        0
+      ]
+    },
+    "dkVert": {
+      "officeIds": [
+        14
+      ],
+      "rows": [
+        204,
+        204,
+        204,
+        204,
+        204,
+        204,
+        204,
+        204
+      ]
+    },
+    "dkDnDiag": {
+      "officeIds": [
+        15
+      ],
+      "rows": [
+        204,
+        102,
+        51,
+        153,
+        204,
+        102,
+        51,
+        153
+      ]
+    },
+    "dkUpDiag": {
+      "officeIds": [
+        16
+      ],
+      "rows": [
+        51,
+        102,
+        204,
+        153,
+        51,
+        102,
+        204,
+        153
+      ]
+    },
+    "smCheck": {
+      "officeIds": [
+        17
+      ],
+      "rows": [
+        153,
+        102,
+        102,
+        153,
+        153,
+        102,
+        102,
+        153
+      ]
+    },
+    "trellis": {
+      "officeIds": [
+        18
+      ],
+      "rows": [
+        255,
+        102,
+        255,
+        153,
+        255,
+        102,
+        255,
+        153
+      ]
+    },
+    "ltHorz": {
+      "officeIds": [
+        19
+      ],
+      "rows": [
+        255,
+        0,
+        0,
+        0,
+        255,
+        0,
+        0,
+        0
+      ]
+    },
+    "ltVert": {
+      "officeIds": [
+        20
+      ],
+      "rows": [
+        136,
+        136,
+        136,
+        136,
+        136,
+        136,
+        136,
+        136
+      ]
+    },
+    "ltDnDiag": {
+      "officeIds": [
+        21
+      ],
+      "rows": [
+        136,
+        68,
+        34,
+        17,
+        136,
+        68,
+        34,
+        17
+      ]
+    },
+    "ltUpDiag": {
+      "officeIds": [
+        22
+      ],
+      "rows": [
+        17,
+        34,
+        68,
+        136,
+        17,
+        34,
+        68,
+        136
+      ]
+    },
+    "smGrid": {
+      "officeIds": [
+        23
+      ],
+      "rows": [
+        255,
+        136,
+        136,
+        136,
+        255,
+        136,
+        136,
+        136
+      ]
+    },
+    "dotDmnd": {
+      "officeIds": [
+        24
+      ],
+      "rows": [
+        128,
+        0,
+        34,
+        0,
+        8,
+        0,
+        34,
+        0
+      ]
+    },
+    "wdDnDiag": {
+      "officeIds": [
+        25
+      ],
+      "rows": [
+        193,
+        224,
+        112,
+        56,
+        28,
+        14,
+        7,
+        131
+      ]
+    },
+    "wdUpDiag": {
+      "officeIds": [
+        26
+      ],
+      "rows": [
+        131,
+        7,
+        14,
+        28,
+        56,
+        112,
+        224,
+        193
+      ]
+    },
+    "dashUpDiag": {
+      "officeIds": [
+        27
+      ],
+      "rows": [
+        0,
+        0,
+        17,
+        34,
+        68,
+        136,
+        0,
+        0
+      ]
+    },
+    "dashDnDiag": {
+      "officeIds": [
+        28
+      ],
+      "rows": [
+        0,
+        0,
+        136,
+        68,
+        34,
+        17,
+        0,
+        0
+      ]
+    },
+    "narVert": {
+      "officeIds": [
+        29
+      ],
+      "rows": [
+        85,
+        85,
+        85,
+        85,
+        85,
+        85,
+        85,
+        85
+      ]
+    },
+    "narHorz": {
+      "officeIds": [
+        30
+      ],
+      "rows": [
+        255,
+        0,
+        255,
+        0,
+        255,
+        0,
+        255,
+        0
+      ]
+    },
+    "dashVert": {
+      "officeIds": [
+        31
+      ],
+      "rows": [
+        128,
+        128,
+        128,
+        128,
+        8,
+        8,
+        8,
+        8
+      ]
+    },
+    "dashHorz": {
+      "officeIds": [
+        32
+      ],
+      "rows": [
+        240,
+        0,
+        0,
+        0,
+        15,
+        0,
+        0,
+        0
+      ]
+    },
+    "lgConfetti": {
+      "officeIds": [
+        33
+      ],
+      "rows": [
+        177,
+        48,
+        3,
+        27,
+        216,
+        192,
+        12,
+        141
+      ]
+    },
+    "lgGrid": {
+      "officeIds": [
+        34
+      ],
+      "rows": [
+        255,
+        128,
+        128,
+        128,
+        128,
+        128,
+        128,
+        128
+      ]
+    },
+    "horzBrick": {
+      "officeIds": [
+        35
+      ],
+      "rows": [
+        255,
+        128,
+        128,
+        128,
+        255,
+        8,
+        8,
+        8
+      ]
+    },
+    "lgCheck": {
+      "officeIds": [
+        36
+      ],
+      "rows": [
+        240,
+        240,
+        240,
+        240,
+        15,
+        15,
+        15,
+        15
+      ]
+    },
+    "smConfetti": {
+      "officeIds": [
+        37
+      ],
+      "rows": [
+        128,
+        8,
+        64,
+        2,
+        16,
+        1,
+        32,
+        4
+      ]
+    },
+    "zigZag": {
+      "officeIds": [
+        38
+      ],
+      "rows": [
+        129,
+        66,
+        36,
+        24,
+        129,
+        66,
+        36,
+        24
+      ]
+    },
+    "solidDmnd": {
+      "officeIds": [
+        39
+      ],
+      "rows": [
+        16,
+        56,
+        124,
+        254,
+        124,
+        56,
+        16,
+        0
+      ]
+    },
+    "diagBrick": {
+      "officeIds": [
+        40
+      ],
+      "rows": [
+        1,
+        2,
+        4,
+        8,
+        24,
+        36,
+        66,
+        129
+      ]
+    },
+    "openDmnd": {
+      "officeIds": [
+        41
+      ],
+      "rows": [
+        130,
+        68,
+        40,
+        16,
+        40,
+        68,
+        130,
+        1
+      ]
+    },
+    "plaid": {
+      "officeIds": [
+        42
+      ],
+      "rows": [
+        170,
+        85,
+        170,
+        85,
+        240,
+        240,
+        240,
+        240
+      ]
+    },
+    "sphere": {
+      "officeIds": [
+        43
+      ],
+      "rows": [
+        119,
+        137,
+        143,
+        143,
+        119,
+        152,
+        248,
+        248
+      ]
+    },
+    "weave": {
+      "officeIds": [
+        44
+      ],
+      "rows": [
+        136,
+        84,
+        34,
+        69,
+        136,
+        20,
+        34,
+        81
+      ]
+    },
+    "dotGrid": {
+      "officeIds": [
+        45
+      ],
+      "rows": [
+        170,
+        0,
+        128,
+        0,
+        128,
+        0,
+        128,
+        0
+      ]
+    },
+    "divot": {
+      "officeIds": [
+        46
+      ],
+      "rows": [
+        0,
+        16,
+        8,
+        16,
+        0,
+        128,
+        1,
+        128
+      ]
+    },
+    "shingle": {
+      "officeIds": [
+        47
+      ],
+      "rows": [
+        3,
+        132,
+        72,
+        48,
+        12,
+        2,
+        1,
+        1
+      ]
+    },
+    "wave": {
+      "officeIds": [
+        48
+      ],
+      "rows": [
+        0,
+        24,
+        37,
+        192,
+        0,
+        24,
+        37,
+        192
+      ]
+    },
+    "horz": {
+      "officeIds": [
+        49
+      ],
+      "rows": [
+        255,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "vert": {
+      "officeIds": [
+        50
+      ],
+      "rows": [
+        128,
+        128,
+        128,
+        128,
+        128,
+        128,
+        128,
+        128
+      ]
+    },
+    "cross": {
+      "officeIds": [
+        51
+      ],
+      "rows": [
+        255,
+        128,
+        128,
+        128,
+        128,
+        128,
+        128,
+        128
+      ]
+    },
+    "dnDiag": {
+      "officeIds": [
+        52
+      ],
+      "rows": [
+        128,
+        64,
+        32,
+        16,
+        8,
+        4,
+        2,
+        1
+      ]
+    },
+    "upDiag": {
+      "officeIds": [
+        53
+      ],
+      "rows": [
+        1,
+        2,
+        4,
+        8,
+        16,
+        32,
+        64,
+        128
+      ]
+    },
+    "diagCross": {
+      "officeIds": [
+        54
+      ],
+      "rows": [
+        129,
+        66,
+        36,
+        24,
+        24,
+        36,
+        66,
+        129
+      ]
+    }
+  },
+  "desktop": {
+    "binarySha256": "7bb1533c12d8d0feb58d797e0c8a6691f01e8f9834173a7899450505ff949a6e",
+    "originalSha256": "3daba0f308b774f40ac15c0ad8321ad1e9b44d92493f031c61eed8d82c05f22f",
+    "resultSha256": "6f632306a4583a5130f08c61046599c2f4812ff1d2138ff6d2505b274d585ca7",
+    "openedSlides": 54,
+    "reopenedSlides": 55,
+    "undoRedo": true,
+    "retainedOriginalSlideParts": 54
+  },
+  "officeRoundTrip": {
+    "version": "16.0.20625.20142",
+    "applicationVersion": "16.0",
+    "frozenCliSha256": "f8fd32a31570e241f17ced00dbce66f7e2ae53739b18e3c70bea03c2e78794f7",
+    "candidateCliSha256": "a2d896e1319badfd104456581da561af5062fb8a863cdcbe133586a6fe82b45a",
+    "cases": [
+      {
+        "input": "native-patterns-round2/渐变 保存重开.pptx",
+        "inputSha256": "6f632306a4583a5130f08c61046599c2f4812ff1d2138ff6d2505b274d585ca7",
+        "output": "01-渐变 保存重开-powerpoint.pptx",
+        "outputSha256": "3ab14a5f3d7d5f566ec95088f3415c0a58771c80aeeb6363543564902e30ed41",
+        "slides": [
+          {
+            "id": 256,
+            "shapeTypes": [
+              1
+            ],
+            "effects": 0,
+            "notes": 3
+          },
+          {
+            "id": 310,
+            "shapeTypes": [],
+            "effects": 0,
+            "notes": 3
+          },
+          {
+            "id": 257,
+            "shapeTypes": [
+              1
+            ],
+            "effects": 0,
+            "notes": 3
+          },
+          {
+            "id": 258,
+            "shapeTypes": [
+              1
+            ],
+            "effects": 0,
+            "notes": 3
+          },
+          {
+            "id": 259,
+            "shapeTypes": [
+              1
+            ],
+            "effects": 0,
+            "notes": 3
+          },
+          {
+            "id": 260,
+            "shapeTypes": [
+              1
+            ],
+            "effects": 0,
+            "notes": 3
+          },
+          {
+            "id": 261,
+            "shapeTypes": [
+              1
+            ],
+            "effects": 0,
+            "notes": 3
+          },
+          {
+            "id": 262,
+            "shapeTypes": [
+              1
+            ],
+            "effects": 0,
+            "notes": 3
+          },
+          {
+            "id": 263,
+            "shapeTypes": [
+              1
+            ],
+            "effects": 0,
+            "notes": 3
+          },
+          {
+            "id": 264,
+            "shapeTypes": [
+              1
+            ],
+            "effects": 0,
+            "notes": 3
+          },
+          {
+            "id": 265,
+            "shapeTypes": [
+              1
+            ],
+            "effects": 0,
+            "notes": 3
+          },
+          {
+            "id": 266,
+            "shapeTypes": [
+              1
+            ],
+            "effects": 0,
+            "notes": 3
+          },
+          {
+            "id": 267,
+            "shapeTypes": [
+              1
+            ],
+            "effects": 0,
+            "notes": 3
+          },
+          {
+            "id": 268,
+            "shapeTypes": [
+              1
+            ],
+            "effects": 0,
+            "notes": 3
+          },
+          {
+            "id": 269,
+            "shapeTypes": [
+              1
+            ],
+            "effects": 0,
+            "notes": 3
+          },
+          {
+            "id": 270,
+            "shapeTypes": [
+              1
+            ],
+            "effects": 0,
+            "notes": 3
+          },
+          {
+            "id": 271,
+            "shapeTypes": [
+              1
+            ],
+            "effects": 0,
+            "notes": 3
+          },
+          {
+            "id": 272,
+            "shapeTypes": [
+              1
+            ],
+            "effects": 0,
+            "notes": 3
+          },
+          {
+            "id": 273,
+            "shapeTypes": [
+              1
+            ],
+            "effects": 0,
+            "notes": 3
+          },
+          {
+            "id": 274,
+            "shapeTypes": [
+              1
+            ],
+            "effects": 0,
+            "notes": 3
+          },
+          {
+            "id": 275,
+            "shapeTypes": [
+              1
+            ],
+            "effects": 0,
+            "notes": 3
+          },
+          {
+            "id": 276,
+            "shapeTypes": [
+              1
+            ],
+            "effects": 0,
+            "notes": 3
+          },
+          {
+            "id": 277,
+            "shapeTypes": [
+              1
+            ],
+            "effects": 0,
+            "notes": 3
+          },
+          {
+            "id": 278,
+            "shapeTypes": [
+              1
+            ],
+            "effects": 0,
+            "notes": 3
+          },
+          {
+            "id": 279,
+            "shapeTypes": [
+              1
+            ],
+            "effects": 0,
+            "notes": 3
+          },
+          {
+            "id": 280,
+            "shapeTypes": [
+              1
+            ],
+            "effects": 0,
+            "notes": 3
+          },
+          {
+            "id": 281,
+            "shapeTypes": [
+              1
+            ],
+            "effects": 0,
+            "notes": 3
+          },
+          {
+            "id": 282,
+            "shapeTypes": [
+              1
+            ],
+            "effects": 0,
+            "notes": 3
+          },
+          {
+            "id": 283,
+            "shapeTypes": [
+              1
+            ],
+            "effects": 0,
+            "notes": 3
+          },
+          {
+            "id": 284,
+            "shapeTypes": [
+              1
+            ],
+            "effects": 0,
+            "notes": 3
+          },
+          {
+            "id": 285,
+            "shapeTypes": [
+              1
+            ],
+            "effects": 0,
+            "notes": 3
+          },
+          {
+            "id": 286,
+            "shapeTypes": [
+              1
+            ],
+            "effects": 0,
+            "notes": 3
+          },
+          {
+            "id": 287,
+            "shapeTypes": [
+              1
+            ],
+            "effects": 0,
+            "notes": 3
+          },
+          {
+            "id": 288,
+            "shapeTypes": [
+              1
+            ],
+            "effects": 0,
+            "notes": 3
+          },
+          {
+            "id": 289,
+            "shapeTypes": [
+              1
+            ],
+            "effects": 0,
+            "notes": 3
+          },
+          {
+            "id": 290,
+            "shapeTypes": [
+              1
+            ],
+            "effects": 0,
+            "notes": 3
+          },
+          {
+            "id": 291,
+            "shapeTypes": [
+              1
+            ],
+            "effects": 0,
+            "notes": 3
+          },
+          {
+            "id": 292,
+            "shapeTypes": [
+              1
+            ],
+            "effects": 0,
+            "notes": 3
+          },
+          {
+            "id": 293,
+            "shapeTypes": [
+              1
+            ],
+            "effects": 0,
+            "notes": 3
+          },
+          {
+            "id": 294,
+            "shapeTypes": [
+              1
+            ],
+            "effects": 0,
+            "notes": 3
+          },
+          {
+            "id": 295,
+            "shapeTypes": [
+              1
+            ],
+            "effects": 0,
+            "notes": 3
+          },
+          {
+            "id": 296,
+            "shapeTypes": [
+              1
+            ],
+            "effects": 0,
+            "notes": 3
+          },
+          {
+            "id": 297,
+            "shapeTypes": [
+              1
+            ],
+            "effects": 0,
+            "notes": 3
+          },
+          {
+            "id": 298,
+            "shapeTypes": [
+              1
+            ],
+            "effects": 0,
+            "notes": 3
+          },
+          {
+            "id": 299,
+            "shapeTypes": [
+              1
+            ],
+            "effects": 0,
+            "notes": 3
+          },
+          {
+            "id": 300,
+            "shapeTypes": [
+              1
+            ],
+            "effects": 0,
+            "notes": 3
+          },
+          {
+            "id": 301,
+            "shapeTypes": [
+              1
+            ],
+            "effects": 0,
+            "notes": 3
+          },
+          {
+            "id": 302,
+            "shapeTypes": [
+              1
+            ],
+            "effects": 0,
+            "notes": 3
+          },
+          {
+            "id": 303,
+            "shapeTypes": [
+              1
+            ],
+            "effects": 0,
+            "notes": 3
+          },
+          {
+            "id": 304,
+            "shapeTypes": [
+              1
+            ],
+            "effects": 0,
+            "notes": 3
+          },
+          {
+            "id": 305,
+            "shapeTypes": [
+              1
+            ],
+            "effects": 0,
+            "notes": 3
+          },
+          {
+            "id": 306,
+            "shapeTypes": [
+              1
+            ],
+            "effects": 0,
+            "notes": 3
+          },
+          {
+            "id": 307,
+            "shapeTypes": [
+              1
+            ],
+            "effects": 0,
+            "notes": 3
+          },
+          {
+            "id": 308,
+            "shapeTypes": [
+              1
+            ],
+            "effects": 0,
+            "notes": 3
+          },
+          {
+            "id": 309,
+            "shapeTypes": [
+              1
+            ],
+            "effects": 0,
+            "notes": 3
+          }
+        ],
+        "seriesOrderDifference": false
+      },
+      {
+        "input": "patterns-native/regenerated.pptx",
+        "inputSha256": "34ca3a75aade25df63adf09f49a6c4a643aa3ef33cd1637a55b92f8b6a13acce",
+        "output": "02-regenerated-powerpoint.pptx",
+        "outputSha256": "ea63d69a2e3e03bc248f4cdeaedd9d15bebeed54085607846f1fc41a19491fa0",
+        "slides": [
+          {
+            "id": 256,
+            "shapeTypes": [
+              1
+            ],
+            "effects": 0,
+            "notes": 3
+          },
+          {
+            "id": 257,
+            "shapeTypes": [
+              1
+            ],
+            "effects": 0,
+            "notes": 3
+          },
+          {
+            "id": 258,
+            "shapeTypes": [
+              1
+            ],
+            "effects": 0,
+            "notes": 3
+          },
+          {
+            "id": 259,
+            "shapeTypes": [
+              1
+            ],
+            "effects": 0,
+            "notes": 3
+          },
+          {
+            "id": 260,
+            "shapeTypes": [
+              1
+            ],
+            "effects": 0,
+            "notes": 3
+          },
+          {
+            "id": 261,
+            "shapeTypes": [
+              1
+            ],
+            "effects": 0,
+            "notes": 3
+          },
+          {
+            "id": 262,
+            "shapeTypes": [
+              1
+            ],
+            "effects": 0,
+            "notes": 3
+          },
+          {
+            "id": 263,
+            "shapeTypes": [
+              1
+            ],
+            "effects": 0,
+            "notes": 3
+          },
+          {
+            "id": 264,
+            "shapeTypes": [
+              1
+            ],
+            "effects": 0,
+            "notes": 3
+          },
+          {
+            "id": 265,
+            "shapeTypes": [
+              1
+            ],
+            "effects": 0,
+            "notes": 3
+          },
+          {
+            "id": 266,
+            "shapeTypes": [
+              1
+            ],
+            "effects": 0,
+            "notes": 3
+          },
+          {
+            "id": 267,
+            "shapeTypes": [
+              1
+            ],
+            "effects": 0,
+            "notes": 3
+          },
+          {
+            "id": 268,
+            "shapeTypes": [
+              1
+            ],
+            "effects": 0,
+            "notes": 3
+          },
+          {
+            "id": 269,
+            "shapeTypes": [
+              1
+            ],
+            "effects": 0,
+            "notes": 3
+          },
+          {
+            "id": 270,
+            "shapeTypes": [
+              1
+            ],
+            "effects": 0,
+            "notes": 3
+          },
+          {
+            "id": 271,
+            "shapeTypes": [
+              1
+            ],
+            "effects": 0,
+            "notes": 3
+          },
+          {
+            "id": 272,
+            "shapeTypes": [
+              1
+            ],
+            "effects": 0,
+            "notes": 3
+          },
+          {
+            "id": 273,
+            "shapeTypes": [
+              1
+            ],
+            "effects": 0,
+            "notes": 3
+          },
+          {
+            "id": 274,
+            "shapeTypes": [
+              1
+            ],
+            "effects": 0,
+            "notes": 3
+          },
+          {
+            "id": 275,
+            "shapeTypes": [
+              1
+            ],
+            "effects": 0,
+            "notes": 3
+          },
+          {
+            "id": 276,
+            "shapeTypes": [
+              1
+            ],
+            "effects": 0,
+            "notes": 3
+          },
+          {
+            "id": 277,
+            "shapeTypes": [
+              1
+            ],
+            "effects": 0,
+            "notes": 3
+          },
+          {
+            "id": 278,
+            "shapeTypes": [
+              1
+            ],
+            "effects": 0,
+            "notes": 3
+          },
+          {
+            "id": 279,
+            "shapeTypes": [
+              1
+            ],
+            "effects": 0,
+            "notes": 3
+          },
+          {
+            "id": 280,
+            "shapeTypes": [
+              1
+            ],
+            "effects": 0,
+            "notes": 3
+          },
+          {
+            "id": 281,
+            "shapeTypes": [
+              1
+            ],
+            "effects": 0,
+            "notes": 3
+          },
+          {
+            "id": 282,
+            "shapeTypes": [
+              1
+            ],
+            "effects": 0,
+            "notes": 3
+          },
+          {
+            "id": 283,
+            "shapeTypes": [
+              1
+            ],
+            "effects": 0,
+            "notes": 3
+          },
+          {
+            "id": 284,
+            "shapeTypes": [
+              1
+            ],
+            "effects": 0,
+            "notes": 3
+          },
+          {
+            "id": 285,
+            "shapeTypes": [
+              1
+            ],
+            "effects": 0,
+            "notes": 3
+          },
+          {
+            "id": 286,
+            "shapeTypes": [
+              1
+            ],
+            "effects": 0,
+            "notes": 3
+          },
+          {
+            "id": 287,
+            "shapeTypes": [
+              1
+            ],
+            "effects": 0,
+            "notes": 3
+          },
+          {
+            "id": 288,
+            "shapeTypes": [
+              1
+            ],
+            "effects": 0,
+            "notes": 3
+          },
+          {
+            "id": 289,
+            "shapeTypes": [
+              1
+            ],
+            "effects": 0,
+            "notes": 3
+          },
+          {
+            "id": 290,
+            "shapeTypes": [
+              1
+            ],
+            "effects": 0,
+            "notes": 3
+          },
+          {
+            "id": 291,
+            "shapeTypes": [
+              1
+            ],
+            "effects": 0,
+            "notes": 3
+          },
+          {
+            "id": 292,
+            "shapeTypes": [
+              1
+            ],
+            "effects": 0,
+            "notes": 3
+          },
+          {
+            "id": 293,
+            "shapeTypes": [
+              1
+            ],
+            "effects": 0,
+            "notes": 3
+          },
+          {
+            "id": 294,
+            "shapeTypes": [
+              1
+            ],
+            "effects": 0,
+            "notes": 3
+          },
+          {
+            "id": 295,
+            "shapeTypes": [
+              1
+            ],
+            "effects": 0,
+            "notes": 3
+          },
+          {
+            "id": 296,
+            "shapeTypes": [
+              1
+            ],
+            "effects": 0,
+            "notes": 3
+          },
+          {
+            "id": 297,
+            "shapeTypes": [
+              1
+            ],
+            "effects": 0,
+            "notes": 3
+          },
+          {
+            "id": 298,
+            "shapeTypes": [
+              1
+            ],
+            "effects": 0,
+            "notes": 3
+          },
+          {
+            "id": 299,
+            "shapeTypes": [
+              1
+            ],
+            "effects": 0,
+            "notes": 3
+          },
+          {
+            "id": 300,
+            "shapeTypes": [
+              1
+            ],
+            "effects": 0,
+            "notes": 3
+          },
+          {
+            "id": 301,
+            "shapeTypes": [
+              1
+            ],
+            "effects": 0,
+            "notes": 3
+          },
+          {
+            "id": 302,
+            "shapeTypes": [
+              1
+            ],
+            "effects": 0,
+            "notes": 3
+          },
+          {
+            "id": 303,
+            "shapeTypes": [
+              1
+            ],
+            "effects": 0,
+            "notes": 3
+          },
+          {
+            "id": 304,
+            "shapeTypes": [
+              1
+            ],
+            "effects": 0,
+            "notes": 3
+          },
+          {
+            "id": 305,
+            "shapeTypes": [
+              1
+            ],
+            "effects": 0,
+            "notes": 3
+          },
+          {
+            "id": 306,
+            "shapeTypes": [
+              1
+            ],
+            "effects": 0,
+            "notes": 3
+          },
+          {
+            "id": 307,
+            "shapeTypes": [
+              1
+            ],
+            "effects": 0,
+            "notes": 3
+          },
+          {
+            "id": 308,
+            "shapeTypes": [
+              1
+            ],
+            "effects": 0,
+            "notes": 3
+          },
+          {
+            "id": 309,
+            "shapeTypes": [
+              1
+            ],
+            "effects": 0,
+            "notes": 3
+          }
+        ],
+        "seriesOrderDifference": false
+      }
+    ]
+  },
+  "presetsAndColorsReadBack": [
+    {
+      "file": "渐变 保存重开.pptx",
+      "presetAndColorsMatched": 54,
+      "sha256": "6f632306a4583a5130f08c61046599c2f4812ff1d2138ff6d2505b274d585ca7"
+    },
+    {
+      "file": "regenerated.pptx",
+      "presetAndColorsMatched": 54,
+      "sha256": "34ca3a75aade25df63adf09f49a6c4a643aa3ef33cd1637a55b92f8b6a13acce"
+    },
+    {
+      "file": "01-渐变 保存重开-powerpoint.pptx",
+      "presetAndColorsMatched": 54,
+      "sha256": "3ab14a5f3d7d5f566ec95088f3415c0a58771c80aeeb6363543564902e30ed41"
+    },
+    {
+      "file": "02-regenerated-powerpoint.pptx",
+      "presetAndColorsMatched": 54,
+      "sha256": "ea63d69a2e3e03bc248f4cdeaedd9d15bebeed54085607846f1fc41a19491fa0"
+    }
+  ],
+  "productionMappedSources": {
+    "runtime": 108,
+    "byCrate": {
+      "joydeck-anim": 12,
+      "joydeck-color": 1,
+      "joydeck-fonts": 5,
+      "joydeck-format": 2,
+      "joydeck-geom": 9,
+      "joydeck-metafile": 8,
+      "joydeck-model": 14,
+      "joydeck-pdf": 1,
+      "joydeck-pptx": 16,
+      "joydeck-render": 28,
+      "joydeck-text": 10,
+      "joydeck-ui-gpui": 1,
+      "joyoffice-metafile": 1
+    },
+    "buildScripts": 0
+  },
+  "fileExchange": {
+    "samples": 17,
+    "logicalReads": 234,
+    "writes": 100,
+    "exactUnpackedPairs": 50
+  },
+  "publishedFilesMatchedToUpstreamGitBlobs": {
+    "mac@0.1.1": {
+      ".gitignore": "8ac5ebd272c10eab3bbad3fb7eaf601fd27d16e9",
+      ".travis.yml": "47adcf7efb08832738cb4b9ccf91c4f008dee511",
+      "Cargo.toml": "ff284cd96553dc6b4d1ec7f4e0e5a7066ce930ba",
+      "README.md": "8669166f6ef2b0c7029cb2d5ba042ac885e20081",
+      "src/cfg.rs": "3dbb8fbe0d7ad4906a94e724201f42e2700bb928",
+      "src/format.rs": "8d4c8bb09f1021a60f31899ad862887272ff36fd",
+      "src/inspect.rs": "4fd8ce2ce02e3eef2eeadfc5bdf8231acbc060a5",
+      "src/lib.rs": "9287f32bb6296c35a5e5ed960598b9c1b7d4d3ce",
+      "src/matches.rs": "a788fe478c810d6b6558789cf2a98fda9802e8ee",
+      "src/mem.rs": "49cf5f1b13eb3066086fe7bc7da1b45b92163fad",
+      "src/syntax_ext.rs": "ab7e82bb2ca0a75178e21005472c20e5d14ae2eb",
+      "src/test.rs": "1e9858c27c379da38a4bd6a85e21386545696833"
+    },
+    "seahash@4.1.0": {
+      ".gitignore": "ca98cd96efdc228b0c0d0e264bfc0ce9ddadfdd7",
+      ".gitlab-ci.yml": "a18ea28b27f7f595e1a9199a304d905996c023c6",
+      "Cargo.toml.orig": "70505b2e1801019eb6068204091fc526ce5db3ac",
+      "README.md": "db664b102872a984e22904837ae3984ab42c0b71",
+      "benches/bench.rs": "ae2206817e5e46dcd00f91f7dc92a4a72011cd0f",
+      "logo.png": "6656ffa60bf4c2e34e73564fd1c06a8a19601120",
+      "src/buffer.rs": "72dcacef358bc2f27858911abe7da705f7b324d0",
+      "src/helper.rs": "567880ac6b7ff7e180b3ae9d1fad2461d1c3e053",
+      "src/impl_std.rs": "bec348345adf73fbc358988b9789416d056d0e8a",
+      "src/lib.rs": "45799d87f8d27cde786edb39f3b1f32d5f40351f",
+      "src/reference.rs": "2585014d89f11915d69d201475ea265d937e1340",
+      "src/stream.rs": "cf35ebcaa38e85b9c0432c377b39a8294d7c6a79",
+      "tests/chunking.rs": "4416f1fe916a20a98ada1ec6de64a3bbbabb4f3f",
+      "tests/quickchecks.rs": "f9f11a8c22d7ce1994b56867e4b42f192d99c47d"
+    }
+  }
+}

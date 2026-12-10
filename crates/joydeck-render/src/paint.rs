@@ -86,7 +86,7 @@ pub fn fill_path(
                     ctx,
                     kind,
                     *focus,
-                    &crate::ramp::expand(&stops),
+                    &crate::gradient_stops::render_stops(&stops),
                     bounds,
                     path,
                     m,
@@ -94,9 +94,10 @@ pub fn fill_path(
                 );
                 return;
             }
-            // PowerPoint's ramp between stops (linear light, S-shaped), see `ramp`.
-            let stops: Vec<peniko::ColorStop> = crate::ramp::expand(&stops)
-                .into_iter()
+            // PowerPoint's ramp between stops (linear light, S-shaped), see `gradient_stops`.
+            let stops: Vec<peniko::ColorStop> = crate::gradient_stops::render_stops(&stops)
+                .iter()
+                .copied()
                 .map(|(o, c)| peniko::ColorStop {
                     offset: o as f32,
                     color: color(c, alpha).into(),
@@ -150,7 +151,7 @@ pub fn fill_path(
         Fill::Pattern(p) => {
             let fg = rctx.color(&p.fg, ph);
             let bg = rctx.color(&p.bg, ph);
-            crate::pattern::fill(ctx, &p.preset, fg, bg, alpha, path, m);
+            crate::preset_hatch::fill(ctx, &p.preset, fg, bg, alpha, path, m);
         }
     }
 }
@@ -195,7 +196,7 @@ pub fn tile_box(bounds: Rect, tile: [f64; 4]) -> Rect {
 }
 
 /// The paint of a gradient of `shape` with `stops` (position, colour) spanning `bounds`, faded
-/// by `alpha`, ramping between stops as PowerPoint does (see `ramp`).
+/// by `alpha`, ramping between stops as PowerPoint does (see `gradient_stops`).
 pub fn gradient(
     shape: &GradientShape,
     mut stops: Vec<(f64, Rgba)>,
@@ -206,8 +207,9 @@ pub fn gradient(
         s.0 = s.0.clamp(0.0, 1.0);
     }
     stops.sort_by(|a, b| a.0.total_cmp(&b.0));
-    let stops: Vec<peniko::ColorStop> = crate::ramp::expand(&stops)
-        .into_iter()
+    let stops: Vec<peniko::ColorStop> = crate::gradient_stops::render_stops(&stops)
+        .iter()
+        .copied()
         .map(|(o, c)| peniko::ColorStop {
             offset: o as f32,
             color: color(c, alpha).into(),

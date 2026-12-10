@@ -1,0 +1,232 @@
+{
+  "frozen": "14cbb296",
+  "previous": "5a6d60ce",
+  "targeted": {
+    "box": {
+      "layouts": [
+        "boxWhisker",
+        "boxWhisker"
+      ],
+      "slides": 1,
+      "renderDifferences": [],
+      "preservedAllParts": true,
+      "regeneratedRelationships": true,
+      "inputSha256": "3ebaf46b0cd29874d8ad56d81a627d4e3d95dd529d0b09b7da277e63ad2f4b20"
+    },
+    "funnel": {
+      "layouts": [
+        "funnel"
+      ],
+      "slides": 1,
+      "renderDifferences": [],
+      "preservedAllParts": true,
+      "regeneratedRelationships": true,
+      "inputSha256": "92aca290462e30999c248bdcd2c9a18998b0e253675b958bf21335645887c54b"
+    }
+  },
+  "workbooks": [
+    {
+      "name": "box-preserve.pptx",
+      "charts": [
+        {
+          "part": "ppt/charts/chartEx1.xml",
+          "styles": {
+            "chartStyle": "dcf0b9421d3ebc9c4c33168c3505c2f206170fd4653e7db46a01da474b375778",
+            "chartColorStyle": "31aa356d8cb18a552b333ac7d550034be31903c1cc58360580488c65916ecbd2"
+          },
+          "workbook": "ppt/embeddings/joydeck-chartex-1.xlsx",
+          "workbookSha256": "df0cd395cf7fb34d9db6320727f451569bc9671cbdcdd7dc9d58dc38ab4bec1c",
+          "cachePoints": 20,
+          "worksheetCells": 18,
+          "references": 6
+        },
+        {
+          "part": "ppt/charts/chart1.xml",
+          "styles": {},
+          "workbook": null
+        }
+      ]
+    },
+    {
+      "name": "box-regenerate.pptx",
+      "charts": [
+        {
+          "part": "ppt/charts/chartEx1.xml",
+          "styles": {
+            "chartStyle": "dcf0b9421d3ebc9c4c33168c3505c2f206170fd4653e7db46a01da474b375778",
+            "chartColorStyle": "31aa356d8cb18a552b333ac7d550034be31903c1cc58360580488c65916ecbd2"
+          },
+          "workbook": "ppt/embeddings/kept1.xlsx",
+          "workbookSha256": "df0cd395cf7fb34d9db6320727f451569bc9671cbdcdd7dc9d58dc38ab4bec1c",
+          "cachePoints": 20,
+          "worksheetCells": 18,
+          "references": 6
+        },
+        {
+          "part": "ppt/charts/chart1.xml",
+          "styles": {},
+          "workbook": null
+        }
+      ]
+    },
+    {
+      "name": "funnel-preserve.pptx",
+      "charts": [
+        {
+          "part": "ppt/charts/chartEx1.xml",
+          "styles": {
+            "chartStyle": "dcf0b9421d3ebc9c4c33168c3505c2f206170fd4653e7db46a01da474b375778",
+            "chartColorStyle": "31aa356d8cb18a552b333ac7d550034be31903c1cc58360580488c65916ecbd2"
+          },
+          "workbook": "ppt/embeddings/joydeck-chartex-1.xlsx",
+          "workbookSha256": "6b9f63f15593709d8d2c4153072a0f859d40fac9f1327c6425ec7bb6b21d4621",
+          "cachePoints": 10,
+          "worksheetCells": 12,
+          "references": 3
+        },
+        {
+          "part": "ppt/charts/chart1.xml",
+          "styles": {},
+          "workbook": null
+        }
+      ]
+    },
+    {
+      "name": "funnel-regenerate.pptx",
+      "charts": [
+        {
+          "part": "ppt/charts/chartEx1.xml",
+          "styles": {
+            "chartStyle": "dcf0b9421d3ebc9c4c33168c3505c2f206170fd4653e7db46a01da474b375778",
+            "chartColorStyle": "31aa356d8cb18a552b333ac7d550034be31903c1cc58360580488c65916ecbd2"
+          },
+          "workbook": "ppt/embeddings/kept1.xlsx",
+          "workbookSha256": "6b9f63f15593709d8d2c4153072a0f859d40fac9f1327c6425ec7bb6b21d4621",
+          "cachePoints": 10,
+          "worksheetCells": 12,
+          "references": 3
+        },
+        {
+          "part": "ppt/charts/chart1.xml",
+          "styles": {},
+          "workbook": null
+        }
+      ]
+    }
+  ],
+  "powerpoint": {
+    "version": "16.0.20625.20142",
+    "applicationVersion": "16.0",
+    "candidateCliSha256": "7cea315e9cfe262602354eb9b4b621542c9fffc0ec17dc353f8a4be81dc4ced4",
+    "cases": [
+      {
+        "input": "box/box-preserve.pptx",
+        "inputSha256": "63596472d6e25774b8a8d1a7e80f0cc807fb790c60a80b6e95957f1c5682d912",
+        "output": "01-box-preserve-powerpoint.pptx",
+        "outputSha256": "dbd18ac4c2ece75e5f38de89b8ef9a7e45746759320b7d46270b937c528c39cf",
+        "slides": [
+          {
+            "id": 256,
+            "shapeTypes": [
+              3
+            ],
+            "effects": 0,
+            "notes": 3,
+            "chartTypes": [
+              121
+            ]
+          }
+        ],
+        "seriesOrderDifference": false
+      },
+      {
+        "input": "box/box-regenerate.pptx",
+        "inputSha256": "1a8f0eabeac678a28734b053241482f353b60d42c2171e7388a3ba87be3d7fa4",
+        "output": "02-box-regenerate-powerpoint.pptx",
+        "outputSha256": "287f7a9bf3f87f7ce3d211f335c76fa630e8191fcd7d237d412c01754ccd84df",
+        "slides": [
+          {
+            "id": 256,
+            "shapeTypes": [
+              3
+            ],
+            "effects": 0,
+            "notes": 3,
+            "chartTypes": [
+              121
+            ]
+          }
+        ],
+        "seriesOrderDifference": false
+      },
+      {
+        "input": "funnel/funnel-preserve.pptx",
+        "inputSha256": "4f873da7c22563a32c466c0d2929ec156222712d1bdb49b68fea48f24596640f",
+        "output": "03-funnel-preserve-powerpoint.pptx",
+        "outputSha256": "e22cad45af15124206e4286451a1f62bc184697aa03a31ca08c954f89425ff96",
+        "slides": [
+          {
+            "id": 256,
+            "shapeTypes": [
+              3
+            ],
+            "effects": 0,
+            "notes": 3,
+            "chartTypes": [
+              123
+            ]
+          }
+        ],
+        "seriesOrderDifference": false
+      },
+      {
+        "input": "funnel/funnel-regenerate.pptx",
+        "inputSha256": "d0886e4e16099ee84bfb4bbf437ed81a20b55da0f5de4494ee6e3bb8300876f2",
+        "output": "04-funnel-regenerate-powerpoint.pptx",
+        "outputSha256": "677479c7ea127c8adadaf4a31702e2cb319ba075b66909ee9b70c2ee060983df",
+        "slides": [
+          {
+            "id": 256,
+            "shapeTypes": [
+              3
+            ],
+            "effects": 0,
+            "notes": 3,
+            "chartTypes": [
+              123
+            ]
+          }
+        ],
+        "seriesOrderDifference": false
+      }
+    ],
+    "priorCliSha256": "92896e697c2a380f6f69c8edf5040416e9c72821a7df14ed94c17d46f51aa070",
+    "frozenReader": "14cbb296"
+  },
+  "exchanges": {
+    "samples": 17,
+    "reads": 234,
+    "writes": 100,
+    "exactPairs": 50
+  },
+  "desktop": {
+    "box": {
+      "binarySha256": "6da6bf993666f5a1100f164ddc4b70e6658012c23812c2b929d9c568fd9f6565",
+      "originalSha256": "287f7a9bf3f87f7ce3d211f335c76fa630e8191fcd7d237d412c01754ccd84df",
+      "resultSha256": "1becda8c7844549a1d52add9f40324709e5e945bc61ae928ef74e069355cc4d6",
+      "openedSlides": 1,
+      "reopenedSlides": 2,
+      "undoRedo": true,
+      "containedChartAndWorkbook": true
+    },
+    "funnel": {
+      "binarySha256": "6da6bf993666f5a1100f164ddc4b70e6658012c23812c2b929d9c568fd9f6565",
+      "originalSha256": "677479c7ea127c8adadaf4a31702e2cb319ba075b66909ee9b70c2ee060983df",
+      "resultSha256": "2b92fb3a0a94c28c6a103695136e807666deb490b81026e6ba19a25a0cc63edc",
+      "openedSlides": 1,
+      "reopenedSlides": 2,
+      "undoRedo": true,
+      "containedChartAndWorkbook": true
+    }
+  }
+}

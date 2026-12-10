@@ -1,0 +1,354 @@
+{
+  "frozen": "14cbb296",
+  "previous": "298600ed",
+  "testGatePassed": 1107,
+  "shapeRasterAgainstPrevious": {
+    "samples": {
+      "tests\\fixtures\\joydeck\\r4-r5\\independent-complex.pptx": {
+        "slide-0001.png": "bbad56ade04a8cee7cc25755ab80e2b5f3951b97dab9136e482ae5667f601df6",
+        "slide-0002.png": "41d295e6ec66df6346fbee2ddb642c905bc818a0a5d0f38170864de0d7756495",
+        "slide-0003.png": "21fc8045e561c49f9d286b5f508664c9ea15d4f38a8911d7ecd02b78397dae4a"
+      },
+      "tests\\fixtures\\joydeck\\r6-r7\\delivery-media.pptx": {
+        "slide-0001.png": "fe11266d52685d1e59cd9cff2af4e6ccdcac2ce6fb021a26ade224bae8118109",
+        "slide-0002.png": "605dc75e1c3be9129cbdb2d5030e50c0ebc0b9be7301a0fc026baf05f011cb20",
+        "slide-0003.png": "838f003ca2f0e8be03d2fe5425f819f0f839b9ec92c6cb9ff45befbaaa9f882e"
+      },
+      "..\\joyoffice\\backups\\craft-stage5-deck-image-composite-20261127\\scene-final\\nested.pptx": {
+        "slide-0001.png": "3850479ffdfd7cc1652fe406db6e5882534095bc78c19efd383e0518d15867c6",
+        "slide-0002.png": "87564248a70ea18e3b5688906bd35b69c3509f3a873fd353e621dfb12504a972",
+        "slide-0003.png": "e9e0cb7b42c20faad45b6c0f1b813fa6d62fb376ea40d036bc20bf9cec58a7d6"
+      },
+      "..\\joyoffice\\backups\\craft-stage5-deck-xml-vector-20261127\\drawing-preserve.pptx": {
+        "slide-0001.png": "f173805032a51359ca1153da0f66b40a2a8bf18d70f036f2783e90636a667090"
+      },
+      "..\\joyoffice\\backups\\craft-stage5-deck-xml-vector-20261127\\office-3d\\02-frozen-preserve-powerpoint.pptx": {
+        "slide-0001.png": "c216e1ed5c0b833b02a2e42bc95e2ccd6afe291b9e71b9ad69bb9bd8a3228d1f"
+      },
+      "target\\craft-edges-20261203\\patterns-native\\powerpoint-patterns.pptx": {
+        "slide-0001.png": "c2192c235aed78c9e47fafc16f7cff78c8e605de5f70f120f2bedb8db416cedb",
+        "slide-0002.png": "14acbc3413701f95ead938aa6e8ae61f393c64ab968823291da409791d56a376",
+        "slide-0003.png": "dd25a52696597b07c9c938d95163523d58c2009c9b189a430562a00b890f3803",
+        "slide-0004.png": "ce3e00e47f3c6314d85f53beb0deed5d01d20f60319b8a148b8c07d500e09d3c",
+        "slide-0005.png": "4876bf0628ed3a5b045dc51596f7ca70e37915ad63e6d61eeaf6190a48141c64",
+        "slide-0006.png": "8b7b5cf2c97008937a6e069e3f810c831bbb494fbdd6f8022218b2f2bdaa5cfc",
+        "slide-0007.png": "5c48ed3e4469090a4fcb930d92551b74b6597111d1c42d2c772b098db86f6a0d",
+        "slide-0008.png": "6c6d444666fa66a5ccd43dbfa286211fadde6c8c40143e3f88c19bbbca5bceb7",
+        "slide-0009.png": "5177db983cb208f65602b89f8b6c11d33943898462ddd0b692625d6403bdfaef",
+        "slide-0010.png": "bf8841948920bd421d31efa902315e1e78a9b34e1d9a8022e1719c166eee7197",
+        "slide-0011.png": "daff8d2b2c9cca8d812e04148a34415b8b99de926e8bfc47cc75b80c520d86ba",
+        "slide-0012.png": "e4cb0a0091f648355d22616d2e11ab0937f8f610e1fd03ab6bda93212ea34f6c",
+        "slide-0013.png": "85140ff996e2b169f85d95f1942220955eddb8bec7c141c1f70f6e5aecf486f8",
+        "slide-0014.png": "ad473ec541cffd499c0579d3c23d8087256cf869bf0a0594d6ba0830e1d495df",
+        "slide-0015.png": "35bd5d09e5a7118199c0b91cc65174dbc55c9e7e94f3dfbb94bf979644b0fd4d",
+        "slide-0016.png": "6a8e327e0ad30c696f5d6fbe1ff6cda0e2cb63e117b041ac39f4cf8e78c764d6",
+        "slide-0017.png": "8f406263186e36b19c1ad7519ccaacabcdad42d47a5a548efe1b476cf426d791",
+        "slide-0018.png": "a9ac70ed45e9212f388d3d862c5262b85df19e5503ecb67b981084fada1e2420",
+        "slide-0019.png": "af2d5dba924a4a90da9b46c10dd72ec00d63a30cafa4006f475301cf93e0e1b4",
+        "slide-0020.png": "5e14bd43cb0f53b72cea489281db9f18d8ad06eb9d5e7f37190807c62cf30356",
+        "slide-0021.png": "339aaa5a1c3254c1906e1caf06949e496914c23220eb72fbd8a09ea1a8b1a71c",
+        "slide-0022.png": "8b4372e1a80b3ae794b8882ff5b25184e7c374da8535fd3dc2e619d244080641",
+        "slide-0023.png": "a32c197feda3a63b09918161e5bb8d0916d1371f7735f80827692c2956ec476a",
+        "slide-0024.png": "066f6cb5eb3cb49feabf76d4daf64784c83cb8a2143662b6a9cdfc9888cc334d",
+        "slide-0025.png": "b67b0653f9a27715d07227fc8cc20fa683975f0ad15e831dcbd4e295ce707957",
+        "slide-0026.png": "4f07b686db37820086b72c06777581a27022a1e5c1e36e9d3c92d7bc050dfa32",
+        "slide-0027.png": "e56dd90bbd3e7a94c50bbd6caef9ea30d974353606e8ce66d8372d0bf5803922",
+        "slide-0028.png": "f351906fd6a87d5255312c05526ec5324cb55ea2558cdd50ba65cdc4aac0da74",
+        "slide-0029.png": "b2746dbc659ddecb79dc696d5ddf814ff602fc54550716f4ec95218f8770c27f",
+        "slide-0030.png": "a06187dfc379c22138a78a5d23e732dd57018187d4d6ae5fc77d2fb431e68387",
+        "slide-0031.png": "2fcdbe535e3889c462499e0ee8f12eb1fbc17df8276d4616c2e0525bf8718e49",
+        "slide-0032.png": "b59690774c519783a38a6b05d0fd1de4810534b4b91f54492ca07b0fece8515f",
+        "slide-0033.png": "cae140da36e50a1d49110d5fd3c1436b71f19481b0ed9d04fce3c117962ea1e4",
+        "slide-0034.png": "7487491b1bd50a0c41c582f05645376008cc6c71b1a98e458fbb437fde6744d5",
+        "slide-0035.png": "cc40473702433cbd759ed87cf246e9ebc04158186110a34827315dacc383ccc1",
+        "slide-0036.png": "ceb6c3095dc78d7d971482d3aef1c4fc145a67cdf36a78a2e695b3166e0f41d0",
+        "slide-0037.png": "be2a0978060f99391e150b26c4963f4e598a167ba365871c525a9ecc81b68fcf",
+        "slide-0038.png": "b72d318336445db4d8f25977622416736a90e98352be86fc857e0380cd6b1dc3",
+        "slide-0039.png": "e2d1c075112e742e359fd10a0b0143c3d7080f1d1d0f514487c0b3416e073d21",
+        "slide-0040.png": "02a5a1552c122689bf922f397f7fe755b0b8f4826f27f7e676db234b60d81332",
+        "slide-0041.png": "ca2fe0e8031d514bd21c9f49f29486e250a758b5b0f3a3738507e57e76778332",
+        "slide-0042.png": "36678e5feeb3b412e0a89ee8736e73699ba9ba6e1a2a013c7a5b317de72c688d",
+        "slide-0043.png": "5e03caa8e17c9624381e62b49fe8bf0c15a87b032219d5865f7e49e135679f63",
+        "slide-0044.png": "e5fcfce7ec887be0315055fb0b40609b6d68e4fbcdeb3106da74ad23f57b06f9",
+        "slide-0045.png": "510494c9f6d320e46bd97c5b83cd66021dfb08b41d426bca552337454171037a",
+        "slide-0046.png": "0759f68d938da5b434d12a1007cafee9cf9656ac70b5bb0a44d9a7cfd1e767c4",
+        "slide-0047.png": "cc8281e070e633c561f468404d9e87163e83a38b6924eca956929e8209e9d602",
+        "slide-0048.png": "690447806c62899d00f2edfbbd5c0eb9097ea30094a4c8718b6f35afc1934302",
+        "slide-0049.png": "5c5b14086b51ddda843fd8257bfcc298f975c065472773fe750fbecae5680bf8",
+        "slide-0050.png": "65ad5b8be44247783626e8308f7aa3312640c596ec09bdbec37b66455777eabc",
+        "slide-0051.png": "7487491b1bd50a0c41c582f05645376008cc6c71b1a98e458fbb437fde6744d5",
+        "slide-0052.png": "0cf9efd9c74abeaca2aa2cbdb269c438ed769f7c848d3835aeacf4b1e459eba6",
+        "slide-0053.png": "c48f3d87ed57bb8ddc57724e09b238ac48fbd74b4fb6a6867262b40fed282db9",
+        "slide-0054.png": "4ddb226a337b74154d18fbb6ca2d9199b7e5ad3eee98c0577bc09ad80d0b2d2d"
+      }
+    },
+    "mappedRust": 98,
+    "matchedFrames": 65
+  },
+  "sourceRecoveryAndExchange": {
+    "drawing/preserve": {
+      "identicalParts": 42
+    },
+    "drawing/regenerate": {
+      "identicalParts": 39
+    },
+    "three-d/preserve": {
+      "identicalParts": 44,
+      "frozenPreservedMediaParts": [
+        "ppt/media/image1.png",
+        "ppt/media/model3d1.glb"
+      ]
+    },
+    "complex/preserve": {
+      "identicalParts": 56
+    },
+    "complex/regenerate": {
+      "identicalParts": 53
+    }
+  },
+  "desktop": {
+    "binarySha256": "34ad4eb987e36646af269fc815e85907e3f9362227ba437bb16e9cb93dd04047",
+    "originalSha256": "3908ab2ead42451118627853ee5a245fe9591cd57bda14e1ebe2c808de544ffe",
+    "resultSha256": "55f1d2257731988c2ebd2625ad2201caa1041851a99ab29c0db63b1bf500b068",
+    "openedSlides": 3,
+    "reopenedSlides": 4,
+    "undoRedo": true,
+    "retainedOriginalSlideParts": 3
+  },
+  "powerpointAgainstPrevious": {
+    "version": "16.0.20625.20142",
+    "applicationVersion": "16.0",
+    "frozenCliSha256": "41f2e06f7f0aadac330711d5ece5021fa7b2dae7793b0695479d4a7481981f10",
+    "candidateCliSha256": "dac13e24c7ada71cbc4950430111f20bb3ef15c1dca233938fbd91d6e4144f20",
+    "cases": [
+      {
+        "input": "r4-r5/independent-complex.pptx",
+        "inputSha256": "3908ab2ead42451118627853ee5a245fe9591cd57bda14e1ebe2c808de544ffe",
+        "output": "01-independent-complex-powerpoint.pptx",
+        "outputSha256": "395f1463a7974816fe1202f3dfce50eee9b4888e4d191b0aa372082a47332d2f",
+        "slides": [
+          {
+            "id": 256,
+            "shapeTypes": [
+              17,
+              17,
+              1,
+              1,
+              1,
+              1,
+              17
+            ],
+            "effects": 0,
+            "notes": 3,
+            "drawingObjects": [
+              {
+                "id": 2,
+                "text": "GPUI scene / 原生对象场景"
+              },
+              {
+                "id": 3,
+                "text": "JoyDeck R4/R5 · independent public OOXML · 中文 / é / עברית"
+              },
+              {
+                "id": 4,
+                "text": "Object 1"
+              },
+              {
+                "id": 5,
+                "text": "Object 2"
+              },
+              {
+                "id": 6,
+                "text": "Object 3"
+              },
+              {
+                "id": 7,
+                "text": "Object 4"
+              },
+              {
+                "id": 8,
+                "text": "Drag objects: cached paths + exact glyph outlines"
+              }
+            ]
+          },
+          {
+            "id": 257,
+            "shapeTypes": [
+              17,
+              17,
+              13,
+              3,
+              17
+            ],
+            "effects": 0,
+            "notes": 3,
+            "drawingObjects": [
+              {
+                "id": 2,
+                "text": "Master · theme · picture · chart"
+              },
+              {
+                "id": 3,
+                "text": "JoyDeck R4/R5 · independent public OOXML · 中文 / é / עברית"
+              },
+              {
+                "id": 6,
+                "text": "Edit theme, crop, brightness and chart values; save & reopen"
+              }
+            ]
+          },
+          {
+            "id": 258,
+            "shapeTypes": [
+              17,
+              17,
+              1,
+              6,
+              19,
+              17
+            ],
+            "effects": 0,
+            "notes": 3,
+            "drawingObjects": [
+              {
+                "id": 2,
+                "text": "Complex content / 局部回退"
+              },
+              {
+                "id": 3,
+                "text": "JoyDeck R4/R5 · independent public OOXML · 中文 / é / עברית"
+              },
+              {
+                "id": 4,
+                "text": "Gradient + rotation"
+              },
+              {
+                "id": 9,
+                "text": "Gradients, groups and tables use bounded per-object CPU tiles"
+              }
+            ]
+          }
+        ],
+        "seriesOrderDifference": false
+      },
+      {
+        "input": "craft-stage5-deck-xml-vector-20261127/drawing-preserve.pptx",
+        "inputSha256": "9b818fe6a5781ce1e86070e79cfad60fcdc0bb9b49cc17cea8a9f1fb48c03e2c",
+        "output": "02-drawing-preserve-powerpoint.pptx",
+        "outputSha256": "5ee15e04418f5899bcf598297bf9d70dd1abcd5cce7d0b55c3388a734c912f07",
+        "slides": [
+          {
+            "id": 256,
+            "shapeTypes": [
+              1,
+              1,
+              5
+            ],
+            "effects": 0,
+            "notes": 3,
+            "drawingObjects": [
+              {
+                "id": 2,
+                "text": "Stage 3 DrawingML\u000bLine break\rSecond paragraph"
+              }
+            ]
+          }
+        ],
+        "seriesOrderDifference": false
+      },
+      {
+        "input": "3d/candidate-preserve.pptx",
+        "inputSha256": "322b9e3e2c84e7c2ccd5cff05359f62bdfa76b090e695eb9285487d66b9f0ba5",
+        "output": "03-candidate-preserve-powerpoint.pptx",
+        "outputSha256": "27d4ae0780a936554b36a4b93c7c416bd81bf5a89f477c9c36cf01c189eefa18",
+        "slides": [
+          {
+            "id": 256,
+            "shapeTypes": [
+              30
+            ],
+            "effects": 0,
+            "notes": 3,
+            "drawingObjects": [
+              {
+                "id": 2,
+                "angles": [
+                  0.0,
+                  0.0,
+                  0.0
+                ],
+                "camera": [
+                  0.0,
+                  0.0,
+                  2.0915213
+                ],
+                "fieldOfView": 45.0
+              }
+            ]
+          }
+        ],
+        "seriesOrderDifference": false
+      }
+    ]
+  },
+  "powerpointDrawingAgainstFrozen": {
+    "version": "16.0.20625.20142",
+    "applicationVersion": "16.0",
+    "frozenCliSha256": "f8fd32a31570e241f17ced00dbce66f7e2ae53739b18e3c70bea03c2e78794f7",
+    "candidateCliSha256": "dac13e24c7ada71cbc4950430111f20bb3ef15c1dca233938fbd91d6e4144f20",
+    "cases": [
+      {
+        "input": "craft-stage5-deck-xml-vector-20261127/drawing-preserve.pptx",
+        "inputSha256": "9b818fe6a5781ce1e86070e79cfad60fcdc0bb9b49cc17cea8a9f1fb48c03e2c",
+        "output": "01-drawing-preserve-powerpoint.pptx",
+        "outputSha256": "10ff7130ba1bef8f46d29f8ee8171b63e760dd49a5a130dc3740dc778057bc69",
+        "slides": [
+          {
+            "id": 256,
+            "shapeTypes": [
+              1,
+              1,
+              5
+            ],
+            "effects": 0,
+            "notes": 3,
+            "drawingObjects": [
+              {
+                "id": 2,
+                "text": "Stage 3 DrawingML\u000bLine break\rSecond paragraph"
+              }
+            ]
+          }
+        ],
+        "seriesOrderDifference": false
+      }
+    ]
+  },
+  "knownFrozenDifferences": [
+    {
+      "sample": "01-independent-complex-powerpoint.pptx",
+      "previousEqualsCandidate": true,
+      "frozenDiffPaths": [
+        "$.slides[1].shapes[3].kind.series[0].dataLabelPercent",
+        "$.slides[1].shapes[3].kind.series[1].dataLabelPercent"
+      ]
+    },
+    {
+      "sample": "02-candidate-preserve-powerpoint.pptx",
+      "previousEqualsCandidate": true,
+      "frozenDiffPaths": [
+        "$.media.length",
+        "$.media[0].contentType",
+        "$.media[0].name",
+        "$.nextId",
+        "$.notesMaster.id",
+        "$.slides[0].shapes[0].kind.fill",
+        "$.slides[0].shapes[0].kind.media",
+        "$.slides[0].shapes[0].kind.poster",
+        "$.slides[0].shapes[0].kind.type",
+        "$.slides[0].shapes[0].locked",
+        "$.slides[0].shapes[0].rawExt"
+      ]
+    }
+  ]
+}

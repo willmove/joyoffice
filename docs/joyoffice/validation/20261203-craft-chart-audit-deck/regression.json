@@ -1,0 +1,412 @@
+{
+  "frozen": "14cbb296",
+  "previous": "dc06d0c8",
+  "targeted": {
+    "histogram": {
+      "layouts": [
+        "clusteredColumn"
+      ],
+      "slides": 1,
+      "renderDifferences": [],
+      "preservedAllParts": true,
+      "regeneratedRelationships": true,
+      "inputSha256": "f4a85d2f9a070f8e0d06badd42c86881a6f99ff8f16206fa37d7f7fd09937b8e"
+    },
+    "pareto": {
+      "layouts": [
+        "clusteredColumn",
+        "paretoLine"
+      ],
+      "slides": 1,
+      "renderDifferences": [],
+      "preservedAllParts": true,
+      "regeneratedRelationships": true,
+      "inputSha256": "4c05493ee77752deb6d2115e0586480de8bbe8ed9ecacd3e0da5d65b84ef5948"
+    },
+    "office-histogram": {
+      "layouts": [
+        "clusteredColumn"
+      ],
+      "slides": 1,
+      "renderDifferences": [],
+      "preservedAllParts": true,
+      "regeneratedRelationships": true,
+      "inputSha256": "56e7c85196f7124adaa3b5892406a99b1b6d3215ec924d16acf1361bc765ecaa"
+    },
+    "map": {
+      "layouts": [
+        "regionMap"
+      ],
+      "slides": 1,
+      "renderDifferences": [
+        {
+          "slide": "slide-0001.png",
+          "pixels": 110130,
+          "maxChannel": 234
+        }
+      ],
+      "preservedAllParts": true,
+      "regeneratedRelationships": true,
+      "inputSha256": "f9252777b4fc97ebf1076438c9e75e233888bc49683adeb43b6f8d95f25ad98e"
+    }
+  },
+  "powerpoint": {
+    "version": "16.0.20625.20142",
+    "applicationVersion": "16.0",
+    "candidateCliSha256": "b469772955cbcf5d3d1edf8e53ac2d918a3569bda618ea3264f4f06765bec725",
+    "cases": [
+      {
+        "input": "histogram/histogram-preserve.pptx",
+        "inputSha256": "c573351a6dc9f53269b6e215de7ef76ba9727bbcc8ee9ca7da1a0b0955883f30",
+        "output": "01-histogram-preserve-powerpoint.pptx",
+        "outputSha256": "7bb0b0bcc6fc87aeb22123a7e73511aac413b98f9012863ca583f544a26a1582",
+        "slides": [
+          {
+            "id": 256,
+            "shapeTypes": [
+              3
+            ],
+            "effects": 0,
+            "notes": 3,
+            "chartTypes": [
+              118
+            ]
+          }
+        ],
+        "seriesOrderDifference": false
+      },
+      {
+        "input": "histogram/histogram-regenerate.pptx",
+        "inputSha256": "5fce1ab9cfcc62b6b4879045eb97fa42304abbc9045e1381c9b4897e8ee22727",
+        "output": "02-histogram-regenerate-powerpoint.pptx",
+        "outputSha256": "c7ff9be8511b826d655dbedb503ba50eabc433e3e605911098483ffe4c284573",
+        "slides": [
+          {
+            "id": 256,
+            "shapeTypes": [
+              3
+            ],
+            "effects": 0,
+            "notes": 3,
+            "chartTypes": [
+              118
+            ]
+          }
+        ],
+        "seriesOrderDifference": false
+      },
+      {
+        "input": "pareto/pareto-preserve.pptx",
+        "inputSha256": "6988054e15cf59d3be19f8df289a923d59bab3600fed7063b0f3e2b6cd75e7e3",
+        "output": "03-pareto-preserve-powerpoint.pptx",
+        "outputSha256": "ddaac6008f3137aee231535695ff0e0e1e58059902b6f9ccf2dedf9585086e2d",
+        "slides": [
+          {
+            "id": 256,
+            "shapeTypes": [
+              3
+            ],
+            "effects": 0,
+            "notes": 3,
+            "chartTypes": [
+              122
+            ]
+          }
+        ],
+        "seriesOrderDifference": false
+      },
+      {
+        "input": "pareto/pareto-regenerate.pptx",
+        "inputSha256": "1a029bf3d03086476ccef00df9e632ae116220bc7da6da43f474b3ccf6beed40",
+        "output": "04-pareto-regenerate-powerpoint.pptx",
+        "outputSha256": "d674c5790847d315cb5831b134badb3390a39cfb85705e3fd4ffc88689be59d0",
+        "slides": [
+          {
+            "id": 256,
+            "shapeTypes": [
+              3
+            ],
+            "effects": 0,
+            "notes": 3,
+            "chartTypes": [
+              122
+            ]
+          }
+        ],
+        "seriesOrderDifference": false
+      },
+      {
+        "input": "office-histogram/office-histogram-preserve.pptx",
+        "inputSha256": "ffb92bb01c938b788b7ee7108db89ce64aea4273438540be68a4ad4a106dcb69",
+        "output": "05-office-histogram-preserve-powerpoint.pptx",
+        "outputSha256": "9870c7366f679cc01abddb4b2acf419d84f9f349cd93618a5da8d7a0fa67cac1",
+        "slides": [
+          {
+            "id": 256,
+            "shapeTypes": [
+              3
+            ],
+            "effects": 0,
+            "notes": 3,
+            "chartTypes": [
+              118
+            ]
+          }
+        ],
+        "seriesOrderDifference": false
+      },
+      {
+        "input": "office-histogram/office-histogram-regenerate.pptx",
+        "inputSha256": "41d34c7c90dc27dbcfb5b6b7d59978bbeac88945880512cc127e748ed1f487d3",
+        "output": "06-office-histogram-regenerate-powerpoint.pptx",
+        "outputSha256": "7bff5860d2208c435618a0e22d9915871991bea31a34238ea40d3a3e52e7f364",
+        "slides": [
+          {
+            "id": 256,
+            "shapeTypes": [
+              3
+            ],
+            "effects": 0,
+            "notes": 3,
+            "chartTypes": [
+              118
+            ]
+          }
+        ],
+        "seriesOrderDifference": false
+      },
+      {
+        "input": "map/map-preserve.pptx",
+        "inputSha256": "04647f8443ae59515e67a230ad11d7a498bcc10a7736495ec4b0bc7fe9db44f8",
+        "output": "01-map-preserve-powerpoint.pptx",
+        "outputSha256": "ed66ec55fd19aca436ecc0efb11316e33d6c292303bf896845ec542c4de1fc6f",
+        "slides": [
+          {
+            "id": 256,
+            "shapeTypes": [
+              3
+            ],
+            "effects": 0,
+            "notes": 3,
+            "chartTypes": [
+              140
+            ]
+          }
+        ],
+        "seriesOrderDifference": false
+      },
+      {
+        "input": "map/map-regenerate.pptx",
+        "inputSha256": "8ee7ebec0452a6f69613981930fd048ad54e2fb670e89d09a0cfa0402e8b6dc6",
+        "output": "02-map-regenerate-powerpoint.pptx",
+        "outputSha256": "fd079e023dcfc363e5a8ed26c9521ec2d9d1a76de137529ee281976e3415dd33",
+        "slides": [
+          {
+            "id": 256,
+            "shapeTypes": [
+              3
+            ],
+            "effects": 0,
+            "notes": 3,
+            "chartTypes": [
+              140
+            ]
+          }
+        ],
+        "seriesOrderDifference": false
+      }
+    ],
+    "previousCliSha256": "7cea315e9cfe262602354eb9b4b621542c9fffc0ec17dc353f8a4be81dc4ced4"
+  },
+  "workbooks": [
+    {
+      "name": "histogram-preserve.pptx",
+      "charts": [
+        {
+          "part": "ppt/charts/chartEx1.xml",
+          "styles": {
+            "chartStyle": "dcf0b9421d3ebc9c4c33168c3505c2f206170fd4653e7db46a01da474b375778",
+            "chartColorStyle": "31aa356d8cb18a552b333ac7d550034be31903c1cc58360580488c65916ecbd2"
+          },
+          "workbook": "ppt/embeddings/joydeck-chartex-1.xlsx",
+          "workbookSha256": "14b0a6d815126be26b360a46e4cacd937debe8562e8758fa6475c2a63866c9c0",
+          "cachePoints": 15,
+          "worksheetCells": 17,
+          "references": 3
+        },
+        {
+          "part": "ppt/charts/chart1.xml",
+          "styles": {},
+          "workbook": null
+        }
+      ]
+    },
+    {
+      "name": "histogram-regenerate.pptx",
+      "charts": [
+        {
+          "part": "ppt/charts/chartEx1.xml",
+          "styles": {
+            "chartStyle": "dcf0b9421d3ebc9c4c33168c3505c2f206170fd4653e7db46a01da474b375778",
+            "chartColorStyle": "31aa356d8cb18a552b333ac7d550034be31903c1cc58360580488c65916ecbd2"
+          },
+          "workbook": "ppt/embeddings/kept1.xlsx",
+          "workbookSha256": "14b0a6d815126be26b360a46e4cacd937debe8562e8758fa6475c2a63866c9c0",
+          "cachePoints": 15,
+          "worksheetCells": 17,
+          "references": 3
+        },
+        {
+          "part": "ppt/charts/chart1.xml",
+          "styles": {},
+          "workbook": null
+        }
+      ]
+    },
+    {
+      "name": "pareto-preserve.pptx",
+      "charts": [
+        {
+          "part": "ppt/charts/chartEx1.xml",
+          "styles": {
+            "chartStyle": "dcf0b9421d3ebc9c4c33168c3505c2f206170fd4653e7db46a01da474b375778",
+            "chartColorStyle": "31aa356d8cb18a552b333ac7d550034be31903c1cc58360580488c65916ecbd2"
+          },
+          "workbook": "ppt/embeddings/joydeck-chartex-1.xlsx",
+          "workbookSha256": "139315046d814fe2f2822649a05cfda2c24a865fe65fe113655d7ca2769fe79c",
+          "cachePoints": 15,
+          "worksheetCells": 17,
+          "references": 3
+        },
+        {
+          "part": "ppt/charts/chart1.xml",
+          "styles": {},
+          "workbook": null
+        }
+      ]
+    },
+    {
+      "name": "pareto-regenerate.pptx",
+      "charts": [
+        {
+          "part": "ppt/charts/chartEx1.xml",
+          "styles": {
+            "chartStyle": "dcf0b9421d3ebc9c4c33168c3505c2f206170fd4653e7db46a01da474b375778",
+            "chartColorStyle": "31aa356d8cb18a552b333ac7d550034be31903c1cc58360580488c65916ecbd2"
+          },
+          "workbook": "ppt/embeddings/kept1.xlsx",
+          "workbookSha256": "139315046d814fe2f2822649a05cfda2c24a865fe65fe113655d7ca2769fe79c",
+          "cachePoints": 15,
+          "worksheetCells": 17,
+          "references": 3
+        },
+        {
+          "part": "ppt/charts/chart1.xml",
+          "styles": {},
+          "workbook": null
+        }
+      ]
+    },
+    {
+      "name": "office-histogram-preserve.pptx",
+      "charts": [
+        {
+          "part": "ppt/charts/chartEx1.xml",
+          "styles": {
+            "chartStyle": "3a359172c28037cd0e8f6d6fb10202bc5ccb40b7d4e12c627249c0e892b85fbc",
+            "chartColorStyle": "04fefba7d31853fa0aa636e5c8b8e308fc3126a9b48a1f4490947fff91d5a92f"
+          },
+          "workbook": null
+        }
+      ]
+    },
+    {
+      "name": "office-histogram-regenerate.pptx",
+      "charts": [
+        {
+          "part": "ppt/charts/chartEx1.xml",
+          "styles": {
+            "chartStyle": "3a359172c28037cd0e8f6d6fb10202bc5ccb40b7d4e12c627249c0e892b85fbc",
+            "chartColorStyle": "04fefba7d31853fa0aa636e5c8b8e308fc3126a9b48a1f4490947fff91d5a92f"
+          },
+          "workbook": null
+        },
+        {
+          "part": "ppt/charts/chart1.xml",
+          "styles": {},
+          "workbook": null
+        }
+      ]
+    },
+    {
+      "name": "map-preserve.pptx",
+      "charts": [
+        {
+          "part": "ppt/charts/chartEx1.xml",
+          "styles": {
+            "chartStyle": "dcf0b9421d3ebc9c4c33168c3505c2f206170fd4653e7db46a01da474b375778",
+            "chartColorStyle": "31aa356d8cb18a552b333ac7d550034be31903c1cc58360580488c65916ecbd2"
+          },
+          "workbook": "ppt/embeddings/joydeck-chartex-1.xlsx",
+          "workbookSha256": "53f5c7eaee3536acb21e465c102217b746aa0a0149b677b61f56db3f6689f425",
+          "cachePoints": 14,
+          "worksheetCells": 15,
+          "references": 3
+        },
+        {
+          "part": "ppt/charts/chart1.xml",
+          "styles": {},
+          "workbook": null
+        }
+      ]
+    },
+    {
+      "name": "map-regenerate.pptx",
+      "charts": [
+        {
+          "part": "ppt/charts/chartEx1.xml",
+          "styles": {
+            "chartStyle": "dcf0b9421d3ebc9c4c33168c3505c2f206170fd4653e7db46a01da474b375778",
+            "chartColorStyle": "31aa356d8cb18a552b333ac7d550034be31903c1cc58360580488c65916ecbd2"
+          },
+          "workbook": "ppt/embeddings/kept1.xlsx",
+          "workbookSha256": "53f5c7eaee3536acb21e465c102217b746aa0a0149b677b61f56db3f6689f425",
+          "cachePoints": 14,
+          "worksheetCells": 15,
+          "references": 3
+        },
+        {
+          "part": "ppt/charts/chart1.xml",
+          "styles": {},
+          "workbook": null
+        }
+      ]
+    }
+  ],
+  "desktop": {
+    "pareto": {
+      "binarySha256": "671b5ef42c6d5f1cfb6a0f4e2f976fcf64661cc7cb02fde44a306b5476bb7b81",
+      "originalSha256": "d674c5790847d315cb5831b134badb3390a39cfb85705e3fd4ffc88689be59d0",
+      "resultSha256": "a99c0e8e04f51ea22deed555a1376dcb4cc625ada192c495eab49d54e34977a2",
+      "openedSlides": 1,
+      "reopenedSlides": 2,
+      "undoRedo": true,
+      "containedChartAndWorkbook": true
+    },
+    "region-map": {
+      "binarySha256": "671b5ef42c6d5f1cfb6a0f4e2f976fcf64661cc7cb02fde44a306b5476bb7b81",
+      "originalSha256": "fd079e023dcfc363e5a8ed26c9521ec2d9d1a76de137529ee281976e3415dd33",
+      "resultSha256": "0315c82471b71c23fe07470972bbd059a85ec73836c95ba9a7f099265976bfe1",
+      "openedSlides": 1,
+      "reopenedSlides": 2,
+      "undoRedo": true,
+      "containedChartAndWorkbook": true
+    }
+  },
+  "exchange": {
+    "samples": 17,
+    "reads": 234,
+    "saves": 100,
+    "exactPairs": 50
+  }
+}

@@ -116,7 +116,9 @@ fn cnvpr(w: &mut W, x: &mut Exp, o: &mut Out, id: u32, s: &Shape) {
 }
 
 fn nv_pr(w: &mut W, x: &mut Exp, o: &mut Out, s: &Shape) {
-    if s.ph.is_none() && s.tags.is_empty() {
+    let generated_tags = crate::region_color_tags::tagged(s);
+    let tags = generated_tags.as_deref().unwrap_or(&s.tags);
+    if s.ph.is_none() && tags.is_empty() {
         w.empty0("p:nvPr");
         return;
     }
@@ -140,7 +142,7 @@ fn nv_pr(w: &mut W, x: &mut Exp, o: &mut Out, s: &Shape) {
                 .t("hasCustomPrompt", ph.has_custom_prompt),
         );
     }
-    super::cust_data(w, x, o, &s.tags);
+    super::cust_data(w, x, o, tags);
     w.close("p:nvPr");
 }
 

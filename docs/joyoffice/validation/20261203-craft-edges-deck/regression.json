@@ -1,0 +1,294 @@
+{
+  "frozen": "14cbb296",
+  "productBase": "e51faf3f",
+  "raster": [
+    {
+      "name": "Black-white",
+      "previous": {
+        "max": 12,
+        "mae": 1.266
+      },
+      "current": {
+        "max": 2,
+        "mae": 0.66
+      },
+      "identical": false
+    },
+    {
+      "name": "Red-blue",
+      "previous": {
+        "max": 12,
+        "mae": 0.867
+      },
+      "current": {
+        "max": 3,
+        "mae": 0.487
+      },
+      "identical": false
+    },
+    {
+      "name": "Blue-orange",
+      "previous": {
+        "max": 3,
+        "mae": 0.584
+      },
+      "current": {
+        "max": 3,
+        "mae": 0.65
+      },
+      "identical": false
+    },
+    {
+      "name": "Double-stop",
+      "previous": {
+        "max": 2,
+        "mae": 0.301
+      },
+      "current": {
+        "max": 2,
+        "mae": 0.301
+      },
+      "identical": true
+    },
+    {
+      "name": "Off-edge",
+      "previous": {
+        "max": 1,
+        "mae": 0.213
+      },
+      "current": {
+        "max": 1,
+        "mae": 0.213
+      },
+      "identical": true
+    },
+    {
+      "name": "Transparent",
+      "previous": {
+        "max": 5,
+        "mae": 1.533
+      },
+      "current": {
+        "max": 5,
+        "mae": 1.533
+      },
+      "identical": true
+    },
+    {
+      "name": "Vertical",
+      "previous": {
+        "max": 11,
+        "mae": 1.256
+      },
+      "current": {
+        "max": 2,
+        "mae": 0.67
+      },
+      "identical": false
+    },
+    {
+      "name": "Reverse-alpha",
+      "previous": {
+        "max": 5,
+        "mae": 1.894
+      },
+      "current": {
+        "max": 5,
+        "mae": 1.894
+      },
+      "identical": true
+    },
+    {
+      "name": "Equal-alpha",
+      "previous": {
+        "max": 2,
+        "mae": 0.264
+      },
+      "current": {
+        "max": 2,
+        "mae": 0.264
+      },
+      "identical": true
+    },
+    {
+      "name": "Partial-alpha",
+      "previous": {
+        "max": 5,
+        "mae": 1.599
+      },
+      "current": {
+        "max": 5,
+        "mae": 1.599
+      },
+      "identical": true
+    },
+    {
+      "name": "Three-alpha",
+      "previous": {
+        "max": 6,
+        "mae": 1.782
+      },
+      "current": {
+        "max": 6,
+        "mae": 1.782
+      },
+      "identical": true
+    }
+  ],
+  "powerpoint": {
+    "version": "16.0.20625.20142",
+    "applicationVersion": "16.0",
+    "frozenCliSha256": "f8fd32a31570e241f17ced00dbce66f7e2ae53739b18e3c70bea03c2e78794f7",
+    "candidateCliSha256": "291147cc2e469a6faa2921202743ee06eadbe00366de7da9ff303de5689c8cc4",
+    "cases": [
+      {
+        "input": "native-edge-round1/渐变 保存重开.pptx",
+        "inputSha256": "044d54033d0fb0b6e649e58a08d1004ebf7e6548a12bd8992995d72d0c79d77e",
+        "output": "01-渐变 保存重开-powerpoint.pptx",
+        "outputSha256": "c812b8ff789b158b3d290888bd111734f4b656af3af7fb82e9e42c3fca348325",
+        "slides": [
+          {
+            "id": 256,
+            "shapeTypes": [
+              1
+            ],
+            "effects": 0,
+            "notes": 3,
+            "drawingObjects": []
+          },
+          {
+            "id": 267,
+            "shapeTypes": [],
+            "effects": 0,
+            "notes": 3,
+            "drawingObjects": []
+          },
+          {
+            "id": 257,
+            "shapeTypes": [
+              1
+            ],
+            "effects": 0,
+            "notes": 3,
+            "drawingObjects": []
+          },
+          {
+            "id": 258,
+            "shapeTypes": [
+              1
+            ],
+            "effects": 0,
+            "notes": 3,
+            "drawingObjects": []
+          },
+          {
+            "id": 259,
+            "shapeTypes": [
+              1
+            ],
+            "effects": 0,
+            "notes": 3,
+            "drawingObjects": []
+          },
+          {
+            "id": 260,
+            "shapeTypes": [
+              1
+            ],
+            "effects": 0,
+            "notes": 3,
+            "drawingObjects": []
+          },
+          {
+            "id": 261,
+            "shapeTypes": [
+              1
+            ],
+            "effects": 0,
+            "notes": 3,
+            "drawingObjects": []
+          },
+          {
+            "id": 262,
+            "shapeTypes": [
+              1
+            ],
+            "effects": 0,
+            "notes": 3,
+            "drawingObjects": []
+          },
+          {
+            "id": 263,
+            "shapeTypes": [
+              1
+            ],
+            "effects": 0,
+            "notes": 3,
+            "drawingObjects": []
+          },
+          {
+            "id": 264,
+            "shapeTypes": [
+              1
+            ],
+            "effects": 0,
+            "notes": 3,
+            "drawingObjects": []
+          },
+          {
+            "id": 265,
+            "shapeTypes": [
+              1
+            ],
+            "effects": 0,
+            "notes": 3,
+            "drawingObjects": []
+          },
+          {
+            "id": 266,
+            "shapeTypes": [
+              1
+            ],
+            "effects": 0,
+            "notes": 3,
+            "drawingObjects": []
+          }
+        ],
+        "seriesOrderDifference": false
+      }
+    ]
+  },
+  "desktop": {
+    "binarySha256": "d4e6e34c88b4f7dbc133ff23fb9ced1866be619b1233eae03df7ee9380341beb",
+    "originalSha256": "e38d92d0abd95cc1286d05333ee8afab2be13e199a2ec462e97bcad047ea6f3d",
+    "resultSha256": "044d54033d0fb0b6e649e58a08d1004ebf7e6548a12bd8992995d72d0c79d77e",
+    "openedSlides": 11,
+    "reopenedSlides": 12,
+    "undoRedo": true,
+    "retainedOriginalSlideParts": 11
+  },
+  "productionSourceCounts": {
+    "joydeck-anim": 12,
+    "joydeck-color": 1,
+    "joydeck-fonts": 5,
+    "joydeck-format": 2,
+    "joydeck-geom": 9,
+    "joydeck-metafile": 8,
+    "joydeck-model": 14,
+    "joydeck-pdf": 1,
+    "joydeck-pptx": 16,
+    "joydeck-render": 29,
+    "joydeck-text": 10,
+    "joydeck-ui-gpui": 1,
+    "joyoffice-metafile": 1
+  },
+  "mappedBuildScripts": 0,
+  "pathfinderExactRevision": {
+    "archive": "https://archive.softwareheritage.org/api/1/revision/a5e98fac00f433fe2ff4b2135383d82491b8bfc5/",
+    "status": 404,
+    "response": {
+      "exception": "NotFoundExc",
+      "reason": "Revision with sha1_git a5e98fac00f433fe2ff4b2135383d82491b8bfc5 not found."
+    }
+  }
+}

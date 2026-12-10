@@ -389,6 +389,7 @@ fn older_files_with_null_numbers_open() {
             version: VERSION,
             generator: "old".into(),
             presentation: p,
+            chart_xml: Vec::new(),
         };
         let json = serde_json::to_vec(&m).unwrap();
         assert!(json.windows(4).any(|w| w == b"null"));

@@ -150,7 +150,7 @@ pub(crate) fn build(c: &Chart, workbook: Option<(&ChartWorkbook<'_>, &str)>) -> 
             .a("xmlns:a", NS_A)
             .a("xmlns:r", NS_R),
     );
-    w.val("c:date1904", 0);
+    w.val("c:date1904", u8::from(c.date_1904));
     if let Some(language) = &c.lang {
         w.val("c:lang", language);
     }

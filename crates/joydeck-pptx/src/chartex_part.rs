@@ -2,7 +2,9 @@
 
 use std::collections::HashMap;
 
-use joydeck_model::chart::{Chart, ChartType, MAX_LEVELS, Series};
+use joydeck_model::chart::{
+    BinCutoff, Binning, Chart, ChartType, MAX_LEVELS, RegionColorPosition, Series,
+};
 
 use crate::{chart_cache::MAX_CHART_POINTS, read, xml::El};
 
@@ -185,7 +187,20 @@ pub(crate) fn chartex_from(root: &El) -> Option<Chart> {
         if let Some(properties) = series.child("layoutPr") {
             read_layout(&mut chart, properties);
         }
+        let positions = (layout_type == ChartType::RegionMap)
+            .then(|| series.child("valueColorPositions"))
+            .flatten();
         chart.series.push(Series {
+            region_color_positions: positions.and_then(read_color_positions),
+            region_color_count: positions
+                .and_then(|positions| positions.u32("count"))
+                .filter(|count| matches!(count, 2 | 3))
+                .map(|count| count as u8),
+            region_colors: if layout_type == ChartType::RegionMap {
+                read_region_colors(series)
+            } else {
+                None
+            },
             name: series
                 .child("tx")
                 .and_then(|node| node.find("v"))
@@ -210,11 +225,48 @@ pub(crate) fn chartex_from(root: &El) -> Option<Chart> {
     Some(chart)
 }
 
+fn read_color_positions(node: &El) -> Option<[Option<RegionColorPosition>; 3]> {
+    let positions = ["min", "mid", "max"].map(|name| {
+        let value = node.child(name)?.elements().next()?;
+        let number = || value.f64("val").filter(|v| v.is_finite());
+        match value.local() {
+            "extremeValue" if name != "mid" => Some(RegionColorPosition::Extreme),
+            "number" => number().map(RegionColorPosition::Number),
+            "percent" => number().map(RegionColorPosition::Percent),
+            _ => None,
+        }
+    });
+    positions.iter().any(Option::is_some).then_some(positions)
+}
+
+fn read_region_colors(series: &El) -> Option<[Option<joydeck_model::style::ColorRef>; 3]> {
+    let node = series.child("valueColors")?;
+    let colors =
+        ["minColor", "midColor", "maxColor"].map(|key| node.child(key).and_then(read::dml::color));
+    colors.iter().any(Option::is_some).then_some(colors)
+}
+
+fn bin_cutoff(value: Option<&str>) -> Option<BinCutoff> {
+    match value?.trim() {
+        "auto" => Some(BinCutoff::Auto),
+        value => value
+            .parse::<f64>()
+            .ok()
+            .filter(|v| v.is_finite())
+            .map(BinCutoff::Number),
+    }
+}
+
 fn read_layout(chart: &mut Chart, properties: &El) {
     if let Some(node) = properties.child("statistics") {
         chart.inclusive_quartiles = node.attr("quartileMethod") == Some("inclusive");
     }
     if let Some(node) = properties.child("binning") {
+        chart.binning = Binning {
+            left_closed: node.attr("intervalClosed") == Some("l"),
+            underflow: bin_cutoff(node.attr("underflow")),
+            overflow: bin_cutoff(node.attr("overflow")),
+        };
         chart.bin_count = node
             .child("binCount")
             .and_then(|count| {

@@ -1,7 +1,7 @@
 //! Textured paper fragments, crumpling, diagonal peels and bound page turns.
 //! All positions are in slide coordinates; CPU and GPU draw the same triangles.
 use crate::transition::{FULL, Layer, P, Source, corners};
-use crate::transition_geom::{clip, poly_layers, rnd, ss, win};
+use crate::transition_space::{clip, poly_layers, rnd, ss, win};
 use crate::transition_surface::{texture_grid, track};
 use std::f64::consts::PI;
 
@@ -297,7 +297,7 @@ pub(crate) fn turn(option: &str, t: f64) -> Vec<Layer> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::mesh::layer_mesh;
+    use crate::transition_mesh::layer_mesh;
 
     #[test]
     fn fully_gathered_crush_projects_inside_the_folded_sheet() {

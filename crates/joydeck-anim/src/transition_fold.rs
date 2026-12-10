@@ -1,7 +1,7 @@
 //! A paper dart and a flapping bird. Faces keep their source UVs as their
 //! shared creases move, including when a wing turns inside the silhouette.
 use crate::transition::{Layer, P, Source};
-use crate::transition_geom::{ss, win};
+use crate::transition_space::{ss, win};
 use crate::transition_surface::track;
 
 fn blend(a: P, b: P, t: f64) -> P {

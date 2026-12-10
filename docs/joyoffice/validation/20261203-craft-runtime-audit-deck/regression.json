@@ -1,0 +1,247 @@
+{
+  "frozen": "14cbb296",
+  "productBase": "7a68cc1a",
+  "raster": [
+    {
+      "input": "powerpoint-gradient.pptx",
+      "pages": [
+        {
+          "page": "slide-0001.png",
+          "candidateEqualsPreviousBytes": true,
+          "candidateEqualsFrozenPixels": true
+        },
+        {
+          "page": "slide-0002.png",
+          "candidateEqualsPreviousBytes": true,
+          "candidateEqualsFrozenPixels": true
+        },
+        {
+          "page": "slide-0003.png",
+          "candidateEqualsPreviousBytes": true,
+          "candidateEqualsFrozenPixels": true
+        },
+        {
+          "page": "slide-0004.png",
+          "candidateEqualsPreviousBytes": true,
+          "candidateEqualsFrozenPixels": true
+        },
+        {
+          "page": "slide-0005.png",
+          "candidateEqualsPreviousBytes": true,
+          "candidateEqualsFrozenPixels": true
+        },
+        {
+          "page": "slide-0006.png",
+          "candidateEqualsPreviousBytes": true,
+          "candidateEqualsFrozenPixels": true
+        },
+        {
+          "page": "slide-0007.png",
+          "candidateEqualsPreviousBytes": true,
+          "candidateEqualsFrozenPixels": true
+        }
+      ]
+    },
+    {
+      "input": "01-图表 编辑后保存-powerpoint.pptx",
+      "pages": [
+        {
+          "page": "slide-0001.png",
+          "candidateEqualsPreviousBytes": true,
+          "candidateEqualsFrozenPixels": false
+        },
+        {
+          "page": "slide-0002.png",
+          "candidateEqualsPreviousBytes": true,
+          "candidateEqualsFrozenPixels": true
+        },
+        {
+          "page": "slide-0003.png",
+          "candidateEqualsPreviousBytes": true,
+          "candidateEqualsFrozenPixels": true
+        },
+        {
+          "page": "slide-0004.png",
+          "candidateEqualsPreviousBytes": true,
+          "candidateEqualsFrozenPixels": true
+        },
+        {
+          "page": "slide-0005.png",
+          "candidateEqualsPreviousBytes": true,
+          "candidateEqualsFrozenPixels": false
+        }
+      ]
+    },
+    {
+      "input": "powerpoint-chart-custom-tag.pptx",
+      "pages": [
+        {
+          "page": "slide-0001.png",
+          "candidateEqualsPreviousBytes": true,
+          "candidateEqualsFrozenPixels": false
+        }
+      ]
+    }
+  ],
+  "productionSource": {
+    "runtimeCount": 110,
+    "byCrate": {
+      "joydeck-anim": 12,
+      "joydeck-color": 1,
+      "joydeck-fonts": 5,
+      "joydeck-format": 2,
+      "joydeck-geom": 9,
+      "joydeck-metafile": 8,
+      "joydeck-model": 14,
+      "joydeck-pdf": 1,
+      "joydeck-pptx": 16,
+      "joydeck-render": 30,
+      "joydeck-text": 10,
+      "joydeck-ui-gpui": 1,
+      "joyoffice-metafile": 1
+    },
+    "mappedBuildScripts": []
+  },
+  "powerpoint": {
+    "gradient-frozen": {
+      "version": "16.0.20625.20142",
+      "applicationVersion": "16.0",
+      "frozenCliSha256": "f8fd32a31570e241f17ced00dbce66f7e2ae53739b18e3c70bea03c2e78794f7",
+      "candidateCliSha256": "0ab8e3d661eda61a25b6affd2caf7b9eb18ef3f8b37392b1a153dff0ade0323f",
+      "cases": [
+        {
+          "input": "gradient/powerpoint-gradient.pptx",
+          "inputSha256": "9d6e2934dec7e2c84798f621ec9c483f6cffd320d067e8121bddeeb0487ed40f",
+          "output": "01-powerpoint-gradient-powerpoint.pptx",
+          "outputSha256": "187a0bf052e1e74733491811384241a4cea49a085d0960327f0a22d5d4916a3a",
+          "slides": [
+            {
+              "id": 256,
+              "shapeTypes": [
+                1
+              ],
+              "effects": 0,
+              "notes": 3
+            },
+            {
+              "id": 257,
+              "shapeTypes": [
+                1
+              ],
+              "effects": 0,
+              "notes": 3
+            },
+            {
+              "id": 258,
+              "shapeTypes": [
+                1
+              ],
+              "effects": 0,
+              "notes": 3
+            },
+            {
+              "id": 259,
+              "shapeTypes": [
+                1
+              ],
+              "effects": 0,
+              "notes": 3
+            },
+            {
+              "id": 260,
+              "shapeTypes": [
+                1
+              ],
+              "effects": 0,
+              "notes": 3
+            },
+            {
+              "id": 261,
+              "shapeTypes": [
+                1
+              ],
+              "effects": 0,
+              "notes": 3
+            },
+            {
+              "id": 262,
+              "shapeTypes": [
+                1
+              ],
+              "effects": 0,
+              "notes": 3
+            }
+          ],
+          "seriesOrderDifference": false
+        }
+      ]
+    },
+    "map": {
+      "version": "16.0.20625.20142",
+      "applicationVersion": "16.0",
+      "frozenCliSha256": "04a539c8fb590b53891377b1c83415f3c132c159fa8ef30eea425a9a7fb6941f",
+      "candidateCliSha256": "0ab8e3d661eda61a25b6affd2caf7b9eb18ef3f8b37392b1a153dff0ade0323f",
+      "cases": [
+        {
+          "input": "native-runtime-pptx-r1/图表 编辑后保存.pptx",
+          "inputSha256": "63db5896b259cf1fa29a078cd4704b071777f024bfc0764af71308da6f329eac",
+          "output": "01-图表 编辑后保存-powerpoint.pptx",
+          "outputSha256": "01e69da62427debaedf02186ef8efe0d932e84db290b7bde944d6e9c6382caa0",
+          "slides": [
+            {
+              "id": 256,
+              "shapeTypes": [
+                3
+              ],
+              "effects": 0,
+              "notes": 3,
+              "chartTypes": [
+                140
+              ]
+            },
+            {
+              "id": 258,
+              "shapeTypes": [],
+              "effects": 0,
+              "notes": 3,
+              "chartTypes": []
+            },
+            {
+              "id": 257,
+              "shapeTypes": [
+                3
+              ],
+              "effects": 0,
+              "notes": 3,
+              "chartTypes": [
+                140
+              ]
+            }
+          ],
+          "seriesOrderDifference": false
+        }
+      ]
+    }
+  },
+  "archivedMapOpensInFrozen": true,
+  "native": {
+    "binarySha256": "c1b9e93bee1edc60fd37b2805a7d7009f5a9667b52b45e1fdac25696d01dd93f",
+    "originalSha256": "f9b119ef0456eb96f1cfcd6a3fa19d00206d7f4532c6b45549bbd69e870fa661",
+    "resultSha256": "bc18929365a8b5ed54072d3f8de21705e638bc5dacef65b28de14a1a255a3cad",
+    "openedSlides": 2,
+    "reopenedSlides": 3,
+    "undoRedo": true,
+    "chartXmlEntriesVerified": 6
+  },
+  "keptOriginalRecoveryAndSource": true,
+  "nativeBytes": 90229444,
+  "preservePptx": {
+    "binarySha256": "c1b9e93bee1edc60fd37b2805a7d7009f5a9667b52b45e1fdac25696d01dd93f",
+    "originalSha256": "f9b119ef0456eb96f1cfcd6a3fa19d00206d7f4532c6b45549bbd69e870fa661",
+    "resultSha256": "63db5896b259cf1fa29a078cd4704b071777f024bfc0764af71308da6f329eac",
+    "openedSlides": 2,
+    "reopenedSlides": 3,
+    "undoRedo": true,
+    "chartPartsAndRelationshipsUnchanged": true
+  }
+}
