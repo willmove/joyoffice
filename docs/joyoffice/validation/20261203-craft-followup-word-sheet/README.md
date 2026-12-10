@@ -27,4 +27,3 @@ ETS 的 MASE、SMAPE、MAE 和 RMSE 切换到自研误差统计。实现保留�
 [误差统计实现](../../../../crates/joysheet-functions/src/ets/statistics.rs)
 
 原始工作簿、回归结果和桌面记录位于工作树的 target/craft-followup/round2。
-
