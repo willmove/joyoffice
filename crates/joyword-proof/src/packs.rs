@@ -28,6 +28,10 @@ use std::sync::{Arc, PoisonError, RwLock, RwLockReadGuard, RwLockWriteGuard};
 use crate::lang::ProofLang;
 use crate::patterns::Patterns;
 
+#[path = "pack_selection.rs"]
+mod selection;
+use selection::{PackSelection, region_locales};
+
 /// The base name of a pack's Hunspell pair (`spelling.aff`, `spelling.dic`).
 pub(crate) const SPELLING: &str = "spelling";
 /// A pack's hyphenation patterns.
@@ -73,6 +77,7 @@ pub struct InstalledPack {
 #[derive(Default)]
 struct Scan {
     packs: Vec<(InstalledPack, Holds)>,
+    selection: PackSelection,
     /// (locale or folder name, reason) of each pack that was skipped.
     errors: Vec<(String, String)>,
 }
@@ -284,6 +289,7 @@ fn scan_dir(dir: &Path) -> Scan {
             }
         }
     }
+    scan.selection = PackSelection::build(&scan.packs);
     scan
 }
 
@@ -506,136 +512,46 @@ fn licence_files(pack: &Path, left: &mut u64) -> Vec<(String, String)> {
         .collect()
 }
 
-/// Lowercase pack locales for Hunspell dictionary names: `pt_BR` gives `pt-br`, then `pt`.
-fn locales_for(names: &[&str]) -> Vec<String> {
-    let mut out: Vec<String> = Vec::new();
-    let mut push = |l: String| {
-        if is_locale(&l) && !out.contains(&l) {
-            out.push(l);
-        }
-    };
-    for n in names {
-        push(n.to_ascii_lowercase().replace('_', "-"));
-    }
-    // The primary language alone, when it is written in the same script (`sr_Latn` is never
-    // plain `sr`, which is Cyrillic; `sr_Cyrl` is).
-    for n in names {
-        let primary = n
-            .split(['_', '-'])
-            .next()
-            .unwrap_or_default()
-            .to_ascii_lowercase();
-        if same_script(n, &primary) {
-            push(primary);
-        }
-    }
-    out
-}
-
-/// The locale a pack stands for: the bare `es` pack is Spain's (`es-es`) and the bare `de` pack
-/// Germany's (`de-de`), as their sources are; any other pack is its locale.
-fn pack_region(locale: &str) -> &str {
-    match locale {
-        "es" => "es-es",
-        "de" => "de-de",
-        l => l,
-    }
-}
-
-/// Are two tags written in the same script ([`crate::lang::effective_script`])?
-fn same_script(a: &str, b: &str) -> bool {
-    crate::lang::effective_script(a) == crate::lang::effective_script(b)
-}
-
-/// The installed packs to read for `locales`, in that order, then any other pack of their
-/// primary languages (`pt` → `pt-br`, `pt-pt`), keeping those that `has` the data.
-fn packs_for(locales: &[String], has: impl Fn(&Holds) -> bool) -> Vec<PathBuf> {
-    let scan = scan();
-    let usable = || scan.packs.iter().filter(|(_, h)| has(h));
-    let mut out: Vec<PathBuf> = Vec::new();
-    for l in locales {
-        if let Some((p, _)) = usable().find(|(p, _)| pack_region(&p.locale) == l) {
-            out.push(p.path.clone());
-        }
-    }
-    // Then another region's pack of the same language (`pt` → `pt-br`), never another script's.
-    for (p, _) in usable() {
-        let primary = p.locale.split('-').next().unwrap_or_default();
-        let fits = locales
-            .iter()
-            .any(|l| l.split('-').next() == Some(primary) && same_script(l, &p.locale));
-        if fits && !out.contains(&p.path) {
-            out.push(p.path.clone());
-        }
-    }
-    out
-}
-
-/// The folders of the installed packs with a spelling dictionary for the Hunspell dictionary
-/// `names` (`pt_BR`, `pt-BR`, `pt`), best first ([`crate::hunspell::find`] reads them), in two
-/// tiers: the pack of the first name's own region ([`region_locales`]: `pt-br`), then every other
-/// one (the other names' regions, then any other region of the language: `pt-pt`, `pt`).
-/// The system's exact-region dictionaries are searched between the two, so another region's pack
-/// never beats them.
+/// The preferred pack for the requested region and spelling fallbacks. Both
+/// tiers come from the same inventory snapshot, even during pack installation.
 pub(crate) fn spelling_dirs(names: &[&str]) -> (Vec<PathBuf>, Vec<PathBuf>) {
-    if read().dir.is_none() {
-        return (Vec::new(), Vec::new());
-    }
-    let all = packs_for(&locales_for(names), |h| h.spelling);
+    let scan = scan();
     let region = region_locales(names);
-    let scan = scan();
-    let in_region = |path: &PathBuf| {
-        scan.packs
-            .iter()
-            .any(|(p, _)| &p.path == path && region.iter().any(|r| r == pack_region(&p.locale)))
-    };
-    all.into_iter().partition(in_region)
+    let locales = selection::spelling_locales(names);
+    let candidates = scan
+        .selection
+        .regional(&scan.packs, &locales, |hold| hold.spelling);
+    candidates
+        .into_iter()
+        .map(|index| &scan.packs[index].0)
+        .fold(
+            (Vec::new(), Vec::new()),
+            |(mut exact, mut fallback), pack| {
+                if region
+                    .iter()
+                    .any(|locale| locale == selection::region_of(&pack.locale))
+                {
+                    exact.push(pack.path.clone());
+                } else {
+                    fallback.push(pack.path.clone());
+                }
+                (exact, fallback)
+            },
+        )
 }
 
-/// The folders of the installed packs with a spelling dictionary whose locale is exactly one of
-/// `names` (`en_GB` → `en-gb`), in that order: no other region, no language alone.
+/// The installed spelling packs named by the caller, with no language fallback.
 pub(crate) fn exact_spelling_dirs(names: &[&str]) -> Vec<PathBuf> {
-    if read().dir.is_none() {
-        return Vec::new();
-    }
     let scan = scan();
-    let mut out: Vec<PathBuf> = Vec::new();
-    for n in names {
-        let l = n.to_ascii_lowercase().replace('_', "-");
-        if let Some((p, _)) = scan
-            .packs
-            .iter()
-            .find(|(p, h)| h.spelling && pack_region(&p.locale) == l)
-            && !out.contains(&p.path)
-        {
-            out.push(p.path.clone());
-        }
-    }
-    out
-}
-
-/// The pack locales of `names`' own region: the first name's (`pt_BR` → `pt-br`, `es_ES` →
-/// `es-es`, which the bare `es` pack is), and, when it names no region (`sr_Cyrl`), the language
-/// alone (`sr`) if it is written in the same script. A region's language-alone pack (`fr` for
-/// `fr_CA`) is another region's: it comes after the system's dictionary of the right region.
-pub(crate) fn region_locales(names: &[&str]) -> Vec<String> {
-    let Some(first) = names.first() else {
-        return Vec::new();
-    };
-    let mut out = vec![first.to_ascii_lowercase().replace('_', "-")];
-    let primary = first
-        .split(['_', '-'])
-        .next()
-        .unwrap_or_default()
-        .to_ascii_lowercase();
-    if crate::lang::region(first).is_none()
-        && same_script(first, &primary)
-        && !out.contains(&primary)
-    {
-        out.push(primary);
-    }
-    out.retain(|l| is_locale(l));
-    out
+    let locales = names
+        .iter()
+        .map(|name| selection::tag(name))
+        .collect::<Vec<_>>();
+    scan.selection
+        .exact(&scan.packs, &locales, |hold| hold.spelling)
+        .into_iter()
+        .map(|index| scan.packs[index].0.path.clone())
+        .collect()
 }
 
 /// The pack locales whose patterns hyphenate `lang`, best first; none for English (embedded)
@@ -678,7 +594,15 @@ pub(crate) fn hyphenation(lang: ProofLang) -> Option<Arc<Patterns>> {
     };
     let mut errors = Vec::new();
     let mut found = None;
-    for dir in packs_for(&hyphenation_locales(lang), |h| h.hyphenation) {
+    let inventory = scan();
+    let candidates =
+        inventory
+            .selection
+            .regional(&inventory.packs, &hyphenation_locales(lang), |hold| {
+                hold.hyphenation
+            });
+    for index in candidates {
+        let dir = &inventory.packs[index].0.path;
         match load_patterns(&dir.join(HYPHENATION)) {
             Ok(p) => {
                 found = Some(Arc::new(p));
@@ -852,7 +776,10 @@ mod tests {
 
     #[test]
     fn dictionary_names_map_to_pack_locales() {
-        assert_eq!(locales_for(&["pt_BR", "pt-BR", "pt"]), ["pt-br", "pt"]);
+        assert_eq!(
+            selection::spelling_locales(&["pt_BR", "pt-BR", "pt"]),
+            ["pt-br", "pt"]
+        );
         assert_eq!(region_locales(&["pt_BR", "pt-BR", "pt"]), ["pt-br"]);
         assert_eq!(
             region_locales(&["en_US", "en-US", "en", "en_GB"]),
@@ -862,8 +789,14 @@ mod tests {
         assert_eq!(region_locales(&["nl"]), ["nl"]);
         assert_eq!(region_locales(&["sr_Latn", "sr-Latn"]), ["sr-latn"]);
         assert!(region_locales(&[]).is_empty());
-        assert_eq!(locales_for(&["es_419", "es"]), ["es-419", "es"]);
-        assert_eq!(locales_for(&["../x", "a b"]), Vec::<String>::new());
+        assert_eq!(
+            selection::spelling_locales(&["es_419", "es"]),
+            ["es-419", "es"]
+        );
+        assert_eq!(
+            selection::spelling_locales(&["../x", "a b"]),
+            Vec::<String>::new()
+        );
     }
 
     #[test]

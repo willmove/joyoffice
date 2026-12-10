@@ -1,17 +1,12 @@
 //! Turkish spelling suggestions, ranked by likelihood.
 //!
-//! Candidates are generated and ranked by cost:
-//! 1. Capitalization / case adjustments (especially dotted/dotless I: `istanbul` -> `İstanbul`).
-//! 2. Missing Turkish diacritics / ASCII substitutions (most frequent Turkish typing slip):
-//!    `c` <-> `ç`, `g` <-> `ğ`, `i` <-> `ı`, `o` <-> `ö`, `s` <-> `ş`, `u` <-> `ü` (`turkce` -> `Türkçe`).
-//! 3. Common spelling mistakes and phonetic confusions (`REP` table):
-//!    `yalnış` -> `yanlış`, `yanlız` -> `yalnız`, `herşey` -> `her şey`, `bir kaç` -> `birkaç`.
-//! 4. Missing space for detached particles and conjunctions (`bende` -> `ben de`, `geldinmi` -> `geldin mi`).
-//! 5. Single typo (Damerau-Levenshtein distance <= 2).
+//! Common corrections, diacritic repairs, detached particles and single edits are
+//! tried in that order. Suggestions keep Turkish casing and dictionary spellings.
 
-use std::collections::HashSet;
+use std::{borrow::Cow, collections::HashSet};
 
-use crate::tr::dict::TrDict;
+use super::candidates::{visit_diacritics, visit_typos};
+use super::dict::TrDict;
 
 /// Common misspellings and their canonical replacements in Turkish.
 const COMMON_REPLACEMENTS: &[(&str, &str)] = &[
@@ -43,10 +38,7 @@ const COMMON_REPLACEMENTS: &[(&str, &str)] = &[
     ("deyil", "değil"),
 ];
 
-/// Longest word (in letters) given suggestions. Every candidate is a fresh copy of the word, so
-/// the cost grows with the square of its length (#3625); Turkish words run longer than most
-/// (`Çekoslovakyalılaştıramadıklarımızdanmışsınız` is 43 letters), so the cap is above the other
-/// languages' 40.
+/// Bound the work while allowing long Turkish inflections.
 const MAX_LETTERS: usize = 64;
 
 /// Produce spelling suggestions for a misspelled Turkish word.
@@ -67,186 +59,56 @@ pub fn suggest_with(d: &TrDict, word: &str, max: usize) -> Vec<String> {
 
     let lower = turkish_to_lower(word);
 
-    // 1. Check direct common replacement table
-    for &(wrong, right) in COMMON_REPLACEMENTS {
-        if lower == wrong && seen.insert(right.to_string()) {
-            suggestions.push(match_casing(word, right));
-            if suggestions.len() >= max {
-                return suggestions;
-            }
+    let mut record = |entry: &str| {
+        if seen.insert(entry.to_owned()) {
+            suggestions.push(match_casing(word, entry));
+        }
+        suggestions.len() >= max
+    };
+    for &(misspelling, replacement) in COMMON_REPLACEMENTS {
+        if lower == misspelling && record(replacement) {
+            return suggestions;
         }
     }
-    // Only the table takes more than one word (`bir kaç`).
+    // Only the correction table handles inputs like "bir kaç".
     if word.contains(char::is_whitespace) {
         return suggestions;
     }
 
-    // 2. Diacritic substitutions (`c` -> `ç`, `g` -> `ğ`, `ı` -> `i`, `o` -> `ö`, `s` -> `ş`, `u` -> `ü`)
-    if !d.is_empty() {
-        let variants = generate_diacritic_variants(&lower);
-        for cand in variants {
-            if cand != lower
-                && let Some(cand) = in_dictionary(d, &cand)
-                && seen.insert(cand.clone())
-            {
-                suggestions.push(match_casing(word, &cand));
-                if suggestions.len() >= max {
-                    return suggestions;
-                }
-            }
+    if !d.is_empty()
+        && visit_diacritics(&lower, |candidate| {
+            dictionary_entry(d, candidate).is_some_and(|entry| record(&entry))
+        })
+    {
+        return suggestions;
+    }
+
+    for particle in ["de", "da", "mi", "mı", "mu", "mü"] {
+        if let Some(stem) = lower.strip_suffix(particle)
+            && stem.len() > 1
+            && (d.is_empty() || d.contains(stem))
+            && record(&format!("{stem} {particle}"))
+        {
+            return suggestions;
         }
     }
 
-    // 3. Detached particle check: `-de`, `-da`, `-mi`, `-mı`, `-mu`, `-mü`
-    for suffix in ["de", "da", "mi", "mı", "mu", "mü"] {
-        if lower.ends_with(suffix) && lower.len() > suffix.len() + 1 {
-            let stem = &lower[..lower.len() - suffix.len()];
-            if d.is_empty() || d.contains(stem) {
-                let cand = format!("{stem} {suffix}");
-                if seen.insert(cand.clone()) {
-                    suggestions.push(match_casing(word, &cand));
-                    if suggestions.len() >= max {
-                        return suggestions;
-                    }
-                }
-            }
-        }
+    if !d.is_empty()
+        && visit_typos(&lower, |candidate| {
+            dictionary_entry(d, candidate).is_some_and(|entry| record(&entry))
+        })
+    {
+        return suggestions;
     }
 
-    // 4. Single typo (transposition, deletion, insertion, substitution)
-    if !d.is_empty() {
-        let chars: Vec<char> = lower.chars().collect();
-        let n = chars.len();
-
-        // 4a. Transposition (adjacent swap: `sorna` -> `sonra`)
-        for i in 0..n.saturating_sub(1) {
-            if chars.get(i) != chars.get(i + 1) {
-                let mut swapped = chars.clone();
-                swapped.swap(i, i + 1);
-                let cand: String = swapped.into_iter().collect();
-                if let Some(cand) = in_dictionary(d, &cand)
-                    && seen.insert(cand.clone())
-                {
-                    suggestions.push(match_casing(word, &cand));
-                    if suggestions.len() >= max {
-                        return suggestions;
-                    }
-                }
-            }
-        }
-
-        // Turkish alphabet for insertions and substitutions
-        const TR_ALPHABET: &[char] = &[
-            'a', 'b', 'c', 'ç', 'd', 'e', 'f', 'g', 'ğ', 'h', 'ı', 'i', 'j', 'k', 'l', 'm', 'n',
-            'o', 'ö', 'p', 'r', 's', 'ş', 't', 'u', 'ü', 'v', 'y', 'z',
-        ];
-
-        // 4b. Deletion (one character left out: `kitapp` -> `kitap`)
-        for i in 0..n {
-            let mut deleted = chars.clone();
-            deleted.remove(i);
-            let cand: String = deleted.into_iter().collect();
-            if let Some(cand) = in_dictionary(d, &cand)
-                && seen.insert(cand.clone())
-            {
-                suggestions.push(match_casing(word, &cand));
-                if suggestions.len() >= max {
-                    return suggestions;
-                }
-            }
-        }
-
-        // 4c. Substitution (one wrong letter: `yolculuk` -> ...)
-        for i in 0..n {
-            for &c in TR_ALPHABET {
-                if chars.get(i) != Some(&c) {
-                    let mut substituted = chars.clone();
-                    if let Some(target) = substituted.get_mut(i) {
-                        *target = c;
-                    }
-                    let cand: String = substituted.into_iter().collect();
-                    if let Some(cand) = in_dictionary(d, &cand)
-                        && seen.insert(cand.clone())
-                    {
-                        suggestions.push(match_casing(word, &cand));
-                        if suggestions.len() >= max {
-                            return suggestions;
-                        }
-                    }
-                }
-            }
-        }
-
-        // 4d. Insertion (one missing letter: `kitp` -> `kitap`)
-        for i in 0..=n {
-            for &c in TR_ALPHABET {
-                let mut inserted = chars.clone();
-                inserted.insert(i, c);
-                let cand: String = inserted.into_iter().collect();
-                if let Some(cand) = in_dictionary(d, &cand)
-                    && seen.insert(cand.clone())
-                {
-                    suggestions.push(match_casing(word, &cand));
-                    if suggestions.len() >= max {
-                        return suggestions;
-                    }
-                }
-            }
-        }
+    let capitalized = super::grammar::turkish_capitalize(&lower);
+    if capitalized != word
+        && (d.is_empty() || d.contains(&capitalized))
+        && seen.insert(capitalized.clone())
+    {
+        suggestions.push(capitalized);
     }
-
-    // 5. Fallback: capitalization
-    let cap = super::grammar::turkish_capitalize(&lower);
-    if cap != word && (d.is_empty() || d.contains(&cap)) && seen.insert(cap.clone()) {
-        suggestions.push(cap);
-    }
-
     suggestions
-}
-
-/// Convert ASCII letters to Turkish diacritic equivalents.
-fn generate_diacritic_variants(s: &str) -> Vec<String> {
-    let mut results = vec![String::new()];
-    for c in s.chars() {
-        let (alt1, alt2) = match c {
-            'c' => ('c', Some('ç')),
-            'ç' => ('ç', Some('c')),
-            'g' => ('g', Some('ğ')),
-            'ğ' => ('ğ', Some('g')),
-            'i' => ('i', Some('ı')),
-            'ı' => ('ı', Some('i')),
-            'o' => ('o', Some('ö')),
-            'ö' => ('ö', Some('o')),
-            's' => ('s', Some('ş')),
-            'ş' => ('ş', Some('s')),
-            'u' => ('u', Some('ü')),
-            'ü' => ('ü', Some('u')),
-            other => (other, None),
-        };
-
-        let branch_mult = if alt2.is_some() { 2 } else { 1 };
-        if results.len() * branch_mult > 1024 {
-            // Cap search branch explosion
-            for res in &mut results {
-                res.push(c);
-            }
-            continue;
-        }
-
-        let mut next_gen = Vec::with_capacity(results.len() * branch_mult);
-        for existing in &results {
-            let mut s1 = existing.clone();
-            s1.push(alt1);
-            next_gen.push(s1);
-            if let Some(c2) = alt2 {
-                let mut s2 = existing.clone();
-                s2.push(c2);
-                next_gen.push(s2);
-            }
-        }
-        results = next_gen;
-    }
-    results
 }
 
 /// Turkish lowercase with dotted/dotless I support.
@@ -281,12 +143,13 @@ pub fn turkish_to_upper(s: &str) -> String {
 
 /// `cand` (lower case) as the dictionary writes it: itself, or capitalized for a name
 /// (`İstanbul`), which a lower-case lookup doesn't find.
-fn in_dictionary(d: &TrDict, cand: &str) -> Option<String> {
-    if d.contains(cand) {
-        return Some(cand.to_string());
+fn dictionary_entry<'a>(dict: &TrDict, candidate: &'a str) -> Option<Cow<'a, str>> {
+    if dict.contains(candidate) {
+        return Some(Cow::Borrowed(candidate));
     }
-    let cap = super::grammar::turkish_capitalize(cand);
-    d.contains(&cap).then_some(cap)
+    let capitalized = super::grammar::turkish_capitalize(candidate);
+    dict.contains(&capitalized)
+        .then_some(Cow::Owned(capitalized))
 }
 
 /// Match original casing on suggestion.

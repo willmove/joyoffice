@@ -1,0 +1,276 @@
+{
+  "frozen": "14cbb296",
+  "independentPacks": 63,
+  "totalPacks": 75,
+  "publicationDate": "2026-09-15",
+  "norwegianOrdbank": {
+    "nb": {
+      "archiveSha256": "edb159b1c8f1310d9498d19c0f398ea4ea81eeca353cdc5d4dcaf7843fbc1ba4",
+      "archiveMember": "nob-fullforms-sources.tsv",
+      "tsvSha256": "78dbb2b28e2b19f89b0f94953fb116997ce5ea8e15232035260ad2c053dd8c98",
+      "archiveMembers": [
+        "nob-fullforms-sources.tsv"
+      ],
+      "publisherRowSources": [
+        [
+          "BOB",
+          607282
+        ],
+        [
+          "IBM",
+          302354
+        ],
+        [
+          "NAOB",
+          224823
+        ],
+        [
+          "",
+          11180
+        ],
+        [
+          "BOBFORSLAG",
+          4100
+        ],
+        [
+          "TILLEGG",
+          1991
+        ],
+        [
+          "BOBFORSLAG,IBM",
+          283
+        ],
+        [
+          "BOBFORSLAG,TILLEGG",
+          122
+        ],
+        [
+          "ÅRSMELDING",
+          94
+        ],
+        [
+          "IBM,ÅRSMELDING",
+          36
+        ],
+        [
+          "BOBFORSLAG,ÅRSMELDING",
+          15
+        ],
+        [
+          "IBM,TILLEGG",
+          4
+        ]
+      ],
+      "releasedDicSha256": "aadaf9ea6b437b4edada54a2084e1c8dc00029addc6dfb4e15637f8e798dacc1",
+      "releasedForms": 708615,
+      "newSourceForms": 814185,
+      "commonWith2022": 617864,
+      "commonWith2026": 613757,
+      "commonWithEither": 625153,
+      "missingFromBoth": 83462
+    },
+    "nn": {
+      "archiveSha256": "7e1ca8aa4bbe043b25da24ec9f5603d169003cd1e2acb1ef1518324b06046496",
+      "archiveMember": "20260915_norsk_ordbank_nno.tsv",
+      "tsvSha256": "f7193c7d659a9bf788862cbeb28795f0228cccf066efb6d1efcdc322a8889f1d",
+      "archiveMembers": [
+        "20260915_norsk_ordbank_nno.tsv"
+      ],
+      "publisherRowSources": [
+        [
+          "NOB",
+          583807
+        ],
+        [
+          "NO",
+          26500
+        ],
+        [
+          "",
+          10973
+        ],
+        [
+          "NOBFORSLAG",
+          4431
+        ],
+        [
+          "TILLEGG",
+          1362
+        ],
+        [
+          "ÅRSMELDING",
+          357
+        ],
+        [
+          "NOBFORSLAG,ÅRSMELDING",
+          127
+        ],
+        [
+          "NOBFORSLAG,TILLEGG",
+          97
+        ],
+        [
+          "TILLEGG,ÅRSMELDING",
+          12
+        ]
+      ],
+      "releasedDicSha256": "9173f6b9e943cea8e3a2097b7c1cd67e09a0839cb85dfaad9114d7fc2c313c81",
+      "releasedForms": 540664,
+      "newSourceForms": 454256,
+      "commonWith2022": 413725,
+      "commonWith2026": 408776,
+      "commonWithEither": 420268,
+      "missingFromBoth": 120396
+    }
+  },
+  "norwegianAllSources": {
+    "nb": {
+      "frozenWords": 708615,
+      "frozenArchiveSha256": "a662ae1451b8405416682e8aac4b036eaff09987e7cbcd3008f32915b678d40b",
+      "sources": {
+        "ordbank": {
+          "url": "https://www.nb.no/sbfil/leksikalske_databaser/ordbank/20220201_norsk_ordbank_nob_2005.tar.gz",
+          "sha256": "57d91cb3f17b85befa50a3b56fcaed9800ca665b39486fe97b668add914d5f60",
+          "firstMatch": 617864
+        },
+        "clarino": {
+          "url": "https://hdl.handle.net/11509/152",
+          "sha256": "89bb4f6ddf8edfb326269696b4d6cb85820af9337588e55734338399c8ad330a",
+          "firstMatch": 4928
+        },
+        "uib": {
+          "url": "https://ord.uib.no/bm/fil/lemma_expanded.json",
+          "sha256": "dd51fc0a5f12e5b77e6a1ec8485882c9dfbe0fe3f3efa0714309669d066adf02",
+          "firstMatch": 329
+        },
+        "previousSpellNorwegian": {
+          "url": "https://raw.githubusercontent.com/LibreOffice/dictionaries/f2ff99058268502bdcf4cad25c1ca2935ad8aa7d/no/nb_NO.dic",
+          "sha256": "b06ec5e56356d97165109abe914f162f1350ebebadfc5f89c2207b6e676c2316",
+          "firstMatch": 84458
+        },
+        "ordbank2026": {
+          "url": "https://www.nb.no/sbfil/norsk_ordbank/20260915_norsk_ordbank_nob.zip",
+          "sha256": "edb159b1c8f1310d9498d19c0f398ea4ea81eeca353cdc5d4dcaf7843fbc1ba4",
+          "firstMatch": 29
+        }
+      },
+      "unresolved": 1007,
+      "unresolvedSetSha256": "cf2604a38a4920dbeb08bbde8d0318adb9d43596ed8156ebced18fcf0e2e74ed"
+    },
+    "nn": {
+      "frozenWords": 540664,
+      "frozenArchiveSha256": "cb047afb24c0f2d9918e6d461deed17ed93519258e3486de55916e327f111710",
+      "sources": {
+        "ordbank": {
+          "url": "https://www.nb.no/sbfil/leksikalske_databaser/ordbank/20220201_norsk_ordbank_nno_2012.tar.gz",
+          "sha256": "32987494b77c54b5c3890e891b99e35d5a45a16643a5c1820cd5e02fd55b1b8d",
+          "firstMatch": 413725
+        },
+        "clarino": {
+          "url": "https://hdl.handle.net/11509/151",
+          "sha256": "dac9f26a45c2fa260b5be772df4fd9911eb41a959c0f7b5e977ac3aefa054ae4",
+          "firstMatch": 5928
+        },
+        "uib": {
+          "url": "https://ord.uib.no/nn/fil/lemma_expanded.json",
+          "sha256": "85056e9cdc0296a7b7fce49b6051fd218ec566c8af5c958363538a5b882c0008",
+          "firstMatch": 432
+        },
+        "previousSpellNorwegian": {
+          "url": "https://raw.githubusercontent.com/LibreOffice/dictionaries/f2ff99058268502bdcf4cad25c1ca2935ad8aa7d/no/nn_NO.dic",
+          "sha256": "a2853488ad8696c817a642dafe666d8d7286e8b7bfcbae606d126b61311236ee",
+          "firstMatch": 119550
+        },
+        "ordbank2026": {
+          "url": "https://www.nb.no/sbfil/norsk_ordbank/20260915_norsk_ordbank_nno.zip",
+          "sha256": "7e1ca8aa4bbe043b25da24ec9f5603d169003cd1e2acb1ef1518324b06046496",
+          "firstMatch": 15
+        }
+      },
+      "unresolved": 1014,
+      "unresolvedSetSha256": "c479476ec240b010a8d87a9d01410efd448a7a246029519028427c51b8e1a158"
+    }
+  },
+  "wordOrigins": {
+    "af": {
+      "source": "https://github.com/storytold/craft-i18n/releases/download/language-packs-2/af.tar.zst",
+      "sha256": "0198c0e3fd9f9e6468c6d26a3a90743c793da5f8c4d481a416cc4f97e8d17b36",
+      "licence": "LGPL-2.0-or-later AND MIT",
+      "members": 7,
+      "priorReinstall": true,
+      "desktop": {
+        "candidate": 1,
+        "frozen": 1
+      }
+    },
+    "nb": {
+      "source": "https://github.com/storytold/craft-i18n/releases/download/language-packs-2/nb.tar.zst",
+      "sha256": "a662ae1451b8405416682e8aac4b036eaff09987e7cbcd3008f32915b678d40b",
+      "licence": "GPL-2.0-only AND CC-BY-4.0 AND FSFAP",
+      "members": 9,
+      "priorReinstall": true,
+      "desktop": {
+        "candidate": 1,
+        "frozen": 1
+      }
+    },
+    "nn": {
+      "source": "https://github.com/storytold/craft-i18n/releases/download/language-packs-2/nn.tar.zst",
+      "sha256": "cb047afb24c0f2d9918e6d461deed17ed93519258e3486de55916e327f111710",
+      "licence": "GPL-2.0-only AND CC-BY-4.0 AND FSFAP",
+      "members": 9,
+      "priorReinstall": true,
+      "desktop": {
+        "candidate": 1,
+        "frozen": 1
+      }
+    },
+    "sw": {
+      "source": "https://github.com/storytold/craft-i18n/releases/download/language-packs-2/sw.tar.zst",
+      "sha256": "e7f47470764f20a017eea2dcb1f17108b280089faf1c71702367eeceb2de33ba",
+      "licence": "LGPL-2.1-or-later",
+      "members": 5,
+      "priorReinstall": true,
+      "desktop": {
+        "candidate": 1,
+        "frozen": 1
+      }
+    }
+  },
+  "languagePackIndex": {
+    "packs": 75,
+    "verifiedLocale": "nl",
+    "hostedPacks": 63,
+    "consentRefused": true,
+    "bundledRefresh": true,
+    "frozenReadsAndRemovesCandidateInstall": true,
+    "verifiedLegacyCacheMigration": true,
+    "rollbackReadsOriginalCache": true,
+    "hostedPrimary": true,
+    "upstreamFallback": true,
+    "invalidDigestRejectedOnBothOrigins": true,
+    "corruptCacheRejected": true,
+    "indexSha256": "7f050097eaabe17fdf331d957cbed287e2c147e59f6af724517858b0c128c02f",
+    "originalSourceSha256": "24b72693cba6fbeb3cfe187af5932fc763846d12d51c2a6e8e77b3a2cce75d3f"
+  },
+  "afEditorDocumentation": "https://puzzlefoundry.com/wiki/af/WoordeboekeRedigeer",
+  "swLaterKilinuxPublication": "https://commons.udsm.ac.tz/tjet/vol34/iss1/2/",
+  "releaseEvidenceOpen": {
+    "af": [
+      "matching PuzzleFoundry editing snapshot",
+      "original BSD notice"
+    ],
+    "nb": [
+      "historical generation inputs",
+      "complete pack licensing evidence"
+    ],
+    "nn": [
+      "historical generation inputs",
+      "complete pack licensing evidence"
+    ],
+    "sw": [
+      "TUKI and Kamusi exact inputs",
+      "downstream written permission"
+    ]
+  }
+}

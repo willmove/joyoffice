@@ -695,22 +695,16 @@ impl Session {
     /// the command ended up in another document (it opened or made one) and left the first
     /// document's text as it was: opening a document is no edit to undo there.
     pub(super) fn put_back_parked(&mut self, id: u64, before: Option<super::RunSnapshot>) {
-        let Some((doc, sel, history, redo, typing_open, evicted, column)) = before else {
+        let Some(before) = before else {
             return;
         };
         if !self.is_open(id) {
             return;
         }
         let _ = self.with_document(id, |s| {
-            if s.doc != doc {
-                return;
+            if s.doc == before.doc {
+                before.restore_parked(s);
             }
-            s.sel = sel;
-            s.history = history;
-            s.redo = redo;
-            s.typing_open = typing_open;
-            s.undo_evicted = evicted;
-            s.column = column;
         });
     }
 }

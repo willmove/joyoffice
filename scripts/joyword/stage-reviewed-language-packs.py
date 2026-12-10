@@ -1,6 +1,7 @@
 """Stage separately reviewed packs and the corresponding sources for a new release."""
 import argparse
 import json
+import re
 from pathlib import Path
 import runpy
 import shutil
@@ -10,6 +11,26 @@ from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
 TOOLS = runpy.run_path(str(Path(__file__).with_name("stage-hosted-language-packs.py")))
 TAG = "joyword-language-packs-2"
+RELEASE_ROOT = "https://github.com/willmove/joyoffice/releases/download/"
+
+
+def is_versioned_repack(item, original):
+    """A published revision has a new archive contract and a separate rollback index."""
+    tag, _, asset = item["url"].removeprefix(RELEASE_ROOT).partition("/")
+    mutable = {"url", "version", "size", "sha256", "licence"}
+    return (
+        item["url"].startswith(RELEASE_ROOT)
+        and tag.startswith("joyword-language-packs-")
+        and asset == f"{original['locale']}.tar.zst"
+        and "fallback_url" not in item
+        and item["version"].startswith(original["version"] + ".")
+        and item["sha256"] != original["sha256"]
+        and re.fullmatch("[a-f0-9]{64}", item["sha256"]) is not None
+        and item["size"] > 0
+        and item["licence"]
+        and {k: v for k, v in item.items() if k not in mutable}
+        == {k: v for k, v in original.items() if k not in mutable}
+    )
 
 
 def zip_bytes(bundle, name, data):
@@ -29,7 +50,10 @@ def stage(archives, audit, cache, review, previous, out, tag=TAG):
         raise ValueError("The original pack index differs from the pinned copy")
     original = {p["locale"]: p for p in json.loads(original_bytes)["packs"]}
     previous = json.loads(previous.read_bytes())
-    existing_hosts = {p["locale"] for p in previous["packs"] if "fallback_url" in p}
+    repacked = {
+        p["locale"] for p in previous["packs"] if is_versioned_repack(p, original[p["locale"]])
+    }
+    existing_hosts = repacked | {p["locale"] for p in previous["packs"] if "fallback_url" in p}
     records = {
         p["locale"]: p for p in json.loads(raw_audit)["packs"]
         if p["class"] == "Download-only" and p["locale"] not in existing_hosts
@@ -38,7 +62,7 @@ def stage(archives, audit, cache, review, previous, out, tag=TAG):
     if not records or set(decisions) != set(records):
         raise ValueError("Each outstanding locale requires a decision")
 
-    origin = f"https://github.com/willmove/joyoffice/releases/download/{tag}/"
+    origin = f"{RELEASE_ROOT}{tag}/"
     assets = out / "assets"
     assets.mkdir(parents=True)
     published = []
@@ -87,7 +111,7 @@ def stage(archives, audit, cache, review, previous, out, tag=TAG):
         source = original[locale]
         base = {k: v for k, v in item.items() if k != "fallback_url"}
         base["url"] = item.get("fallback_url", item["url"])
-        if base != source:
+        if locale not in repacked and base != source:
             raise ValueError(f"{locale}: previously bundled entry has changed its archive contract")
         index.append(dict(source, url=f"{origin}{locale}.tar.zst", fallback_url=source["url"]) if locale in migrated else item)
     if len(index) != 75 or {item["locale"] for item in index} != set(original) or not migrated:

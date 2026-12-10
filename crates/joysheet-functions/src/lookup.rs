@@ -8,8 +8,11 @@ use std::cmp::Ordering;
 use joysheet_core::{Array, CellError, Value, col_to_letters, compare};
 
 use crate::criteria::{LookupMatcher, lookup_equal};
-use crate::util::{R, arg, array_val, as_array, has, int, num, opt_bool, opt_int, opt_num, text, text_val};
+use crate::util::{R, arg, array_val, as_array, has, int, num, opt_bool, text, text_val};
 use crate::{Arg, Ctx, FnSpec};
+
+mod worksheet_search;
+use worksheet_search::{hlookup, lookup, match_fn, vlookup, xlookup, xmatch};
 
 // ---------------------------------------------------------------------------------------------
 // Search helpers
@@ -58,12 +61,6 @@ struct Keys<'a> {
 impl<'a> Keys<'a> {
     fn slice(values: &'a [Value]) -> Self {
         Self { values, count: values.len(), stride: 1 }
-    }
-
-    fn first_line(array: &'a Array, vertical: bool) -> Self {
-        let (count, stride) = if vertical { (array.rows, array.cols) } else { (array.cols, 1) };
-        let values = if array.rows == 0 || array.cols == 0 { &[][..] } else { &array.data };
-        Self { values, count, stride }
     }
 
     fn get(self, index: usize) -> Option<&'a Value> {
@@ -135,11 +132,6 @@ fn binary_order(v: &Value, x: &Value, desc: bool) -> Ordering {
     }
 }
 
-/// A 1-D view of an array (row or column), `None` when it is 2-D.
-fn vector(a: &Array) -> Option<&[Value]> {
-    (a.rows == 1 || a.cols == 1).then_some(a.data.as_slice())
-}
-
 fn column(a: &Array, c: usize) -> Vec<Value> {
     (0..a.rows).map(|r| a.get(r, c).cloned().unwrap_or(Value::Empty)).collect()
 }
@@ -152,105 +144,6 @@ fn row(a: &Array, r: usize) -> Vec<Value> {
 fn cell_result(v: Value) -> Value {
     if matches!(v, Value::Empty) { Value::Number(0.0) } else { v }
 }
-
-// ---------------------------------------------------------------------------------------------
-// VLOOKUP / HLOOKUP / LOOKUP / MATCH
-
-fn vh_lookup(args: &[Arg], vertical: bool) -> R<Value> {
-    let x = needle(args, 0)?;
-    let table = as_array(&arg(args, 1)?.value);
-    if let Value::Error(e) = &arg(args, 1)?.value {
-        return Err(*e);
-    }
-    let idx = num(args, 2)?;
-    // NaN too: it would pass `idx < 1.0` and become index 0 (#2163).
-    if idx.is_nan() || idx < 1.0 {
-        return Err(CellError::Value);
-    }
-    let idx = (idx.trunc() as usize).saturating_sub(1);
-    let approx = opt_bool(args, 3, true)?;
-    let keys = Keys::first_line(&table, vertical);
-    let len = if vertical { table.cols } else { table.rows };
-    if idx >= len {
-        return Err(CellError::Ref);
-    }
-    let pos = if approx {
-        bsearch_approx(&x, keys, false)
-    } else {
-        let matcher = LookupMatcher::new(&x, true);
-        (0..keys.count).find(|&i| keys.get(i).is_some_and(|v| matcher.matches(v)))
-    };
-    let pos = pos.ok_or(CellError::NA)?;
-    let v = if vertical { table.get(pos, idx) } else { table.get(idx, pos) };
-    Ok(cell_result(v.cloned().unwrap_or(Value::Empty)))
-}
-
-fn vlookup(a: &[Arg], _c: &mut dyn Ctx) -> R<Value> {
-    vh_lookup(a, true)
-}
-
-fn hlookup(a: &[Arg], _c: &mut dyn Ctx) -> R<Value> {
-    vh_lookup(a, false)
-}
-
-fn lookup(args: &[Arg], _c: &mut dyn Ctx) -> R<Value> {
-    let x = needle(args, 0)?;
-    let lv = &arg(args, 1)?.value;
-    if let Value::Error(e) = lv {
-        return Err(*e);
-    }
-    let la = as_array(lv);
-    if args.len() >= 3 {
-        let keys = vector(&la).map_or_else(|| Keys::first_line(&la, true), Keys::slice);
-        let pos = bsearch_approx(&x, keys, false).ok_or(CellError::NA)?;
-        let rv = &arg(args, 2)?.value;
-        if let Value::Error(e) = rv {
-            return Err(*e);
-        }
-        let ra = as_array(rv);
-        let v = if ra.rows == 1 || ra.cols == 1 {
-            ra.data.get(pos).cloned()
-        } else if ra.rows >= keys.count {
-            ra.get(pos, 0).cloned()
-        } else {
-            None
-        };
-        return v.map(cell_result).ok_or(CellError::NA);
-    }
-    // Array form: search the first row of a wide array, else the first column; return the
-    // matching entry from the last row / column.
-    if la.cols > la.rows {
-        let keys = Keys::first_line(&la, false);
-        let pos = bsearch_approx(&x, keys, false).ok_or(CellError::NA)?;
-        Ok(cell_result(la.get(la.rows - 1, pos).cloned().unwrap_or(Value::Empty)))
-    } else {
-        let keys = Keys::first_line(&la, true);
-        let pos = bsearch_approx(&x, keys, false).ok_or(CellError::NA)?;
-        Ok(cell_result(la.get(pos, la.cols - 1).cloned().unwrap_or(Value::Empty)))
-    }
-}
-
-fn match_fn(args: &[Arg], _c: &mut dyn Ctx) -> R<Value> {
-    let x = needle(args, 0)?;
-    let av = &arg(args, 1)?.value;
-    if let Value::Error(e) = av {
-        return Err(*e);
-    }
-    let array = as_array(av);
-    let hay = vector(&array).ok_or(CellError::NA)?;
-    let mt = opt_num(args, 2, 1.0)?;
-    let pos = if mt == 0.0 {
-        find_exact(&x, hay, true, false)
-    } else if mt > 0.0 {
-        bsearch_approx(&x, Keys::slice(hay), false)
-    } else {
-        bsearch_approx(&x, Keys::slice(hay), true)
-    };
-    pos.map(|p| Value::Number((p + 1) as f64)).ok_or(CellError::NA)
-}
-
-// ---------------------------------------------------------------------------------------------
-// XLOOKUP / XMATCH
 
 /// Core XMATCH search: 0-based position in `hay`.
 fn xsearch(x: &Value, hay: &[Value], match_mode: i64, search_mode: i64) -> R<Option<usize>> {
@@ -287,7 +180,10 @@ fn xsearch(x: &Value, hay: &[Value], match_mode: i64, search_mode: i64) -> R<Opt
     for step in 0..hay.len() {
         let index = if reverse { hay.len() - 1 - step } else { step };
         let value = &hay[index];
-        if !same_type(value, x) {
+        // Unlike MATCH and LOOKUP, a modern approximate search uses Excel's
+        // complete ordering of numbers, text and logicals. Only values outside
+        // that ordering (empty cells and errors) are skipped in a linear search.
+        if matches!(value, Value::Empty | Value::Error(_)) {
             continue;
         }
         let order = lookup_order(value, x);
@@ -299,65 +195,6 @@ fn xsearch(x: &Value, hay: &[Value], match_mode: i64, search_mode: i64) -> R<Opt
         }
     }
     Ok(best.map(|(index, _)| index))
-}
-
-fn xlookup(args: &[Arg], _c: &mut dyn Ctx) -> R<Value> {
-    let x = needle(args, 0)?;
-    let lv = &arg(args, 1)?.value;
-    if let Value::Error(e) = lv {
-        return Err(*e);
-    }
-    let rv = &arg(args, 2)?.value;
-    if let Value::Error(e) = rv {
-        return Err(*e);
-    }
-    let la = as_array(lv);
-    let ra = as_array(rv);
-    let hay = vector(&la).ok_or(CellError::Value)?;
-    // Orientation: a column lookup returns rows of the return array; a row lookup returns columns.
-    let vertical = if la.rows == 1 && la.cols == 1 { ra.rows == 1 || ra.cols != 1 } else { la.cols == 1 };
-    if vertical && ra.rows != la.rows || !vertical && ra.cols != la.cols {
-        return Err(CellError::Value);
-    }
-    let mm = if has(args, 4) { opt_int(args, 4, 0)? } else { 0 };
-    let sm = if has(args, 5) { opt_int(args, 5, 1)? } else { 1 };
-    match xsearch(&x, hay, mm, sm)? {
-        Some(p) => {
-            if vertical {
-                let r = row(&ra, p);
-                if r.len() == 1 {
-                    return Ok(cell_result(r.into_iter().next().unwrap_or(Value::Empty)));
-                }
-                array_val(1, r.len(), r)
-            } else {
-                let c = column(&ra, p);
-                if c.len() == 1 {
-                    return Ok(cell_result(c.into_iter().next().unwrap_or(Value::Empty)));
-                }
-                array_val(c.len(), 1, c)
-            }
-        }
-        None => {
-            if has(args, 3) {
-                Ok(arg(args, 3)?.value.clone())
-            } else {
-                Err(CellError::NA)
-            }
-        }
-    }
-}
-
-fn xmatch(args: &[Arg], _c: &mut dyn Ctx) -> R<Value> {
-    let x = needle(args, 0)?;
-    let lv = &arg(args, 1)?.value;
-    if let Value::Error(e) = lv {
-        return Err(*e);
-    }
-    let array = as_array(lv);
-    let hay = vector(&array).ok_or(CellError::Value)?;
-    let mm = if has(args, 2) { int(args, 2)? } else { 0 };
-    let sm = if has(args, 3) { int(args, 3)? } else { 1 };
-    xsearch(&x, hay, mm, sm)?.map(|p| Value::Number((p + 1) as f64)).ok_or(CellError::NA)
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -574,17 +411,18 @@ mod tests;
 
 #[cfg(test)]
 mod borrowed_lookup_tests {
+    use super::worksheet_search::{Direction, Table};
     use super::*;
 
     #[test]
     fn strided_keys_borrow_original_cells_and_keep_missing_slots_blank() {
         let matrix = Array { rows: 3, cols: 2, data: vec![Value::Text("first".into()), Value::Empty, Value::Number(5.)] };
-        let keys = Keys::first_line(&matrix, true);
+        let keys = Table::from_array(&matrix).keys(Direction::Down);
         assert!(std::ptr::eq(keys.get(0).unwrap_or(&Value::Empty), &matrix.data[0]));
         assert!(std::ptr::eq(keys.get(1).unwrap_or(&Value::Empty), &matrix.data[2]));
         assert_eq!(keys.get(2), Some(&Value::Empty));
         assert_eq!(keys.get(3), None);
         let row = Array::row(vec![Value::Number(1.), Value::Text("two".into())]);
-        assert_eq!(vector(&row).map(|values| values.as_ptr()), Some(row.data.as_ptr()));
+        assert_eq!(Table::from_array(&row).vector().map(|values| values.as_ptr()), Some(row.data.as_ptr()));
     }
 }

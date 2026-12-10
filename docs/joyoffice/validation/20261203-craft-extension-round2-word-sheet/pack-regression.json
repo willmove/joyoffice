@@ -1,0 +1,113 @@
+{
+  "frozen": "14cbb296",
+  "previousWindowsBuild": "bd0ca65f",
+  "previousRollout": {
+    "packs": 75,
+    "verifiedLocale": "ko",
+    "hostedPacks": 63,
+    "consentRefused": true,
+    "bundledRefresh": true,
+    "frozenReadsAndRemovesCandidateInstall": true,
+    "verifiedLegacyCacheMigration": true,
+    "rollbackReadsOriginalCache": true,
+    "hostedPrimary": true,
+    "upstreamFallback": true,
+    "invalidDigestRejectedOnBothOrigins": true,
+    "corruptCacheRejected": true,
+    "indexSha256": "7f050097eaabe17fdf331d957cbed287e2c147e59f6af724517858b0c128c02f",
+    "originalSourceSha256": "24b72693cba6fbeb3cfe187af5932fc763846d12d51c2a6e8e77b3a2cce75d3f",
+    "previousSnapshots": [
+      "f0a0a11550941b371369191411ae7c64fb0cf45f29a99c7b54978e0cfdfc3ff0",
+      "4a6555f3eee843ad9b4340088d3b9efebeec425010c41566e8dc32c4c82f8e5f",
+      "722cf48671d8f208464c0b2e04f68bfccecb45a6af4f2b07aa4a069cc00dd70a",
+      "53d0d064f3908a1da74f4761d6c7be27b7e040d4a4682e5624646026bfe6aabf",
+      "bc26479164e60f81570cf0e4d8258853c744c73bac3a0b92c7c1d0403f406579"
+    ],
+    "previousCachePreserved": true,
+    "modifiedPreviousCacheRejected": true,
+    "previousCliReadback": true
+  },
+  "fullInventory": {
+    "baselineSha256": "6e833cb91ab13e8ce8e03e9edfe8d87e2ad2bb84a481d427713a1a37e813f55e",
+    "candidateSha256": "c262980586fe0392631af49644050f1e791533f4c6509bf7681e031c6fe88566",
+    "indexSha256": "b35c7aef0591177f18233b551da16035dcd615549ff874e169ffd19f16fea74b",
+    "archives": 75,
+    "regularFiles": 569,
+    "licenseFiles": 276,
+    "archiveBytes": 41923267,
+    "firstInstalledWithOld": 37,
+    "firstInstalledWithNew": 38,
+    "crossVersionReinstalls": 75,
+    "crossVersionInventoryVerified": true,
+    "verifiedCrashStates": [
+      [
+        "replace",
+        "journal"
+      ],
+      [
+        "replace",
+        "old-moved"
+      ],
+      [
+        "replace",
+        "candidate-published"
+      ],
+      [
+        "replace",
+        "inventory-written"
+      ],
+      [
+        "remove",
+        "journal"
+      ],
+      [
+        "remove",
+        "old-moved"
+      ],
+      [
+        "remove",
+        "candidate-published"
+      ],
+      [
+        "remove",
+        "inventory-written"
+      ]
+    ],
+    "concurrentInstallRequests": 4,
+    "allRemoved": true,
+    "originalUnchanged": true,
+    "consentOffRefused": true
+  },
+  "desktop": {
+    "cacheSha256": "f0a0a11550941b371369191411ae7c64fb0cf45f29a99c7b54978e0cfdfc3ff0",
+    "preservedThroughRefreshAndRollback": true,
+    "sourceUnchanged": true,
+    "koreanInstalled": true,
+    "windows": {
+      "before-upgrade": {
+        "visible": true,
+        "pages": 1,
+        "binarySha256": "2c9e917a002fe24a1573e208122b59d502683a685491af9eed3b875ff7858420"
+      },
+      "after-upgrade": {
+        "visible": true,
+        "pages": 1,
+        "binarySha256": "6a757d33570f4c1dec329c1d22fcde06a90dac5c15a72ba4b84ef4f2fd6be153"
+      },
+      "rollback": {
+        "visible": true,
+        "pages": 1,
+        "binarySha256": "2c9e917a002fe24a1573e208122b59d502683a685491af9eed3b875ff7858420"
+      },
+      "frozen": {
+        "visible": true,
+        "pages": 1,
+        "binarySha256": "93b9264a533f75d5a0dfecc86b457e773c300f04c36f8ab9b0d9e5ffc1582ed9"
+      }
+    }
+  },
+  "catalogueInterfaceCheck": {
+    "access": "CLI using the same application backend",
+    "windowHelperStartup": "os error 267 (invalid working directory)"
+  }
+}

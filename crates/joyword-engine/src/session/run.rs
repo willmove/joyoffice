@@ -1,17 +1,13 @@
-use super::doc_state::{ColumnBlock, Selection};
+use super::doc_state::Selection;
 use super::ime_state::ImeCaretState;
 use super::snapshot_types::RunSnapshot;
-use super::{
-    CharProps, CmdError, Document, Fragment, ImeEditOutcome, Pos, Session, StoryRef, Value,
-    document_id_mark,
-};
+use super::{CmdError, Fragment, ImeEditOutcome, Pos, Session, StoryRef, Value, document_id_mark};
 use crate::CommandSpec;
 
 struct SuccessContext<'a> {
     id: &'a str,
     spec: &'a CommandSpec,
     before_doc: &'a Option<RunSnapshot>,
-    pending_before: &'a Option<Option<CharProps>>,
     document_id_before: u64,
     replaces_document: bool,
     dirty_before: Option<bool>,
@@ -52,24 +48,6 @@ impl Session {
             let off = m.at.off + joyword_model::para::OBJ.len_utf8();
             self.sel = Selection::caret(Pos { off, ..m.at });
         }
-    }
-
-    /// Whether the command changed nothing: the document, the selection, the formatting
-    /// waiting at the caret and the column selection are as they were before it ran.
-    ///
-    /// A command that changes nothing is not an edit: it adds no undo step, marks no
-    /// unsaved changes, forces no relayout and leaves the redo stack alone (#23).
-    fn unchanged(
-        &self,
-        doc: &Document,
-        sel: &Selection,
-        column: &Option<ColumnBlock>,
-        pending: &Option<CharProps>,
-    ) -> bool {
-        doc.same_content(&self.doc)
-            && *sel == self.sel
-            && *column == self.column
-            && *pending == self.pending
     }
 
     /// Run a command by id with JSON params (the single entry point for the UI, CLI, MCP and
@@ -150,22 +128,7 @@ impl Session {
         // Commands may leave an equation (a whole-body replacement) even after they fail; put
         // the editing session back with the document.
         let math_before = spec.mutates.then(|| self.math.clone());
-        let before_doc: Option<RunSnapshot> = if spec.mutates {
-            Some((
-                self.doc.clone(),
-                self.sel.clone(),
-                self.history.clone(),
-                self.redo.clone(),
-                self.typing_open,
-                self.undo_evicted,
-                self.column.clone(),
-            ))
-        } else {
-            None
-        };
-        // The formatting waiting at the caret (⌘B with nothing selected): an undo step restores
-        // it, so a command that only changes it is an edit.
-        let pending_before = spec.mutates.then(|| self.pending.clone());
+        let before_doc = spec.mutates.then(|| RunSnapshot::capture(self));
         // Which document is open. A command that replaces the document (a mail merge) opens a
         // new one, with a new undo history: it is not an edit of this document, whatever the
         // new document holds.
@@ -260,8 +223,8 @@ impl Session {
         // Restrict Editing: outside the exceptions nothing may change.
         if result.is_ok()
             && guard
-            && let Some((before, ..)) = &before_doc
-            && !crate::cmd::protect::outside_unchanged(before, &self.doc, &self.author)
+            && let Some(before) = &before_doc
+            && !crate::cmd::protect::outside_unchanged(&before.doc, &self.doc, &self.author)
         {
             result = Err(CmdError::Disabled(format!(
                 "{id}: only the editable regions of this protected document can change"
@@ -272,7 +235,6 @@ impl Session {
                 id,
                 spec,
                 before_doc: &before_doc,
-                pending_before: &pending_before,
                 document_id_before,
                 replaces_document,
                 dirty_before,
@@ -315,15 +277,8 @@ impl Session {
                     self.bib_style = bib_style;
                     self.merge.preview = merge_preview;
                 }
-                if let Some((d, s, h, r, t, ev, c)) = before_doc {
-                    self.doc = d;
-                    self.sel = s;
-                    self.history = h;
-                    self.redo = r;
-                    self.typing_open = t;
-                    // The steps the command pushed out are back, so they no longer count as gone.
-                    self.undo_evicted = ev;
-                    self.column = c;
+                if let Some(before) = before_doc {
+                    before.restore(self);
                     // Its step is gone with them: its undo group has none to merge into.
                     if pushed {
                         self.join_anchor = false;
@@ -349,7 +304,6 @@ impl Session {
             id,
             spec,
             before_doc,
-            pending_before,
             document_id_before,
             replaces_document,
             dirty_before,
@@ -363,8 +317,8 @@ impl Session {
         let mut no_op = false;
         if spec.mutates {
             // Formatting changed while tracking becomes a formatting revision.
-            if let Some((before, ..)) = before_doc {
-                crate::cmd::fmt_revisions::record(self, id, before);
+            if let Some(before) = before_doc {
+                crate::cmd::fmt_revisions::record(self, id, &before.doc);
             }
             self.doc.ensure_nonempty();
             self.doc.prune_text_boxes();
@@ -374,13 +328,12 @@ impl Session {
             // document holds: `replaces_document` names the commands that may replace
             // it, and `document_id` catches any other that does (through
             // `set_document`, which starts a new history the old one must not overwrite).
-            let unchanged = |s: &Session| match (before_doc, pending_before) {
-                (Some((doc, sel, _, _, _, _, column)), Some(pending)) => {
-                    !replaces_document
-                        && s.document_id == document_id_before
-                        && s.unchanged(doc, sel, column, pending)
-                }
-                _ => false,
+            let unchanged = |s: &Session| {
+                !replaces_document
+                    && s.document_id == document_id_before
+                    && before_doc
+                        .as_ref()
+                        .is_some_and(|before| before.unchanged(s))
             };
             let changed = !unchanged(self);
             if changed {
@@ -403,11 +356,8 @@ impl Session {
                 // they were, so the redo stack survives and no step is evicted. The
                 // group it belonged to is left without a step of its own, so the next
                 // command in it starts one.
-                if let Some((_, _, history, redo, typing_open, evicted, _)) = before_doc {
-                    self.history = history.clone();
-                    self.redo = redo.clone();
-                    self.typing_open = *typing_open;
-                    self.undo_evicted = *evicted;
+                if let Some(before) = before_doc {
+                    before.restore_history(self);
                 }
                 if let Some(dirty) = dirty_before {
                     self.dirty = dirty;
@@ -472,7 +422,7 @@ impl Session {
         {
             self.also_selected.clear();
         }
-        self.note_typing(id, before_doc.as_ref().map(|b| &b.0), sel_before);
+        self.note_typing(id, before_doc.as_ref().map(|b| &b.doc), sel_before);
     }
 
     /// The end of [`Session::run`] for a command that ended up in another document than it
@@ -521,14 +471,8 @@ impl Session {
                     for d in opened {
                         let _ = self.close_document(d);
                     }
-                    if let Some((d, s, h, r, t, ev, c)) = before_doc {
-                        self.doc = d;
-                        self.sel = s;
-                        self.history = h;
-                        self.redo = r;
-                        self.typing_open = t;
-                        self.undo_evicted = ev;
-                        self.column = c;
+                    if let Some(before) = before_doc {
+                        before.restore(self);
                     }
                 }
                 if let Some(b) = blocks_before {
@@ -538,5 +482,53 @@ impl Session {
             }
         }
         result
+    }
+}
+
+impl RunSnapshot {
+    fn capture(session: &Session) -> Self {
+        Self {
+            doc: session.doc.clone(),
+            selection: session.sel.clone(),
+            column: session.column.clone(),
+            pending: session.pending.clone(),
+            history: session.history.clone(),
+            redo: session.redo.clone(),
+            typing_open: session.typing_open,
+            evicted: session.undo_evicted,
+        }
+    }
+
+    fn unchanged(&self, session: &Session) -> bool {
+        self.doc.same_content(&session.doc)
+            && self.selection == session.sel
+            && self.column == session.column
+            && self.pending == session.pending
+    }
+
+    fn restore_history(&self, session: &mut Session) {
+        session.history.clone_from(&self.history);
+        session.redo.clone_from(&self.redo);
+        session.typing_open = self.typing_open;
+        session.undo_evicted = self.evicted;
+    }
+
+    /// Restore edit state after a rejection. The caller restores document identity,
+    /// versions and external feature state when it owns those changes.
+    fn restore(mut self, session: &mut Session) {
+        std::mem::swap(&mut self.doc, &mut session.doc);
+        session.pending = self.pending.take();
+        self.restore_parked(session);
+    }
+
+    /// An open or switch can be successful without producing an edit in the
+    /// original document. Restore its selection and history in that case.
+    pub(super) fn restore_parked(self, session: &mut Session) {
+        session.sel = self.selection;
+        session.column = self.column;
+        session.history = self.history;
+        session.redo = self.redo;
+        session.typing_open = self.typing_open;
+        session.undo_evicted = self.evicted;
     }
 }

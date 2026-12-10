@@ -245,3 +245,99 @@ fn timelines_continue_past_their_last_point() {
     assert!(Timeline::detect(&[1.0], DateSystem::D1900).is_none());
     assert!(Timeline::detect(&[1.0, f64::NAN], DateSystem::D1900).is_none());
 }
+
+#[test]
+fn excel_16_nonseasonal_noisy_short_series() {
+    for (values, alpha, beta, first, second) in [
+        (&[15.44, 0.47, 23.48, -0.37][..], 0.002, 0.001, 3.79963750134926, 0.8907903163228176),
+        (&[39.23, 28.32, 8.42, -5.34, 25.84][..], 0.25, 0.001, 6.735638201380475, 1.7157585003526488),
+        (&[1.94, 40.99, 24.4, -4.05, 30.33, 4.13][..], 0.25, 0.001, 1.6807009998724378, -1.5715432172017352),
+    ] {
+        let model = super::fit(values, 0);
+        assert_eq!((model.alpha, model.beta), (alpha, beta));
+        assert!((model.forecast(1.0) - first).abs() < 1e-10);
+        assert!((model.forecast(2.0) - second).abs() < 1e-10);
+    }
+}
+
+#[test]
+fn short_seasonal_series_can_follow_a_change_in_level() {
+    let values = [10.0, 16.0, 9.0, 15.0, 11.0, 21.0, 15.0, 22.0, 17.0, 23.0, 21.0, 25.0];
+    let times = timeline(values.len());
+    for season in [1.0, 2.0] {
+        for (stat, expected) in [(1.0, 0.998), (2.0, 0.099), (7.0, 2.499_177_298_187_631_5)] {
+            close(ev("FORECAST.ETS.STAT", vec![range(&values), range(&times), n(stat), n(season)]), expected);
+        }
+    }
+}
+
+#[test]
+fn near_unit_level_needs_a_clear_validation_advantage() {
+    let values = [-2.0, 5.0, 9.0, 8.4, 3.7, -2.0, 5.5];
+    let times = timeline(values.len());
+    close(ev("FORECAST.ETS.STAT", vec![range(&values), range(&times), n(1.0), n(0.0)]), 0.9);
+    close(ev("FORECAST.ETS", vec![n(8.0), range(&values), range(&times), n(0.0)]), 4.945556413423038);
+    let values = [8.9, 15.4, 14.4, 13.7, 8.1, -0.499999999999998, 0.400000000000002, 7.3, 1.9, 4.3, 1.4, 10.9, 2.4, -1.2, 5.1, 2.4];
+    let times = timeline(values.len());
+    close(ev("FORECAST.ETS.STAT", vec![range(&values), range(&times), n(1.0), n(0.0)]), 0.9);
+    close(ev("FORECAST.ETS", vec![n(17.0), range(&values), range(&times), n(0.0)]), 1.8494896237922418);
+}
+
+#[test]
+fn trailing_level_shift_retains_the_original_fit_errors() {
+    let values =
+        [-2.5, -3.5, -6.3, 3.6, 0.2, 5.0, -6.7, -3.6, -5.9, 4.0, -5.0, -2.2, 2.1, 6.6, 9.5, -0.1, -1.0, 49.5, 43.0, 44.9, 43.3, 34.8, 48.2, 39.8];
+    let dates = timeline(values.len());
+    close(ev("FORECAST.ETS.STAT", vec![range(&values), range(&dates), n(2.0), n(0.0)]), 0.001);
+    close(ev("FORECAST.ETS", vec![n(25.0), range(&values), range(&dates), n(0.0)]), 42.15986956521737);
+    close(ev("FORECAST.ETS.CONFINT", vec![n(33.0), range(&values), range(&dates), n(0.95), n(0.0)]), 49.362_304_851_821_61);
+    let mut spike = values;
+    spike[18..].fill(3.0);
+    assert!(!sustained_level_shift(&spike));
+}
+
+#[test]
+fn a_long_validation_window_can_identify_responsive_trend() {
+    let values = [
+        4.8053, 8.3218, 12.6465, 5.7417, -3.4223, -11.3756, -20.5688, -27.3334, -18.5709, -12.4355, -18.447, -8.7185, -16.7803, -17.7816, -23.026,
+        -25.7528, -34.4423, -27.7511, -24.574, -27.3125, -35.0972, -29.4142, -34.6229, -24.9928, -17.1221, -12.9414, -7.8696, -9.2273, -0.8658,
+        0.5799, -4.6372, -0.3431, -0.6768, 8.6196, 16.8189, 17.717, 11.2173, 14.6981, 18.7779, 17.0266,
+    ];
+    let dates = timeline(values.len());
+    close(ev("FORECAST.ETS.STAT", vec![range(&values), range(&dates), n(2.0), n(0.0)]), 0.099);
+    close(ev("FORECAST.ETS", vec![n(41.0), range(&values), range(&dates), n(0.0)]), 18.639285113848747);
+}
+
+#[test]
+fn fast_drift_keeps_its_innovations_and_projects_the_end_of_a_long_walk() {
+    let values = [
+        -58, -113, -181, -156, -76, 8, 49, 130, 34, 43, 65, 139, 187, 155, 235, 279, 370, 362, 419, 332, 371, 432, 489, 486, 565, 647, 744, 673, 606,
+        639, 552, 468, 568, 478, 476, 456, 411, 441, 384, 379, 356, 355, 317, 263, 353, 334, 400, 474, 488, 485, 508, 568, 619, 684, 619, 607, 607,
+        558, 617, 697, 692, 730, 799, 736, 690, 764, 724, 729, 770, 693, 643, 733, 654, 570, 537, 447, 543, 632, 574, 477, 526,
+    ]
+    .map(|x| f64::from(x) / 10.0);
+    let dates = timeline(values.len());
+    close(ev("FORECAST.ETS.STAT", vec![range(&values), range(&dates), n(1.0), n(0.0)]), 0.998);
+    close(ev("FORECAST.ETS.STAT", vec![range(&values), range(&dates), n(2.0), n(0.0)]), 0.001);
+    close(ev("FORECAST.ETS.STAT", vec![range(&values), range(&dates), n(7.0), n(0.0)]), 8.530_118_317_691_675);
+    close(ev("FORECAST.ETS", vec![n(82.0), range(&values), range(&dates), n(0.0)]), 53.383_992_773_261_07);
+    close(ev("FORECAST.ETS.CONFINT", vec![n(90.0), range(&values), range(&dates), n(0.95), n(0.0)]), 41.189_558_383_509_6);
+}
+
+#[test]
+fn long_noisy_series_projects_the_observed_endpoint_when_trailing_drift_resumes() {
+    // Excel 16, archived 81-point long-endpoint sample, row 154.
+    let values = [
+        -3.3, 1.882, 4.964, 1.946, 2.928, -8.29, -6.808, -8.526, -5.544, 2.938, -6.78, 4.002, 8.284, 0.666, 8.448, -2.97, -6.588, -7.206, -2.924,
+        1.058, -9.36, -8.178, 3.004, 0.686, -9.432, 3.95, -8.768, -0.386, 6.396, -0.022, -8.04, 5.342, -4.176, -1.994, -4.312, -8.43, -1.148, 5.734,
+        4.616, -6.702, 6.38, 6.362, 7.044, -8.274, 7.508, -2.31, 2.672, -5.746, -8.364, 5.218, 2.8, -10.018, -4.436, -1.854, -5.072, 0.01, -0.308,
+        -9.726, -9.844, -0.962, 0.62, -3.798, -3.416, -1.534, 1.048, -9.07, 6.312, -1.406, 7.376, -9.242, 2.84, 5.422, 0.304, -9.714, -10.432, -0.95,
+        4.332, 1.714, -10.504, -9.022, -9.44,
+    ];
+    let dates = timeline(values.len());
+    close(ev("FORECAST.ETS.STAT", vec![range(&values), range(&dates), n(1.0), n(0.0)]), 0.1);
+    close(ev("FORECAST.ETS.STAT", vec![range(&values), range(&dates), n(2.0), n(0.0)]), 1E-3);
+    close(ev("FORECAST.ETS.STAT", vec![range(&values), range(&dates), n(7.0), n(0.0)]), 6.705_000_703_924_567);
+    close_tol(ev("FORECAST.ETS", vec![n(82.0), range(&values), range(&dates), n(0.0)]), -9.464_919_602_529_369, 1e-9);
+    close_tol(ev("FORECAST.ETS", vec![n(83.0), range(&values), range(&dates), n(0.0)]), -9.489_839_205_058_717, 1e-9);
+}

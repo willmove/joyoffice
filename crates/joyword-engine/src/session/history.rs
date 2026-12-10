@@ -9,17 +9,14 @@ impl Session {
             return false;
         }
         self.typing_open = label == "Typing";
-        self.history.push(Arc::new(Undo {
+        let step = Undo {
             label: label.to_string(),
             doc: self.doc.clone(),
             sel: self.sel.clone(),
             pending: self.pending.clone(),
             column: self.column.clone(),
-        }));
-        if self.history.len() > MAX_UNDO {
-            self.history.remove(0);
-            self.undo_evicted += 1;
-        }
+        };
+        self.record_checkpoint(step);
         self.redo.clear();
         // The newest step is what a joined command merges into.
         self.join_anchor = true;
@@ -29,19 +26,41 @@ impl Session {
     /// Record `doc`/`sel` as their own undo step after the fact and close the typing group, so
     /// Undo right after an automatic change (AutoFormat, AutoCorrect) reverts only that change.
     pub fn push_undo(&mut self, label: &str, doc: Document, sel: Selection) {
-        self.history.push(Arc::new(Undo {
+        let step = Undo {
             label: label.to_string(),
             doc,
             sel,
             pending: self.pending.clone(),
             column: None,
-        }));
+        };
+        self.record_checkpoint(step);
+        self.typing_open = false;
+        self.join_anchor = true;
+    }
+
+    fn record_checkpoint(&mut self, step: Undo) {
+        self.history.push(Arc::new(step));
         if self.history.len() > MAX_UNDO {
             self.history.remove(0);
             self.undo_evicted += 1;
         }
-        self.typing_open = false;
-        self.join_anchor = true;
+    }
+
+    /// Exchange all edit state as one operation. Layout revisions and composition
+    /// identity are refreshed only after the destination stack owns the displaced state.
+    fn exchange_checkpoint(&mut self, snapshot: Arc<Undo>) -> Arc<Undo> {
+        let mut state = Arc::unwrap_or_clone(snapshot);
+        std::mem::swap(&mut self.doc, &mut state.doc);
+        std::mem::swap(&mut self.sel, &mut state.sel);
+        std::mem::swap(&mut self.pending, &mut state.pending);
+        std::mem::swap(&mut self.column, &mut state.column);
+        Arc::new(state)
+    }
+
+    fn finish_checkpoint_exchange(&mut self) {
+        self.note_body_replaced();
+        self.refresh_math_session();
+        self.touch();
     }
 
     /// Make the next mutating command part of the previous undo step instead of a new one, so a
@@ -195,21 +214,12 @@ impl Session {
         if let Some(c) = self.autocap.take().filter(|c| c.depth == steps) {
             c.add_exceptions(&mut self.prefs.autocorrect);
         }
-        let Some(u) = self.history.pop().map(Arc::unwrap_or_clone) else {
+        let Some(snapshot) = self.history.pop() else {
             return false;
         };
-        let cur = Undo {
-            label: u.label.clone(),
-            doc: std::mem::replace(&mut self.doc, u.doc),
-            sel: std::mem::replace(&mut self.sel, u.sel),
-            pending: std::mem::replace(&mut self.pending, u.pending),
-            column: std::mem::replace(&mut self.column, u.column),
-        };
-        self.redo.push(Arc::new(cur));
-        // Undo swaps the whole body back: a composition belongs to the text it showed.
-        self.note_body_replaced();
-        self.refresh_math_session();
-        self.touch();
+        let displaced = self.exchange_checkpoint(snapshot);
+        self.redo.push(displaced);
+        self.finish_checkpoint_exchange();
         true
     }
 
@@ -227,20 +237,12 @@ impl Session {
     /// refreshing equation editing and touching layout.
     pub fn redo(&mut self) -> bool {
         self.typing_open = false;
-        let Some(u) = self.redo.pop().map(Arc::unwrap_or_clone) else {
+        let Some(snapshot) = self.redo.pop() else {
             return false;
         };
-        let cur = Undo {
-            label: u.label.clone(),
-            doc: std::mem::replace(&mut self.doc, u.doc),
-            sel: std::mem::replace(&mut self.sel, u.sel),
-            pending: std::mem::replace(&mut self.pending, u.pending),
-            column: std::mem::replace(&mut self.column, u.column),
-        };
-        self.history.push(Arc::new(cur));
-        self.note_body_replaced();
-        self.refresh_math_session();
-        self.touch();
+        let displaced = self.exchange_checkpoint(snapshot);
+        self.history.push(displaced);
+        self.finish_checkpoint_exchange();
         true
     }
 

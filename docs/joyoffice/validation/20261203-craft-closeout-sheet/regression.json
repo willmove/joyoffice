@@ -1,0 +1,526 @@
+{
+  "frozen": "14cbb296",
+  "productBase": "f5a9bb41",
+  "excel": {
+    "productVersion": "16.0.20625.20142",
+    "version": "16.0"
+  },
+  "formulaGroups": {
+    "1900": {
+      "principal": {
+        "count": 416,
+        "previousDifferences": 0,
+        "frozenDifferences": 103
+      },
+      "archived": {
+        "count": 1125,
+        "priorDifferences": 0,
+        "remaining": 0,
+        "resolved": 0,
+        "introduced": 0,
+        "differentFromFrozen": 1030,
+        "fallbackReopens": 4,
+        "remainingByFamily": {}
+      },
+      "fresh": {
+        "count": 38,
+        "priorDifferences": 0,
+        "remaining": 0,
+        "resolved": 0,
+        "introduced": 0,
+        "differentFromFrozen": 33,
+        "fallbackReopens": 0
+      },
+      "freshHoldout": {
+        "count": 1600,
+        "priorDifferences": 69,
+        "remaining": 69,
+        "resolved": 0,
+        "introduced": 0,
+        "differentFromFrozen": 1600,
+        "fallbackReopens": 0
+      },
+      "shortHoldout": {
+        "count": 1104,
+        "priorDifferences": 31,
+        "remaining": 31,
+        "resolved": 0,
+        "introduced": 0,
+        "differentFromFrozen": 1104,
+        "fallbackReopens": 0,
+        "resolvedByLength": {}
+      },
+      "lateShifts": {
+        "count": 768,
+        "priorDifferences": 87,
+        "remaining": 87,
+        "resolved": 0,
+        "introduced": 0,
+        "differentFromFrozen": 768,
+        "fallbackReopens": 0
+      },
+      "round1Independent": {
+        "count": 1400,
+        "priorDifferences": 115,
+        "remaining": 115,
+        "resolved": 0,
+        "introduced": 0,
+        "differentFromFrozen": 1400,
+        "fallbackReopens": 0
+      },
+      "lastIndependent": {
+        "count": 1400,
+        "priorDifferences": 107,
+        "remaining": 107,
+        "resolved": 0,
+        "introduced": 0,
+        "differentFromFrozen": 1400,
+        "fallbackReopens": 0
+      },
+      "round1FourPoint": {
+        "count": 2560,
+        "priorDifferences": 0,
+        "remaining": 0,
+        "resolved": 0,
+        "introduced": 0,
+        "differentFromFrozen": 2560,
+        "fallbackReopens": 0
+      },
+      "fineBoundaries": {
+        "count": 4848,
+        "priorDifferences": 0,
+        "remaining": 0,
+        "resolved": 0,
+        "introduced": 0,
+        "differentFromFrozen": 4848,
+        "fallbackReopens": 0
+      },
+      "nearCancellation": {
+        "count": 2560,
+        "priorDifferences": 0,
+        "remaining": 0,
+        "resolved": 0,
+        "introduced": 0,
+        "differentFromFrozen": 2560,
+        "fallbackReopens": 0
+      },
+      "longEndpoint": {
+        "count": 1688,
+        "priorDifferences": 6,
+        "remaining": 6,
+        "resolved": 0,
+        "introduced": 0,
+        "differentFromFrozen": 1688,
+        "fallbackReopens": 0
+      },
+      "nearSweep": {
+        "count": 19320,
+        "priorDifferences": 0,
+        "remaining": 0,
+        "resolved": 0,
+        "introduced": 0,
+        "differentFromFrozen": 19320,
+        "fallbackReopens": 0
+      },
+      "nearIndependent": {
+        "count": 2240,
+        "priorDifferences": 0,
+        "remaining": 0,
+        "resolved": 0,
+        "introduced": 0,
+        "differentFromFrozen": 2240,
+        "fallbackReopens": 0
+      },
+      "endpointEdges": {
+        "count": 5576,
+        "priorDifferences": 0,
+        "remaining": 0,
+        "resolved": 0,
+        "introduced": 0,
+        "differentFromFrozen": 5576,
+        "fallbackReopens": 0
+      },
+      "longIndependent": {
+        "count": 2368,
+        "priorDifferences": 44,
+        "remaining": 42,
+        "resolved": 2,
+        "introduced": 0,
+        "differentFromFrozen": 2368,
+        "fallbackReopens": 0
+      },
+      "currentOracle": {
+        "count": 2816,
+        "priorDifferences": 168,
+        "remaining": 164,
+        "resolved": 4,
+        "introduced": 0,
+        "differentFromFrozen": 2816,
+        "fallbackReopens": 0
+      },
+      "independentLong": {
+        "count": 1792,
+        "priorDifferences": 34,
+        "remaining": 30,
+        "resolved": 4,
+        "introduced": 0,
+        "differentFromFrozen": 1792,
+        "fallbackReopens": 0
+      },
+      "edgeOracle": {
+        "count": 408,
+        "priorDifferences": 84,
+        "remaining": 78,
+        "resolved": 6,
+        "introduced": 0,
+        "differentFromFrozen": 408,
+        "fallbackReopens": 0
+      },
+      "edgeIndependent": {
+        "count": 1536,
+        "priorDifferences": 67,
+        "remaining": 67,
+        "resolved": 0,
+        "introduced": 0,
+        "differentFromFrozen": 1536,
+        "fallbackReopens": 0
+      },
+      "recursiveProbes": {
+        "count": 3072,
+        "priorDifferences": 343,
+        "remaining": 121,
+        "resolved": 222,
+        "introduced": 0,
+        "differentFromFrozen": 3072,
+        "fallbackReopens": 0
+      },
+      "fourPoint": {
+        "count": 2560,
+        "priorDifferences": 0,
+        "remaining": 0,
+        "resolved": 0,
+        "introduced": 0,
+        "differentFromFrozen": 2560,
+        "fallbackReopens": 0
+      }
+    },
+    "1904": {
+      "principal": {
+        "count": 416,
+        "previousDifferences": 0,
+        "frozenDifferences": 102
+      },
+      "archived": {
+        "count": 1125,
+        "priorDifferences": 0,
+        "remaining": 0,
+        "resolved": 0,
+        "introduced": 0,
+        "differentFromFrozen": 1030,
+        "fallbackReopens": 4,
+        "remainingByFamily": {}
+      },
+      "fresh": {
+        "count": 38,
+        "priorDifferences": 0,
+        "remaining": 0,
+        "resolved": 0,
+        "introduced": 0,
+        "differentFromFrozen": 33,
+        "fallbackReopens": 0
+      },
+      "freshHoldout": {
+        "count": 1600,
+        "priorDifferences": 69,
+        "remaining": 69,
+        "resolved": 0,
+        "introduced": 0,
+        "differentFromFrozen": 1600,
+        "fallbackReopens": 0
+      },
+      "shortHoldout": {
+        "count": 1104,
+        "priorDifferences": 31,
+        "remaining": 31,
+        "resolved": 0,
+        "introduced": 0,
+        "differentFromFrozen": 1104,
+        "fallbackReopens": 0,
+        "resolvedByLength": {}
+      },
+      "lateShifts": {
+        "count": 768,
+        "priorDifferences": 87,
+        "remaining": 87,
+        "resolved": 0,
+        "introduced": 0,
+        "differentFromFrozen": 768,
+        "fallbackReopens": 0
+      },
+      "round1Independent": {
+        "count": 1400,
+        "priorDifferences": 115,
+        "remaining": 115,
+        "resolved": 0,
+        "introduced": 0,
+        "differentFromFrozen": 1400,
+        "fallbackReopens": 0
+      },
+      "lastIndependent": {
+        "count": 1400,
+        "priorDifferences": 107,
+        "remaining": 107,
+        "resolved": 0,
+        "introduced": 0,
+        "differentFromFrozen": 1400,
+        "fallbackReopens": 0
+      },
+      "round1FourPoint": {
+        "count": 2560,
+        "priorDifferences": 0,
+        "remaining": 0,
+        "resolved": 0,
+        "introduced": 0,
+        "differentFromFrozen": 2560,
+        "fallbackReopens": 0
+      },
+      "fineBoundaries": {
+        "count": 4848,
+        "priorDifferences": 0,
+        "remaining": 0,
+        "resolved": 0,
+        "introduced": 0,
+        "differentFromFrozen": 4848,
+        "fallbackReopens": 0
+      },
+      "nearCancellation": {
+        "count": 2560,
+        "priorDifferences": 0,
+        "remaining": 0,
+        "resolved": 0,
+        "introduced": 0,
+        "differentFromFrozen": 2560,
+        "fallbackReopens": 0
+      },
+      "longEndpoint": {
+        "count": 1688,
+        "priorDifferences": 6,
+        "remaining": 6,
+        "resolved": 0,
+        "introduced": 0,
+        "differentFromFrozen": 1688,
+        "fallbackReopens": 0
+      },
+      "nearSweep": {
+        "count": 19320,
+        "priorDifferences": 0,
+        "remaining": 0,
+        "resolved": 0,
+        "introduced": 0,
+        "differentFromFrozen": 19320,
+        "fallbackReopens": 0
+      },
+      "nearIndependent": {
+        "count": 2240,
+        "priorDifferences": 0,
+        "remaining": 0,
+        "resolved": 0,
+        "introduced": 0,
+        "differentFromFrozen": 2240,
+        "fallbackReopens": 0
+      },
+      "endpointEdges": {
+        "count": 5576,
+        "priorDifferences": 0,
+        "remaining": 0,
+        "resolved": 0,
+        "introduced": 0,
+        "differentFromFrozen": 5576,
+        "fallbackReopens": 0
+      },
+      "longIndependent": {
+        "count": 2368,
+        "priorDifferences": 44,
+        "remaining": 42,
+        "resolved": 2,
+        "introduced": 0,
+        "differentFromFrozen": 2368,
+        "fallbackReopens": 0
+      },
+      "currentOracle": {
+        "count": 2816,
+        "priorDifferences": 168,
+        "remaining": 164,
+        "resolved": 4,
+        "introduced": 0,
+        "differentFromFrozen": 2816,
+        "fallbackReopens": 0
+      },
+      "independentLong": {
+        "count": 1792,
+        "priorDifferences": 34,
+        "remaining": 30,
+        "resolved": 4,
+        "introduced": 0,
+        "differentFromFrozen": 1792,
+        "fallbackReopens": 0
+      },
+      "edgeOracle": {
+        "count": 408,
+        "priorDifferences": 84,
+        "remaining": 78,
+        "resolved": 6,
+        "introduced": 0,
+        "differentFromFrozen": 408,
+        "fallbackReopens": 0
+      },
+      "edgeIndependent": {
+        "count": 1536,
+        "priorDifferences": 67,
+        "remaining": 67,
+        "resolved": 0,
+        "introduced": 0,
+        "differentFromFrozen": 1536,
+        "fallbackReopens": 0
+      },
+      "recursiveProbes": {
+        "count": 3072,
+        "priorDifferences": 343,
+        "remaining": 121,
+        "resolved": 222,
+        "introduced": 0,
+        "differentFromFrozen": 3072,
+        "fallbackReopens": 0
+      },
+      "fourPoint": {
+        "count": 2560,
+        "priorDifferences": 0,
+        "remaining": 0,
+        "resolved": 0,
+        "introduced": 0,
+        "differentFromFrozen": 2560,
+        "fallbackReopens": 0
+      }
+    }
+  },
+  "fixedForecastCells": [
+    {
+      "dateSystem": "1900",
+      "group": "longIndependent",
+      "cell": "A259",
+      "excel": "5.7393200503467758",
+      "former": "7.7076466973886335",
+      "recalculated": "5.739320050346775"
+    },
+    {
+      "dateSystem": "1900",
+      "group": "longIndependent",
+      "cell": "B259",
+      "excel": "5.7618059606554466",
+      "former": "7.743293394777266",
+      "recalculated": "5.761805960655444"
+    },
+    {
+      "dateSystem": "1900",
+      "group": "independentLong",
+      "cell": "A88",
+      "excel": "-5.5282596470587038",
+      "former": "-14.616753132732061",
+      "recalculated": "-5.528259647058707"
+    },
+    {
+      "dateSystem": "1900",
+      "group": "independentLong",
+      "cell": "A98",
+      "excel": "-0.9686112397102743",
+      "former": "-12.62576453397349",
+      "recalculated": "-0.9686112397102825"
+    },
+    {
+      "dateSystem": "1900",
+      "group": "independentLong",
+      "cell": "B88",
+      "excel": "-5.5390326010169613",
+      "former": "-14.633506265464122",
+      "recalculated": "-5.539032601016954"
+    },
+    {
+      "dateSystem": "1900",
+      "group": "independentLong",
+      "cell": "B98",
+      "excel": "-0.96315615097028495",
+      "former": "-12.576529067946979",
+      "recalculated": "-0.9631561509702752"
+    },
+    {
+      "dateSystem": "1904",
+      "group": "longIndependent",
+      "cell": "A259",
+      "excel": "5.7393200503467758",
+      "former": "7.7076466973886335",
+      "recalculated": "5.739320050346775"
+    },
+    {
+      "dateSystem": "1904",
+      "group": "longIndependent",
+      "cell": "B259",
+      "excel": "5.7618059606554466",
+      "former": "7.743293394777266",
+      "recalculated": "5.761805960655444"
+    },
+    {
+      "dateSystem": "1904",
+      "group": "independentLong",
+      "cell": "A88",
+      "excel": "-5.5282596470587038",
+      "former": "-14.616753132732061",
+      "recalculated": "-5.528259647058707"
+    },
+    {
+      "dateSystem": "1904",
+      "group": "independentLong",
+      "cell": "A98",
+      "excel": "-0.9686112397102743",
+      "former": "-12.62576453397349",
+      "recalculated": "-0.9686112397102825"
+    },
+    {
+      "dateSystem": "1904",
+      "group": "independentLong",
+      "cell": "B88",
+      "excel": "-5.5390326010169613",
+      "former": "-14.633506265464122",
+      "recalculated": "-5.539032601016954"
+    },
+    {
+      "dateSystem": "1904",
+      "group": "independentLong",
+      "cell": "B98",
+      "excel": "-0.96315615097028495",
+      "former": "-12.576529067946979",
+      "recalculated": "-0.9631561509702752"
+    }
+  ],
+  "desktop": {
+    "1900": {
+      "desktop": "984a42528145c1cd9ba49a07bbe393bfd25f207292359e4cd250c21f0574dc0e",
+      "sourceUnchanged": true,
+      "before": 5.739320050346775,
+      "after": 7.156520219456499,
+      "undoRedo": true,
+      "dateSystem": 1900,
+      "saved": "1f161d6f0d7edb488295f4976a411f8592563da1601cd63a07581e3fa06af276",
+      "freshProcessReadback": true
+    },
+    "1904": {
+      "desktop": "984a42528145c1cd9ba49a07bbe393bfd25f207292359e4cd250c21f0574dc0e",
+      "sourceUnchanged": true,
+      "before": 5.739320050346775,
+      "after": 7.156520219456499,
+      "undoRedo": true,
+      "dateSystem": 1904,
+      "saved": "e7d272c4e28607a8e8094025e65c89f635e11f468d002280c70efa027187a963",
+      "freshProcessReadback": true
+    }
+  }
+}

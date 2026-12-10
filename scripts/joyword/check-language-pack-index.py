@@ -8,7 +8,8 @@ import runpy
 import subprocess
 
 
-def verify(old, candidate, legacy, output, locale="nl", expected_hosted=41, expected_tag=None):
+def verify(old, candidate, legacy, output, locale="nl", expected_hosted=41, expected_tag=None,
+           previous_indexes=(), previous_cli=None):
     output.mkdir(parents=True)
     fixture = output / "source.docx"
     helpers = runpy.run_path(str(Path(__file__).with_name("check-spelling-order.py")))
@@ -81,6 +82,23 @@ def verify(old, candidate, legacy, output, locale="nl", expected_hosted=41, expe
     assert run(old, install) == absent
     assert first_party.read_bytes() == bundled.read_bytes()
     assert settings.read_bytes() == consent and sha(fixture) == original
+    verified_previous = []
+    if previous_indexes:
+        old_cache.unlink()
+        for snapshot in previous_indexes:
+            data = snapshot.read_bytes()
+            first_party.write_bytes(data)
+            readback(candidate)
+            run(candidate, refresh, True)
+            assert first_party.read_bytes() == data
+            verified_previous.append(sha(snapshot))
+        if previous_cli:
+            first_party.write_bytes(previous_indexes[0].read_bytes())
+            readback(previous_cli, candidate)
+        first_party.write_bytes(previous_indexes[0].read_bytes() + b"\n")
+        assert run(candidate, install) == absent
+        run(candidate, refresh, True)
+        assert first_party.read_bytes() == bundled.read_bytes()
     hosted = next(item for item in published if item["locale"] == locale).copy()
     if expected_tag:
         assert hosted["url"] == f"https://github.com/willmove/joyoffice/releases/download/{expected_tag}/{locale}.tar.zst"
@@ -104,6 +122,9 @@ def verify(old, candidate, legacy, output, locale="nl", expected_hosted=41, expe
                     verifiedLegacyCacheMigration=True, rollbackReadsOriginalCache=True,
                     hostedPrimary=True, upstreamFallback=True, invalidDigestRejectedOnBothOrigins=True,
                     corruptCacheRejected=True, indexSha256=sha(bundled), originalSourceSha256=original)
+    if verified_previous:
+        evidence.update(previousSnapshots=verified_previous, previousCachePreserved=True,
+                        modifiedPreviousCacheRejected=True, previousCliReadback=previous_cli is not None)
     (output / "report.json").write_text(json.dumps(evidence, indent=2) + "\n", encoding="utf-8")
 
 
@@ -114,6 +135,12 @@ if __name__ == "__main__":
     parser.add_argument("--locale", default="nl")
     parser.add_argument("--expected-hosted", type=int, default=41)
     parser.add_argument("--expected-tag")
+    parser.add_argument("--previous-index", action="append", type=Path, default=[],
+                        help="Earlier shipped catalogue. Give the rollback binary's catalogue first.")
+    parser.add_argument("--previous-cli", type=Path, help="Binary that shipped the first previous index")
     args = parser.parse_args()
+    if args.previous_cli and not args.previous_index:
+        parser.error("--previous-cli requires --previous-index")
     verify(*(getattr(args, name).resolve() for name in ("baseline", "candidate", "legacy_index", "output")),
-           args.locale, args.expected_hosted, args.expected_tag)
+           args.locale, args.expected_hosted, args.expected_tag, args.previous_index,
+           args.previous_cli.resolve() if args.previous_cli else None)

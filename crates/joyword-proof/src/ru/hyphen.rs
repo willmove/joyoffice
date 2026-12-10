@@ -23,51 +23,46 @@ fn sticks_left(c: char) -> bool {
 
 /// Break points of a lowercase Russian word (letters only): each is the index of the letter that
 /// starts a new line. Empty for words with letters outside the Russian alphabet.
-pub fn points(c: &[char]) -> Vec<usize> {
-    let n = c.len();
-    if n < 4 || !c.iter().all(|&x| is_cyrillic(x) && x.is_alphabetic()) {
-        return vec![];
+pub fn points(word: &[char]) -> Vec<usize> {
+    let length = word.len();
+    if length < 4 {
+        return Vec::new();
     }
-    let vowels: Vec<usize> = (0..n)
-        .filter(|&i| c.get(i).is_some_and(|&x| is_vowel(x)))
-        .collect();
-    let mut out = vec![];
-    for pair in vowels.windows(2) {
-        let [a, b] = pair else { continue };
-        let (start, end) = (a + 1, *b);
-        // The letters that must stay on the left: signs and `й` right after the vowel or after a
-        // consonant of the cluster.
-        let mut cut = if start == end {
-            // Two vowels side by side.
-            end
-        } else if c.get(end - 1) == Some(&'ъ') {
-            // The hard sign closes its syllable (`объ-ём`, `подъ-езд`).
-            end
-        } else {
-            // The cluster's consonants, skipping signs that stick to the letter before.
-            let consonants: Vec<usize> = (start..end)
-                .filter(|&i| c.get(i).is_some_and(|&x| !sticks_left(x)))
-                .collect();
-            match consonants.as_slice() {
-                // Only `й` (`май-онез`): after it.
-                [] => end,
-                // One consonant: it starts the next syllable (`ма-ма`, `паль-то`).
-                [only] => *only,
-                // Several: after the first one (`сес-тра`, `кар-ман`).
-                [_, second, ..] => *second,
+    let mut cuts = Vec::new();
+    let mut seen_vowel = false;
+    let mut first = None;
+    let mut second = None;
+    let mut prior = None;
+    for (at, &letter) in word.iter().enumerate() {
+        if !is_cyrillic(letter) || !letter.is_alphabetic() {
+            return Vec::new();
+        }
+        if is_vowel(letter) {
+            if seen_vowel {
+                // A hard sign closes its syllable. Else the cut precedes the
+                // second movable consonant, or the first when it stands alone.
+                let cut = if prior == Some('ъ') {
+                    at
+                } else {
+                    second.or(first).unwrap_or(at)
+                };
+                if cut >= 2 && length - cut >= 2 {
+                    cuts.push(cut);
+                }
             }
-        };
-        // A sign or `й` never starts a line.
-        while c.get(cut).is_some_and(|&x| sticks_left(x)) && cut < end {
-            cut += 1;
+            seen_vowel = true;
+            first = None;
+            second = None;
+        } else if seen_vowel && !sticks_left(letter) {
+            if first.is_none() {
+                first = Some(at);
+            } else if second.is_none() {
+                second = Some(at);
+            }
         }
-        // Cuts come in increasing order (each lies after the previous pair's vowel), so a repeat
-        // can only be the last one: no scan of the whole list per syllable (#3657).
-        if cut >= 2 && n - cut >= 2 && out.last().is_none_or(|&l| l < cut) {
-            out.push(cut);
-        }
+        prior = Some(letter);
     }
-    out
+    cuts
 }
 
 #[cfg(test)]

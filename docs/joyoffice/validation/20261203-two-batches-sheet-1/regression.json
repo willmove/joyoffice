@@ -1,0 +1,316 @@
+{
+  "frozen": "14cbb296",
+  "previous": "b31b3182",
+  "excel": {
+    "productVersion": "16.0.20625.20142",
+    "version": "16.0"
+  },
+  "dateSystems": {
+    "1900": {
+      "totals": {
+        "count": 71091,
+        "resolved": 192,
+        "introduced": 0,
+        "remaining": 1535,
+        "fallbackReopens": 4
+      },
+      "cellsRecomputedInExcel16": [
+        {
+          "group": "longIndependent",
+          "address": "A32",
+          "excel": 7.4840726920470795,
+          "matches": false
+        },
+        {
+          "group": "longIndependent",
+          "address": "B32",
+          "excel": 7.527944839594198,
+          "matches": false
+        },
+        {
+          "group": "longIndependent",
+          "address": "A99",
+          "excel": -8.751867730635592,
+          "matches": false
+        },
+        {
+          "group": "longIndependent",
+          "address": "B99",
+          "excel": -8.787880246637982,
+          "matches": false
+        },
+        {
+          "group": "longIndependent",
+          "address": "A105",
+          "excel": -1.7522046092026595,
+          "matches": false
+        },
+        {
+          "group": "longIndependent",
+          "address": "B105",
+          "excel": -1.7256723028932681,
+          "matches": false
+        },
+        {
+          "group": "longIndependent",
+          "address": "A153",
+          "excel": 4.52908408898776,
+          "matches": false
+        },
+        {
+          "group": "longIndependent",
+          "address": "B153",
+          "excel": 4.533897793039201,
+          "matches": false
+        },
+        {
+          "group": "longIndependent",
+          "address": "A222",
+          "excel": -5.82865266485998,
+          "matches": false
+        },
+        {
+          "group": "longIndependent",
+          "address": "B222",
+          "excel": -5.8173053297199635,
+          "matches": false
+        },
+        {
+          "group": "independentLong",
+          "address": "A5",
+          "excel": -3.6344486009848476,
+          "matches": true
+        },
+        {
+          "group": "independentLong",
+          "address": "B5",
+          "excel": -3.668897201969691,
+          "matches": true
+        },
+        {
+          "group": "independentLong",
+          "address": "A114",
+          "excel": -6.621808476429361,
+          "matches": true
+        },
+        {
+          "group": "independentLong",
+          "address": "B114",
+          "excel": -6.618616952858705,
+          "matches": true
+        },
+        {
+          "group": "independentLong",
+          "address": "A117",
+          "excel": -2.3990383034686804,
+          "matches": true
+        },
+        {
+          "group": "independentLong",
+          "address": "B117",
+          "excel": -2.3730766069373663,
+          "matches": true
+        },
+        {
+          "group": "independentLong",
+          "address": "A134",
+          "excel": 7.117139006094701,
+          "matches": false
+        },
+        {
+          "group": "independentLong",
+          "address": "B134",
+          "excel": 7.109278012189405,
+          "matches": false
+        },
+        {
+          "group": "independentLong",
+          "address": "A156",
+          "excel": -2.680038504257677,
+          "matches": false
+        },
+        {
+          "group": "independentLong",
+          "address": "B156",
+          "excel": -2.636077008515365,
+          "matches": false
+        },
+        {
+          "group": "independentLong",
+          "address": "A190",
+          "excel": -2.78769515593389,
+          "matches": false
+        },
+        {
+          "group": "independentLong",
+          "address": "B190",
+          "excel": -2.7503903118677715,
+          "matches": false
+        }
+      ],
+      "desktop": {
+        "desktop": "a40fff113e79dd510218350db94975b1b2a7d570f617e794744a6f82f881e8eb",
+        "sourceUnchanged": true,
+        "before": -2.399038303468683,
+        "after": -0.6305546323736198,
+        "undoRedo": true,
+        "dateSystem": 1900,
+        "saved": "a0829afb1509dcd0e2cf2e02352ee1246da245b72d7126f67e0e205fcf0a7388",
+        "freshProcessReadback": true
+      }
+    },
+    "1904": {
+      "totals": {
+        "count": 71091,
+        "resolved": 192,
+        "introduced": 0,
+        "remaining": 1535,
+        "fallbackReopens": 4
+      },
+      "cellsRecomputedInExcel16": [
+        {
+          "group": "longIndependent",
+          "address": "A32",
+          "excel": 7.4840726920470795,
+          "matches": false
+        },
+        {
+          "group": "longIndependent",
+          "address": "B32",
+          "excel": 7.527944839594198,
+          "matches": false
+        },
+        {
+          "group": "longIndependent",
+          "address": "A99",
+          "excel": -8.751867730635592,
+          "matches": false
+        },
+        {
+          "group": "longIndependent",
+          "address": "B99",
+          "excel": -8.787880246637982,
+          "matches": false
+        },
+        {
+          "group": "longIndependent",
+          "address": "A105",
+          "excel": -1.7522046092026595,
+          "matches": false
+        },
+        {
+          "group": "longIndependent",
+          "address": "B105",
+          "excel": -1.7256723028932681,
+          "matches": false
+        },
+        {
+          "group": "longIndependent",
+          "address": "A153",
+          "excel": 4.52908408898776,
+          "matches": false
+        },
+        {
+          "group": "longIndependent",
+          "address": "B153",
+          "excel": 4.533897793039201,
+          "matches": false
+        },
+        {
+          "group": "longIndependent",
+          "address": "A222",
+          "excel": -5.82865266485998,
+          "matches": false
+        },
+        {
+          "group": "longIndependent",
+          "address": "B222",
+          "excel": -5.8173053297199635,
+          "matches": false
+        },
+        {
+          "group": "independentLong",
+          "address": "A5",
+          "excel": -3.6344486009848476,
+          "matches": true
+        },
+        {
+          "group": "independentLong",
+          "address": "B5",
+          "excel": -3.668897201969691,
+          "matches": true
+        },
+        {
+          "group": "independentLong",
+          "address": "A114",
+          "excel": -6.621808476429361,
+          "matches": true
+        },
+        {
+          "group": "independentLong",
+          "address": "B114",
+          "excel": -6.618616952858705,
+          "matches": true
+        },
+        {
+          "group": "independentLong",
+          "address": "A117",
+          "excel": -2.3990383034686804,
+          "matches": true
+        },
+        {
+          "group": "independentLong",
+          "address": "B117",
+          "excel": -2.3730766069373663,
+          "matches": true
+        },
+        {
+          "group": "independentLong",
+          "address": "A134",
+          "excel": 7.117139006094701,
+          "matches": false
+        },
+        {
+          "group": "independentLong",
+          "address": "B134",
+          "excel": 7.109278012189405,
+          "matches": false
+        },
+        {
+          "group": "independentLong",
+          "address": "A156",
+          "excel": -2.680038504257677,
+          "matches": false
+        },
+        {
+          "group": "independentLong",
+          "address": "B156",
+          "excel": -2.636077008515365,
+          "matches": false
+        },
+        {
+          "group": "independentLong",
+          "address": "A190",
+          "excel": -2.78769515593389,
+          "matches": false
+        },
+        {
+          "group": "independentLong",
+          "address": "B190",
+          "excel": -2.7503903118677715,
+          "matches": false
+        }
+      ],
+      "desktop": {
+        "desktop": "a40fff113e79dd510218350db94975b1b2a7d570f617e794744a6f82f881e8eb",
+        "sourceUnchanged": true,
+        "before": -2.399038303468683,
+        "after": -0.6305546323736198,
+        "undoRedo": true,
+        "dateSystem": 1904,
+        "saved": "b9ab5d9682edbdfaa6870072d837c1765d5831cbb049fb25514ad9f25213a803",
+        "freshProcessReadback": true
+      }
+    }
+  }
+}

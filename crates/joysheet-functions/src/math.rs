@@ -124,56 +124,56 @@ fn product(a: &[Arg], _c: &mut dyn Ctx) -> R<Value> {
     num_val(if count == 0 { 0.0 } else { value })
 }
 
-/// SUMPRODUCT: non-numeric entries of arrays and multi-cell ranges count as 0, but a scalar
-/// argument holding text (a literal or a single-cell reference) is `#VALUE!` (observed:
-/// `SUMPRODUCT(G1330:G1330,I1330:I1330)` with G1330 = the text "4" is `#VALUE!`).
-fn sumproduct(a: &[Arg], _c: &mut dyn Ctx) -> R<Value> {
-    let arrays: Vec<_> = a.iter().map(|x| (as_array(&x.value), !matches!(x.value, Value::Array(_)))).collect();
-    let Some((first, _)) = arrays.first() else { return Err(CellError::Value) };
-    let (rows, cols) = (first.rows, first.cols);
-    if arrays.iter().any(|(x, _)| x.rows != rows || x.cols != cols) {
+/// Sum the products of corresponding cells in equal-sized rectangles.
+fn sumproduct(args: &[Arg], _c: &mut dyn Ctx) -> R<Value> {
+    let shape = |arg: &Arg| match &arg.value {
+        Value::Array(array) => (array.rows, array.cols),
+        _ => (1, 1),
+    };
+    let dimensions = shape(args.first().ok_or(CellError::Value)?);
+    if args.iter().skip(1).any(|arg| shape(arg) != dimensions) {
         return Err(CellError::Value);
     }
-    let mut total = 0.0;
-    for i in 0..rows.saturating_mul(cols) {
-        let mut p = 1.0;
-        for (arr, scalar) in &arrays {
-            match arr.data.get(i) {
-                Some(Value::Number(n)) => p *= n,
-                Some(Value::Error(e)) => return Err(*e),
-                Some(Value::Text(_)) if *scalar => return Err(CellError::Value),
-                _ => p = 0.0,
+
+    let mut sum = 0.0;
+    let (rows, columns) = dimensions;
+    for position in 0..rows.saturating_mul(columns) {
+        // Validate in row-major cell order, then in argument order within each cell.
+        let product = args.iter().try_fold(1.0, |product, arg| {
+            let cell = match &arg.value {
+                Value::Array(array) => array.data.get(position),
+                Value::Text(_) => return Err(CellError::Value),
+                scalar => Some(scalar),
+            };
+            match cell {
+                Some(Value::Number(number)) => Ok(product * number),
+                Some(Value::Error(error)) => Err(*error),
+                _ => Ok(0.0),
             }
-        }
-        total += p;
+        })?;
+        sum += product;
     }
-    num_val(total)
+    num_val(sum)
 }
 
-fn pair_sum(a: &[Arg], f: fn(f64, f64) -> f64) -> R<Value> {
-    let x = as_array(&crate::util::arg(a, 0)?.value);
-    let y = as_array(&crate::util::arg(a, 1)?.value);
-    if x.data.len() != y.data.len() {
+fn pair_sum(args: &[Arg], term: fn(f64, f64) -> f64) -> R<Value> {
+    fn cells(value: &Value) -> &[Value] {
+        match value {
+            Value::Array(array) => &array.data,
+            _ => std::slice::from_ref(value),
+        }
+    }
+    let left = cells(&crate::util::arg(args, 0)?.value);
+    let right = cells(&crate::util::arg(args, 1)?.value);
+    if left.len() != right.len() {
         return Err(CellError::NA);
     }
-    let mut total = 0.0;
-    let mut any = false;
-    for (u, v) in x.data.iter().zip(y.data.iter()) {
-        if let Value::Error(e) = u {
-            return Err(*e);
-        }
-        if let Value::Error(e) = v {
-            return Err(*e);
-        }
-        if let (Value::Number(p), Value::Number(q)) = (u, v) {
-            total += f(*p, *q);
-            any = true;
-        }
-    }
-    if !any {
-        return Err(CellError::Div0);
-    }
-    num_val(total)
+    let result = left.iter().zip(right).try_fold(None, |sum, pair| match pair {
+        (Value::Error(error), _) | (_, Value::Error(error)) => Err(*error),
+        (Value::Number(x), Value::Number(y)) => Ok(Some(sum.unwrap_or(0.0) + term(*x, *y))),
+        _ => Ok(sum),
+    })?;
+    num_val(result.ok_or(CellError::Div0)?)
 }
 
 fn sumx2my2(a: &[Arg], _c: &mut dyn Ctx) -> R<Value> {

@@ -52,31 +52,21 @@ pub(crate) fn is_letter(c: char) -> bool {
 /// Break points of a Turkish word (char indices; a hyphen goes before that char).
 /// Empty for words with fewer than two vowels or containing non-alphabetic characters.
 pub fn points(word: &[char]) -> Vec<usize> {
-    if word.len() < 2 || !word.iter().all(|&c| is_letter(c)) {
-        return Vec::new();
-    }
-    let vowels: Vec<usize> = (0..word.len()).filter(|&i| is_vowel(word[i])).collect();
-    if vowels.len() < 2 {
-        return Vec::new();
-    }
-    let mut out = Vec::new();
-    for pair in vowels.windows(2) {
-        let (v1, v2) = (pair[0], pair[1]);
-        if v2 <= v1 {
-            continue;
+    let mut boundaries = Vec::new();
+    let mut previous = None;
+    for (at, &letter) in word.iter().enumerate() {
+        if !is_letter(letter) {
+            return Vec::new();
         }
-        let num_consonants = v2 - v1 - 1;
-        let pt = match num_consonants {
-            0 => v1 + 1,
-            1 => v2 - 1,
-            2 => v1 + 2,
-            _ => v2 - 1,
-        };
-        if pt > v1 && pt <= v2 {
-            out.push(pt);
+        if is_vowel(letter) {
+            if let Some(vowel) = previous {
+                // In a consonant cluster the final consonant opens the next syllable.
+                boundaries.push(if at == vowel + 1 { at } else { at - 1 });
+            }
+            previous = Some(at);
         }
     }
-    out
+    boundaries
 }
 
 #[cfg(test)]

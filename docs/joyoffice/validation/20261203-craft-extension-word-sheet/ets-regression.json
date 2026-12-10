@@ -1,0 +1,266 @@
+{
+  "1900": {
+    "principal": {
+      "count": 416,
+      "previousDifferences": 0,
+      "frozenDifferences": 103
+    },
+    "archived": {
+      "count": 1125,
+      "priorDifferences": 100,
+      "remaining": 45,
+      "resolved": 55,
+      "introduced": 0,
+      "differentFromFrozen": 1030,
+      "fallbackReopens": 4,
+      "remainingByFamily": {
+        "stat": 18,
+        "point": 20,
+        "conf": 7
+      },
+      "reviewedSeries": {
+        "white-4": {
+          "before": 11,
+          "remaining": 11
+        },
+        "trend-4": {
+          "before": 12,
+          "remaining": 12
+        },
+        "trend-7": {
+          "before": 11,
+          "remaining": 0
+        },
+        "wave-7": {
+          "before": 11,
+          "remaining": 0
+        },
+        "walk-11": {
+          "before": 11,
+          "remaining": 0
+        },
+        "walk-16": {
+          "before": 11,
+          "remaining": 0
+        },
+        "shock-24": {
+          "before": 6,
+          "remaining": 6
+        },
+        "walk-40": {
+          "before": 11,
+          "remaining": 0
+        },
+        "white-81": {
+          "before": 4,
+          "remaining": 4
+        },
+        "walk-81": {
+          "before": 12,
+          "remaining": 12
+        }
+      }
+    },
+    "fresh": {
+      "count": 38,
+      "priorDifferences": 0,
+      "remaining": 0,
+      "resolved": 0,
+      "introduced": 0,
+      "differentFromFrozen": 33,
+      "fallbackReopens": 0
+    },
+    "freshHoldout": {
+      "count": 1600,
+      "priorDifferences": 194,
+      "remaining": 141,
+      "resolved": 55,
+      "introduced": 2,
+      "differentFromFrozen": 1600,
+      "fallbackReopens": 0,
+      "introducedCells": [
+        {
+          "address": "C161",
+          "formula": "_xlfn.FORECAST.ETS.STAT($Q$161:$BD$161,$DP$161:$FC$161,1,0)",
+          "expected": [
+            "n",
+            "0.998"
+          ],
+          "actual": [
+            "n",
+            "0.9"
+          ]
+        },
+        {
+          "address": "C188",
+          "formula": "_xlfn.FORECAST.ETS.STAT($Q$188:$CS$188,$DP$188:$GR$188,1,0)",
+          "expected": [
+            "n",
+            "0.998"
+          ],
+          "actual": [
+            "n",
+            "0.9"
+          ]
+        }
+      ]
+    },
+    "shortHoldout": {
+      "count": 1104,
+      "priorDifferences": 81,
+      "remaining": 53,
+      "resolved": 28,
+      "introduced": 0,
+      "differentFromFrozen": 1104,
+      "fallbackReopens": 0,
+      "resolvedByLength": {
+        "14": 7,
+        "13": 7,
+        "9": 7,
+        "8": 7
+      }
+    },
+    "desktop": {
+      "desktop": "89d988cfe023a4aaf46d42c538e49945918c69d28c952c0971ec5a89d14f602d",
+      "sourceUnchanged": true,
+      "before": 10.380916102299452,
+      "after": 3.885929016373173,
+      "undoRedo": true,
+      "dateSystem": 1900,
+      "saved": "11e1d149817ba6b2ca0b75ab73c1edd1fa6f62da1dc404e444dfec1b6914603f",
+      "freshProcessReadback": true
+    }
+  },
+  "1904": {
+    "principal": {
+      "count": 416,
+      "previousDifferences": 0,
+      "frozenDifferences": 102
+    },
+    "archived": {
+      "count": 1125,
+      "priorDifferences": 100,
+      "remaining": 45,
+      "resolved": 55,
+      "introduced": 0,
+      "differentFromFrozen": 1030,
+      "fallbackReopens": 4,
+      "remainingByFamily": {
+        "stat": 18,
+        "point": 20,
+        "conf": 7
+      },
+      "reviewedSeries": {
+        "white-4": {
+          "before": 11,
+          "remaining": 11
+        },
+        "trend-4": {
+          "before": 12,
+          "remaining": 12
+        },
+        "trend-7": {
+          "before": 11,
+          "remaining": 0
+        },
+        "wave-7": {
+          "before": 11,
+          "remaining": 0
+        },
+        "walk-11": {
+          "before": 11,
+          "remaining": 0
+        },
+        "walk-16": {
+          "before": 11,
+          "remaining": 0
+        },
+        "shock-24": {
+          "before": 6,
+          "remaining": 6
+        },
+        "walk-40": {
+          "before": 11,
+          "remaining": 0
+        },
+        "white-81": {
+          "before": 4,
+          "remaining": 4
+        },
+        "walk-81": {
+          "before": 12,
+          "remaining": 12
+        }
+      }
+    },
+    "fresh": {
+      "count": 38,
+      "priorDifferences": 0,
+      "remaining": 0,
+      "resolved": 0,
+      "introduced": 0,
+      "differentFromFrozen": 33,
+      "fallbackReopens": 0
+    },
+    "freshHoldout": {
+      "count": 1600,
+      "priorDifferences": 194,
+      "remaining": 141,
+      "resolved": 55,
+      "introduced": 2,
+      "differentFromFrozen": 1600,
+      "fallbackReopens": 0,
+      "introducedCells": [
+        {
+          "address": "C161",
+          "formula": "_xlfn.FORECAST.ETS.STAT($Q$161:$BD$161,$DP$161:$FC$161,1,0)",
+          "expected": [
+            "n",
+            "0.998"
+          ],
+          "actual": [
+            "n",
+            "0.9"
+          ]
+        },
+        {
+          "address": "C188",
+          "formula": "_xlfn.FORECAST.ETS.STAT($Q$188:$CS$188,$DP$188:$GR$188,1,0)",
+          "expected": [
+            "n",
+            "0.998"
+          ],
+          "actual": [
+            "n",
+            "0.9"
+          ]
+        }
+      ]
+    },
+    "shortHoldout": {
+      "count": 1104,
+      "priorDifferences": 81,
+      "remaining": 53,
+      "resolved": 28,
+      "introduced": 0,
+      "differentFromFrozen": 1104,
+      "fallbackReopens": 0,
+      "resolvedByLength": {
+        "14": 7,
+        "13": 7,
+        "9": 7,
+        "8": 7
+      }
+    },
+    "desktop": {
+      "desktop": "89d988cfe023a4aaf46d42c538e49945918c69d28c952c0971ec5a89d14f602d",
+      "sourceUnchanged": true,
+      "before": 10.380916102299452,
+      "after": 3.885929016373173,
+      "undoRedo": true,
+      "dateSystem": 1904,
+      "saved": "a89dd5bbf7b15709e58a0deb1e26a88f21ed9ed1f371b4d59b6532afe32c526b",
+      "freshProcessReadback": true
+    }
+  }
+}

@@ -156,7 +156,7 @@ FS_ALLOW = {
     "crates/joyword-mcp/src/backend.rs",
     "crates/joyword-proof/build.rs",
     "crates/joyword-proof/src/hunspell.rs",
-    "crates/joyword-proof/src/lib.rs",
+    "crates/joyword-proof/src/custom_dictionary.rs",  # bounded, locked user dictionary persistence
     "crates/joyword-proof/src/pack_lang.rs",
     "crates/joyword-proof/src/packs.rs",
     "crates/joyword-shell/src/advanced.rs",

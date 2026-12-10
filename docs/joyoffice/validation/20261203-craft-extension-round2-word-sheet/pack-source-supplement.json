@@ -1,0 +1,135 @@
+{
+  "frozen": "14cbb296",
+  "hosted": 63,
+  "packs": {
+    "af": {
+      "matchedFrozen": {
+        "spelling.aff": {
+          "url": "https://raw.githubusercontent.com/LibreOffice/dictionaries/892f0f402cf8347aa3273f774365c094c310cf1b/af_ZA/af_ZA.aff",
+          "sha256": "fdfcdd04d700fc4ac94be63930167fa942ee5ffb471b52a6f4e0c68362dd63d2"
+        },
+        "spelling.dic": {
+          "url": "https://raw.githubusercontent.com/LibreOffice/dictionaries/892f0f402cf8347aa3273f774365c094c310cf1b/af_ZA/af_ZA.dic",
+          "sha256": "8d806f90146059ea18b49c2352d188bd27dcc571a06815794facaa176aa5a5de"
+        },
+        "hyphenation.pat": {
+          "url": "https://raw.githubusercontent.com/hyphenation/tex-hyphen/5684c0f51c0b81133db2efbe60a408b4155a3ff5/hyph-utf8/tex/generic/hyph-utf8/patterns/tex/hyph-af.tex",
+          "sha256": "a5de62ec8e5fd38251de838d8ebbdc44b21c76d30e9b486005fbfa641a93abe6"
+        }
+      },
+      "editableDictionary": {
+        "url": "https://puzzlefoundry.com/wiki/af",
+        "sha256": "352d055072c640ff23ae551fb4171c042b1d4492ad1b365414a0787f4fb7c654"
+      },
+      "authorGrant": "LGPL-2.1-or-later, in the 2024 affix header",
+      "frozenCatalogueSpellingGrant": "LGPL-2.0-or-later",
+      "hyphenationGrant": "MIT",
+      "remaining": [
+        "Preferred editable PuzzleFoundry source for the published revision",
+        "Original BSD grant and notice for the inherited Reinier de Vos material"
+      ]
+    },
+    "nb": {
+      "affixInput": {
+        "url": "https://raw.githubusercontent.com/LibreOffice/dictionaries/f2ff99058268502bdcf4cad25c1ca2935ad8aa7d/no/nb_NO.aff",
+        "sha256": "68265c84eebd06d77031947c6c3e49de4c1e211cfcfed675f8d8dc63517df096"
+      },
+      "utf8RecodeSha256": "b9e828538222b3580d8adb4660d5bae9bc1fbe42e7c21fd3e01970efed96b4f8",
+      "originalSpellNorwegian": {
+        "url": "https://deb.debian.org/debian/pool/main/n/norwegian/norwegian_2.2.orig.tar.gz",
+        "sha256": "ad9d7e1acec454bad2bfa2fe618b3fecb438e86cc5181e0932598f935209bf23"
+      },
+      "debianSourceManifest": {
+        "url": "https://deb.debian.org/debian/pool/main/n/norwegian/norwegian_2.2-4.dsc",
+        "sha256": "63ab634fee3092f057b13ae7b79e6e3c479303cb47dc0a48f0f24ab7f8506604"
+      },
+      "projectLicenseSha256": "91df39d1816bfb17a4dda2d3d2c83b1f6f2d38d53e53e41e8f97ad5ac46a0cad",
+      "buildMaterials": [
+        "spell-norwegian-2.2/COPYING",
+        "spell-norwegian-2.2/Makefile",
+        "spell-norwegian-2.2/README.myspell",
+        "spell-norwegian-2.2/iaff2myaff.pl",
+        "spell-norwegian-2.2/missing/Makefile",
+        "spell-norwegian-2.2/nb.aff.in",
+        "spell-norwegian-2.2/nn.aff.in",
+        "spell-norwegian-2.2/ooo-hyph/Makefile",
+        "spell-norwegian-2.2/patterns/Makefile",
+        "spell-norwegian-2.2/patterns/oldpatterns/Makefile",
+        "spell-norwegian-2.2/scripts/Makefile"
+      ],
+      "hyphenation": {
+        "url": "https://raw.githubusercontent.com/hyphenation/tex-hyphen/5684c0f51c0b81133db2efbe60a408b4155a3ff5/hyph-utf8/tex/generic/hyph-utf8/patterns/tex/hyph-no.tex",
+        "sha256": "05a2ac5fbf88bdc78c580e5cb8a158e6aa760d13756604f9523aa99feec3ec65"
+      },
+      "remaining": [
+        "Exact generated forms for the additional headword data",
+        "Permission and preferred editable input for the manually collected Language Council entries"
+      ]
+    },
+    "nn": {
+      "affixInput": {
+        "url": "https://raw.githubusercontent.com/LibreOffice/dictionaries/f2ff99058268502bdcf4cad25c1ca2935ad8aa7d/no/nn_NO.aff",
+        "sha256": "462705808519ff8f16a91ad8b21001b3e8a5c1cb21747777a91a9877fc2dfdae"
+      },
+      "utf8RecodeSha256": "454f0bf09e6581ca8e153c245a6136bec15e954f752d930ad32fedeb012ce5de",
+      "originalSpellNorwegian": {
+        "url": "https://deb.debian.org/debian/pool/main/n/norwegian/norwegian_2.2.orig.tar.gz",
+        "sha256": "ad9d7e1acec454bad2bfa2fe618b3fecb438e86cc5181e0932598f935209bf23"
+      },
+      "debianSourceManifest": {
+        "url": "https://deb.debian.org/debian/pool/main/n/norwegian/norwegian_2.2-4.dsc",
+        "sha256": "63ab634fee3092f057b13ae7b79e6e3c479303cb47dc0a48f0f24ab7f8506604"
+      },
+      "projectLicenseSha256": "91df39d1816bfb17a4dda2d3d2c83b1f6f2d38d53e53e41e8f97ad5ac46a0cad",
+      "buildMaterials": [
+        "spell-norwegian-2.2/COPYING",
+        "spell-norwegian-2.2/Makefile",
+        "spell-norwegian-2.2/README.myspell",
+        "spell-norwegian-2.2/iaff2myaff.pl",
+        "spell-norwegian-2.2/missing/Makefile",
+        "spell-norwegian-2.2/nb.aff.in",
+        "spell-norwegian-2.2/nn.aff.in",
+        "spell-norwegian-2.2/ooo-hyph/Makefile",
+        "spell-norwegian-2.2/patterns/Makefile",
+        "spell-norwegian-2.2/patterns/oldpatterns/Makefile",
+        "spell-norwegian-2.2/scripts/Makefile"
+      ],
+      "hyphenation": {
+        "url": "https://raw.githubusercontent.com/hyphenation/tex-hyphen/5684c0f51c0b81133db2efbe60a408b4155a3ff5/hyph-utf8/tex/generic/hyph-utf8/patterns/tex/hyph-no.tex",
+        "sha256": "05a2ac5fbf88bdc78c580e5cb8a158e6aa760d13756604f9523aa99feec3ec65"
+      },
+      "remaining": [
+        "Exact generated forms for the additional headword data",
+        "Permission and preferred editable input for the manually collected Language Council entries"
+      ]
+    },
+    "sw": {
+      "publishedExtensions": [
+        {
+          "url": "https://downloads.sourceforge.net/project/aoo-extensions/2232/0/dicts.sw.oxt",
+          "sha256": "55ff309a497f0e777597b17947fe5c13fcb450d1890754aca7aece54cf792fb4",
+          "matchedFrozen": {
+            "spelling.aff": "1626aaf2b428ebcc6112abe742e95d4ebcc6576af65fad3ba2d32ddb403f3049",
+            "spelling.dic": "e17d7c89fc5479198692d73aef8c23edd20d441347311a79befd67f79be62c28",
+            "LICENCES/README_sw_TZ.txt": "dd221d7bf8ad2ea58b701b1c1f6bb2216fe6235a3d452914cc03294e31473e28"
+          },
+          "extensionLicenseSha256": "68562c187a5334d05f1699ef8258a31b1da1f3d3672c4ced547e533874fa9576"
+        },
+        {
+          "url": "https://downloads.sourceforge.net/project/aoo-extensions/2232/1/dicts.sw.oxt",
+          "sha256": "e31f4dd922bf721ee50e14b4938dc0d910b6216cac984cc418d3f5bc81d0a954",
+          "matchedFrozen": {
+            "spelling.aff": "1626aaf2b428ebcc6112abe742e95d4ebcc6576af65fad3ba2d32ddb403f3049",
+            "spelling.dic": "e17d7c89fc5479198692d73aef8c23edd20d441347311a79befd67f79be62c28",
+            "LICENCES/README_sw_TZ.txt": "dd221d7bf8ad2ea58b701b1c1f6bb2216fe6235a3d452914cc03294e31473e28"
+          },
+          "extensionLicenseSha256": "afdd90006722e9266c7aa563a427d4010e796489c6df38ca80b11e2aef6995ce"
+        }
+      ],
+      "remaining": [
+        "Original TUKI and Kamusi source datasets",
+        "Contemporaneous permissions for the constituent word lists"
+      ]
+    }
+  }
+}

@@ -1,15 +1,10 @@
-//! Hunspell dictionaries installed on the system, read at runtime.
-//!
-//! WordCraft doesn't bundle large spelling dictionaries. For languages with an affix dictionary
-//! (Polish, Russian), it reads the standard Hunspell `.aff`/`.dic` pair installed by the operating system,
-//! a package manager or LibreOffice, with [`crate::affix::AffixDict::from_hunspell`]. When none is
-//! installed the language has no spelling check (no marks, no errors), like Word without the
-//! language's proofing tools.
-//!
-//! Search order: the folder set with [`set_dictionary_dir`], the directory in
-//! `WORDCRAFT_DICTIONARIES`, WordCraft's own `dictionaries` folder under the user's application
-//! data (on every desktop system), then an installed Language pack ([`crate::packs`]), then the
-//! usual system locations. On the web there are only the first and the packs.
+//! Discovery and loading of installed Hunspell dictionary pairs.
+
+#[path = "affix_byte_flags.rs"]
+mod affix_byte_flags;
+#[path = "dictionary_codec.rs"]
+mod dictionary_codec;
+use dictionary_codec::Encoding;
 
 use std::path::{Path, PathBuf};
 use std::sync::RwLock;
@@ -109,33 +104,29 @@ fn search_tiers(lo_exts: Option<&[String]>) -> (Vec<PathBuf>, Vec<PathBuf>) {
     if cfg!(target_arch = "wasm32") {
         return (dirs, system);
     }
-    if let Some(d) = std::env::var_os("WORDCRAFT_DICTIONARIES").filter(|v| !v.is_empty()) {
-        dirs.push(PathBuf::from(d));
-    }
+    dirs.extend(
+        ["JOYWORD_DICTIONARIES", "WORDCRAFT_DICTIONARIES"]
+            .into_iter()
+            .filter_map(location),
+    );
     // LibreOffice keeps each language under `…/share/extensions/<dict-xx>`.
     let lo_dirs = |prefix: &str| -> Vec<PathBuf> {
         lo_exts.map_or_else(Vec::new, |exts| {
             exts.iter().map(|e| PathBuf::from(prefix).join(e)).collect()
         })
     };
-    let home = std::env::var_os("HOME")
-        .filter(|v| !v.is_empty())
-        .map(PathBuf::from);
+    let home = location("HOME");
+    let mut legacy_dirs = Vec::new();
     if cfg!(windows) {
         for var in ["LOCALAPPDATA", "APPDATA"] {
-            if let Some(base) = std::env::var_os(var)
-                .filter(|v| !v.is_empty())
-                .map(PathBuf::from)
-            {
-                dirs.push(base.join("WordCraft").join("dictionaries"));
+            if let Some(base) = location(var) {
+                dirs.push(base.join("JoyWord/dictionaries"));
+                legacy_dirs.push(base.join("WordCraft/dictionaries"));
                 system.push(base.join("hunspell"));
             }
         }
         for var in ["ProgramFiles", "ProgramFiles(x86)"] {
-            if let Some(base) = std::env::var_os(var)
-                .filter(|v| !v.is_empty())
-                .map(PathBuf::from)
-            {
+            if let Some(base) = location(var) {
                 system.extend(lo_dirs(
                     &base
                         .join("LibreOffice")
@@ -150,9 +141,10 @@ fn search_tiers(lo_exts: Option<&[String]>) -> (Vec<PathBuf>, Vec<PathBuf>) {
         }));
     } else if cfg!(target_os = "macos") {
         if let Some(h) = &home {
-            // An app started from Finder or the Dock doesn't see `WORDCRAFT_DICTIONARIES`; this
+            // An app started from Finder or the Dock may lack `WORDCRAFT_DICTIONARIES`; this
             // folder needs no setting (#1063).
-            dirs.push(h.join("Library/Application Support/WordCraft/dictionaries"));
+            dirs.push(h.join("Library/Application Support/JoyWord/dictionaries"));
+            legacy_dirs.push(h.join("Library/Application Support/WordCraft/dictionaries"));
             system.push(h.join("Library/Spelling"));
         }
         system.push(PathBuf::from("/Library/Spelling"));
@@ -164,7 +156,8 @@ fn search_tiers(lo_exts: Option<&[String]>) -> (Vec<PathBuf>, Vec<PathBuf>) {
     } else {
         // Nor does one started from a desktop launcher (#1063).
         if let Some(data) = xdg_data_home(std::env::var_os("XDG_DATA_HOME"), home.as_deref()) {
-            dirs.push(data.join("wordcraft").join("dictionaries"));
+            dirs.push(data.join("joyword/dictionaries"));
+            legacy_dirs.push(data.join("wordcraft/dictionaries"));
         }
         if let Some(h) = &home {
             system.push(h.join(".local/share/hunspell"));
@@ -185,7 +178,22 @@ fn search_tiers(lo_exts: Option<&[String]>) -> (Vec<PathBuf>, Vec<PathBuf>) {
             system.extend(lo_dirs(d));
         }
     }
-    (dirs, system)
+    dirs.extend(legacy_dirs);
+    (unique_locations(dirs), unique_locations(system))
+}
+
+fn location(key: &str) -> Option<PathBuf> {
+    std::env::var_os(key)
+        .filter(|path| !path.is_empty())
+        .map(PathBuf::from)
+}
+
+fn unique_locations(locations: Vec<PathBuf>) -> Vec<PathBuf> {
+    let mut seen = std::collections::HashSet::new();
+    locations
+        .into_iter()
+        .filter(|path| seen.insert(path.clone()))
+        .collect()
 }
 
 /// LibreOffice's language folders (`<drive>:\Program Files\LibreOffice\share\extensions\<ext>`)
@@ -228,30 +236,34 @@ fn xdg_data_home(xdg: Option<std::ffi::OsString>, home: Option<&Path>) -> Option
         .or_else(|| home.map(|h| h.join(".local/share")))
 }
 
-/// The first `<name>.aff`/`<name>.dic` pair found for any of `names` (`pl_PL`, `pl`), in the
-/// order of [`candidates`].
+/// First dictionary pair in the same order as [`candidates`].
 pub fn find(names: &[&str]) -> Option<(PathBuf, PathBuf)> {
-    candidates(names).into_iter().next()
+    locate(names, false, 1).into_iter().next()
 }
 
-/// Every `<name>.aff`/`<name>.dic` pair for `names`, best first. A caller that can't read one
-/// tries the next. The order:
-///
-/// 1. the dictionaries folders ([`set_dictionary_dir`] and the others of [`search_dirs`]), any
-///    of `names`;
-/// 2. an installed Language pack of the first name's region ([`crate::packs`],
-///    `spelling.aff`/`spelling.dic`; the bare `es` and `de` packs are Spain's and Germany's);
-/// 3. the system's folders, the first name's region (`pt_BR`, `pt-BR`);
-/// 4. any other installed pack of the language (another region: `pt-pt`, the bare `pt`);
-/// 5. the system's folders, the other names (`pt`).
+/// Installed pairs in priority order: specified folders, regional language
+/// packs, regional system names, other language packs, then other system names.
 pub fn candidates(names: &[&str]) -> Vec<(PathBuf, PathBuf)> {
-    let lo = names.first().copied().map(lo_ext_dirs);
-    let (dirs, system) = search_tiers(lo.as_deref());
-    let (region_packs, other_packs) = crate::packs::spelling_dirs(names);
-    ordered(names, &dirs, &region_packs, &system, &other_packs)
+    locate(names, false, usize::MAX)
 }
 
-/// [`candidates`] over the given folders.
+/// Search the exact locale. English regional dictionaries use this entry.
+pub fn candidates_exact(names: &[&str]) -> Vec<(PathBuf, PathBuf)> {
+    locate(names, true, usize::MAX)
+}
+
+fn locate(names: &[&str], exact: bool, limit: usize) -> Vec<(PathBuf, PathBuf)> {
+    let extensions = names.first().copied().map(lo_ext_dirs);
+    let (user, system) = search_tiers(extensions.as_deref());
+    let (preferred, alternate) = if exact {
+        (crate::packs::exact_spelling_dirs(names), Vec::new())
+    } else {
+        crate::packs::spelling_dirs(names)
+    };
+    super::dictionary_search::prioritized(names, &user, &preferred, &system, &alternate, limit)
+}
+
+#[cfg(test)]
 pub(crate) fn ordered(
     names: &[&str],
     dirs: &[PathBuf],
@@ -259,106 +271,36 @@ pub(crate) fn ordered(
     system: &[PathBuf],
     other_packs: &[PathBuf],
 ) -> Vec<(PathBuf, PathBuf)> {
-    let norm = |n: &str| n.to_ascii_lowercase().replace('_', "-");
-    let first = names.first().map(|n| norm(n));
-    let (region, rest): (Vec<&str>, Vec<&str>) =
-        names.iter().copied().partition(|n| Some(norm(n)) == first);
-    let pack: &[&str] = &[crate::packs::SPELLING];
-    // (folder, names, a Language pack's: never read through a symbolic link, as the pack scan
-    // checks; a system folder's dictionaries often are links, `en_GB.dic` → `en_GB-ise.dic`).
-    let tiers = dirs
-        .iter()
-        .map(|d| (d, names, false))
-        .chain(region_packs.iter().map(|d| (d, pack, true)))
-        .chain(system.iter().map(|d| (d, &region[..], false)))
-        .chain(other_packs.iter().map(|d| (d, pack, true)))
-        .chain(system.iter().map(|d| (d, &rest[..], false)));
-    let file = |p: &Path, pack: bool| {
-        if pack {
-            std::fs::symlink_metadata(p).is_ok_and(|m| m.is_file())
-        } else {
-            p.is_file()
-        }
-    };
-    let mut out: Vec<(PathBuf, PathBuf)> = Vec::new();
-    for (dir, names, in_pack) in tiers {
-        for n in names {
-            let aff = dir.join(format!("{n}.aff"));
-            let dic = dir.join(format!("{n}.dic"));
-            if file(&aff, in_pack) && file(&dic, in_pack) && !out.iter().any(|(_, d)| *d == dic) {
-                out.push((aff, dic));
-            }
-        }
-    }
-    out
-}
-
-/// [`candidates`] without another region's or dialect's dictionary: the dictionaries folders,
-/// then an installed pack named exactly by one of `names` (`en_GB` → `en-gb`), then the system's
-/// folders, `names` only. English uses it: en-GB never falls back to an `en_US` file or pack.
-pub fn candidates_exact(names: &[&str]) -> Vec<(PathBuf, PathBuf)> {
-    let lo = names.first().copied().map(lo_ext_dirs);
-    let (dirs, system) = search_tiers(lo.as_deref());
-    ordered(
+    super::dictionary_search::prioritized(
         names,
-        &dirs,
-        &crate::packs::exact_spelling_dirs(names),
-        &system,
-        &[],
+        dirs,
+        region_packs,
+        system,
+        other_packs,
+        usize::MAX,
     )
 }
 
-/// [`candidates`] in the folders the user keeps dictionaries in for WordCraft ([`user_dirs`])
-/// only, not the system locations.
+/// Dictionary pairs in user-supplied directories only.
 pub fn user_candidates(names: &[&str]) -> Vec<(PathBuf, PathBuf)> {
     candidates_in(&user_dirs(), names)
 }
 
-/// The folders of [`search_dirs`] the user keeps dictionaries in for WordCraft: the one set with
-/// [`set_dictionary_dir`], `WORDCRAFT_DICTIONARIES`, and WordCraft's own `dictionaries` folder
-/// under the user's application data. The rest are the system's (and LibreOffice's).
+/// Configured override and product dictionary directories, including legacy locations.
 pub fn user_dirs() -> Vec<PathBuf> {
-    let extra = EXTRA_DIR
-        .read()
-        .unwrap_or_else(std::sync::PoisonError::into_inner)
-        .clone();
-    let env = std::env::var_os("WORDCRAFT_DICTIONARIES")
-        .filter(|v| !v.is_empty())
-        .map(PathBuf::from);
-    let wordcraft_own = |d: &Path| {
-        d.file_name().is_some_and(|n| n == "dictionaries")
-            && d.parent()
-                .and_then(Path::file_name)
-                .is_some_and(|n| n.eq_ignore_ascii_case("wordcraft"))
-    };
-    search_dirs(None)
-        .into_iter()
-        .filter(|d| Some(d) == extra.as_ref() || Some(d) == env.as_ref() || wordcraft_own(d))
-        .collect()
+    search_tiers(None).0
 }
 
-/// [`candidates`] in `dirs`.
+/// Names take precedence over folders in explicit directory queries.
 pub fn candidates_in(dirs: &[PathBuf], names: &[&str]) -> Vec<(PathBuf, PathBuf)> {
-    let mut out: Vec<(PathBuf, PathBuf)> = Vec::new();
-    for n in names {
-        for dir in dirs {
-            let aff = dir.join(format!("{n}.aff"));
-            let dic = dir.join(format!("{n}.dic"));
-            if aff.is_file() && dic.is_file() && !out.iter().any(|(_, d)| *d == dic) {
-                out.push((aff, dic));
-            }
-        }
-    }
-    out
+    super::dictionary_search::in_directories(dirs, names, usize::MAX)
 }
 
-/// The first `<name>.aff`/`<name>.dic` pair for any of `names` in `dir`.
+/// The first pair in one specified directory.
 pub fn find_in(dir: &Path, names: &[&str]) -> Option<(PathBuf, PathBuf)> {
-    names.iter().find_map(|n| {
-        let aff = dir.join(format!("{n}.aff"));
-        let dic = dir.join(format!("{n}.dic"));
-        (aff.is_file() && dic.is_file()).then_some((aff, dic))
-    })
+    names
+        .iter()
+        .find_map(|name| super::dictionary_search::file_pair(dir, name, false))
 }
 
 /// Read a dictionary file: a regular file of at most [`MAX_FILE`] bytes. The read itself is
@@ -404,344 +346,25 @@ pub fn load_english(aff: &Path, dic: &Path) -> Result<AffixDict, String> {
     AffixDict::from_hunspell_english(&aff_text, &dic_text, &[source.as_str()])
 }
 
-/// ISO 8859-1: every byte is the code point of the same value (the original VERO pt_BR uses it).
-fn decode_latin1(bytes: &[u8]) -> String {
-    bytes.iter().map(|&b| char::from(b)).collect()
-}
-
-/// ISO 8859-9 (Latin-5, Turkish): ISO 8859-1 with Ğ İ Ş ğ ı ş in place of Ð Ý Þ ð ý þ. The
-/// encoding of older Turkish dictionaries (`SET ISO8859-9`).
-fn decode_latin5(bytes: &[u8]) -> String {
-    bytes
-        .iter()
-        .map(|&b| match b {
-            0xd0 => 'Ğ',
-            0xdd => 'İ',
-            0xde => 'Ş',
-            0xf0 => 'ğ',
-            0xfd => 'ı',
-            0xfe => 'ş',
-            _ => char::from(b),
-        })
-        .collect()
-}
-
-/// ISO 8859-2 code points 0xA0..=0xFF (0x00..=0x9F map to themselves).
-const ISO_8859_2_HIGH: &str = "\u{a0}Ą˘Ł¤ĽŚ§¨ŠŞŤŹ\u{ad}ŽŻ°ą˛ł´ľśˇ¸šşťź˝žżŔÁÂĂÄĹĆÇČÉĘËĚÍÎĎĐŃŇÓÔŐÖ×ŘŮÚŰÜÝŢßŕáâăäĺćçčéęëěíîďđńňóôőö÷řůúűüýţ˙";
-
-/// ISO 8859-7 (Greek) code points 0xA0..=0xFF; 0xAE, 0xD2 and 0xFF are unassigned and all read
-/// as U+FFFD. From the
-/// Unicode Consortium's mapping file `MAPPINGS/ISO8859/8859-7.TXT` (2003 edition, with € ₯ ͺ).
-/// The encoding of the Greek dictionary (`SET ISO8859-7`).
-const ISO_8859_7_HIGH: &str = "\u{a0}‘’£€₯¦§¨©ͺ«¬\u{ad}\u{fffd}―°±²³΄΅Ά·ΈΉΊ»Ό½ΎΏΐΑΒΓΔΕΖΗΘΙΚΛΜΝΞΟΠΡ\u{fffd}ΣΤΥΦΧΨΩΪΫάέήίΰαβγδεζηθικλμνξοπρςστυφχψωϊϋόύώ\u{fffd}";
-
-/// ISO 8859-15 (Latin-9) code points 0xA0..=0xFF: ISO 8859-1 with € Š š Ž ž Œ œ Ÿ in eight
-/// places. From the Unicode Consortium's mapping file `MAPPINGS/ISO8859/8859-15.TXT`. The
-/// encoding of the Estonian dictionary (`SET ISO8859-15`).
-const ISO_8859_15_HIGH: &str = "\u{a0}¡¢£€¥Š§š©ª«¬\u{ad}®¯°±²³Žµ¶·ž¹º»ŒœŸ¿ÀÁÂÃÄÅÆÇÈÉÊËÌÍÎÏÐÑÒÓÔÕÖ×ØÙÚÛÜÝÞßàáâãäåæçèéêëìíîïðñòóôõö÷øùúûüýþÿ";
-
-/// Decode an ISO 8859 part whose bytes 0xA0..=0xFF are `high` (0x00..=0x9F map to themselves).
-fn decode_iso(bytes: &[u8], high: &str) -> String {
-    let high: Vec<char> = high.chars().collect();
-    bytes
-        .iter()
-        .map(|&b| {
-            if b < 0xa0 {
-                char::from(b)
-            } else {
-                high.get(usize::from(b - 0xa0))
-                    .copied()
-                    .unwrap_or('\u{fffd}')
-            }
-        })
-        .collect()
-}
-
-/// KOI8-R code points 0x80..=0xFF (0x00..=0x7F are ASCII): the encoding of older Russian
-/// dictionaries.
-const KOI8_R_HIGH: &str = "─│┌┐└┘├┤┬┴┼▀▄█▌▐░▒▓⌠■∙√≈≤≥\u{a0}⌡°²·÷═║╒ё╓╔╕╖╗╘╙╚╛╜╝╞╟╠╡Ё╢╣╤╥╦╧╨╩╪╫╬©юабцдефгхийклмнопярстужвьызшэщчъЮАБЦДЕФГХИЙКЛМНОПЯРСТУЖВЬЫЗШЭЩЧЪ";
-
-/// Windows-1251 code points 0x80..=0xFF (0x98 is unassigned): the other one Russian dictionaries
-/// use.
-const CP1251_HIGH: &str = "ЂЃ‚ѓ„…†‡€‰Љ‹ЊЌЋЏђ‘’“”•–—\u{fffd}™љ›њќћџ\u{a0}ЎўЈ¤Ґ¦§Ё©Є«¬\u{ad}®Ї°±Ііґµ¶·ё№є»јЅѕїАБВГДЕЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯабвгдежзийклмнопрстуфхцчшщъыьэюя";
-
-/// Decode a single-byte encoding whose bytes 0x80..=0xFF are `high` (ASCII below).
-fn decode_high(bytes: &[u8], high: &str) -> String {
-    let high: Vec<char> = high.chars().collect();
-    bytes
-        .iter()
-        .map(|&b| {
-            if b < 0x80 {
-                char::from(b)
-            } else {
-                high.get(usize::from(b - 0x80))
-                    .copied()
-                    .unwrap_or('\u{fffd}')
-            }
-        })
-        .collect()
-}
-
-/// Decode an `.aff`/`.dic` pair to UTF-8 from the encoding the `.aff`'s `SET` line names
-/// (UTF-8 when there is none; ISO 8859-2 is the other one Polish dictionaries use, ISO 8859-1 the
-/// one the original Portuguese VERO uses, ISO 8859-7 the Greek one, ISO 8859-15 the Estonian one,
-/// ISO 8859-9 the one older Turkish dictionaries use, KOI8-R
-/// and Windows-1251 the ones older Russian dictionaries use).
-///
-/// Under a UTF-8 `SET` with single-byte flags (no `FLAG` line, or `FLAG DEFAULT`), flags are bytes,
-/// as in Hunspell: the Hungarian dictionary writes its affix flags and flag aliases as bytes above
-/// 0x7F that aren't UTF-8. Those fields are read byte by byte (each byte becomes U+0000..U+00FF,
-/// one flag per byte); the words, affixes and conditions around them are UTF-8. With any other
-/// `FLAG` (`UTF-8`, `num`, `long`) flags are text and the whole file is UTF-8: `SFX 1234` keeps
-/// its number (the Turkish dictionary's `FLAG num`).
+/// Use the affix header to decode the pair. UTF-8 dictionaries can still
+/// use single-byte flags unless FLAG explicitly selects a text format.
 pub fn decode(aff: &[u8], dic: &[u8]) -> Result<(String, String), String> {
-    let (set, flag) = directives(aff);
-    let set = set.unwrap_or_else(|| "UTF-8".into());
-    match set.as_str() {
-        "UTF-8" | "UTF8" => {
-            if flag.as_deref().is_some_and(|f| f != "DEFAULT") {
-                let text = |b: &[u8], what: &str| {
-                    String::from_utf8(b.to_vec()).map_err(|e| format!("{what}: not UTF-8: {e}"))
-                };
-                return Ok((text(aff, ".aff")?, text(dic, ".dic")?));
-            }
-            Ok((decode_utf8_aff(aff)?, decode_utf8_dic(dic)?))
-        }
-        "ISO8859-1" | "ISO-8859-1" => Ok((decode_latin1(aff), decode_latin1(dic))),
-        "ISO8859-2" | "ISO-8859-2" => Ok((
-            decode_iso(aff, ISO_8859_2_HIGH),
-            decode_iso(dic, ISO_8859_2_HIGH),
+    match Encoding::read(aff)? {
+        Encoding::ByteFlags => Ok((
+            affix_byte_flags::decode_affix(aff)?,
+            dictionary_codec::decode_entries(dic)?,
         )),
-        "ISO8859-7" | "ISO-8859-7" => Ok((
-            decode_iso(aff, ISO_8859_7_HIGH),
-            decode_iso(dic, ISO_8859_7_HIGH),
-        )),
-        "ISO8859-15" | "ISO-8859-15" => Ok((
-            decode_iso(aff, ISO_8859_15_HIGH),
-            decode_iso(dic, ISO_8859_15_HIGH),
-        )),
-        "ISO8859-9" | "ISO-8859-9" => Ok((decode_latin5(aff), decode_latin5(dic))),
-        "KOI8-R" | "KOI8R" => Ok((decode_high(aff, KOI8_R_HIGH), decode_high(dic, KOI8_R_HIGH))),
-        "CP1251" | "WINDOWS-1251" | "MICROSOFT-CP1251" => {
-            Ok((decode_high(aff, CP1251_HIGH), decode_high(dic, CP1251_HIGH)))
-        }
-        other => Err(format!("unsupported encoding {other}")),
-    }
-}
-
-/// The first arguments of the `.aff`'s first `SET` and `FLAG` lines, in capitals, found in one pass
-/// over the whole file: a `FLAG UTF-8` after the rules still decides how the `.dic` flags are read,
-/// as in Hunspell. Only the first argument counts: `FLAG UTF-8 # Unicode flags` is UTF-8.
-fn directives(aff: &[u8]) -> (Option<String>, Option<String>) {
-    let (mut set, mut flag) = (None, None);
-    for l in aff.split(|&b| b == b'\n') {
-        if set.is_some() && flag.is_some() {
-            break;
-        }
-        let l = l.strip_prefix("\u{feff}".as_bytes()).unwrap_or(l);
-        let slot = match l.first() {
-            Some(b'S') if set.is_none() => (&mut set, &b"SET"[..]),
-            Some(b'F') if flag.is_none() => (&mut flag, &b"FLAG"[..]),
-            _ => continue,
-        };
-        let arg = l
-            .strip_prefix(slot.1)
-            .filter(|rest| rest.first().is_some_and(|b| matches!(b, b' ' | b'\t')))
-            .and_then(|rest| {
-                rest.split(|b| matches!(b, b' ' | b'\t' | b'\r'))
-                    .find(|f| !f.is_empty())
-            });
-        if let Some(a) = arg {
-            *slot.0 = Some(String::from_utf8_lossy(a).to_ascii_uppercase());
-        }
-    }
-    (set, flag)
-}
-
-/// Directives whose one argument is a flag.
-const FLAG_DIRECTIVES: &[&str] = &[
-    "CIRCUMFIX",
-    "COMPOUNDBEGIN",
-    "COMPOUNDEND",
-    "COMPOUNDFLAG",
-    "COMPOUNDFORBIDFLAG",
-    "COMPOUNDLAST",
-    "COMPOUNDFIRST",
-    "COMPOUNDMIDDLE",
-    "COMPOUNDPERMITFLAG",
-    "COMPOUNDROOT",
-    "FORBIDDENWORD",
-    "FORCEUCASE",
-    "GENERATE",
-    "HU_KOTOHANGZO",
-    "KEEPCASE",
-    "LEMMA_PRESENT",
-    "NEEDAFFIX",
-    "NOSUGGEST",
-    "ONLYINCOMPOUND",
-    "ONLYROOT",
-    "PSEUDOROOT",
-    "SUBSTANDARD",
-    "WARN",
-];
-
-/// Directives that only describe the dictionary; a non-UTF-8 byte in them (the Hungarian
-/// dictionary's `NAME` is ISO 8859-2) is replaced instead of failing the load.
-const METADATA_DIRECTIVES: &[&str] = &["NAME", "HOME", "VERSION", "LANG", "AM"];
-
-/// `text/flags`: the text as UTF-8 and the flags byte by byte (`\/` is a literal slash). `what`
-/// names the line in an error.
-fn text_and_flags(field: &[u8], what: impl Fn() -> String) -> Result<String, String> {
-    let mut slash = None;
-    let mut i = 0;
-    while let Some(&b) = field.get(i) {
-        if b == b'\\' && field.get(i + 1) == Some(&b'/') {
-            i += 2;
-            continue;
-        }
-        if b == b'/' {
-            slash = Some(i);
-            break;
-        }
-        i += 1;
-    }
-    let (text, flags) = match slash {
-        Some(k) => (
-            field.get(..k).unwrap_or_default(),
-            field.get(k..).unwrap_or_default(),
-        ),
-        None => (field, &[][..]),
-    };
-    let mut out = std::str::from_utf8(text)
-        .map_err(|e| format!("{}: not UTF-8: {e}", what()))?
-        .to_string();
-    out.push_str(&decode_latin1(flags));
-    Ok(out)
-}
-
-/// Split a line into fields on spaces and tabs, keeping the separators (so a line rebuilt from
-/// its parts is the original).
-fn fields(line: &[u8]) -> Vec<&[u8]> {
-    let mut out = Vec::new();
-    let mut start = 0;
-    let mut in_sep = line.first().is_some_and(|b| matches!(b, b' ' | b'\t'));
-    for (i, b) in line.iter().enumerate() {
-        let sep = matches!(b, b' ' | b'\t');
-        if sep != in_sep {
-            out.push(line.get(start..i).unwrap_or_default());
-            start = i;
-            in_sep = sep;
-        }
-    }
-    out.push(line.get(start..).unwrap_or_default());
-    out
-}
-
-/// A UTF-8 `.aff` with single-byte flags (see [`decode`]).
-fn decode_utf8_aff(aff: &[u8]) -> Result<String, String> {
-    let mut out = String::with_capacity(aff.len());
-    for (n, line) in aff.split(|&b| b == b'\n').enumerate() {
-        if n > 0 {
-            out.push('\n');
-        }
-        if let Ok(s) = std::str::from_utf8(line)
-            && s.is_ascii()
-        {
-            out.push_str(s);
-            continue;
-        }
-        let parts = fields(line);
-        // Field index among the non-separator parts.
-        let words: Vec<usize> = parts
-            .iter()
-            .enumerate()
-            .filter(|(_, p)| !p.first().is_some_and(|b| matches!(b, b' ' | b'\t')))
-            .map(|(i, _)| i)
-            .collect();
-        let dir = words
-            .first()
-            .and_then(|&i| parts.get(i))
-            .map(|p| {
-                String::from_utf8_lossy(p)
-                    .trim_start_matches('\u{feff}')
-                    .to_string()
-            })
-            .unwrap_or_default();
-        let what = || format!(".aff line {}", n + 1);
-        if dir.starts_with('#') || METADATA_DIRECTIVES.contains(&dir.as_str()) {
-            out.push_str(&String::from_utf8_lossy(line));
-            continue;
-        }
-        // A trailing `# comment` (the Hungarian `AF` lines number themselves) is never a word or
-        // a flag; from there on the line is kept as text. It can only start after the directive's
-        // own fields, since a field such as an affix condition may itself begin with `#`.
-        let field_text = |k: usize| {
-            words
-                .get(k)
-                .and_then(|&w| parts.get(w))
-                .map(|p| String::from_utf8_lossy(p).into_owned())
-        };
-        let first_free = comment_field(&dir, field_text);
-        let comment_at = words
-            .iter()
-            .skip(first_free)
-            .position(|&w| parts.get(w).is_some_and(|f| f.first() == Some(&b'#')))
-            .map(|k| k + first_free);
-        // The field index of the next non-separator part.
-        let mut next_field = 0;
-        for (i, p) in parts.iter().enumerate() {
-            let field = (!p.first().is_some_and(|b| matches!(b, b' ' | b'\t'))).then(|| {
-                next_field += 1;
-                next_field - 1
-            });
-            let in_comment = comment_at.is_some_and(|c| words.get(c).is_some_and(|&w| i >= w));
-            let decoded = match (dir.as_str(), field) {
-                _ if in_comment => String::from_utf8_lossy(p).into_owned(),
-                ("AF" | "COMPOUNDRULE" | "SYLLABLENUM", Some(1)) => decode_latin1(p),
-                ("PFX" | "SFX", Some(3)) | ("CHECKCOMPOUNDPATTERN", Some(1 | 2)) => {
-                    text_and_flags(p, what)?
-                }
-                // A field that names one flag keeps its first byte, as Hunspell's `decode_flag`
-                // does: `SFX é` is the flag 0xC3, the first of the two flags `kert/é` carries.
-                ("PFX" | "SFX", Some(1)) => decode_latin1(p.get(..1).unwrap_or_default()),
-                (d, Some(1)) if FLAG_DIRECTIVES.contains(&d) => {
-                    decode_latin1(p.get(..1).unwrap_or_default())
-                }
-                _ => std::str::from_utf8(p)
-                    .map_err(|e| format!("{}: not UTF-8: {e}", what()))?
-                    .to_string(),
+        Encoding::Utf8 => {
+            let text = |bytes: &[u8], kind: &str| {
+                std::str::from_utf8(bytes)
+                    .map(str::to_owned)
+                    .map_err(|e| format!("{kind}: not UTF-8: {e}"))
             };
-            out.push_str(&decoded);
+            Ok((text(aff, ".aff")?, text(dic, ".dic")?))
         }
-    }
-    Ok(out)
-}
-
-/// The first field of an `.aff` line where a trailing `# comment` may start: after the
-/// directive's own fields. A table's count line (`REP 12`, `PFX A Y 3`) has fewer fields than its
-/// rows (`REP a b`, `PFX A 0 x .`). `field(k)` is the line's `k`-th field.
-fn comment_field(dir: &str, field: impl Fn(usize) -> Option<String>) -> usize {
-    let number = |k: usize| field(k).is_some_and(|f| f.parse::<usize>().is_ok());
-    match dir {
-        "PFX" | "SFX" if field(2).is_some_and(|f| f == "Y" || f == "N") && number(3) => 4,
-        "PFX" | "SFX" => 5,
-        "REP"
-        | "ICONV"
-        | "OCONV"
-        | "PHONE"
-        | "MAP"
-        | "BREAK"
-        | "AF"
-        | "AM"
-        | "COMPOUNDRULE"
-        | "CHECKCOMPOUNDPATTERN"
-            if number(1) && field(2).is_none_or(|f| f.starts_with('#')) =>
-        {
-            2
+        Encoding::Legacy { first, mapping } => {
+            Ok(dictionary_codec::decode_legacy(aff, dic, first, mapping))
         }
-        "REP" | "ICONV" | "OCONV" | "PHONE" => 3,
-        "CHECKCOMPOUNDPATTERN" => 4,
-        _ => 2,
     }
 }
 
@@ -751,30 +374,6 @@ fn comment_field(dir: &str, field: impl Fn(usize) -> Option<String>) -> usize {
 /// (`kot/B 12` has the flags `B 12`, as in Hunspell).
 pub(crate) fn dic_entry_end(line: &[u8]) -> usize {
     joyword_proof_rules::dictionary::entry_bytes(line).len()
-}
-
-/// A UTF-8 `.dic` with single-byte flags: the word is UTF-8, the flags after `/` are bytes.
-fn decode_utf8_dic(dic: &[u8]) -> Result<String, String> {
-    let mut out = String::with_capacity(dic.len());
-    for (n, line) in dic.split(|&b| b == b'\n').enumerate() {
-        if n > 0 {
-            out.push('\n');
-        }
-        if let Ok(s) = std::str::from_utf8(line)
-            && s.split_once('/').is_none_or(|(_, flags)| flags.is_ascii())
-        {
-            out.push_str(s);
-            continue;
-        }
-        let what = || format!(".dic line {}", n + 1);
-        // The first field is `word/flags` (it may hold spaces, see [`dic_entry_end`]);
-        // morphological fields after it are UTF-8 text.
-        let end = dic_entry_end(line);
-        out.push_str(&text_and_flags(line.get(..end).unwrap_or_default(), what)?);
-        let rest = line.get(end..).unwrap_or_default();
-        out.push_str(std::str::from_utf8(rest).map_err(|e| format!("{}: not UTF-8: {e}", what()))?);
-    }
-    Ok(out)
 }
 
 #[cfg(test)]
@@ -1024,11 +623,20 @@ mod tests {
     /// Every table covers its 96 (ISO 8859) or 128 (KOI8-R, Windows-1251) high bytes.
     #[test]
     fn tables_are_complete() {
-        for t in [ISO_8859_2_HIGH, ISO_8859_7_HIGH, ISO_8859_15_HIGH] {
-            assert_eq!(t.chars().count(), 96, "{t}");
-        }
-        for t in [KOI8_R_HIGH, CP1251_HIGH] {
-            assert_eq!(t.chars().count(), 128, "{t}");
+        for declaration in [
+            "ISO8859-2",
+            "ISO8859-7",
+            "ISO8859-9",
+            "ISO8859-15",
+            "KOI8-R",
+            "CP1251",
+        ] {
+            let affix = format!("SET {declaration}");
+            let bytes: Vec<_> = (0..=u8::MAX).collect();
+            assert_eq!(
+                decode(affix.as_bytes(), &bytes).map(|(_, words)| words.chars().count()),
+                Ok(256)
+            );
         }
     }
 
@@ -1199,29 +807,14 @@ mod tests {
         )
         .unwrap();
         assert_eq!(d, "1\nёлка Дом\n");
-        assert_eq!(decode_high(&[0x98], CP1251_HIGH), "\u{fffd}");
+        assert_eq!(
+            decode(b"SET CP1251", &[0x98]).map(|(_, words)| words),
+            Ok("\u{fffd}".into())
+        );
     }
 
     #[test]
     fn comments_start_after_the_directive_fields() {
-        let f =
-            |line: &'static str| move |k: usize| line.split_whitespace().nth(k).map(str::to_string);
-        assert_eq!(comment_field("PFX", f("PFX A Y 3 # count")), 4);
-        assert_eq!(
-            comment_field("SFX", f("SFX A 0 # .")),
-            5,
-            "a rule's condition may be `#`"
-        );
-        assert_eq!(comment_field("AF", f("AF 1234 # aliases")), 2);
-        assert_eq!(comment_field("AF", f("AF Aa # 1")), 2);
-        assert_eq!(comment_field("REP", f("REP 12")), 2);
-        assert_eq!(comment_field("REP", f("REP # x")), 3);
-        assert_eq!(
-            comment_field("CHECKCOMPOUNDPATTERN", f("CHECKCOMPOUNDPATTERN a b c")),
-            4
-        );
-        assert_eq!(comment_field("KEEPCASE", f("KEEPCASE k")), 2);
-        // A byte flag after an append text that begins with `#` stays a flag, not a comment.
         let (a, _) = decode(
             b"SET UTF-8\nSFX \xd5 Y 1 # header\nSFX \xd5 0 #/\xe9 . # rule\n",
             b"",

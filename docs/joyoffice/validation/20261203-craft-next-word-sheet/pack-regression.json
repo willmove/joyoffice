@@ -1,0 +1,126 @@
+{
+  "frozen": {
+    "baselineSha256": "6e833cb91ab13e8ce8e03e9edfe8d87e2ad2bb84a481d427713a1a37e813f55e",
+    "candidateSha256": "bc45d1192fa4545462e18e018bae4f3728118ffd1a3f5e7b92574cd79c0b3599",
+    "indexSha256": "b35c7aef0591177f18233b551da16035dcd615549ff874e169ffd19f16fea74b",
+    "archives": 75,
+    "regularFiles": 569,
+    "licenseFiles": 276,
+    "archiveBytes": 41923267,
+    "firstInstalledWithOld": 37,
+    "firstInstalledWithNew": 38,
+    "crossVersionReinstalls": 75,
+    "crossVersionInventoryVerified": true,
+    "verifiedCrashStates": [
+      [
+        "replace",
+        "journal"
+      ],
+      [
+        "replace",
+        "old-moved"
+      ],
+      [
+        "replace",
+        "candidate-published"
+      ],
+      [
+        "replace",
+        "inventory-written"
+      ],
+      [
+        "remove",
+        "journal"
+      ],
+      [
+        "remove",
+        "old-moved"
+      ],
+      [
+        "remove",
+        "candidate-published"
+      ],
+      [
+        "remove",
+        "inventory-written"
+      ]
+    ],
+    "concurrentInstallRequests": 4,
+    "allRemoved": true,
+    "originalUnchanged": true,
+    "consentOffRefused": true
+  },
+  "releaseCandidates": {
+    "hi": {
+      "before": "GPL-2.0-or-later AND MIT",
+      "new": "GPL-3.0-only AND MIT",
+      "oldReadsNew": true,
+      "newReadsOld": true,
+      "originalEditionReinstalled": true,
+      "fallbackUrl": false,
+      "windows": [
+        {
+          "label": "candidate",
+          "pages": 1
+        },
+        {
+          "label": "frozen",
+          "pages": 1
+        }
+      ],
+      "spellBytesEqual": true
+    },
+    "pt-pt": {
+      "before": "(GPL-2.0-only OR LGPL-2.1-only OR MPL-1.1) AND BSD-3-Clause",
+      "new": "(GPL-2.0-only OR LGPL-2.1-only OR MPL-1.1) AND BSD-3-Clause",
+      "oldReadsNew": true,
+      "newReadsOld": true,
+      "originalEditionReinstalled": true,
+      "fallbackUrl": true,
+      "windows": [
+        {
+          "label": "candidate",
+          "pages": 1
+        },
+        {
+          "label": "frozen",
+          "pages": 1
+        }
+      ],
+      "spellBytesEqual": true
+    },
+    "ta": {
+      "before": "MPL-1.1 AND MIT",
+      "new": "MPL-1.1 AND MIT",
+      "oldReadsNew": true,
+      "newReadsOld": true,
+      "originalEditionReinstalled": true,
+      "fallbackUrl": true,
+      "windows": [
+        {
+          "label": "candidate",
+          "pages": 1
+        },
+        {
+          "label": "frozen",
+          "pages": 1
+        }
+      ],
+      "spellBytesEqual": true
+    }
+  },
+  "hindiCandidate": {
+    "locale": "hi",
+    "name": "हिन्दी",
+    "version": "20467b63558f04fe075e83aaea501bd10f7fa684.license1",
+    "url": "https://github.com/willmove/joyoffice/releases/download/joyword-language-packs-6-hindi/hi.tar.zst",
+    "sha256": "dc6aba17909bba549c56640e8c784a55ccef122ab3d5e0c479a064aa44321787",
+    "size": 1441912,
+    "licence": "GPL-3.0-only AND MIT",
+    "class": "Download-only",
+    "spelling": true,
+    "hyphenation": true,
+    "source": "https://github.com/LibreOffice/dictionaries/tree/4f1df64b2e8e14751aa7c2205d170ca016071315/hi_IN"
+  },
+  "frozenDesktopRetry": "The frozen Portuguese desktop repro opened in the initial test and the legacy CLI passed the reinstall. One subsequent frozen desktop launch exited with a stack overflow before inspection."
+}

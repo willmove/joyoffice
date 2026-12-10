@@ -1,0 +1,116 @@
+{
+  "1900": {
+    "principal": {
+      "count": 416,
+      "previousDifferences": 0,
+      "frozenDifferences": 103
+    },
+    "archived": {
+      "count": 1125,
+      "priorDifferences": 204,
+      "remaining": 100,
+      "resolved": 104,
+      "introduced": 0,
+      "differentFromFrozen": 1030,
+      "fallbackReopens": 4,
+      "remainingByFamily": {
+        "stat": 43,
+        "point": 40,
+        "conf": 17
+      }
+    },
+    "fresh": {
+      "count": 38,
+      "priorDifferences": 12,
+      "remaining": 12,
+      "resolved": 0,
+      "introduced": 0,
+      "differentFromFrozen": 33,
+      "fallbackReopens": 0
+    },
+    "shortHoldout": {
+      "count": 1104,
+      "priorDifferences": 188,
+      "remaining": 81,
+      "resolved": 107,
+      "introduced": 0,
+      "differentFromFrozen": 1104,
+      "fallbackReopens": 0,
+      "resolvedByLength": {
+        "4": 24,
+        "5": 27,
+        "6": 56
+      }
+    }
+  },
+  "1904": {
+    "principal": {
+      "count": 416,
+      "previousDifferences": 0,
+      "frozenDifferences": 102
+    },
+    "archived": {
+      "count": 1125,
+      "priorDifferences": 204,
+      "remaining": 100,
+      "resolved": 104,
+      "introduced": 0,
+      "differentFromFrozen": 1030,
+      "fallbackReopens": 4,
+      "remainingByFamily": {
+        "stat": 43,
+        "point": 40,
+        "conf": 17
+      }
+    },
+    "fresh": {
+      "count": 38,
+      "priorDifferences": 12,
+      "remaining": 12,
+      "resolved": 0,
+      "introduced": 0,
+      "differentFromFrozen": 33,
+      "fallbackReopens": 0
+    },
+    "shortHoldout": {
+      "count": 1104,
+      "priorDifferences": 188,
+      "remaining": 81,
+      "resolved": 107,
+      "introduced": 0,
+      "differentFromFrozen": 1104,
+      "fallbackReopens": 0,
+      "resolvedByLength": {
+        "4": 24,
+        "5": 27,
+        "6": 56
+      }
+    }
+  },
+  "office": {
+    "productVersion": "16.0.20625.20142",
+    "version": "16.0"
+  },
+  "windows": {
+    "1900": {
+      "desktop": "1cac089bba1b159355f71ebdb89d697a1addc71c6a87c5442b576297f1f1ed87",
+      "sourceUnchanged": true,
+      "before": 1.6807009998724216,
+      "after": -6.622211593387259,
+      "undoRedo": true,
+      "dateSystem": 1900,
+      "saved": "d9f4d73b16a2b2d3e3f58a1fe31d442448c7aa2c340ca40848883a09f7897011",
+      "freshProcessReadback": true
+    },
+    "1904": {
+      "desktop": "1cac089bba1b159355f71ebdb89d697a1addc71c6a87c5442b576297f1f1ed87",
+      "sourceUnchanged": true,
+      "before": 1.6807009998724216,
+      "after": -6.622211593387259,
+      "undoRedo": true,
+      "dateSystem": 1904,
+      "saved": "1aa23f6c5580e639dd3a08e5f3facfc73f9de081d66170c92d9e6b1612b57521",
+      "freshProcessReadback": true
+    }
+  }
+}

@@ -3,6 +3,7 @@
 //! ```text
 //! <store>/settings.json               consent flag (`network`), preserving unknown keys
 //! <store>/indexes/language-packs.json cached release index
+//! <store>/indexes/joyword-language-packs.json verified JoyWord catalogue cache
 //! <store>/language-packs.json         installed language packs inventory
 //! <store>/language-packs/<locale>/    unpacked pack.toml, spelling.{aff,dic}, hyphenation.pat, LICENCES/
 //! <store>/.staging/                   temporary unpack dirs
@@ -40,6 +41,15 @@ const INDEX_CACHE: &str = "indexes";
 const INDEX_CACHE_NAME: &str = "language-packs.json";
 const JOYWORD_INDEX_CACHE: &str = "indexes/joyword-language-packs.json";
 const JOYWORD_INDEX: &[u8] = include_bytes!("../../data/language-pack-index.json");
+// Catalogue snapshots shipped by earlier builds. Their presence records a
+// previous refresh. Installation always resolves entries against JOYWORD_INDEX.
+const PREVIOUS_JOYWORD_INDEXES: &[&str] = &[
+    "f0a0a11550941b371369191411ae7c64fb0cf45f29a99c7b54978e0cfdfc3ff0", // 4b7d3711
+    "4a6555f3eee843ad9b4340088d3b9efebeec425010c41566e8dc32c4c82f8e5f", // 3699f57c
+    "722cf48671d8f208464c0b2e04f68bfccecb45a6af4f2b07aa4a069cc00dd70a", // dea62948
+    "53d0d064f3908a1da74f4761d6c7be27b7e040d4a4682e5624646026bfe6aabf", // 7177ec45
+    "bc26479164e60f81570cf0e4d8258853c744c73bac3a0b92c7c1d0403f406579", // f4cfa749
+];
 const LEGACY_INDEX_SHA256: &str =
     "b35c7aef0591177f18233b551da16035dcd615549ff874e169ffd19f16fea74b";
 const INSTALLED: &str = "language-packs.json";
@@ -514,18 +524,25 @@ impl PackStore {
         if language_pack_index_overridden().is_some() {
             return PackIndex::parse(&legacy()?, true).ok();
         }
-        let first_party = crate::io::read_regular_file_within(
-            &self.dir.join(JOYWORD_INDEX_CACHE),
-            MAX_PACK_INDEX_BYTES,
-        );
         // A verified legacy cache also indicates the user has already requested
         // the catalogue. Keep its bytes available to older installations.
-        if first_party.as_deref() == Some(JOYWORD_INDEX)
+        if self.has_joyword_catalogue()
             || legacy().is_some_and(|bytes| sha256_hex(&bytes) == LEGACY_INDEX_SHA256)
         {
             return PackIndex::parse(JOYWORD_INDEX, false).ok();
         }
         None
+    }
+
+    fn has_joyword_catalogue(&self) -> bool {
+        crate::io::read_regular_file_within(
+            &self.dir.join(JOYWORD_INDEX_CACHE),
+            MAX_PACK_INDEX_BYTES,
+        )
+        .is_some_and(|bytes| {
+            bytes == JOYWORD_INDEX
+                || PREVIOUS_JOYWORD_INDEXES.contains(&sha256_hex(&bytes).as_str())
+        })
     }
 
     pub(super) fn fetch_language_pack_index(&self, cancel: &Cancel) -> Result<PackIndex, Error> {
@@ -544,7 +561,11 @@ impl PackStore {
         if cancel.is_cancelled() {
             return Err(Error::Cancelled);
         }
-        self.write_file(JOYWORD_INDEX_CACHE, JOYWORD_INDEX)?;
+        // Preserve a verified snapshot so the version that wrote it can still
+        // read the catalogue when the user rolls back.
+        if !self.has_joyword_catalogue() {
+            self.write_file(JOYWORD_INDEX_CACHE, JOYWORD_INDEX)?;
+        }
         Ok(index)
     }
 
@@ -570,7 +591,26 @@ impl PackStore {
         self.sweep_staging();
         let stage = Stage::new(&self.dir)?;
         let unpacked = stage.dir.join(&pack.locale);
-        unpack(&bytes, &unpacked, pack).map_err(|e| Error::Io {
+        // A local mirror can exercise the same parser when it serves the
+        // exact bytes pinned by the bundled catalogue.
+        let bundled_licence = if local {
+            PackIndex::parse(JOYWORD_INDEX, false)
+                .ok()
+                .and_then(|index| {
+                    index
+                        .packs
+                        .into_iter()
+                        .find(|entry| {
+                            entry.locale == pack.locale
+                                && entry.size == pack.size
+                                && entry.sha256 == pack.sha256
+                        })
+                        .map(|entry| entry.licence)
+                })
+        } else {
+            Some(pack.licence.clone())
+        };
+        unpack(&bytes, &unpacked, pack, bundled_licence.as_deref()).map_err(|e| Error::Io {
             what: format!("unpacking {}.tar.zst", pack.locale),
             source: std::io::Error::other(e),
         })?;

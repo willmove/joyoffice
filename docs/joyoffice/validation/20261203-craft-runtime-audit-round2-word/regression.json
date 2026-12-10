@@ -1,0 +1,235 @@
+{
+  "frozen": "14cbb296",
+  "publisherSnapshots": {
+    "sw": {
+      "source": "https://web.archive.org/web/20051217214421id_/http://www.o.ne.tz:80/download/jambo_sw_spellchecker_9dec.tar.gz",
+      "sourceSha256": "b3010408f156886ba78b8a6979cf334fb9cfde07503be17b1225bf1ac9aac60d",
+      "frozenArchiveSha256": "e7f47470764f20a017eea2dcb1f17108b280089faf1c71702367eeceb2de33ba",
+      "dictionaryRows": 67900,
+      "dictionaryByteIdentical": true,
+      "affixRulesIdentical": true,
+      "sourceMembers": {
+        "sw_KE.dic": "e17d7c89fc5479198692d73aef8c23edd20d441347311a79befd67f79be62c28",
+        "sw_KE.aff": "b3010d47184da3bcaf8cbb9c6bd47351d34cd064b360210c74802c6464f72c8d",
+        "README": "5177a7d68fa69054fec8919c8bb5fb1c061d64b3aeb77a21f885f80f7c58d428",
+        "LICENSE": "95c19cdb42f59f3e7be8fbb5d74b53c6721b334cac922df7205245df49aa9bef",
+        "AUTHORS": "959c6bf6a660ffc404ebdb4dd710a1251e4d373ac36cf6e824e534376d99a0b1",
+        "dictionary.lst": "34594e80c1eda9d10b1063b4e10ab96977cae992261ad54bc0850d5c1a3bf4f5"
+      },
+      "frozenAffixSha256": "1626aaf2b428ebcc6112abe742e95d4ebcc6576af65fad3ba2d32ddb403f3049",
+      "licenceEvidence": {
+        "affixHeader": "LGPL-2.1-or-later",
+        "readme": "LGPL",
+        "bundledLicenseFile": "GPL-2.0 text",
+        "unresolved": [
+          "TUKI and Kamusi source lists and redistribution terms",
+          "Terms applying to the dictionary in the recovered release"
+        ]
+      },
+      "bundledPublication": {
+        "primaryUrl": "https://github.com/storytold/craft-i18n/releases/download/language-packs-2/sw.tar.zst",
+        "usesOriginalPrimary": true,
+        "usesOriginalBytes": true,
+        "declaredLicenseMatchesOriginal": true
+      }
+    },
+    "af": {
+      "archivedDictionaryAndAffix": {
+        "dic": {
+          "url": "https://raw.githubusercontent.com/LibreOffice/dictionaries/892f0f402cf8347aa3273f774365c094c310cf1b/af_ZA/af_ZA.dic",
+          "sha256": "8d806f90146059ea18b49c2352d188bd27dcc571a06815794facaa176aa5a5de"
+        },
+        "aff": {
+          "url": "https://raw.githubusercontent.com/LibreOffice/dictionaries/892f0f402cf8347aa3273f774365c094c310cf1b/af_ZA/af_ZA.aff",
+          "sha256": "fdfcdd04d700fc4ac94be63930167fa942ee5ffb471b52a6f4e0c68362dd63d2"
+        }
+      },
+      "packSha256": "0198c0e3fd9f9e6468c6d26a3a90743c793da5f8c4d481a416cc4f97e8d17b36",
+      "publisherNotices": {
+        "LICENCES/README_af_ZA.txt": {
+          "url": "https://raw.githubusercontent.com/LibreOffice/dictionaries/892f0f402cf8347aa3273f774365c094c310cf1b/af_ZA/README_af_ZA.txt",
+          "sha256": "e00c86cb0a1c0499380770750f545b5d0308d6cb35d25014cef6891c2fe5f255"
+        }
+      },
+      "bundledPublication": {
+        "primaryUrl": "https://github.com/storytold/craft-i18n/releases/download/language-packs-2/af.tar.zst",
+        "usesOriginalPrimary": true,
+        "usesOriginalBytes": true,
+        "declaredLicenseMatchesOriginal": true
+      }
+    },
+    "nb": {
+      "archivedDictionaryAndAffix": {
+        "dic": {
+          "url": "https://raw.githubusercontent.com/LibreOffice/dictionaries/32b006a2c22a4ac7e8ed3f03346f7b3d85a970a4/no/nb_NO.dic",
+          "sha256": "aadaf9ea6b437b4edada54a2084e1c8dc00029addc6dfb4e15637f8e798dacc1"
+        },
+        "aff": {
+          "url": "https://raw.githubusercontent.com/LibreOffice/dictionaries/32b006a2c22a4ac7e8ed3f03346f7b3d85a970a4/no/nb_NO.aff",
+          "sha256": "b9e828538222b3580d8adb4660d5bae9bc1fbe42e7c21fd3e01970efed96b4f8"
+        }
+      },
+      "packSha256": "a662ae1451b8405416682e8aac4b036eaff09987e7cbcd3008f32915b678d40b",
+      "publisherNotices": {
+        "LICENCES/COPYING": {
+          "url": "https://raw.githubusercontent.com/LibreOffice/dictionaries/32b006a2c22a4ac7e8ed3f03346f7b3d85a970a4/no/COPYING",
+          "sha256": "e7431ac20e815b6797369e802f9e4bb1b0082485060d8b096235f035d741bd89"
+        },
+        "LICENCES/README": {
+          "url": "https://raw.githubusercontent.com/LibreOffice/dictionaries/32b006a2c22a4ac7e8ed3f03346f7b3d85a970a4/no/README_NO.txt",
+          "sha256": "0fb3b682bbe5fd3fe23a22d26cc7c417115016bb5f40ec4cf5a62aabe6e5c9c9"
+        }
+      },
+      "bundledPublication": {
+        "primaryUrl": "https://github.com/storytold/craft-i18n/releases/download/language-packs-2/nb.tar.zst",
+        "usesOriginalPrimary": true,
+        "usesOriginalBytes": true,
+        "declaredLicenseMatchesOriginal": true
+      }
+    },
+    "nn": {
+      "archivedDictionaryAndAffix": {
+        "dic": {
+          "url": "https://raw.githubusercontent.com/LibreOffice/dictionaries/32b006a2c22a4ac7e8ed3f03346f7b3d85a970a4/no/nn_NO.dic",
+          "sha256": "9173f6b9e943cea8e3a2097b7c1cd67e09a0839cb85dfaad9114d7fc2c313c81"
+        },
+        "aff": {
+          "url": "https://raw.githubusercontent.com/LibreOffice/dictionaries/32b006a2c22a4ac7e8ed3f03346f7b3d85a970a4/no/nn_NO.aff",
+          "sha256": "454f0bf09e6581ca8e153c245a6136bec15e954f752d930ad32fedeb012ce5de"
+        }
+      },
+      "packSha256": "cb047afb24c0f2d9918e6d461deed17ed93519258e3486de55916e327f111710",
+      "publisherNotices": {
+        "LICENCES/COPYING": {
+          "url": "https://raw.githubusercontent.com/LibreOffice/dictionaries/32b006a2c22a4ac7e8ed3f03346f7b3d85a970a4/no/COPYING",
+          "sha256": "e7431ac20e815b6797369e802f9e4bb1b0082485060d8b096235f035d741bd89"
+        },
+        "LICENCES/README": {
+          "url": "https://raw.githubusercontent.com/LibreOffice/dictionaries/32b006a2c22a4ac7e8ed3f03346f7b3d85a970a4/no/README_NO.txt",
+          "sha256": "0fb3b682bbe5fd3fe23a22d26cc7c417115016bb5f40ec4cf5a62aabe6e5c9c9"
+        }
+      },
+      "bundledPublication": {
+        "primaryUrl": "https://github.com/storytold/craft-i18n/releases/download/language-packs-2/nn.tar.zst",
+        "usesOriginalPrimary": true,
+        "usesOriginalBytes": true,
+        "declaredLicenseMatchesOriginal": true
+      }
+    }
+  },
+  "tamperRejections": [
+    {
+      "artifact": "COPYING",
+      "rejected": true
+    },
+    {
+      "artifact": "README_af_ZA.txt",
+      "rejected": true
+    },
+    {
+      "artifact": "nn_NO.aff",
+      "rejected": true
+    },
+    {
+      "artifact": "missing bundled locale",
+      "rejected": true
+    }
+  ],
+  "allPacksCrossVersion": {
+    "baselineSha256": "6e833cb91ab13e8ce8e03e9edfe8d87e2ad2bb84a481d427713a1a37e813f55e",
+    "candidateSha256": "6b3f74a0b7664dda511dac5e7460d93021a7a3889a6e94594a4f3ae3af7ce9bd",
+    "indexSha256": "b35c7aef0591177f18233b551da16035dcd615549ff874e169ffd19f16fea74b",
+    "archives": 75,
+    "regularFiles": 569,
+    "licenseFiles": 276,
+    "archiveBytes": 41923267,
+    "firstInstalledWithOld": 37,
+    "firstInstalledWithNew": 38,
+    "crossVersionReinstalls": 75,
+    "crossVersionInventoryVerified": true,
+    "verifiedCrashStates": [
+      [
+        "replace",
+        "journal"
+      ],
+      [
+        "replace",
+        "old-moved"
+      ],
+      [
+        "replace",
+        "candidate-published"
+      ],
+      [
+        "replace",
+        "inventory-written"
+      ],
+      [
+        "remove",
+        "journal"
+      ],
+      [
+        "remove",
+        "old-moved"
+      ],
+      [
+        "remove",
+        "candidate-published"
+      ],
+      [
+        "remove",
+        "inventory-written"
+      ]
+    ],
+    "concurrentInstallRequests": 4,
+    "allRemoved": true,
+    "originalUnchanged": true,
+    "consentOffRefused": true
+  },
+  "windowsOriginalHttps": {
+    "af": {
+      "source": "https://github.com/storytold/craft-i18n/releases/download/language-packs-2/af.tar.zst",
+      "sha256": "0198c0e3fd9f9e6468c6d26a3a90743c793da5f8c4d481a416cc4f97e8d17b36",
+      "licence": "LGPL-2.0-or-later AND MIT",
+      "members": 7,
+      "priorReinstall": true,
+      "desktop": {
+        "candidate": 1,
+        "frozen": 1
+      }
+    },
+    "nb": {
+      "source": "https://github.com/storytold/craft-i18n/releases/download/language-packs-2/nb.tar.zst",
+      "sha256": "a662ae1451b8405416682e8aac4b036eaff09987e7cbcd3008f32915b678d40b",
+      "licence": "GPL-2.0-only AND CC-BY-4.0 AND FSFAP",
+      "members": 9,
+      "priorReinstall": true,
+      "desktop": {
+        "candidate": 1,
+        "frozen": 1
+      }
+    },
+    "nn": {
+      "source": "https://github.com/storytold/craft-i18n/releases/download/language-packs-2/nn.tar.zst",
+      "sha256": "cb047afb24c0f2d9918e6d461deed17ed93519258e3486de55916e327f111710",
+      "licence": "GPL-2.0-only AND CC-BY-4.0 AND FSFAP",
+      "members": 9,
+      "priorReinstall": true,
+      "desktop": {
+        "candidate": 1,
+        "frozen": 1
+      }
+    },
+    "sw": {
+      "source": "https://github.com/storytold/craft-i18n/releases/download/language-packs-2/sw.tar.zst",
+      "sha256": "e7f47470764f20a017eea2dcb1f17108b280089faf1c71702367eeceb2de33ba",
+      "licence": "LGPL-2.1-or-later",
+      "members": 5,
+      "priorReinstall": true,
+      "desktop": {
+        "candidate": 1,
+        "frozen": 1
+      }
+    }
+  }
+}

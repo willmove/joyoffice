@@ -1,0 +1,202 @@
+{
+  "frozen": "14cbb296",
+  "previous": "acddcf6f",
+  "excel": {
+    "productVersion": "16.0.20625.20142",
+    "version": "16.0"
+  },
+  "epochs": {
+    "1900": {
+      "principal": {
+        "count": 416,
+        "previousDifferences": 0,
+        "frozenDifferences": 103
+      },
+      "archived": {
+        "count": 1125,
+        "priorDifferences": 27,
+        "remaining": 4,
+        "resolved": 23,
+        "introduced": 0,
+        "differentFromFrozen": 1030,
+        "fallbackReopens": 4,
+        "remainingByFamily": {
+          "point": 4
+        }
+      },
+      "fresh": {
+        "count": 38,
+        "priorDifferences": 0,
+        "remaining": 0,
+        "resolved": 0,
+        "introduced": 0,
+        "differentFromFrozen": 33,
+        "fallbackReopens": 0
+      },
+      "freshHoldout": {
+        "count": 1600,
+        "priorDifferences": 113,
+        "remaining": 69,
+        "resolved": 44,
+        "introduced": 0,
+        "differentFromFrozen": 1600,
+        "fallbackReopens": 0
+      },
+      "shortHoldout": {
+        "count": 1104,
+        "priorDifferences": 53,
+        "remaining": 31,
+        "resolved": 22,
+        "introduced": 0,
+        "differentFromFrozen": 1104,
+        "fallbackReopens": 0,
+        "resolvedByLength": {
+          "4": 22
+        }
+      },
+      "lateShifts": {
+        "count": 768,
+        "priorDifferences": 87,
+        "remaining": 87,
+        "resolved": 0,
+        "introduced": 0,
+        "differentFromFrozen": 768,
+        "fallbackReopens": 0
+      },
+      "round1Independent": {
+        "count": 1400,
+        "priorDifferences": 160,
+        "remaining": 115,
+        "resolved": 45,
+        "introduced": 0,
+        "differentFromFrozen": 1400,
+        "fallbackReopens": 0
+      },
+      "lastIndependent": {
+        "count": 1400,
+        "priorDifferences": 193,
+        "remaining": 109,
+        "resolved": 84,
+        "introduced": 0,
+        "differentFromFrozen": 1400,
+        "fallbackReopens": 0
+      },
+      "fourPoint": {
+        "count": 2560,
+        "priorDifferences": 669,
+        "remaining": 21,
+        "resolved": 648,
+        "introduced": 0,
+        "differentFromFrozen": 2560,
+        "fallbackReopens": 0
+      }
+    },
+    "1904": {
+      "principal": {
+        "count": 416,
+        "previousDifferences": 0,
+        "frozenDifferences": 102
+      },
+      "archived": {
+        "count": 1125,
+        "priorDifferences": 27,
+        "remaining": 4,
+        "resolved": 23,
+        "introduced": 0,
+        "differentFromFrozen": 1030,
+        "fallbackReopens": 4,
+        "remainingByFamily": {
+          "point": 4
+        }
+      },
+      "fresh": {
+        "count": 38,
+        "priorDifferences": 0,
+        "remaining": 0,
+        "resolved": 0,
+        "introduced": 0,
+        "differentFromFrozen": 33,
+        "fallbackReopens": 0
+      },
+      "freshHoldout": {
+        "count": 1600,
+        "priorDifferences": 113,
+        "remaining": 69,
+        "resolved": 44,
+        "introduced": 0,
+        "differentFromFrozen": 1600,
+        "fallbackReopens": 0
+      },
+      "shortHoldout": {
+        "count": 1104,
+        "priorDifferences": 53,
+        "remaining": 31,
+        "resolved": 22,
+        "introduced": 0,
+        "differentFromFrozen": 1104,
+        "fallbackReopens": 0,
+        "resolvedByLength": {
+          "4": 22
+        }
+      },
+      "lateShifts": {
+        "count": 768,
+        "priorDifferences": 87,
+        "remaining": 87,
+        "resolved": 0,
+        "introduced": 0,
+        "differentFromFrozen": 768,
+        "fallbackReopens": 0
+      },
+      "round1Independent": {
+        "count": 1400,
+        "priorDifferences": 160,
+        "remaining": 115,
+        "resolved": 45,
+        "introduced": 0,
+        "differentFromFrozen": 1400,
+        "fallbackReopens": 0
+      },
+      "lastIndependent": {
+        "count": 1400,
+        "priorDifferences": 193,
+        "remaining": 109,
+        "resolved": 84,
+        "introduced": 0,
+        "differentFromFrozen": 1400,
+        "fallbackReopens": 0
+      },
+      "fourPoint": {
+        "count": 2560,
+        "priorDifferences": 669,
+        "remaining": 21,
+        "resolved": 648,
+        "introduced": 0,
+        "differentFromFrozen": 2560,
+        "fallbackReopens": 0
+      }
+    }
+  },
+  "desktop": {
+    "1900": {
+      "desktop": "09097ef178c4bf146d5eb08267dc41f709c26c40ce801ba2316b7c742579429c",
+      "sourceUnchanged": true,
+      "before": 149.8364872345457,
+      "after": 173.16965549547706,
+      "undoRedo": true,
+      "dateSystem": 1900,
+      "saved": "86d068356f492d2d7a8a8e9638e89ec42d481c14ec97f2dd62c1cf5949905b9e",
+      "freshProcessReadback": true
+    },
+    "1904": {
+      "desktop": "09097ef178c4bf146d5eb08267dc41f709c26c40ce801ba2316b7c742579429c",
+      "sourceUnchanged": true,
+      "before": 149.8364872345457,
+      "after": 173.16965549547706,
+      "undoRedo": true,
+      "dateSystem": 1904,
+      "saved": "154f6316713feb35e00978a59a6e721c03600b66a568e18283da5946a485eb93",
+      "freshProcessReadback": true
+    }
+  }
+}

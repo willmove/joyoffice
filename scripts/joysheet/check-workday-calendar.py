@@ -64,7 +64,7 @@ def board(cli, book, rows, language):
     return [row[0] for row in grid]
 
 
-def save(cli, book, dest, language):
+def save(cli, book, dest, language, *, edit_cell="L1"):
     subprocess.run(
         [
             cli,
@@ -72,7 +72,7 @@ def save(cli, book, dest, language):
             "--in",
             book,
             "--cmd",
-            'cell.set={"cell":"L1","input":"exchange"}',
+            "cell.set=" + json.dumps({"cell": edit_cell, "input": "exchange"}, separators=(",", ":")),
             "--out",
             dest,
             "--quiet",

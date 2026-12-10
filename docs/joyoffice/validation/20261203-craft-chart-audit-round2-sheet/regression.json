@@ -1,0 +1,1876 @@
+{
+  "frozen": "14cbb296",
+  "previous": "7cf056da",
+  "excel": {
+    "productVersion": "16.0.20625.20142",
+    "version": "16.0"
+  },
+  "epochs": {
+    "1900": {
+      "principal": {
+        "count": 416,
+        "previousDifferences": 0,
+        "frozenDifferences": 103
+      },
+      "archived": {
+        "count": 1125,
+        "priorDifferences": 27,
+        "remaining": 27,
+        "resolved": 0,
+        "introduced": 0,
+        "differentFromFrozen": 1030,
+        "fallbackReopens": 4,
+        "remainingByFamily": {
+          "stat": 11,
+          "point": 12,
+          "conf": 4
+        },
+        "changed": [],
+        "details": [
+          {
+            "address": "G269",
+            "formula": "_xlfn.FORECAST.ETS.STAT(Q1:Q4,D1:D4,1,0)",
+            "expected": [
+              "n",
+              "0.25"
+            ],
+            "actual": [
+              "n",
+              "0.1"
+            ],
+            "case": [
+              "white-4",
+              0,
+              "stat",
+              1
+            ]
+          },
+          {
+            "address": "G272",
+            "formula": "_xlfn.FORECAST.ETS.STAT(Q1:Q4,D1:D4,4,0)",
+            "expected": [
+              "n",
+              "0.69002469163907287"
+            ],
+            "actual": [
+              "n",
+              "0.6360991949503311"
+            ],
+            "case": [
+              "white-4",
+              0,
+              "stat",
+              4
+            ]
+          },
+          {
+            "address": "G273",
+            "formula": "_xlfn.FORECAST.ETS.STAT(Q1:Q4,D1:D4,5,0)",
+            "expected": [
+              "n",
+              "0.99090373220920436"
+            ],
+            "actual": [
+              "n",
+              "0.9675701752160617"
+            ],
+            "case": [
+              "white-4",
+              0,
+              "stat",
+              5
+            ]
+          },
+          {
+            "address": "G274",
+            "formula": "_xlfn.FORECAST.ETS.STAT(Q1:Q4,D1:D4,6,0)",
+            "expected": [
+              "n",
+              "3.4731242812500005"
+            ],
+            "actual": [
+              "n",
+              "3.2016992812500003"
+            ],
+            "case": [
+              "white-4",
+              0,
+              "stat",
+              6
+            ]
+          },
+          {
+            "address": "G275",
+            "formula": "_xlfn.FORECAST.ETS.STAT(Q1:Q4,D1:D4,7,0)",
+            "expected": [
+              "n",
+              "4.3907866135747682"
+            ],
+            "actual": [
+              "n",
+              "4.344845164998749"
+            ],
+            "case": [
+              "white-4",
+              0,
+              "stat",
+              7
+            ]
+          },
+          {
+            "address": "G276",
+            "formula": "_xlfn.FORECAST.ETS(5,Q1:Q4,D1:D4,0)",
+            "expected": [
+              "n",
+              "-1.7512441533749943"
+            ],
+            "actual": [
+              "n",
+              "-2.5911826346250004"
+            ],
+            "case": [
+              "white-4",
+              0,
+              "point",
+              5
+            ]
+          },
+          {
+            "address": "G277",
+            "formula": "_xlfn.FORECAST.ETS(6,Q1:Q4,D1:D4,0)",
+            "expected": [
+              "n",
+              "-4.0193299004999945"
+            ],
+            "actual": [
+              "n",
+              "-4.8573201817500005"
+            ],
+            "case": [
+              "white-4",
+              0,
+              "point",
+              6
+            ]
+          },
+          {
+            "address": "G278",
+            "formula": "_xlfn.FORECAST.ETS(8,Q1:Q4,D1:D4,0)",
+            "expected": [
+              "n",
+              "-8.5555013947499923"
+            ],
+            "actual": [
+              "n",
+              "-9.389595276000001"
+            ],
+            "case": [
+              "white-4",
+              0,
+              "point",
+              8
+            ]
+          },
+          {
+            "address": "G279",
+            "formula": "_xlfn.FORECAST.ETS(13,Q1:Q4,D1:D4,0)",
+            "expected": [
+              "n",
+              "-19.895930130374985"
+            ],
+            "actual": [
+              "n",
+              "-20.720283011625"
+            ],
+            "case": [
+              "white-4",
+              0,
+              "point",
+              13
+            ]
+          },
+          {
+            "address": "G280",
+            "formula": "_xlfn.FORECAST.ETS.CONFINT(5,Q1:Q4,D1:D4,0.95,0)",
+            "expected": [
+              "n",
+              "8.6057836264071312"
+            ],
+            "actual": [
+              "n",
+              "8.515740041800544"
+            ],
+            "case": [
+              "white-4",
+              0,
+              "conf",
+              5
+            ]
+          },
+          {
+            "address": "G281",
+            "formula": "_xlfn.FORECAST.ETS.CONFINT(13,Q1:Q4,D1:D4,0.95,0)",
+            "expected": [
+              "n",
+              "10.603652535332319"
+            ],
+            "actual": [
+              "n",
+              "8.880100041001874"
+            ],
+            "case": [
+              "white-4",
+              0,
+              "conf",
+              13
+            ]
+          },
+          {
+            "address": "G282",
+            "formula": "_xlfn.FORECAST.ETS.STAT(R1:R4,D1:D4,1,0)",
+            "expected": [
+              "n",
+              "0.1"
+            ],
+            "actual": [
+              "n",
+              "0.002"
+            ],
+            "case": [
+              "trend-4",
+              0,
+              "stat",
+              1
+            ]
+          },
+          {
+            "address": "G283",
+            "formula": "_xlfn.FORECAST.ETS.STAT(R1:R4,D1:D4,2,0)",
+            "expected": [
+              "n",
+              "9.9000000000000005E-2"
+            ],
+            "actual": [
+              "n",
+              "0.001"
+            ],
+            "case": [
+              "trend-4",
+              0,
+              "stat",
+              2
+            ]
+          },
+          {
+            "address": "G285",
+            "formula": "_xlfn.FORECAST.ETS.STAT(R1:R4,D1:D4,4,0)",
+            "expected": [
+              "n",
+              "0.54239582738095238"
+            ],
+            "actual": [
+              "n",
+              "0.5449597549171844"
+            ],
+            "case": [
+              "trend-4",
+              0,
+              "stat",
+              4
+            ]
+          },
+          {
+            "address": "G286",
+            "formula": "_xlfn.FORECAST.ETS.STAT(R1:R4,D1:D4,5,0)",
+            "expected": [
+              "n",
+              "0.68798694283403039"
+            ],
+            "actual": [
+              "n",
+              "0.6384597251206748"
+            ],
+            "case": [
+              "trend-4",
+              0,
+              "stat",
+              5
+            ]
+          },
+          {
+            "address": "G287",
+            "formula": "_xlfn.FORECAST.ETS.STAT(R1:R4,D1:D4,6,0)",
+            "expected": [
+              "n",
+              "3.7425312089285718"
+            ],
+            "actual": [
+              "n",
+              "3.760222308928572"
+            ],
+            "case": [
+              "trend-4",
+              0,
+              "stat",
+              6
+            ]
+          },
+          {
+            "address": "G288",
+            "formula": "_xlfn.FORECAST.ETS.STAT(R1:R4,D1:D4,7,0)",
+            "expected": [
+              "n",
+              "5.0847538427256795"
+            ],
+            "actual": [
+              "n",
+              "5.034437155647851"
+            ],
+            "case": [
+              "trend-4",
+              0,
+              "stat",
+              7
+            ]
+          },
+          {
+            "address": "G289",
+            "formula": "_xlfn.FORECAST.ETS(5,R1:R4,D1:D4,0)",
+            "expected": [
+              "n",
+              "-14.274253236264292"
+            ],
+            "actual": [
+              "n",
+              "-16.93904031086429"
+            ],
+            "case": [
+              "trend-4",
+              0,
+              "point",
+              5
+            ]
+          },
+          {
+            "address": "G290",
+            "formula": "_xlfn.FORECAST.ETS(6,R1:R4,D1:D4,0)",
+            "expected": [
+              "n",
+              "-19.439756263242863"
+            ],
+            "actual": [
+              "n",
+              "-22.750197007342862"
+            ],
+            "case": [
+              "trend-4",
+              0,
+              "point",
+              6
+            ]
+          },
+          {
+            "address": "G291",
+            "formula": "_xlfn.FORECAST.ETS(8,R1:R4,D1:D4,0)",
+            "expected": [
+              "n",
+              "-29.770762317200006"
+            ],
+            "actual": [
+              "n",
+              "-34.37251040030001"
+            ],
+            "case": [
+              "trend-4",
+              0,
+              "point",
+              8
+            ]
+          },
+          {
+            "address": "G292",
+            "formula": "_xlfn.FORECAST.ETS(13,R1:R4,D1:D4,0)",
+            "expected": [
+              "n",
+              "-55.598277452092866"
+            ],
+            "actual": [
+              "n",
+              "-63.42829388269286"
+            ],
+            "case": [
+              "trend-4",
+              0,
+              "point",
+              13
+            ]
+          },
+          {
+            "address": "G293",
+            "formula": "_xlfn.FORECAST.ETS.CONFINT(5,R1:R4,D1:D4,0.95,0)",
+            "expected": [
+              "n",
+              "9.9659344019939713"
+            ],
+            "actual": [
+              "n",
+              "9.867315507500066"
+            ],
+            "case": [
+              "trend-4",
+              0,
+              "conf",
+              5
+            ]
+          },
+          {
+            "address": "G294",
+            "formula": "_xlfn.FORECAST.ETS.CONFINT(13,R1:R4,D1:D4,0.95,0)",
+            "expected": [
+              "n",
+              "19.407244183022861"
+            ],
+            "actual": [
+              "n",
+              "9.86919011937528"
+            ],
+            "case": [
+              "trend-4",
+              0,
+              "conf",
+              13
+            ]
+          },
+          {
+            "address": "G1056",
+            "formula": "_xlfn.FORECAST.ETS(82,BY1:BY81,D1:D81,0)",
+            "expected": [
+              "n",
+              "7.1284891598915952"
+            ],
+            "actual": [
+              "n",
+              "3.855155950324631"
+            ],
+            "case": [
+              "white-81",
+              0,
+              "point",
+              82
+            ]
+          },
+          {
+            "address": "G1057",
+            "formula": "_xlfn.FORECAST.ETS(83,BY1:BY81,D1:D81,0)",
+            "expected": [
+              "n",
+              "7.1569783197831978"
+            ],
+            "actual": [
+              "n",
+              "3.8665551868252863"
+            ],
+            "case": [
+              "white-81",
+              0,
+              "point",
+              83
+            ]
+          },
+          {
+            "address": "G1058",
+            "formula": "_xlfn.FORECAST.ETS(85,BY1:BY81,D1:D81,0)",
+            "expected": [
+              "n",
+              "7.213956639566395"
+            ],
+            "actual": [
+              "n",
+              "3.889353659826597"
+            ],
+            "case": [
+              "white-81",
+              0,
+              "point",
+              85
+            ]
+          },
+          {
+            "address": "G1059",
+            "formula": "_xlfn.FORECAST.ETS(90,BY1:BY81,D1:D81,0)",
+            "expected": [
+              "n",
+              "7.3564024390243858"
+            ],
+            "actual": [
+              "n",
+              "3.946349842329875"
+            ],
+            "case": [
+              "white-81",
+              0,
+              "point",
+              90
+            ]
+          }
+        ]
+      },
+      "fresh": {
+        "count": 38,
+        "priorDifferences": 0,
+        "remaining": 0,
+        "resolved": 0,
+        "introduced": 0,
+        "differentFromFrozen": 33,
+        "fallbackReopens": 0,
+        "changed": []
+      },
+      "freshHoldout": {
+        "count": 1600,
+        "priorDifferences": 120,
+        "remaining": 113,
+        "resolved": 7,
+        "introduced": 0,
+        "differentFromFrozen": 1600,
+        "fallbackReopens": 0,
+        "changed": [
+          {
+            "address": "A188",
+            "formula": "_xlfn.FORECAST.ETS(DATE(2024,1,82),$Q$188:$CS$188,$DP$188:$GR$188,0)",
+            "expected": [
+              "n",
+              "53.492809007784274"
+            ],
+            "actual": [
+              "n",
+              "52.974099250225834"
+            ]
+          },
+          {
+            "address": "B188",
+            "formula": "_xlfn.FORECAST.ETS(DATE(2024,1,83),$Q$188:$CS$188,$DP$188:$GR$188,0)",
+            "expected": [
+              "n",
+              "53.96470018825222"
+            ],
+            "actual": [
+              "n",
+              "53.43689850045167"
+            ]
+          },
+          {
+            "address": "C188",
+            "formula": "_xlfn.FORECAST.ETS.STAT($Q$188:$CS$188,$DP$188:$GR$188,1,0)",
+            "expected": [
+              "n",
+              "0.9"
+            ],
+            "actual": [
+              "n",
+              "0.998"
+            ]
+          },
+          {
+            "address": "E188",
+            "formula": "_xlfn.FORECAST.ETS.STAT($Q$188:$CS$188,$DP$188:$GR$188,4,0)",
+            "expected": [
+              "n",
+              "1.2527932066652647"
+            ],
+            "actual": [
+              "n",
+              "1.1683244725329591"
+            ]
+          },
+          {
+            "address": "F188",
+            "formula": "_xlfn.FORECAST.ETS.STAT($Q$188:$CS$188,$DP$188:$GR$188,5,0)",
+            "expected": [
+              "n",
+              "0.16017647969701365"
+            ],
+            "actual": [
+              "n",
+              "0.1497120050989593"
+            ]
+          },
+          {
+            "address": "G188",
+            "formula": "_xlfn.FORECAST.ETS.STAT($Q$188:$CS$188,$DP$188:$GR$188,6,0)",
+            "expected": [
+              "n",
+              "5.929706885863513"
+            ],
+            "actual": [
+              "n",
+              "5.529900412009974"
+            ]
+          },
+          {
+            "address": "H188",
+            "formula": "_xlfn.FORECAST.ETS.STAT($Q$188:$CS$188,$DP$188:$GR$188,7,0)",
+            "expected": [
+              "n",
+              "6.36317683746259"
+            ],
+            "actual": [
+              "n",
+              "6.301173696438109"
+            ]
+          }
+        ]
+      },
+      "shortHoldout": {
+        "count": 1104,
+        "priorDifferences": 53,
+        "remaining": 53,
+        "resolved": 0,
+        "introduced": 0,
+        "differentFromFrozen": 1104,
+        "fallbackReopens": 0,
+        "resolvedByLength": {},
+        "changed": []
+      },
+      "lateShifts": {
+        "count": 768,
+        "priorDifferences": 87,
+        "remaining": 87,
+        "resolved": 0,
+        "introduced": 0,
+        "differentFromFrozen": 768,
+        "fallbackReopens": 0,
+        "changed": []
+      },
+      "round1Independent": {
+        "count": 1400,
+        "priorDifferences": 163,
+        "remaining": 160,
+        "resolved": 3,
+        "introduced": 0,
+        "differentFromFrozen": 1400,
+        "fallbackReopens": 0,
+        "changed": [
+          {
+            "address": "A123",
+            "formula": "_xlfn.FORECAST.ETS(DATE(2024,1,65),$Q$123:$CB$123,$DP$123:$GA$123,0)",
+            "expected": [
+              "n",
+              "-22.540491501381062"
+            ],
+            "actual": [
+              "n",
+              "-22.50794146657509"
+            ]
+          },
+          {
+            "address": "B123",
+            "formula": "_xlfn.FORECAST.ETS(DATE(2024,1,66),$Q$123:$CB$123,$DP$123:$GA$123,0)",
+            "expected": [
+              "n",
+              "-22.930800640073716"
+            ],
+            "actual": [
+              "n",
+              "-22.85455293315018"
+            ]
+          },
+          {
+            "address": "D123",
+            "formula": "_xlfn.FORECAST.ETS.STAT($Q$123:$CB$123,$DP$123:$GA$123,2,0)",
+            "expected": [
+              "n",
+              "0.099"
+            ],
+            "actual": [
+              "n",
+              "0.001"
+            ]
+          },
+          {
+            "address": "A124",
+            "formula": "_xlfn.FORECAST.ETS(DATE(2024,1,65),$Q$124:$CB$124,$DP$124:$GA$124,0)",
+            "expected": [
+              "n",
+              "66.40358347786054"
+            ],
+            "actual": [
+              "n",
+              "65.63593947733517"
+            ]
+          },
+          {
+            "address": "B124",
+            "formula": "_xlfn.FORECAST.ETS(DATE(2024,1,66),$Q$124:$CB$124,$DP$124:$GA$124,0)",
+            "expected": [
+              "n",
+              "68.10034989645918"
+            ],
+            "actual": [
+              "n",
+              "66.56695895467033"
+            ]
+          },
+          {
+            "address": "D124",
+            "formula": "_xlfn.FORECAST.ETS.STAT($Q$124:$CB$124,$DP$124:$GA$124,2,0)",
+            "expected": [
+              "n",
+              "0.099"
+            ],
+            "actual": [
+              "n",
+              "0.001"
+            ]
+          }
+        ]
+      },
+      "independent": {
+        "count": 1400,
+        "priorDifferences": 197,
+        "remaining": 193,
+        "resolved": 4,
+        "introduced": 0,
+        "differentFromFrozen": 1400,
+        "fallbackReopens": 0,
+        "changed": [
+          {
+            "address": "E120",
+            "formula": "_xlfn.FORECAST.ETS.STAT($Q$120:$CB$120,$DP$120:$GA$120,4,0)",
+            "expected": [
+              "n",
+              "0.9172926728695281"
+            ],
+            "actual": [
+              "n",
+              "0.9061272088566186"
+            ]
+          },
+          {
+            "address": "F120",
+            "formula": "_xlfn.FORECAST.ETS.STAT($Q$120:$CB$120,$DP$120:$GA$120,5,0)",
+            "expected": [
+              "n",
+              "0.9493443585318727"
+            ],
+            "actual": [
+              "n",
+              "0.9614649720020716"
+            ]
+          },
+          {
+            "address": "G120",
+            "formula": "_xlfn.FORECAST.ETS.STAT($Q$120:$CB$120,$DP$120:$GA$120,6,0)",
+            "expected": [
+              "n",
+              "5.217496329336241"
+            ],
+            "actual": [
+              "n",
+              "5.153987953846385"
+            ]
+          },
+          {
+            "address": "H120",
+            "formula": "_xlfn.FORECAST.ETS.STAT($Q$120:$CB$120,$DP$120:$GA$120,7,0)",
+            "expected": [
+              "n",
+              "6.065577067378582"
+            ],
+            "actual": [
+              "n",
+              "5.867627839273943"
+            ]
+          },
+          {
+            "address": "A122",
+            "formula": "_xlfn.FORECAST.ETS(DATE(2024,1,65),$Q$122:$CB$122,$DP$122:$GA$122,0)",
+            "expected": [
+              "n",
+              "68.89744560317172"
+            ],
+            "actual": [
+              "n",
+              "62.560070403846154"
+            ]
+          },
+          {
+            "address": "B122",
+            "formula": "_xlfn.FORECAST.ETS(DATE(2024,1,66),$Q$122:$CB$122,$DP$122:$GA$122,0)",
+            "expected": [
+              "n",
+              "75.03374590984006"
+            ],
+            "actual": [
+              "n",
+              "63.67619080769231"
+            ]
+          },
+          {
+            "address": "C122",
+            "formula": "_xlfn.FORECAST.ETS.STAT($Q$122:$CB$122,$DP$122:$GA$122,1,0)",
+            "expected": [
+              "n",
+              "0.75"
+            ],
+            "actual": [
+              "n",
+              "0.998"
+            ]
+          },
+          {
+            "address": "D122",
+            "formula": "_xlfn.FORECAST.ETS.STAT($Q$122:$CB$122,$DP$122:$GA$122,2,0)",
+            "expected": [
+              "n",
+              "0.749"
+            ],
+            "actual": [
+              "n",
+              "0.001"
+            ]
+          },
+          {
+            "address": "E122",
+            "formula": "_xlfn.FORECAST.ETS.STAT($Q$122:$CB$122,$DP$122:$GA$122,4,0)",
+            "expected": [
+              "n",
+              "0.8071369192544172"
+            ],
+            "actual": [
+              "n",
+              "0.7153179580612677"
+            ]
+          },
+          {
+            "address": "F122",
+            "formula": "_xlfn.FORECAST.ETS.STAT($Q$122:$CB$122,$DP$122:$GA$122,5,0)",
+            "expected": [
+              "n",
+              "0.12032294004435808"
+            ],
+            "actual": [
+              "n",
+              "0.11034333943761036"
+            ]
+          },
+          {
+            "address": "G122",
+            "formula": "_xlfn.FORECAST.ETS.STAT($Q$122:$CB$122,$DP$122:$GA$122,6,0)",
+            "expected": [
+              "n",
+              "4.55031332028748"
+            ],
+            "actual": [
+              "n",
+              "4.032674946666695"
+            ]
+          },
+          {
+            "address": "H122",
+            "formula": "_xlfn.FORECAST.ETS.STAT($Q$122:$CB$122,$DP$122:$GA$122,7,0)",
+            "expected": [
+              "n",
+              "5.193713890609147"
+            ],
+            "actual": [
+              "n",
+              "4.66988551089492"
+            ]
+          },
+          {
+            "address": "E140",
+            "formula": "_xlfn.FORECAST.ETS.STAT($Q$140:$CB$140,$DP$140:$GA$140,4,0)",
+            "expected": [
+              "n",
+              "1.3371073141539533"
+            ],
+            "actual": [
+              "n",
+              "1.2345856917640288"
+            ]
+          },
+          {
+            "address": "F140",
+            "formula": "_xlfn.FORECAST.ETS.STAT($Q$140:$CB$140,$DP$140:$GA$140,5,0)",
+            "expected": [
+              "n",
+              "1.0131450407082963"
+            ],
+            "actual": [
+              "n",
+              "0.9445536020887163"
+            ]
+          },
+          {
+            "address": "G140",
+            "formula": "_xlfn.FORECAST.ETS.STAT($Q$140:$CB$140,$DP$140:$GA$140,6,0)",
+            "expected": [
+              "n",
+              "9.632548635575752"
+            ],
+            "actual": [
+              "n",
+              "8.893980755933313"
+            ]
+          },
+          {
+            "address": "H140",
+            "formula": "_xlfn.FORECAST.ETS.STAT($Q$140:$CB$140,$DP$140:$GA$140,7,0)",
+            "expected": [
+              "n",
+              "10.713114162785098"
+            ],
+            "actual": [
+              "n",
+              "9.96716828220397"
+            ]
+          }
+        ]
+      }
+    },
+    "1904": {
+      "principal": {
+        "count": 416,
+        "previousDifferences": 0,
+        "frozenDifferences": 102
+      },
+      "archived": {
+        "count": 1125,
+        "priorDifferences": 27,
+        "remaining": 27,
+        "resolved": 0,
+        "introduced": 0,
+        "differentFromFrozen": 1030,
+        "fallbackReopens": 4,
+        "remainingByFamily": {
+          "stat": 11,
+          "point": 12,
+          "conf": 4
+        },
+        "changed": [],
+        "details": [
+          {
+            "address": "G269",
+            "formula": "_xlfn.FORECAST.ETS.STAT(Q1:Q4,D1:D4,1,0)",
+            "expected": [
+              "n",
+              "0.25"
+            ],
+            "actual": [
+              "n",
+              "0.1"
+            ],
+            "case": [
+              "white-4",
+              0,
+              "stat",
+              1
+            ]
+          },
+          {
+            "address": "G272",
+            "formula": "_xlfn.FORECAST.ETS.STAT(Q1:Q4,D1:D4,4,0)",
+            "expected": [
+              "n",
+              "0.69002469163907287"
+            ],
+            "actual": [
+              "n",
+              "0.6360991949503311"
+            ],
+            "case": [
+              "white-4",
+              0,
+              "stat",
+              4
+            ]
+          },
+          {
+            "address": "G273",
+            "formula": "_xlfn.FORECAST.ETS.STAT(Q1:Q4,D1:D4,5,0)",
+            "expected": [
+              "n",
+              "0.99090373220920436"
+            ],
+            "actual": [
+              "n",
+              "0.9675701752160617"
+            ],
+            "case": [
+              "white-4",
+              0,
+              "stat",
+              5
+            ]
+          },
+          {
+            "address": "G274",
+            "formula": "_xlfn.FORECAST.ETS.STAT(Q1:Q4,D1:D4,6,0)",
+            "expected": [
+              "n",
+              "3.4731242812500005"
+            ],
+            "actual": [
+              "n",
+              "3.2016992812500003"
+            ],
+            "case": [
+              "white-4",
+              0,
+              "stat",
+              6
+            ]
+          },
+          {
+            "address": "G275",
+            "formula": "_xlfn.FORECAST.ETS.STAT(Q1:Q4,D1:D4,7,0)",
+            "expected": [
+              "n",
+              "4.3907866135747682"
+            ],
+            "actual": [
+              "n",
+              "4.344845164998749"
+            ],
+            "case": [
+              "white-4",
+              0,
+              "stat",
+              7
+            ]
+          },
+          {
+            "address": "G276",
+            "formula": "_xlfn.FORECAST.ETS(5,Q1:Q4,D1:D4,0)",
+            "expected": [
+              "n",
+              "-1.7512441533749943"
+            ],
+            "actual": [
+              "n",
+              "-2.5911826346250004"
+            ],
+            "case": [
+              "white-4",
+              0,
+              "point",
+              5
+            ]
+          },
+          {
+            "address": "G277",
+            "formula": "_xlfn.FORECAST.ETS(6,Q1:Q4,D1:D4,0)",
+            "expected": [
+              "n",
+              "-4.0193299004999945"
+            ],
+            "actual": [
+              "n",
+              "-4.8573201817500005"
+            ],
+            "case": [
+              "white-4",
+              0,
+              "point",
+              6
+            ]
+          },
+          {
+            "address": "G278",
+            "formula": "_xlfn.FORECAST.ETS(8,Q1:Q4,D1:D4,0)",
+            "expected": [
+              "n",
+              "-8.5555013947499923"
+            ],
+            "actual": [
+              "n",
+              "-9.389595276000001"
+            ],
+            "case": [
+              "white-4",
+              0,
+              "point",
+              8
+            ]
+          },
+          {
+            "address": "G279",
+            "formula": "_xlfn.FORECAST.ETS(13,Q1:Q4,D1:D4,0)",
+            "expected": [
+              "n",
+              "-19.895930130374985"
+            ],
+            "actual": [
+              "n",
+              "-20.720283011625"
+            ],
+            "case": [
+              "white-4",
+              0,
+              "point",
+              13
+            ]
+          },
+          {
+            "address": "G280",
+            "formula": "_xlfn.FORECAST.ETS.CONFINT(5,Q1:Q4,D1:D4,0.95,0)",
+            "expected": [
+              "n",
+              "8.6057836264071312"
+            ],
+            "actual": [
+              "n",
+              "8.515740041800544"
+            ],
+            "case": [
+              "white-4",
+              0,
+              "conf",
+              5
+            ]
+          },
+          {
+            "address": "G281",
+            "formula": "_xlfn.FORECAST.ETS.CONFINT(13,Q1:Q4,D1:D4,0.95,0)",
+            "expected": [
+              "n",
+              "10.603652535332319"
+            ],
+            "actual": [
+              "n",
+              "8.880100041001874"
+            ],
+            "case": [
+              "white-4",
+              0,
+              "conf",
+              13
+            ]
+          },
+          {
+            "address": "G282",
+            "formula": "_xlfn.FORECAST.ETS.STAT(R1:R4,D1:D4,1,0)",
+            "expected": [
+              "n",
+              "0.1"
+            ],
+            "actual": [
+              "n",
+              "0.002"
+            ],
+            "case": [
+              "trend-4",
+              0,
+              "stat",
+              1
+            ]
+          },
+          {
+            "address": "G283",
+            "formula": "_xlfn.FORECAST.ETS.STAT(R1:R4,D1:D4,2,0)",
+            "expected": [
+              "n",
+              "9.9000000000000005E-2"
+            ],
+            "actual": [
+              "n",
+              "0.001"
+            ],
+            "case": [
+              "trend-4",
+              0,
+              "stat",
+              2
+            ]
+          },
+          {
+            "address": "G285",
+            "formula": "_xlfn.FORECAST.ETS.STAT(R1:R4,D1:D4,4,0)",
+            "expected": [
+              "n",
+              "0.54239582738095238"
+            ],
+            "actual": [
+              "n",
+              "0.5449597549171844"
+            ],
+            "case": [
+              "trend-4",
+              0,
+              "stat",
+              4
+            ]
+          },
+          {
+            "address": "G286",
+            "formula": "_xlfn.FORECAST.ETS.STAT(R1:R4,D1:D4,5,0)",
+            "expected": [
+              "n",
+              "0.68798694283403039"
+            ],
+            "actual": [
+              "n",
+              "0.6384597251206748"
+            ],
+            "case": [
+              "trend-4",
+              0,
+              "stat",
+              5
+            ]
+          },
+          {
+            "address": "G287",
+            "formula": "_xlfn.FORECAST.ETS.STAT(R1:R4,D1:D4,6,0)",
+            "expected": [
+              "n",
+              "3.7425312089285718"
+            ],
+            "actual": [
+              "n",
+              "3.760222308928572"
+            ],
+            "case": [
+              "trend-4",
+              0,
+              "stat",
+              6
+            ]
+          },
+          {
+            "address": "G288",
+            "formula": "_xlfn.FORECAST.ETS.STAT(R1:R4,D1:D4,7,0)",
+            "expected": [
+              "n",
+              "5.0847538427256795"
+            ],
+            "actual": [
+              "n",
+              "5.034437155647851"
+            ],
+            "case": [
+              "trend-4",
+              0,
+              "stat",
+              7
+            ]
+          },
+          {
+            "address": "G289",
+            "formula": "_xlfn.FORECAST.ETS(5,R1:R4,D1:D4,0)",
+            "expected": [
+              "n",
+              "-14.274253236264292"
+            ],
+            "actual": [
+              "n",
+              "-16.93904031086429"
+            ],
+            "case": [
+              "trend-4",
+              0,
+              "point",
+              5
+            ]
+          },
+          {
+            "address": "G290",
+            "formula": "_xlfn.FORECAST.ETS(6,R1:R4,D1:D4,0)",
+            "expected": [
+              "n",
+              "-19.439756263242863"
+            ],
+            "actual": [
+              "n",
+              "-22.750197007342862"
+            ],
+            "case": [
+              "trend-4",
+              0,
+              "point",
+              6
+            ]
+          },
+          {
+            "address": "G291",
+            "formula": "_xlfn.FORECAST.ETS(8,R1:R4,D1:D4,0)",
+            "expected": [
+              "n",
+              "-29.770762317200006"
+            ],
+            "actual": [
+              "n",
+              "-34.37251040030001"
+            ],
+            "case": [
+              "trend-4",
+              0,
+              "point",
+              8
+            ]
+          },
+          {
+            "address": "G292",
+            "formula": "_xlfn.FORECAST.ETS(13,R1:R4,D1:D4,0)",
+            "expected": [
+              "n",
+              "-55.598277452092866"
+            ],
+            "actual": [
+              "n",
+              "-63.42829388269286"
+            ],
+            "case": [
+              "trend-4",
+              0,
+              "point",
+              13
+            ]
+          },
+          {
+            "address": "G293",
+            "formula": "_xlfn.FORECAST.ETS.CONFINT(5,R1:R4,D1:D4,0.95,0)",
+            "expected": [
+              "n",
+              "9.9659344019939713"
+            ],
+            "actual": [
+              "n",
+              "9.867315507500066"
+            ],
+            "case": [
+              "trend-4",
+              0,
+              "conf",
+              5
+            ]
+          },
+          {
+            "address": "G294",
+            "formula": "_xlfn.FORECAST.ETS.CONFINT(13,R1:R4,D1:D4,0.95,0)",
+            "expected": [
+              "n",
+              "19.407244183022861"
+            ],
+            "actual": [
+              "n",
+              "9.86919011937528"
+            ],
+            "case": [
+              "trend-4",
+              0,
+              "conf",
+              13
+            ]
+          },
+          {
+            "address": "G1056",
+            "formula": "_xlfn.FORECAST.ETS(82,BY1:BY81,D1:D81,0)",
+            "expected": [
+              "n",
+              "7.1284891598915952"
+            ],
+            "actual": [
+              "n",
+              "3.855155950324631"
+            ],
+            "case": [
+              "white-81",
+              0,
+              "point",
+              82
+            ]
+          },
+          {
+            "address": "G1057",
+            "formula": "_xlfn.FORECAST.ETS(83,BY1:BY81,D1:D81,0)",
+            "expected": [
+              "n",
+              "7.1569783197831978"
+            ],
+            "actual": [
+              "n",
+              "3.8665551868252863"
+            ],
+            "case": [
+              "white-81",
+              0,
+              "point",
+              83
+            ]
+          },
+          {
+            "address": "G1058",
+            "formula": "_xlfn.FORECAST.ETS(85,BY1:BY81,D1:D81,0)",
+            "expected": [
+              "n",
+              "7.213956639566395"
+            ],
+            "actual": [
+              "n",
+              "3.889353659826597"
+            ],
+            "case": [
+              "white-81",
+              0,
+              "point",
+              85
+            ]
+          },
+          {
+            "address": "G1059",
+            "formula": "_xlfn.FORECAST.ETS(90,BY1:BY81,D1:D81,0)",
+            "expected": [
+              "n",
+              "7.3564024390243858"
+            ],
+            "actual": [
+              "n",
+              "3.946349842329875"
+            ],
+            "case": [
+              "white-81",
+              0,
+              "point",
+              90
+            ]
+          }
+        ]
+      },
+      "fresh": {
+        "count": 38,
+        "priorDifferences": 0,
+        "remaining": 0,
+        "resolved": 0,
+        "introduced": 0,
+        "differentFromFrozen": 33,
+        "fallbackReopens": 0,
+        "changed": []
+      },
+      "freshHoldout": {
+        "count": 1600,
+        "priorDifferences": 120,
+        "remaining": 113,
+        "resolved": 7,
+        "introduced": 0,
+        "differentFromFrozen": 1600,
+        "fallbackReopens": 0,
+        "changed": [
+          {
+            "address": "A188",
+            "formula": "_xlfn.FORECAST.ETS(DATE(2024,1,82),$Q$188:$CS$188,$DP$188:$GR$188,0)",
+            "expected": [
+              "n",
+              "53.492809007784274"
+            ],
+            "actual": [
+              "n",
+              "52.974099250225834"
+            ]
+          },
+          {
+            "address": "B188",
+            "formula": "_xlfn.FORECAST.ETS(DATE(2024,1,83),$Q$188:$CS$188,$DP$188:$GR$188,0)",
+            "expected": [
+              "n",
+              "53.96470018825222"
+            ],
+            "actual": [
+              "n",
+              "53.43689850045167"
+            ]
+          },
+          {
+            "address": "C188",
+            "formula": "_xlfn.FORECAST.ETS.STAT($Q$188:$CS$188,$DP$188:$GR$188,1,0)",
+            "expected": [
+              "n",
+              "0.9"
+            ],
+            "actual": [
+              "n",
+              "0.998"
+            ]
+          },
+          {
+            "address": "E188",
+            "formula": "_xlfn.FORECAST.ETS.STAT($Q$188:$CS$188,$DP$188:$GR$188,4,0)",
+            "expected": [
+              "n",
+              "1.2527932066652647"
+            ],
+            "actual": [
+              "n",
+              "1.1683244725329591"
+            ]
+          },
+          {
+            "address": "F188",
+            "formula": "_xlfn.FORECAST.ETS.STAT($Q$188:$CS$188,$DP$188:$GR$188,5,0)",
+            "expected": [
+              "n",
+              "0.16017647969701365"
+            ],
+            "actual": [
+              "n",
+              "0.1497120050989593"
+            ]
+          },
+          {
+            "address": "G188",
+            "formula": "_xlfn.FORECAST.ETS.STAT($Q$188:$CS$188,$DP$188:$GR$188,6,0)",
+            "expected": [
+              "n",
+              "5.929706885863513"
+            ],
+            "actual": [
+              "n",
+              "5.529900412009974"
+            ]
+          },
+          {
+            "address": "H188",
+            "formula": "_xlfn.FORECAST.ETS.STAT($Q$188:$CS$188,$DP$188:$GR$188,7,0)",
+            "expected": [
+              "n",
+              "6.36317683746259"
+            ],
+            "actual": [
+              "n",
+              "6.301173696438109"
+            ]
+          }
+        ]
+      },
+      "shortHoldout": {
+        "count": 1104,
+        "priorDifferences": 53,
+        "remaining": 53,
+        "resolved": 0,
+        "introduced": 0,
+        "differentFromFrozen": 1104,
+        "fallbackReopens": 0,
+        "resolvedByLength": {},
+        "changed": []
+      },
+      "lateShifts": {
+        "count": 768,
+        "priorDifferences": 87,
+        "remaining": 87,
+        "resolved": 0,
+        "introduced": 0,
+        "differentFromFrozen": 768,
+        "fallbackReopens": 0,
+        "changed": []
+      },
+      "round1Independent": {
+        "count": 1400,
+        "priorDifferences": 163,
+        "remaining": 160,
+        "resolved": 3,
+        "introduced": 0,
+        "differentFromFrozen": 1400,
+        "fallbackReopens": 0,
+        "changed": [
+          {
+            "address": "A123",
+            "formula": "_xlfn.FORECAST.ETS(DATE(2024,1,65),$Q$123:$CB$123,$DP$123:$GA$123,0)",
+            "expected": [
+              "n",
+              "-22.540491501381062"
+            ],
+            "actual": [
+              "n",
+              "-22.50794146657509"
+            ]
+          },
+          {
+            "address": "B123",
+            "formula": "_xlfn.FORECAST.ETS(DATE(2024,1,66),$Q$123:$CB$123,$DP$123:$GA$123,0)",
+            "expected": [
+              "n",
+              "-22.930800640073716"
+            ],
+            "actual": [
+              "n",
+              "-22.85455293315018"
+            ]
+          },
+          {
+            "address": "D123",
+            "formula": "_xlfn.FORECAST.ETS.STAT($Q$123:$CB$123,$DP$123:$GA$123,2,0)",
+            "expected": [
+              "n",
+              "0.099"
+            ],
+            "actual": [
+              "n",
+              "0.001"
+            ]
+          },
+          {
+            "address": "A124",
+            "formula": "_xlfn.FORECAST.ETS(DATE(2024,1,65),$Q$124:$CB$124,$DP$124:$GA$124,0)",
+            "expected": [
+              "n",
+              "66.40358347786054"
+            ],
+            "actual": [
+              "n",
+              "65.63593947733517"
+            ]
+          },
+          {
+            "address": "B124",
+            "formula": "_xlfn.FORECAST.ETS(DATE(2024,1,66),$Q$124:$CB$124,$DP$124:$GA$124,0)",
+            "expected": [
+              "n",
+              "68.10034989645918"
+            ],
+            "actual": [
+              "n",
+              "66.56695895467033"
+            ]
+          },
+          {
+            "address": "D124",
+            "formula": "_xlfn.FORECAST.ETS.STAT($Q$124:$CB$124,$DP$124:$GA$124,2,0)",
+            "expected": [
+              "n",
+              "0.099"
+            ],
+            "actual": [
+              "n",
+              "0.001"
+            ]
+          }
+        ]
+      },
+      "independent": {
+        "count": 1400,
+        "priorDifferences": 197,
+        "remaining": 193,
+        "resolved": 4,
+        "introduced": 0,
+        "differentFromFrozen": 1400,
+        "fallbackReopens": 0,
+        "changed": [
+          {
+            "address": "E120",
+            "formula": "_xlfn.FORECAST.ETS.STAT($Q$120:$CB$120,$DP$120:$GA$120,4,0)",
+            "expected": [
+              "n",
+              "0.9172926728695281"
+            ],
+            "actual": [
+              "n",
+              "0.9061272088566186"
+            ]
+          },
+          {
+            "address": "F120",
+            "formula": "_xlfn.FORECAST.ETS.STAT($Q$120:$CB$120,$DP$120:$GA$120,5,0)",
+            "expected": [
+              "n",
+              "0.9493443585318727"
+            ],
+            "actual": [
+              "n",
+              "0.9614649720020716"
+            ]
+          },
+          {
+            "address": "G120",
+            "formula": "_xlfn.FORECAST.ETS.STAT($Q$120:$CB$120,$DP$120:$GA$120,6,0)",
+            "expected": [
+              "n",
+              "5.217496329336241"
+            ],
+            "actual": [
+              "n",
+              "5.153987953846385"
+            ]
+          },
+          {
+            "address": "H120",
+            "formula": "_xlfn.FORECAST.ETS.STAT($Q$120:$CB$120,$DP$120:$GA$120,7,0)",
+            "expected": [
+              "n",
+              "6.065577067378582"
+            ],
+            "actual": [
+              "n",
+              "5.867627839273943"
+            ]
+          },
+          {
+            "address": "A122",
+            "formula": "_xlfn.FORECAST.ETS(DATE(2024,1,65),$Q$122:$CB$122,$DP$122:$GA$122,0)",
+            "expected": [
+              "n",
+              "68.89744560317172"
+            ],
+            "actual": [
+              "n",
+              "62.560070403846154"
+            ]
+          },
+          {
+            "address": "B122",
+            "formula": "_xlfn.FORECAST.ETS(DATE(2024,1,66),$Q$122:$CB$122,$DP$122:$GA$122,0)",
+            "expected": [
+              "n",
+              "75.03374590984006"
+            ],
+            "actual": [
+              "n",
+              "63.67619080769231"
+            ]
+          },
+          {
+            "address": "C122",
+            "formula": "_xlfn.FORECAST.ETS.STAT($Q$122:$CB$122,$DP$122:$GA$122,1,0)",
+            "expected": [
+              "n",
+              "0.75"
+            ],
+            "actual": [
+              "n",
+              "0.998"
+            ]
+          },
+          {
+            "address": "D122",
+            "formula": "_xlfn.FORECAST.ETS.STAT($Q$122:$CB$122,$DP$122:$GA$122,2,0)",
+            "expected": [
+              "n",
+              "0.749"
+            ],
+            "actual": [
+              "n",
+              "0.001"
+            ]
+          },
+          {
+            "address": "E122",
+            "formula": "_xlfn.FORECAST.ETS.STAT($Q$122:$CB$122,$DP$122:$GA$122,4,0)",
+            "expected": [
+              "n",
+              "0.8071369192544172"
+            ],
+            "actual": [
+              "n",
+              "0.7153179580612677"
+            ]
+          },
+          {
+            "address": "F122",
+            "formula": "_xlfn.FORECAST.ETS.STAT($Q$122:$CB$122,$DP$122:$GA$122,5,0)",
+            "expected": [
+              "n",
+              "0.12032294004435808"
+            ],
+            "actual": [
+              "n",
+              "0.11034333943761036"
+            ]
+          },
+          {
+            "address": "G122",
+            "formula": "_xlfn.FORECAST.ETS.STAT($Q$122:$CB$122,$DP$122:$GA$122,6,0)",
+            "expected": [
+              "n",
+              "4.55031332028748"
+            ],
+            "actual": [
+              "n",
+              "4.032674946666695"
+            ]
+          },
+          {
+            "address": "H122",
+            "formula": "_xlfn.FORECAST.ETS.STAT($Q$122:$CB$122,$DP$122:$GA$122,7,0)",
+            "expected": [
+              "n",
+              "5.193713890609147"
+            ],
+            "actual": [
+              "n",
+              "4.66988551089492"
+            ]
+          },
+          {
+            "address": "E140",
+            "formula": "_xlfn.FORECAST.ETS.STAT($Q$140:$CB$140,$DP$140:$GA$140,4,0)",
+            "expected": [
+              "n",
+              "1.3371073141539533"
+            ],
+            "actual": [
+              "n",
+              "1.2345856917640288"
+            ]
+          },
+          {
+            "address": "F140",
+            "formula": "_xlfn.FORECAST.ETS.STAT($Q$140:$CB$140,$DP$140:$GA$140,5,0)",
+            "expected": [
+              "n",
+              "1.0131450407082963"
+            ],
+            "actual": [
+              "n",
+              "0.9445536020887163"
+            ]
+          },
+          {
+            "address": "G140",
+            "formula": "_xlfn.FORECAST.ETS.STAT($Q$140:$CB$140,$DP$140:$GA$140,6,0)",
+            "expected": [
+              "n",
+              "9.632548635575752"
+            ],
+            "actual": [
+              "n",
+              "8.893980755933313"
+            ]
+          },
+          {
+            "address": "H140",
+            "formula": "_xlfn.FORECAST.ETS.STAT($Q$140:$CB$140,$DP$140:$GA$140,7,0)",
+            "expected": [
+              "n",
+              "10.713114162785098"
+            ],
+            "actual": [
+              "n",
+              "9.96716828220397"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "desktop": {
+    "1900": {
+      "desktop": "4f97589b90e4263455e2a576f33f725250bb0517813cc35e6e6e31f96f8fd24d",
+      "sourceUnchanged": true,
+      "before": 0.9061272088566186,
+      "after": 0.711818875440249,
+      "undoRedo": true,
+      "dateSystem": 1900,
+      "saved": "64a39bcc487b79ee5c75cd82c62d7bd516725472289389c5610283fed0ed4427",
+      "freshProcessReadback": true
+    },
+    "1904": {
+      "desktop": "4f97589b90e4263455e2a576f33f725250bb0517813cc35e6e6e31f96f8fd24d",
+      "sourceUnchanged": true,
+      "before": 0.9061272088566186,
+      "after": 0.711818875440249,
+      "undoRedo": true,
+      "dateSystem": 1904,
+      "saved": "27df1f15850515187669f8b19fa1822fa86e554bacf252bc1880a5ad999cd339",
+      "freshProcessReadback": true
+    }
+  }
+}

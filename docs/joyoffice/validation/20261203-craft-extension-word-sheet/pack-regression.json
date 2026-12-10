@@ -1,0 +1,47 @@
+{
+  "frozen": "14cbb296",
+  "release": "joyword-language-packs-8",
+  "publicAssetsSha256": {
+    "index.json": "7f050097eaabe17fdf331d957cbed287e2c147e59f6af724517858b0c128c02f",
+    "ko.tar.zst": "c9c596938cff8c11315d9319c1c882ddc55f75d04bd00e9d65744265a5b57b74",
+    "publication-audit.json": "6c9b0d3963b900b2b87cedad3cee5d1cc16b77a8f84fc8b9f432ef3e3c3774f8",
+    "sources-and-notices.zip": "f00bff9ea3b514f734692d74afcf850cc3ebf171e41cff802539046c93c6686a"
+  },
+  "downloadAndRecovery": {
+    "packs": 75,
+    "verifiedLocale": "ko",
+    "hostedPacks": 63,
+    "consentRefused": true,
+    "bundledRefresh": true,
+    "frozenReadsAndRemovesCandidateInstall": true,
+    "verifiedLegacyCacheMigration": true,
+    "rollbackReadsOriginalCache": true,
+    "hostedPrimary": true,
+    "upstreamFallback": true,
+    "invalidDigestRejectedOnBothOrigins": true,
+    "corruptCacheRejected": true,
+    "indexSha256": "7f050097eaabe17fdf331d957cbed287e2c147e59f6af724517858b0c128c02f",
+    "originalSourceSha256": "24b72693cba6fbeb3cfe187af5932fc763846d12d51c2a6e8e77b3a2cce75d3f"
+  },
+  "desktop": {
+    "ko": {
+      "before": "GPL-3.0-only",
+      "new": "GPL-3.0-only",
+      "oldReadsNew": true,
+      "newReadsOld": true,
+      "originalEditionReinstalled": true,
+      "fallbackUrl": true,
+      "windows": [
+        {
+          "label": "candidate",
+          "pages": 1
+        },
+        {
+          "label": "frozen",
+          "pages": 1
+        }
+      ],
+      "spellBytesEqual": true
+    }
+  }
+}

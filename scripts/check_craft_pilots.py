@@ -182,7 +182,8 @@ def sheet_save(build, path, output):
     work = runpy.run_path(str(ROOT / "scripts/joysheet/formula_workbook.py"))
     if output.exists():
         raise FileExistsError(output)
-    work["CALENDAR"]["save"](cli(build, "sheet"), path, output, "en")
+    # Keep the exchange marker outside the product matrix and its horizontal lookup ranges.
+    work["CALENDAR"]["save"](cli(build, "sheet"), path, output, "en", edit_cell="ZA1")
     return work["cells"](output)
 
 

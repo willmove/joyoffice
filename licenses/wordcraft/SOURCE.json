@@ -619,7 +619,8 @@
       "source": "crates/layout/src/cache.rs",
       "target": "crates/joyword-layout/src/cache.rs",
       "source_sha256": "c889564ef566c0ee93d0fd095be7bc44d1d8f63ff4f8bde1f47778ff74c199c8",
-      "changes": "JoyWord package/module naming; host-pinned dependencies and API adapters (HarfRust/Skrifa, ZIP 9, dual digest/HMAC, stock Krilla); deterministic revision property order under GPUI JSON feature union; production no-panic lint retained. Source tests retained; test-only fixture helpers allow assertions. See evidence/R2/README.md."
+      "changes": "JoyWord package/module naming; host-pinned dependencies and API adapters (HarfRust/Skrifa, ZIP 9, dual digest/HMAC, stock Krilla); deterministic revision property order under GPUI JSON feature union; production no-panic lint retained. Source tests retained; test-only fixture helpers allow assertions. See evidence/R2/README.md. JoyWord includes the dictionary revision in the page cache key only when proofing or automatic hyphenation is active.",
+      "adapted_sha256": "0ef415c9cad608ee8a7cf8f5a3880bc69d5f4129fade9d326f913635636cc10a"
     },
     {
       "source": "crates/layout/src/contour.rs",

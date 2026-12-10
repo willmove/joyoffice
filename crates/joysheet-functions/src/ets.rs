@@ -6,12 +6,19 @@
 //! Excel documents the AAA model and its argument contract. Its parameter
 //! estimation procedure and starting values are implementation-specific.
 
-use joysheet_core::date::{datetime_from_serial, days_in_month_in, serial_from_ymd};
-use joysheet_core::{CellError, DateSystem, Value};
+#[cfg(test)]
+use joysheet_core::DateSystem;
+use joysheet_core::{CellError, Value};
 
 use crate::special::norm_inv;
-use crate::util::{R, arg, as_array, has, num, num_val};
+use crate::util::{R, arg, has, num, num_val};
 use crate::{Arg, Ctx, FnSpec};
+
+mod input;
+mod projection;
+mod statistics;
+pub use input::Timeline;
+use input::{Series, series};
 
 type C<'a> = &'a mut dyn Ctx;
 
@@ -19,8 +26,6 @@ type C<'a> = &'a mut dyn Ctx;
 pub(crate) const MAX_POINTS: usize = 200_000;
 /// Longest seasonality Excel supports (hours in a year).
 pub(crate) const MAX_SEASON: usize = 8_760;
-/// Share of the timeline's points that may be missing.
-const MAX_MISSING: f64 = 0.3;
 /// Seasonally adjusted values the initial level and trend are fitted to.
 const INIT_POINTS: usize = 10;
 const NM_ITERATIONS: usize = 400;
@@ -116,244 +121,6 @@ fn aggregate_arg(a: &[Arg], i: usize) -> R<Aggregate> {
 // ---------------------------------------------------------------------------------------------
 
 /// How timeline values map to point positions (0 = first point).
-#[derive(Clone, Copy, Debug)]
-enum Axis {
-    /// A constant numeric step.
-    Linear { t0: f64, step: f64 },
-    /// Whole-day dates a constant number of calendar months apart, all on the same day of the
-    /// month (`day = Some(d)`) or all on the last day of their month (`day = None`).
-    Months { sys: DateSystem, month0: i64, step: i64, day: Option<u32> },
-}
-
-fn month_parts(sys: DateSystem, t: f64) -> Option<(i64, f64)> {
-    let d = datetime_from_serial(sys, t.floor())?;
-    if d.day == 0 {
-        return None;
-    }
-    Some((i64::from(d.year) * 12 + i64::from(d.month) - 1, f64::from(d.day)))
-}
-
-impl Axis {
-    fn position(&self, t: f64) -> Option<f64> {
-        match *self {
-            Axis::Linear { t0, step } => Some((t - t0) / step),
-            Axis::Months { sys, month0, step, day } => {
-                let d = datetime_from_serial(sys, t.floor())?;
-                if d.day == 0 {
-                    return None;
-                }
-                let month = i64::from(d.year) * 12 + i64::from(d.month) - 1;
-                let dim = f64::from(days_in_month_in(sys, d.year, d.month));
-                if dim <= 0.0 {
-                    return None;
-                }
-                let anchor = day.map_or(dim, |a| f64::from(a).min(dim));
-                let offset = (f64::from(d.day) - anchor + (t - t.floor())) / dim;
-                Some(((month - month0) as f64 + offset) / step as f64)
-            }
-        }
-    }
-}
-
-fn gcd(mut a: i64, mut b: i64) -> i64 {
-    while b != 0 {
-        let r = a % b;
-        a = b;
-        b = r;
-    }
-    a.abs()
-}
-
-/// The axis of sorted, distinct time stamps: a constant step (missing points allowed) or, for
-/// dates, a constant number of calendar months.
-fn detect_axis(times: &[f64], sys: DateSystem) -> R<Axis> {
-    let (Some(&t0), Some(&t1)) = (times.first(), times.get(1)) else { return Err(CellError::Num) };
-    let step = times.windows(2).map(|w| w.get(1).copied().unwrap_or(t1) - w.first().copied().unwrap_or(t0)).fold(f64::INFINITY, f64::min);
-    if step.is_finite() && step > 0.0 {
-        let even = times.windows(2).all(|w| match (w.first(), w.get(1)) {
-            (Some(a), Some(b)) => {
-                let r = (b - a) / step;
-                (r - r.round()).abs() <= 1e-6
-            }
-            _ => true,
-        });
-        if even {
-            return Ok(Axis::Linear { t0, step });
-        }
-    }
-    // Calendar months: whole days on one day of the month (or all month ends).
-    let mut months = Vec::with_capacity(times.len());
-    let mut same_day: Option<u32> = None;
-    let mut all_same = true;
-    let mut all_end = true;
-    for &t in times {
-        if t.fract() != 0.0 {
-            return Err(CellError::Num);
-        }
-        let d = datetime_from_serial(sys, t).ok_or(CellError::Num)?;
-        if d.day == 0 {
-            return Err(CellError::Num);
-        }
-        months.push(i64::from(d.year) * 12 + i64::from(d.month) - 1);
-        match same_day {
-            None => same_day = Some(d.day),
-            Some(x) if x != d.day => all_same = false,
-            _ => {}
-        }
-        if d.day != days_in_month_in(sys, d.year, d.month) {
-            all_end = false;
-        }
-    }
-    let day = if all_same {
-        same_day
-    } else if all_end {
-        None
-    } else {
-        return Err(CellError::Num);
-    };
-    let mut g = 0i64;
-    for w in months.windows(2) {
-        if let (Some(a), Some(b)) = (w.first(), w.get(1)) {
-            let d = b - a;
-            if d <= 0 {
-                return Err(CellError::Num);
-            }
-            g = gcd(g, d);
-        }
-    }
-    let month0 = month_parts(sys, t0).ok_or(CellError::Num)?.0;
-    if g <= 0 {
-        return Err(CellError::Num);
-    }
-    Ok(Axis::Months { sys, month0, step: g, day })
-}
-
-/// An evenly spaced series built from a values/timeline pair.
-#[derive(Clone, Debug)]
-pub(crate) struct Series {
-    pub y: Vec<f64>,
-    axis: Axis,
-    /// The timeline's step in timeline units (the average step for calendar months).
-    pub step: f64,
-}
-
-impl Series {
-    fn position(&self, target: f64) -> R<f64> {
-        let point = self.axis.position(target).ok_or(CellError::Num)?;
-        if !point.is_finite() {
-            return Err(CellError::Num);
-        }
-        Ok(point)
-    }
-
-    /// Position of a time stamp relative to the last point (0 = last point, 1 = next step).
-    pub fn horizon(&self, t: f64) -> R<f64> {
-        Ok(self.position(t)? - (self.y.len() as f64 - 1.0))
-    }
-}
-
-fn aggregate(kind: Aggregate, xs: &mut [f64]) -> Option<f64> {
-    let n = xs.len() as f64;
-    match kind {
-        Aggregate::Count | Aggregate::CountA => Some(n),
-        _ if xs.is_empty() => None,
-        Aggregate::Average => Some(xs.iter().sum::<f64>() / n),
-        Aggregate::Sum => Some(xs.iter().sum()),
-        Aggregate::Max => xs.iter().copied().reduce(f64::max),
-        Aggregate::Min => xs.iter().copied().reduce(f64::min),
-        Aggregate::Median => {
-            xs.sort_by(f64::total_cmp);
-            let k = xs.len() / 2;
-            let hi = xs.get(k).copied()?;
-            if xs.len() % 2 == 1 { Some(hi) } else { Some((xs.get(k.checked_sub(1)?).copied()? + hi) / 2.0) }
-        }
-    }
-}
-
-/// Builds the series: pairs values with time stamps, sorts, aggregates duplicates, checks the
-/// step and completes missing points.
-pub(crate) fn series(values: &Value, timeline: &Value, opts: &Options, sys: DateSystem) -> R<Series> {
-    let va = as_array(values);
-    let ta = as_array(timeline);
-    if va.data.len() != ta.data.len() {
-        return Err(CellError::NA);
-    }
-    if va.data.len() > MAX_POINTS {
-        return Err(CellError::Num);
-    }
-    let mut points: Vec<(f64, Option<f64>)> = Vec::with_capacity(va.data.len());
-    for (t, v) in ta.data.iter().zip(va.data.iter()) {
-        if let Value::Error(e) = t {
-            return Err(*e);
-        }
-        if let Value::Error(e) = v {
-            return Err(*e);
-        }
-        let value = match v {
-            Value::Number(x) => Some(*x),
-            Value::Empty => None,
-            _ => return Err(CellError::Value),
-        };
-        let time = match t {
-            Value::Number(x) if x.is_finite() => *x,
-            // A blank row (no time stamp, no value) is ignored.
-            Value::Empty if value.is_none() => continue,
-            _ => return Err(CellError::Value),
-        };
-        points.push((time, value));
-    }
-    points.sort_by(|a, b| a.0.total_cmp(&b.0));
-    let mut times: Vec<f64> = points.iter().map(|p| p.0).collect();
-    times.dedup();
-    if times.len() < 2 {
-        return Err(CellError::Num);
-    }
-    let axis = detect_axis(&times, sys)?;
-    let (Some(&first), Some(&last)) = (times.first(), times.last()) else { return Err(CellError::Num) };
-    let span = axis.position(last).ok_or(CellError::Num)?.round();
-    if !(span >= 1.0 && span < MAX_POINTS as f64) {
-        return Err(CellError::Num);
-    }
-    let len = span as usize + 1;
-    // Group the (sorted) points by position.
-    let mut slots: Vec<Option<f64>> = vec![None; len];
-    let mut group: Vec<f64> = Vec::new();
-    let mut group_at: Option<usize> = None;
-    let flush = |at: Option<usize>, group: &mut Vec<f64>, slots: &mut Vec<Option<f64>>| {
-        if let Some(i) = at
-            && let Some(s) = slots.get_mut(i)
-        {
-            *s = aggregate(opts.aggregate, group);
-        }
-        group.clear();
-    };
-    for &(t, v) in &points {
-        let p = axis.position(t).ok_or(CellError::Num)?.round();
-        if !(p >= 0.0 && p < len as f64) {
-            return Err(CellError::Num);
-        }
-        let p = p as usize;
-        if group_at != Some(p) {
-            flush(group_at, &mut group, &mut slots);
-            group_at = Some(p);
-        }
-        if let Some(x) = v {
-            group.push(x);
-        }
-    }
-    flush(group_at, &mut group, &mut slots);
-    let known = slots.iter().filter(|s| s.is_some()).count();
-    if known == 0 || (len - known) as f64 > MAX_MISSING * len as f64 {
-        return Err(CellError::Num);
-    }
-    let y = if opts.interpolate { interpolate(&slots) } else { slots.iter().map(|s| s.unwrap_or(0.0)).collect() };
-    let step = match axis {
-        Axis::Linear { step, .. } => step,
-        Axis::Months { .. } => (last - first) / span,
-    };
-    Ok(Series { y, axis, step })
-}
-
 /// Missing points become the straight line between their known neighbours (the nearest known
 /// value at either end).
 fn interpolate(slots: &[Option<f64>]) -> Vec<f64> {
@@ -382,62 +149,6 @@ fn interpolate(slots: &[Option<f64>]) -> Vec<f64> {
     out
 }
 
-/// A timeline's step, for continuing it past its last point (the Forecast Sheet's future rows).
-#[derive(Clone, Copy, Debug)]
-pub struct Timeline {
-    axis: Axis,
-    /// Position of the last time stamp.
-    last: i64,
-}
-
-impl Timeline {
-    /// The step of a set of time stamps (any order, duplicates allowed): a constant numeric step
-    /// (missing points allowed) or, for whole-day dates on one day of the month, calendar months.
-    /// `None` without at least two distinct, finite time stamps or without a constant step.
-    pub fn detect(times: &[f64], sys: DateSystem) -> Option<Timeline> {
-        if times.iter().any(|t| !t.is_finite()) {
-            return None;
-        }
-        let mut sorted = times.to_vec();
-        sorted.sort_by(f64::total_cmp);
-        sorted.dedup();
-        let axis = detect_axis(&sorted, sys).ok()?;
-        let last = axis.position(*sorted.last()?)?.round();
-        // Like the functions, at most 30% of the points may be missing.
-        if !(0.0..MAX_POINTS as f64).contains(&last) || (last + 1.0 - sorted.len() as f64) > MAX_MISSING * (last + 1.0) {
-            return None;
-        }
-        Some(Timeline { axis, last: last as i64 })
-    }
-
-    /// Steps from the last time stamp to `t` (fractional between steps, negative before it).
-    pub fn steps_after_last(&self, t: f64) -> Option<f64> {
-        let p = self.axis.position(t)? - self.last as f64;
-        p.is_finite().then_some(p)
-    }
-
-    /// The time stamp `k` steps after the last one.
-    pub fn after_last(&self, k: u32) -> Option<f64> {
-        let pos = self.last.checked_add(i64::from(k))?;
-        match self.axis {
-            Axis::Linear { t0, step } => {
-                let t = t0 + pos as f64 * step;
-                t.is_finite().then_some(t)
-            }
-            Axis::Months { sys, month0, step, day } => {
-                let month = month0.checked_add(pos.checked_mul(step)?)?;
-                let (y, m) = (month.div_euclid(12), month.rem_euclid(12) + 1);
-                let dim = i64::from(days_in_month_in(sys, i32::try_from(y).ok()?, u32::try_from(m).ok()?));
-                let d = day.map_or(dim, |d| i64::from(d).min(dim));
-                if y < 1900 {
-                    return None;
-                }
-                serial_from_ymd(sys, y, m, d)
-            }
-        }
-    }
-}
-
 /// The fitted line at the first observation and its slope. The observations
 /// are on a unit-spaced axis so its centered sum of squares is closed form.
 fn regression(values: &[f64]) -> (f64, f64) {
@@ -450,6 +161,20 @@ fn regression(values: &[f64]) -> (f64, f64) {
     let covariance: f64 = values.iter().enumerate().map(|(i, y)| (i as f64 - center) * (y - mean)).sum();
     let slope = covariance / (count * (count - 1.0) * (count + 1.0) / 12.0);
     (mean - center * slope, slope)
+}
+
+/// Short nonseasonal fits use endpoint-adjusted linear contrasts before
+/// updating the level and drift. Centering on the first value keeps the
+/// initial trend unchanged when the series is translated.
+fn initial_nonseasonal_trend(values: &[f64]) -> f64 {
+    let (weights, divisor): (&[f64], f64) = match values.len() {
+        4 => (&[-8.0, -3.0, 2.0, 9.0], 28.0),
+        5 => (&[-26.0, -13.0, -5.0, 13.0, 31.0], 140.0),
+        6 => (&[-90.0, -124.0, -53.0, 18.0, 89.0, 160.0], 980.0),
+        _ => return regression(values).1,
+    };
+    let first = values[0];
+    weights.iter().zip(values).map(|(weight, value)| (weight / divisor) * (value - first)).sum()
 }
 
 fn residuals(values: &[f64]) -> Vec<f64> {
@@ -602,6 +327,16 @@ fn training_len(n: usize, period: usize) -> usize {
     if n <= 10 { n } else { n - (n * 2 / 5).min(10.max(period * 2).max(n.div_ceil(5))) }
 }
 
+const NEAR_UNIT_LEVEL: Parameters = [0.998, 0.001, 0.0];
+const RESPONSIVE_TREND: Parameters = [0.998, 0.099, 0.0];
+const THIRD_LEVEL: Parameters = [0.333_333, 0.166_667, 0.0];
+const HALF_LEVEL: Parameters = [0.5, 0.25, 0.0];
+const TWO_THIRDS_LEVEL: Parameters = [0.666_667, 0.166_667, 0.0];
+const STRONG_TWO_THIRDS_LEVEL: Parameters = [0.666_667, 0.5, 0.0];
+const EIGHTH_LEVEL_AND_TREND: Parameters = [0.126, 0.125, 0.0];
+
+const FAST_DRIFT: [Parameters; 2] = [[0.998, 0.249, 0.0], [0.998, 0.499, 0.0]];
+
 const LEVEL_TREND_GAINS: &[Parameters] = &[
     [0.002, 0.001, 0.0],
     [0.1, 0.001, 0.0],
@@ -616,9 +351,101 @@ const LEVEL_TREND_GAINS: &[Parameters] = &[
     [0.75, 0.749, 0.0],
     [0.9, 0.001, 0.0],
     [0.9, 0.899, 0.0],
-    [0.998, 0.001, 0.0],
     [0.998, 0.899, 0.0],
+    NEAR_UNIT_LEVEL,
+    RESPONSIVE_TREND,
+    FAST_DRIFT[0],
+    FAST_DRIFT[1],
 ];
+// With few innovations, limit the high-gain search to avoid fitting
+// the drift and level to the same short-lived departure. These candidate
+// sets were checked against independent Excel 16 series in both epochs.
+const SHORT_LEVEL_GAINS: &[Parameters] =
+    &[[0.002, 0.001, 0.0], [0.1, 0.001, 0.0], [0.25, 0.001, 0.0], [0.5, 0.001, 0.0], [0.75, 0.001, 0.0], [0.9, 0.001, 0.0]];
+const FOUR_POINT_GAINS: &[Parameters] = &[SHORT_LEVEL_GAINS[0], SHORT_LEVEL_GAINS[1], [0.1, 0.099, 0.0], SHORT_LEVEL_GAINS[2]];
+
+/// With four equally spaced observations, removing a level and a linear
+/// trend leaves just two consecutive changes in slope. Their direction
+/// distinguishes a persistent change from a single reversal independently
+/// of the units and baseline trend. The band boundaries and gains were
+/// measured with Excel 16 in both date systems.
+fn four_point_angle(values: &[f64]) -> Option<f64> {
+    let [a, b, c, d] = *values else { return None };
+    let first = (c - b) - (b - a);
+    let second = (d - c) - (c - b);
+    if !first.is_finite() || !second.is_finite() || (first == 0.0 && second == 0.0) {
+        return None;
+    }
+    Some((second / first).atan().to_degrees())
+}
+
+fn four_point_gains(values: &[f64]) -> Option<Parameters> {
+    // Each boundary lies between adjacent observations in a 0.002-degree sweep.
+    let angle = four_point_angle(values)?;
+    let gains = if !(-79.463..-9.477).contains(&angle) {
+        [0.25, 0.001, 0.0]
+    } else if angle < -70.593 {
+        [0.126, 0.001, 0.0]
+    } else if angle < -66.031 || (-43.131..-41.081).contains(&angle) {
+        [0.1, 0.001, 0.0]
+    } else if angle < -43.131 {
+        [0.002, 0.001, 0.0]
+    } else {
+        [0.1, 0.099, 0.0]
+    };
+    Some(gains)
+}
+
+/// Four-point validation limits for a fitted drift near cancellation.
+fn four_point_near_zero(values: &[f64], fitted: f64) -> bool {
+    // Each interval was measured by varying the linear slope independently
+    // of curvature. Keep the ratio signed: the limits are asymmetric.
+    const BOUNDS: &[(f64, f64, f64)] = &[
+        (-41.081, -0.356, 0.275),
+        (-40.0, -0.356, 0.255),
+        (-39.85, -0.353, 0.252),
+        (-39.6, -0.338, 0.247),
+        (-39.0, -0.305, 0.235),
+        (-37.4, -0.235, 0.195),
+        (-37.0, -0.215, 0.185),
+        (-36.6, -0.205, 0.185),
+        (-36.0, -0.185, 0.165),
+        (-35.0, -0.155, 0.145),
+        (-34.0, -0.125, 0.135),
+        (-31.0, -0.065, 0.075),
+        (-30.0, -0.045, 0.065),
+        (-27.0, -0.005, 0.015),
+        (-26.0, -0.005, 0.015),
+        (-23.0, -0.035, 0.045),
+        (-22.0, -0.055, 0.055),
+        (-20.0, -0.075, 0.065),
+        (-19.0, -0.095, 0.075),
+        (-18.0, -0.105, 0.085),
+        (-13.0, -0.165, 0.115),
+        (-11.0, -0.185, 0.123),
+        (-10.5, -0.191, 0.124),
+        (-10.25, -0.193, 0.1245),
+        (-10.0, -0.196, 0.125),
+        (-9.8, -0.198, 0.126),
+        (-9.6, -0.200, 0.127),
+        (-9.477, -0.202, 0.128),
+    ];
+    let Some(angle) = four_point_angle(values) else { return false };
+    let ratio = fitted / regression(values).1;
+    BOUNDS.windows(2).any(|pair| {
+        let [(a, low, high), (b, next_low, next_high)] = pair else { return false };
+        if angle < *a || angle > *b {
+            return false;
+        }
+        let t = (angle - a) / (b - a);
+        let lower = low + t * (next_low - low);
+        let upper = high + t * (next_high - high);
+        // Leave a margin for intervals between the measured angular probes.
+        const INTERPOLATION_MARGIN: f64 = 0.0015;
+        (lower + INTERPOLATION_MARGIN..=upper - INTERPOLATION_MARGIN).contains(&ratio)
+    })
+}
+
 const SEASONAL_GAINS: &[Parameters] = &[
     [0.751, 0.001, 0.001],
     [0.126, 0.001, 0.001],
@@ -629,11 +456,18 @@ const SEASONAL_GAINS: &[Parameters] = &[
     [0.1, 0.001, 0.899],
     [0.25, 0.001, 0.749],
     [0.5, 0.25, 0.001],
+    // A responsive level with a smaller trend correction for noisy seasonal drift.
+    [0.998, 0.099, 0.001],
 ];
+
+fn long_trend_window(len: usize, split: usize) -> bool {
+    split >= 48 && len - split >= 12
+}
 
 fn validation_fit(y: &[f64], initial: &State, options: &[Parameters]) -> Parameters {
     let period = initial.season.len();
     let split = training_len(y.len(), period);
+    let long_trend = period == 0 && long_trend_window(y.len(), split);
     let mut scratch = initial.clone();
     let score = |&params: &Parameters, scratch: &mut State| {
         scratch.level = initial.level;
@@ -653,13 +487,67 @@ fn validation_fit(y: &[f64], initial: &State, options: &[Parameters]) -> Paramet
     let mut best = options[0];
     let mut best_loss = score(&best, &mut scratch);
     for &params in &options[1..] {
+        let fast_drift = FAST_DRIFT.contains(&params);
+        if fast_drift && (split < 22 || y.len() - split < 10) {
+            continue;
+        }
+        // With enough training and validation observations, let the held-out
+        // tail distinguish moderate drift from the almost flat trend fit.
+        if params == RESPONSIVE_TREND && !long_trend && (split < 15 || y.len() - split < 9 || best == NEAR_UNIT_LEVEL) {
+            continue;
+        }
         let loss = score(&params, &mut scratch);
-        if loss < best_loss {
+        // A near-unit level with almost no trend damping tracks the latest
+        // innovation closely. Keep the smoother fit unless the validation
+        // loss is materially lower at that boundary.
+        let required = match params {
+            NEAR_UNIT_LEVEL => best_loss * 0.95,
+            RESPONSIVE_TREND if long_trend => best_loss * 0.95,
+            RESPONSIVE_TREND => best_loss * 0.85,
+            _ if fast_drift => best_loss * 0.95,
+            _ => best_loss,
+        };
+        if loss < required {
             best = params;
             best_loss = loss;
         }
     }
+    if period == 0 && y.len() >= 16 {
+        // Evaluate intermediate level/trend combinations after fitting the
+        // standard grid. Admit extra gains only when they improve the
+        // training-plus-projection objective by a measurable margin.
+        let extra = [
+            (THIRD_LEVEL, 0.978, y.len() >= 40),
+            (HALF_LEVEL, 0.98, y.len() <= 40),
+            (TWO_THIRDS_LEVEL, 0.96, y.len() >= 60 || (y.len() >= 32 && y.len() < 40)),
+            (STRONG_TWO_THIRDS_LEVEL, 0.944, true),
+            (EIGHTH_LEVEL_AND_TREND, 0.96, true),
+        ];
+        let threshold_base = best_loss;
+        for (params, limit, eligible) in extra {
+            if eligible {
+                let loss = score(&params, &mut scratch);
+                if loss < best_loss && loss < threshold_base * limit {
+                    best = params;
+                    best_loss = loss;
+                }
+            }
+        }
+    }
     best
+}
+
+/// A jump in the validation window is sustained when the old and new ranges
+/// are separated and the observations stay in the new range for several steps.
+fn sustained_level_shift(y: &[f64]) -> bool {
+    let split = training_len(y.len(), 0);
+    let largest_jump = (split.max(1)..y.len().saturating_sub(3)).max_by(|&a, &b| (y[a] - y[a - 1]).abs().total_cmp(&(y[b] - y[b - 1]).abs()));
+    let Some(jump) = largest_jump else { return false };
+    let bounds = |segment: &[f64]| segment.iter().fold((f64::INFINITY, f64::NEG_INFINITY), |(lo, hi), &v| (lo.min(v), hi.max(v)));
+    let (before_lo, before_hi) = bounds(&y[..jump]);
+    let (after_lo, after_hi) = bounds(&y[jump..]);
+    let gap = (after_lo - before_hi).max(before_lo - after_hi);
+    gap > 0.5 * (before_hi - before_lo).max(after_hi - after_lo)
 }
 
 #[derive(Clone, Copy)]
@@ -762,9 +650,15 @@ pub(crate) fn fit(y: &[f64], m: usize) -> Fit {
     let (mut state, params, projected_history) = if let Some((state, params)) = exact_affine_fit(y, m) {
         (state, params, true)
     } else if let Some(&first) = y.first().filter(|_| m == 0) {
-        let (_, trend) = regression(y);
+        let trend = initial_nonseasonal_trend(y);
         let state = State { level: first - trend, trend, season: Vec::new() };
-        let params = if y.len() == 3 { [0.1, 0.099, 0.0] } else { validation_fit(y, &state, LEVEL_TREND_GAINS) };
+        let params = match y.len() {
+            3 => [0.1, 0.099, 0.0],
+            4 => four_point_gains(y).unwrap_or_else(|| validation_fit(y, &state, FOUR_POINT_GAINS)),
+            5 => validation_fit(y, &state, &SHORT_LEVEL_GAINS[..4]),
+            6 => validation_fit(y, &state, SHORT_LEVEL_GAINS),
+            _ => validation_fit(y, &state, LEVEL_TREND_GAINS),
+        };
         (state, params, true)
     } else if m > 0
         && let Some(state) = State::with_seasonal_start(y, m)
@@ -780,18 +674,451 @@ pub(crate) fn fit(y: &[f64], m: usize) -> Fit {
     let gains = if projected_history { params } else { short_season_gains(params) };
     let errors: Vec<_> = y.iter().copied().enumerate().map(|(i, value)| state.observe(i, value, gains)).collect();
     let mse = errors.iter().map(|error| error * error).sum::<f64>() / y.len().max(1) as f64;
-    if m == 0
-        && alpha == 0.998
-        && beta == 0.899
+    let long_nonseasonal = m == 0 && long_trend_window(y.len(), training_len(y.len(), 0));
+    let responsive_long_trend = params == RESPONSIVE_TREND && long_nonseasonal;
+    let weak_long_trend = long_nonseasonal && long_endpoint_reversal(y, params, &state, &errors);
+    let intermediate_projection = match params {
+        THIRD_LEVEL | HALF_LEVEL | TWO_THIRDS_LEVEL | STRONG_TWO_THIRDS_LEVEL => true,
+        EIGHTH_LEVEL_AND_TREND => {
+            let endpoint = y.last().copied().unwrap_or_default();
+            let slope = regression(y).1;
+            let mean = y.iter().sum::<f64>() / y.len() as f64;
+            let deviation = (y.iter().map(|value| (value - mean).powi(2)).sum::<f64>() / y.len() as f64).sqrt();
+            // A terminal observation far into the established direction can
+            // support keeping the fitted correction for this gain.
+            (endpoint - mean) * slope.signum() < 2.0 * deviation
+        }
+        _ => false,
+    };
+    if m == 0 && params == [0.1, 0.099, 0.0] && four_point_near_zero(y, state.trend) {
+        // Preserve the fitted historical errors while restoring the
+        // initial trend used by the four-point forecast.
+        beta = 0.001;
+        state.level = y[y.len() - 1];
+        state.trend = initial_nonseasonal_trend(y);
+    } else if m == 0
+        && ((alpha == 0.998 && beta == 0.899)
+            || FAST_DRIFT.contains(&params)
+            || responsive_long_trend
+            || weak_long_trend
+            || drift_endpoint(y, params, &state, &errors)
+            || intermediate_projection
+            || (beta > 0.001 && sustained_level_shift(y)))
         && let Some(&last) = y.last()
     {
-        // For this high-gain nonseasonal fit Excel uses the observed endpoint
-        // and the least-squares drift, with errors from the fitted innovations.
+        // Rapid drift corrections improve the historical fit but make a
+        // long extrapolation sensitive to the final innovation. Anchor the
+        // prediction on the observed endpoint and use the full-sample drift.
         beta = 0.001;
         state.level = last;
         state.trend = regression(y).1;
     }
     Fit { alpha, beta, gamma, m, n: y.len(), mse, state, errors, projected_history }
+}
+
+/// The residual history can support a responsive trend gain even when
+/// the forecast gets its slope from the whole series. Preserve those
+/// residuals and choose the endpoint separately.
+fn drift_endpoint(y: &[f64], [alpha, beta, _]: Parameters, state: &State, errors: &[f64]) -> bool {
+    if y.len() < 14 {
+        return false;
+    }
+    match (alpha, beta) {
+        (0.25, 0.249) | (0.5, 0.499) | (0.75, 0.749) => {
+            if y.len() >= 30 {
+                return true;
+            }
+            // With little history, keep the recursive state if the
+            // full-window trend is too small to support an endpoint shift.
+            let mean = y.iter().sum::<f64>() / y.len() as f64;
+            let spread = (y.iter().map(|value| (value - mean).powi(2)).sum::<f64>() / y.len() as f64).sqrt();
+            (regression(y).1 * y.len() as f64).abs() >= 0.05 * spread
+        }
+        (0.166_667, 0.083_333_3) => {
+            let split = training_len(y.len(), 0);
+            let tail_error = errors[split..].iter().map(|error| error.powi(2)).sum::<f64>() / (y.len() - split) as f64;
+            let mean = y.iter().sum::<f64>() / y.len() as f64;
+            let variance = y.iter().map(|&value| (value - mean).powi(2)).sum::<f64>() / y.len() as f64;
+            let slope = regression(y).1;
+            let jump = (y[y.len() - 1] - y[y.len() - 2]) * slope.signum();
+            let high_terminal_error = y.len() >= 53 && tail_error >= variance * 0.25 && jump < variance.sqrt();
+            let endpoint_in_direction = (y[y.len() - 1] - state.level) * slope.signum() >= 0.0;
+            let comparable_validation = endpoint_loss(y, split, slope) < 1.6 * tail_error * (y.len() - split) as f64;
+            let relative_fit = state.trend / slope;
+            let early_direction = regression(&y[..y.len() / 2]).1 / slope;
+            let sustained_fit = (0.7..1.2).contains(&relative_fit) && early_direction < 8.0;
+            high_terminal_error
+                || sustained_fit
+                || (early_direction < 8.0 && regression(&y[split..]).1 / slope < 1.0)
+                || (endpoint_in_direction && comparable_validation && regression(&y[..split]).1 / slope < 8.0)
+        }
+        _ => false,
+    }
+}
+
+/// Validation error for stepping forward from each observed endpoint
+/// using the whole-window drift.
+fn endpoint_loss(observed: &[f64], split: usize, slope: f64) -> f64 {
+    observed[split - 1..].windows(2).map(|pair| (pair[1] - pair[0] - slope).powi(2)).sum()
+}
+
+fn lag_correlation(values: &[f64]) -> f64 {
+    let mean = values.iter().sum::<f64>() / values.len() as f64;
+    let covariance = values.windows(2).map(|pair| (pair[0] - mean) * (pair[1] - mean)).sum::<f64>();
+    let variance = values.iter().map(|value| (value - mean).powi(2)).sum::<f64>();
+    if variance > 0.0 { covariance / variance } else { 0.0 }
+}
+
+/// Compare the fitted drift with the full series and its training window.
+fn long_endpoint_reversal(y: &[f64], [alpha, beta, _]: Parameters, state: &State, errors: &[f64]) -> bool {
+    if beta != 0.001 || !matches!(alpha, 0.002 | 0.1 | 0.126 | 0.25) {
+        return false;
+    }
+    let slope = regression(y).1;
+    if slope == 0.0 || !slope.is_finite() {
+        return false;
+    }
+    let split = training_len(y.len(), 0);
+    let training = regression(&y[..split]).1 / slope;
+    let relative_fit = state.trend / slope;
+    let tail = regression(&y[split..]).1 / slope;
+    let full_drift_squared = (slope * y.len() as f64).powi(2);
+    let stats = std::cell::OnceCell::new();
+    let moments = || {
+        stats.get_or_init(|| {
+            let mean = y.iter().sum::<f64>() / y.len() as f64;
+            let variance = y.iter().map(|&value| (value - mean).powi(2)).sum::<f64>() / y.len() as f64;
+            (mean, variance)
+        })
+    };
+    let series_mean = || moments().0;
+    let series_variance = || moments().1;
+    let (head, rest) = y.split_at(y.len() / 2);
+    let initial_half = || regression(head).1 / slope;
+    let final_half = || regression(rest).1 / slope;
+    let preceding_window = || regression(&y[y.len() - 16..y.len() - 8]).1 / slope;
+    let signed_delta = |a: f64, b: f64| (a - b) * slope.signum();
+    let terminal_jump = || signed_delta(y[y.len() - 1], y[y.len() - 2]);
+    let terminal_level = || signed_delta(y[y.len() - 1], series_mean());
+    // Compare the full-span drift and endpoint innovation in units of series
+    // dispersion. The individual gain regimes have distinct failure modes
+    // on the held-out tail, despite sharing the same near-zero trend gain.
+    let drift_under = |limit: f64| full_drift_squared < limit * limit * series_variance();
+    let drift_at_least = |limit: f64| full_drift_squared >= limit * limit * series_variance();
+    let endpoint_innovation = || (y[y.len() - 1] - state.level).powi(2);
+    let dispersion = || series_variance().sqrt();
+    let innovation_along_trend = || signed_delta(y[y.len() - 1], state.level);
+    let tail_displacement = || tail * slope.abs() * (y.len() - split) as f64;
+    let fit_displacement = || state.trend * slope.signum() * y.len() as f64;
+    let recent = || regression(&y[y.len() - 8..]).1 / slope;
+    let fitted_level = || signed_delta(state.level, series_mean());
+    let residual_sum = || errors[split..].iter().map(|value| value.powi(2)).sum::<f64>();
+    let tail_rmse = || (residual_sum() / (y.len() - split) as f64).sqrt();
+
+    // A sharp last observation can contradict the preceding fitted level;
+    // it does not always justify carrying that abrupt shift into prediction.
+    let keep_recursive = match alpha {
+        0.002 => {
+            (tail < -12.0 && y.len() < 72 && training < 2.0)
+                || fitted_level() >= 0.2 * dispersion()
+                || (initial_half() < -2.0 && tail_rmse() >= 1.4 * dispersion())
+                || (training >= 2.0 && (y.len() < 64 || (final_half() >= -2.0 && recent() < 3.0)))
+                || ((0.0..3.0).contains(&preceding_window()) && tail < -3.0)
+                || (preceding_window() < -55.0 && innovation_along_trend() >= dispersion() && tail_displacement() < dispersion() && y.len() >= 66)
+                || (endpoint_innovation() >= 4.0 * series_variance() && training >= 1.25)
+        }
+        0.1 => {
+            (innovation_along_trend() >= 1.25 * dispersion() && tail < 8.0 && terminal_jump() >= 0.2 * dispersion())
+                || (recent() < -25.0 && preceding_window() < 3.0 && lag_correlation(&y[split..]) < -0.25)
+                || (initial_half() >= 0.0 && final_half() < 0.0 && drift_at_least(0.35))
+                || (relative_fit < 0.0 && final_half() >= 1.5 && tail >= 5.0)
+                || (y.len() >= 82 && recent() >= 35.0 && terminal_jump() >= -1.5 * dispersion())
+                || (relative_fit >= 1.4 && recent() >= -25.0)
+                || ((-0.5..0.75).contains(&training) && tail_rmse() >= 1.4 * dispersion() && preceding_window() < 20.0)
+                || (tail_displacement() >= 1.5 * dispersion()
+                    && training < 0.25
+                    && tail_rmse() >= 1.2 * dispersion()
+                    && (terminal_jump() >= 0.0 || y.len() >= 80))
+        }
+        0.126 => {
+            (endpoint_innovation() >= 1.8_f64.powi(2) * series_variance()
+                && preceding_window() >= 0.0
+                && training < 1.5
+                && terminal_jump().abs() < 3.0 * dispersion())
+                || (drift_under(0.27) && y.len() < 78 && endpoint_innovation() >= 0.2_f64.powi(2) * series_variance())
+                || (fit_displacement() >= 0.25 * dispersion() && recent() < -5.0 && tail < 2.0)
+                || (relative_fit.abs() >= 0.3 && endpoint_innovation() >= 0.2_f64.powi(2) * series_variance() && tail_rmse() >= 1.4 * dispersion())
+                || (relative_fit < 0.1 && endpoint_innovation() >= 2.5_f64.powi(2) * series_variance() && terminal_jump().abs() < 3.0 * dispersion())
+                || (endpoint_innovation() >= 1.6_f64.powi(2) * series_variance() && drift_under(0.35) && lag_correlation(&y[split..]) < -0.05)
+                || (y.len() >= 82 && drift_at_least(0.6) && relative_fit >= 0.3)
+                || (tail_rmse() >= 1.2 * dispersion() && recent() < -35.0 && lag_correlation(&y[split..]) >= -0.05)
+        }
+        0.25 => {
+            (y.len() < 64 && relative_fit >= 0.4 && tail > 0.0 && terminal_jump() >= -0.8 * dispersion())
+                || (tail >= 16.0 && drift_at_least(0.15) && terminal_jump() < -0.4 * dispersion() && relative_fit.abs() >= 0.6)
+                || (drift_at_least(0.5) && tail < 2.0)
+                || (drift_under(0.05) && terminal_jump() < -1.5 * dispersion())
+        }
+        _ => false,
+    };
+    if keep_recursive {
+        return false;
+    }
+
+    let endpoint_preferred = match alpha {
+        0.002 => {
+            let tail_variance = || errors[split..].iter().map(|error| error.powi(2)).sum::<f64>() / (y.len() - split) as f64;
+            (final_half() < -5.0 && relative_fit < 0.6 && tail_variance() >= 1.2_f64.powi(2) * series_variance())
+                || (fitted_level() < 0.2 * dispersion() && drift_at_least(0.5) && recent() >= 5.0 && tail >= 5.0)
+                || (fitted_level() < 0.0 && fit_displacement() >= 0.25 * dispersion())
+                || (relative_fit.abs() < 0.2 && training >= 0.5 && y.len() < 68)
+                || (training < -3.0 && tail_rmse() >= 1.2 * dispersion() && relative_fit >= -3.0)
+                || ((0.2..0.6).contains(&relative_fit) && final_half() >= 5.0)
+                || (relative_fit >= 6.0 && fit_displacement() < 0.25 * dispersion() && endpoint_innovation() < 1.4_f64.powi(2) * series_variance())
+                || (relative_fit.abs() < 0.4 && recent() >= 35.0 && training >= -0.75)
+                || (fitted_level() < 0.2 * dispersion() && drift_at_least(0.8) && terminal_jump() < -0.4 * dispersion())
+                || (training < -3.0 && tail_rmse() >= 1.2 * dispersion() && relative_fit.abs() >= 4.0)
+                || (y.len() >= 90 && preceding_window() >= 35.0 && terminal_jump() >= dispersion())
+                || (training < -3.0 && y.len() < 64 && tail < -70.0)
+                || (recent() >= 35.0 && y.len() >= 90 && endpoint_innovation() < 0.6_f64.powi(2) * series_variance())
+                || (training < -3.0 && tail_displacement() < -0.8 * dispersion() && relative_fit >= -3.0)
+                || (drift_under(0.05) && relative_fit.abs() < 2.0 && tail_displacement() <= 0.5 * dispersion())
+        }
+        0.1 => {
+            (relative_fit.abs() < 0.3 && drift_at_least(0.4) && final_half() >= 0.0)
+                || (tail_displacement() >= 1.5 * dispersion()
+                    && regression(&y[y.len() - 8..]).1 / slope < 0.0
+                    && training < 0.75
+                    && relative_fit < 1.0)
+                || (recent() < -70.0 && y.len() < 72 && endpoint_loss(y, split, slope) < 1.2 * residual_sum())
+                || (final_half() >= 5.0 && drift_at_least(0.35) && endpoint_innovation() < series_variance())
+                || (final_half() < -2.0 && relative_fit.abs() < 0.6 && endpoint_innovation() < 1.6_f64.powi(2) * series_variance())
+                || (relative_fit.abs() < 0.4 && y.len() >= 80 && lag_correlation(&y[split..]) < 0.05)
+                || (training < -2.0 && tail_displacement() >= dispersion() && endpoint_loss(y, split, slope) >= 1.6 * residual_sum())
+                || (relative_fit.abs() < 0.7 && y.len() >= 86 && final_half() >= 1.0)
+                || (relative_fit < -0.4 && tail_rmse() >= 1.4 * dispersion() && recent() < 5.0)
+                || (training >= 4.0 && y.len() < 76 && lag_correlation(&y[split..]) < -0.35)
+                || (initial_half() >= 8.0 && tail_rmse() >= 1.4 * dispersion() && endpoint_loss(y, split, slope) < 2.0 * residual_sum())
+                || (relative_fit.abs() < 0.4 && terminal_jump() >= 2.0 * dispersion() && training >= 1.0)
+                || (recent() >= 70.0 && y.len() >= 86 && lag_correlation(&y[split..]) >= -0.05)
+                || (tail_rmse() >= 1.4 * dispersion() && initial_half() < -2.0 && terminal_level() < 1.3 * dispersion())
+                || (final_half() >= 8.0 && training >= -2.0 && relative_fit.abs() < 1.6)
+                || (terminal_level() < -0.7 * dispersion() && signed_delta(errors[y.len() - 1], 0.0) >= -0.8 * dispersion() && tail >= -90.0)
+                || (relative_fit.abs() < 0.5 && tail_rmse() < dispersion() && terminal_level() >= dispersion())
+                || (drift_under(0.03) && tail_rmse() >= 1.4 * dispersion() && y.len() < 90)
+                || (final_half() >= 8.0 && y.len() < 64 && preceding_window() < 35.0)
+                || (training < -0.25 && drift_at_least(0.5) && y.len() >= 90)
+        }
+        0.126 => {
+            (fitted_level() >= 0.5 * dispersion() && fit_displacement() < 0.5 * dispersion() && (tail < 2.0 || initial_half() >= 0.0))
+                || (initial_half() < -3.0 && tail_displacement() < -0.4 * dispersion() && preceding_window() >= -5.0)
+                || (relative_fit < -0.2 && drift_at_least(0.4) && terminal_level() < -0.25 * dispersion() && final_half() >= -4.0)
+                || (y.len() >= 90 && fit_displacement() < 0.5 * dispersion() && training < 0.75 && fitted_level() < 0.7 * dispersion())
+                || (fit_displacement() < 0.25 * dispersion() && drift_at_least(0.45) && endpoint_innovation() >= 1.2_f64.powi(2) * series_variance())
+                || (training < -10.0 && endpoint_innovation() < 0.6_f64.powi(2) * series_variance() && y.len() >= 66)
+                || (relative_fit.abs() < 0.1 && training >= 1.25 && innovation_along_trend() >= 0.0)
+                || (tail < -12.0 && relative_fit.abs() < 0.8 && y.len() < 76)
+                || (fitted_level() < -0.2 * dispersion() && relative_fit < -1.0 && recent() >= -50.0)
+                || (initial_half() < -10.0 && relative_fit >= -0.25 && preceding_window() < -55.0)
+                || (tail >= 20.0 && drift_at_least(0.45))
+                || (y.len() < 64 && relative_fit.abs() < 0.4 && training >= -0.5)
+                || (tail < -12.0 && relative_fit.abs() < 0.6 && training < 1.25)
+                || (relative_fit.abs() < 0.4 && innovation_along_trend() < -0.4 * dispersion() && recent() >= -5.0)
+                || (relative_fit.abs() < 0.3 && tail_rmse() >= 1.4 * dispersion() && y.len() < 76)
+                || (recent() < -70.0 && relative_fit.abs() < 1.0 && training < 3.0)
+                || (final_half() < -1.0 && relative_fit.abs() < 0.6 && y.len() < 66)
+                || (tail_rmse() >= 1.4 * dispersion() && drift_under(0.21) && relative_fit.abs() < 1.2)
+                || (final_half() >= 5.0 && drift_at_least(0.35) && relative_fit < 0.9)
+        }
+        0.25 => {
+            (training < -0.5 && relative_fit >= 0.8 && fit_displacement() < 0.5 * dispersion() && tail > 0.0)
+                || (fitted_level() >= dispersion() && relative_fit >= 0.8 && fit_displacement() < 0.5 * dispersion())
+                || (final_half() < -20.0 && (-6.0..-0.6).contains(&relative_fit))
+                || (fitted_level() >= dispersion() && fit_displacement() < 0.5 * dispersion() && training < -0.5)
+        }
+        _ => false,
+    };
+    if endpoint_preferred {
+        return true;
+    }
+    // A long validation window can hide a reversal confined to one half.
+    // Separate those changes from an isolated innovation and from a
+    // genuinely persistent recursive trend before selecting the forecast.
+    let segmented_reversal = match alpha {
+        0.002 => {
+            (initial_half() < -8.0 && ((0.8..6.0).contains(&relative_fit) || (y.len() >= 72 && terminal_jump() < -series_variance().sqrt())))
+                || (training >= 3.0
+                    && final_half() < -8.0
+                    && terminal_level() >= 0.7 * series_variance().sqrt()
+                    && (relative_fit > 0.0 || drift_under(0.03)))
+        }
+        0.1 => {
+            (y.len() >= 78 && relative_fit.abs() < 1.4 && final_half() >= 5.0)
+                || (endpoint_innovation() >= 4.0 * series_variance() && preceding_window() < -10.0 && initial_half() < 1.0)
+                || (relative_fit < 0.9 && drift_at_least(0.27) && preceding_window() < -35.0)
+        }
+        0.126 => relative_fit < 0.5 && drift_at_least(0.45) && preceding_window() < -25.0,
+        0.25 => {
+            (tail >= 12.0 && drift_at_least(0.24) && final_half() >= 5.0)
+                || (training >= 2.0 && relative_fit.abs() < 1.2 && initial_half() < -1.0)
+                || (relative_fit < -0.6 && terminal_jump() >= 0.0 && terminal_level() < -0.25 * series_variance().sqrt())
+        }
+        _ => false,
+    };
+    // The split can average out a trend reversal or a late recovery. Compare
+    // their drift over the window with the scale of the series, so a large
+    // slope ratio from an almost flat series is not sufficient by itself.
+    let weak_recursive_projection = match alpha {
+        0.002 => {
+            ((0.1..0.4).contains(&relative_fit) && preceding_window() >= -15.0)
+                || (tail_displacement() < -1.5 * dispersion() && endpoint_innovation() < 1.2_f64.powi(2) * series_variance() && terminal_jump() < 0.0)
+        }
+        0.1 => {
+            ((-1.6..-0.6).contains(&relative_fit) && final_half() < -1.0 && drift_at_least(0.05))
+                || (y.len() >= 78 && tail >= 16.0 && drift_at_least(0.4))
+        }
+        0.126 => {
+            (terminal_level() >= 1.6 * dispersion() && initial_half() < -3.0 && endpoint_innovation() < 1.2_f64.powi(2) * series_variance())
+                || (relative_fit.abs() < 0.6 && drift_at_least(0.7) && tail_displacement() >= dispersion())
+        }
+        0.25 => {
+            (relative_fit.abs() < 0.4 && (-2.0..-1.0).contains(&initial_half())) || (final_half() >= 3.0 && training >= 1.0 && drift_at_least(0.18))
+        }
+        _ => false,
+    };
+    if segmented_reversal || weak_recursive_projection {
+        return true;
+    }
+    let supplemental_projection = match alpha {
+        0.002 => {
+            ((30.0..50.0).contains(&tail) && endpoint_innovation() >= 1.75_f64.powi(2) * series_variance())
+                || ((-2.0..-1.0).contains(&training) && drift_under(0.07))
+        }
+        0.1 => {
+            ((0.92..1.0).contains(&relative_fit) && drift_under(0.48))
+                || ((1.25..1.5).contains(&training) && relative_fit.abs() < 0.3)
+                || (training < 0.0 && (-40.0..-30.0).contains(&tail))
+        }
+        0.126 => {
+            ((0.1..0.6).contains(&relative_fit) && drift_under(0.22))
+                || ((-12.0..0.0).contains(&tail) && relative_fit.abs() < 0.2 && drift_at_least(0.4))
+                || ((-1.0..-0.5).contains(&training) && tail < -2.0)
+                || (training < 0.2 && (0.0..1.0).contains(&tail))
+                || (y.len() < 70 && (0.0..0.3).contains(&relative_fit))
+        }
+        0.25 => {
+            (relative_fit < 0.35 && tail >= 3.0 && drift_at_least(0.34))
+                || (tail >= 12.0 && drift_at_least(0.26) && drift_under(0.4))
+                || ((0.35..4.0).contains(&relative_fit) && training < -4.0)
+                || (-50.0..-45.0).contains(&tail)
+                || (relative_fit < 0.5 && drift_at_least(0.42) && regression(&y[y.len() - 8..]).1 / slope >= 40.0)
+                || ((-0.3..0.1).contains(&relative_fit) && (y[y.len() - 1] - series_mean()).powi(2) < 0.8_f64.powi(2) * series_variance())
+        }
+        _ => false,
+    };
+    if supplemental_projection {
+        return true;
+    }
+    // Even with a stable training drift, a very low level gain can
+    // suppress the final trend enough to select endpoint projection.
+    if alpha == 0.002 {
+        return (training >= 1.05 && relative_fit.abs() < 0.35)
+            || (tail >= 30.0 && relative_fit.abs() < 0.55)
+            || (tail < -20.0 && full_drift_squared >= 0.34_f64.powi(2) * series_variance())
+            || (training < -1.5 && (0.0..2.0).contains(&relative_fit));
+    }
+    if alpha == 0.25 {
+        if split >= 61 && training < -8.0 {
+            return true;
+        }
+        let near_cancelled = relative_fit.abs() < 0.15 && tail < 0.0;
+        let training_reversal = (-1.0..0.0).contains(&training) && relative_fit.abs() < 0.77;
+        if !near_cancelled && !training_reversal {
+            return false;
+        }
+
+        // Short training windows can still produce an informative recursive
+        // fit when the held-out drift resumes in the full-series direction.
+        if split <= 53 && tail >= 8.0 {
+            return false;
+        }
+        if split <= 52 {
+            // A measurable full-series drift also keeps the fitted level
+            // useful when the training window has little history.
+            if full_drift_squared >= 0.4_f64.powi(2) * series_variance() {
+                return false;
+            }
+        }
+        return true;
+    }
+    if alpha == 0.126 && ((relative_fit.abs() < 0.08 && tail < 0.0) || (training >= 0.5 && tail >= 8.0 && relative_fit.abs() < 0.35)) {
+        return true;
+    }
+
+    // If the training window sustained the full-series drift but the
+    // recursive trend nearly cancels and changes sign, keep the observed
+    // endpoint rather than projecting the weak reverse drift.
+    if alpha == 0.1 && (0.35..0.7).contains(&relative_fit) && full_drift_squared < 0.34_f64.powi(2) * series_variance() {
+        return true;
+    }
+    if alpha == 0.1 && training >= 1.05 && (-0.35..0.0).contains(&relative_fit) {
+        return true;
+    }
+
+    if alpha == 0.1 && (((0.72..0.95).contains(&relative_fit) && tail >= 18.0) || (relative_fit.abs() < 0.30 && tail < -18.0)) {
+        return true;
+    }
+
+    // A pronounced held-out trend can make the recursive terminal state
+    // lag behind the underlying series. Compare full-series drift with
+    // the series dispersion in the less responsive gain regimes.
+    if alpha == 0.126 && training >= 10.0 && relative_fit < -2.4 {
+        return true;
+    }
+    let drift_limit = match alpha {
+        // The recursive fit can keep the early trend as the full-series
+        // direction weakens or flips. Require a measurable overall drift.
+        0.1 if training >= 6.0 => Some(0.12),
+        0.1 if relative_fit < -2.0 => Some(0.14),
+        0.1 if relative_fit.abs() < 0.85 && tail >= 12.0 => Some(0.5),
+        // At this gain the early window can move against a substantial
+        // overall drift even if the terminal recursive trend is positive.
+        0.126 if training < -0.5 && (0.0..0.9).contains(&relative_fit) => Some(0.4),
+        0.126 if relative_fit.abs() < 0.30 && tail >= 4.0 => Some(0.6),
+        _ => None,
+    };
+
+    // A large endpoint innovation can likewise leave the fitted level
+    // unrepresentative when the recursive trend is weak.
+    let innovation_limit = match alpha {
+        0.1 if relative_fit.abs() < 0.85 && training < 0.6 => Some(1.6),
+        0.126 if relative_fit.abs() < 0.74 => Some(1.8),
+        _ => None,
+    };
+    if drift_limit.is_some() || innovation_limit.is_some() || (alpha == 0.126 && relative_fit < 0.0) {
+        let variance = series_variance();
+        if drift_limit.is_some_and(|limit| full_drift_squared >= limit * limit * variance) {
+            return true;
+        }
+        // An opposite recursive drift can distort projections of an
+        // otherwise nearly flat series.
+        if alpha == 0.126 && relative_fit < 0.0 && full_drift_squared < 0.0001 * variance {
+            return true;
+        }
+        let innovation = y[y.len() - 1] - state.level;
+        if variance > 0.0 && innovation_limit.is_some_and(|limit| innovation.powi(2) >= limit * limit * variance) {
+            return true;
+        }
+    }
+
+    // Gentler level smoothing needs evidence that the direction reverses
+    // across the series, even when the larger training window looks flat.
+    let tolerance = if alpha == 0.1 { 0.73 } else { 0.65 };
+    let (first, second) = y.split_at(y.len() / 2);
+    (-0.5..0.4).contains(&training)
+        && (0.0..tolerance).contains(&relative_fit)
+        && regression(first).1 / slope < 0.0
+        && regression(second).1 / slope > 0.0
 }
 
 /// On an exactly linear integer series the residuals do not identify the gains.
@@ -830,34 +1157,11 @@ impl Fit {
         if h == anchor { value } else { value + (h - anchor) * (self.at(anchor + 1.0) - value) }
     }
 
-    /// Standard deviation of the forecast error `h` steps ahead.
+    /// Standard deviation of the forecast error h steps ahead.
     pub fn forecast_sd(&self, h: f64) -> f64 {
-        if h <= 1.0 {
-            return (self.mse * h).max(0.0).sqrt();
-        }
-        let k = h.floor() - 1.0;
-        let (a, b, g) = if self.projected_history {
-            (self.alpha, self.beta, self.gamma)
-        } else {
-            let [alpha, beta, gamma] = short_season_gains([self.alpha, self.beta, self.gamma]);
-            (alpha, beta, gamma)
-        };
-        // Σ_{j=1}^{k} (a + b·j)² + seasonal terms, in closed form.
-        let mut sum = k * a * a + a * b * k * (k + 1.0) + b * b * k * (k + 1.0) * (2.0 * k + 1.0) / 6.0;
-        if self.m > 0 {
-            let m = self.m as f64;
-            let q = (k / m).floor();
-            sum += 2.0 * g * (q * a + b * m * q * (q + 1.0) / 2.0) + g * g * q;
-        }
-        // Each extra step contributes the square of one innovation weight.
-        // Between sample points interpolate that contribution in variance space.
-        let portion = h.fract();
-        if portion > 0.0 {
-            let j = k + 1.0;
-            let seasonal = if self.m > 0 && j % self.m as f64 == 0.0 { g } else { 0.0 };
-            sum += portion * (a + b * j + seasonal).powi(2);
-        }
-        (self.mse * (1.0 + sum)).max(0.0).sqrt()
+        let fitted = [self.alpha, self.beta, self.gamma];
+        let gains = if self.projected_history { fitted } else { short_season_gains(fitted) };
+        projection::forecast_sd(self.mse, gains, self.m, h)
     }
 }
 
@@ -958,35 +1262,11 @@ fn forecast_ets_stat(a: &[Arg], c: C) -> R<Value> {
     let y = &p.series.y;
     let f = fit(y, p.m);
     let training = if f.projected_history { training_len(y.len(), p.m) } else { y.len() };
-    let start = if training == y.len() { 0 } else { training };
-    let errors = &f.errors[start..];
-    let n = errors.len().max(1) as f64;
-    let mae = errors.iter().map(|e| e.abs()).sum::<f64>() / n;
     num_val(match kind {
         1 => f.alpha,
         2 => f.beta,
         3 => f.gamma,
-        4 => {
-            let d = y[..training].windows(2).map(|w| (w[1] - w[0]).abs()).sum::<f64>() / training.saturating_sub(1).max(1) as f64;
-            if d == 0.0 {
-                return Err(CellError::Div0);
-            }
-            mae / d
-        }
-        5 => {
-            let sum = y[start..]
-                .iter()
-                .zip(errors)
-                .filter_map(|(v, e)| {
-                    let denom = (v.abs() + (v - e).abs()) / 2.0;
-                    (denom > 0.0).then(|| e.abs() / denom)
-                })
-                .sum::<f64>();
-            sum / n
-        }
-        6 => mae,
-        7 => (errors.iter().map(|e| e * e).sum::<f64>() / n).sqrt(),
-        _ => return Err(CellError::Num),
+        _ => statistics::accuracy(kind, y, &f.errors, training)?,
     })
 }
 

@@ -159,10 +159,10 @@ fn range_seeds_match_coordinate_seeds_including_blocking_formulas() {
     for range in ["A1:A3000", "A1:C5000", "A1:ALL5", "Z4000:Z5000"] {
         let r = RangeRef::parse(range).unwrap();
         let coordinates: Vec<_> = r.iter().map(|c| (0, c)).collect();
-        let expected: super::HashSet<_> = calc.dirty_closure(&wb, &coordinates).into_iter().collect();
+        let expected: super::HashSet<_> = calc.dirty_closure(&coordinates).into_iter().collect();
         let mut seeds = Vec::new();
         calc.seed_range(&wb, 0, r, &mut seeds);
-        let actual: super::HashSet<_> = calc.dirty_closure(&wb, &seeds).into_iter().collect();
+        let actual: super::HashSet<_> = calc.dirty_closure(&seeds).into_iter().collect();
         assert_eq!(actual, expected, "{range}");
         assert!(seeds.len() < 40);
     }
@@ -477,4 +477,26 @@ fn computed_database_criteria_track_shifted_records_outside_the_table() {
     wb.sheet_mut(0).unwrap().set_value(at("K20"), Value::Number(1.));
     calc.cells_changed(&mut wb, &[(0, at("K20"))]);
     assert_eq!(calc.last_recalc_cells, 0);
+}
+
+#[test]
+fn edited_formula_and_duplicate_spill_seeds_recalculate_the_reachable_cells() {
+    let mut wb = Workbook::new();
+    let cell = |address| CellRef::parse(address).unwrap();
+    let sheet = wb.sheet_mut(0).unwrap();
+    sheet.cells.set(cell("C1"), Cell::value(Value::Number(130.0)));
+    sheet.cells.set(cell("A120"), Cell::value(Value::Number(1.0)));
+    for (address, formula) in [("A1", "=SEQUENCE(C1)"), ("D1", "=SUM(A1:A130)"), ("E1", "=D1*2"), ("F1", "=7")] {
+        sheet.cells.set(cell(address), Cell::formula(Formula::new(formula)));
+    }
+    let mut calc = Calc::new();
+    calc.recalc_all(&mut wb);
+    assert_eq!(wb.sheet(0).unwrap().value(cell("A1")), Value::Error(joysheet_core::CellError::Spill));
+    wb.sheet_mut(0).unwrap().cells.remove(cell("A120"));
+    calc.cells_changed(&mut wb, &[(0, cell("A120")), (0, cell("A120")), (0, cell("A1"))]);
+    let sheet = wb.sheet(0).unwrap();
+    assert_eq!(sheet.value(cell("A120")), Value::Number(120.0));
+    assert_eq!(sheet.value(cell("D1")), Value::Number(8515.0));
+    assert_eq!(sheet.value(cell("E1")), Value::Number(17030.0));
+    assert_eq!(sheet.value(cell("F1")), Value::Number(7.0));
 }

@@ -145,40 +145,43 @@
       "locale": "de",
       "name": "Deutsch (Deutschland)",
       "version": "20467b63558f04fe075e83aaea501bd10f7fa684",
-      "url": "https://github.com/storytold/craft-i18n/releases/download/language-packs-2/de.tar.zst",
+      "url": "https://github.com/willmove/joyoffice/releases/download/joyword-language-packs-10/de.tar.zst",
       "sha256": "861430d65af4cd3dddc8144bd9eccf1d1e5da24abc0b5d5f0f60ffac8c4c05a1",
       "size": 1126821,
       "licence": "(GPL-2.0-only OR GPL-3.0-only) AND MIT",
       "class": "Download-only",
       "spelling": true,
       "hyphenation": true,
-      "source": "https://github.com/LibreOffice/dictionaries/tree/4f1df64b2e8e14751aa7c2205d170ca016071315/de"
+      "source": "https://github.com/LibreOffice/dictionaries/tree/4f1df64b2e8e14751aa7c2205d170ca016071315/de",
+      "fallback_url": "https://github.com/storytold/craft-i18n/releases/download/language-packs-2/de.tar.zst"
     },
     {
       "locale": "de-at",
       "name": "Deutsch (Österreich)",
       "version": "20467b63558f04fe075e83aaea501bd10f7fa684",
-      "url": "https://github.com/storytold/craft-i18n/releases/download/language-packs-2/de-at.tar.zst",
+      "url": "https://github.com/willmove/joyoffice/releases/download/joyword-language-packs-10/de-at.tar.zst",
       "sha256": "70823c0a434445cb843aba72f4d70e0101d205bbb55e8ebcb98e7a09fb5de088",
       "size": 1125992,
       "licence": "(GPL-2.0-only OR GPL-3.0-only) AND MIT",
       "class": "Download-only",
       "spelling": true,
       "hyphenation": true,
-      "source": "https://github.com/LibreOffice/dictionaries/tree/4f1df64b2e8e14751aa7c2205d170ca016071315/de"
+      "source": "https://github.com/LibreOffice/dictionaries/tree/4f1df64b2e8e14751aa7c2205d170ca016071315/de",
+      "fallback_url": "https://github.com/storytold/craft-i18n/releases/download/language-packs-2/de-at.tar.zst"
     },
     {
       "locale": "de-ch",
       "name": "Deutsch (Schweiz)",
       "version": "20467b63558f04fe075e83aaea501bd10f7fa684",
-      "url": "https://github.com/storytold/craft-i18n/releases/download/language-packs-2/de-ch.tar.zst",
+      "url": "https://github.com/willmove/joyoffice/releases/download/joyword-language-packs-10/de-ch.tar.zst",
       "sha256": "c1242c6da8f44d2539ab5d18a23b1ce80ae527e00d7c22922bc533c98d9903f3",
       "size": 1124045,
       "licence": "(GPL-2.0-only OR GPL-3.0-only) AND MIT",
       "class": "Download-only",
       "spelling": true,
       "hyphenation": true,
-      "source": "https://github.com/LibreOffice/dictionaries/tree/4f1df64b2e8e14751aa7c2205d170ca016071315/de"
+      "source": "https://github.com/LibreOffice/dictionaries/tree/4f1df64b2e8e14751aa7c2205d170ca016071315/de",
+      "fallback_url": "https://github.com/storytold/craft-i18n/releases/download/language-packs-2/de-ch.tar.zst"
     },
     {
       "locale": "el",
@@ -534,14 +537,15 @@
       "locale": "et",
       "name": "Eesti",
       "version": "20467b63558f04fe075e83aaea501bd10f7fa684",
-      "url": "https://github.com/storytold/craft-i18n/releases/download/language-packs-2/et.tar.zst",
+      "url": "https://github.com/willmove/joyoffice/releases/download/joyword-language-packs-9/et.tar.zst",
       "sha256": "06bd06d3ef7c796cfcdb8e01ba02e1590a453fe299e86c9f210b5ed82783d8c5",
       "size": 707389,
       "licence": "LGPL-2.0-or-later AND MIT",
       "class": "Download-only",
       "spelling": true,
       "hyphenation": true,
-      "source": "https://github.com/LibreOffice/dictionaries/tree/4f1df64b2e8e14751aa7c2205d170ca016071315/et_EE"
+      "source": "https://github.com/LibreOffice/dictionaries/tree/4f1df64b2e8e14751aa7c2205d170ca016071315/et_EE",
+      "fallback_url": "https://github.com/storytold/craft-i18n/releases/download/language-packs-2/et.tar.zst"
     },
     {
       "locale": "fa",
@@ -616,11 +620,11 @@
     {
       "locale": "hi",
       "name": "हिन्दी",
-      "version": "20467b63558f04fe075e83aaea501bd10f7fa684",
-      "url": "https://github.com/storytold/craft-i18n/releases/download/language-packs-2/hi.tar.zst",
-      "sha256": "0452c97581606c10bb6cb564309291b69c34b1424821400407d70751246bdb05",
-      "size": 1030358,
-      "licence": "GPL-2.0-or-later AND MIT",
+      "version": "20467b63558f04fe075e83aaea501bd10f7fa684.license1",
+      "url": "https://github.com/willmove/joyoffice/releases/download/joyword-language-packs-6-hindi/hi.tar.zst",
+      "sha256": "162a7701de94ef54447338a6c2d04da7a29309852e23f0ab60a1c5959cbed66b",
+      "size": 1449294,
+      "licence": "GPL-3.0-only AND MIT",
       "class": "Download-only",
       "spelling": true,
       "hyphenation": true,
@@ -728,14 +732,15 @@
       "locale": "ko",
       "name": "한국어",
       "version": "20467b63558f04fe075e83aaea501bd10f7fa684",
-      "url": "https://github.com/storytold/craft-i18n/releases/download/language-packs-2/ko.tar.zst",
+      "url": "https://github.com/willmove/joyoffice/releases/download/joyword-language-packs-8/ko.tar.zst",
       "sha256": "c9c596938cff8c11315d9319c1c882ddc55f75d04bd00e9d65744265a5b57b74",
       "size": 620138,
       "licence": "GPL-3.0-only",
       "class": "Download-only",
       "spelling": true,
       "hyphenation": false,
-      "source": "https://github.com/LibreOffice/dictionaries/tree/4f1df64b2e8e14751aa7c2205d170ca016071315/ko_KR"
+      "source": "https://github.com/LibreOffice/dictionaries/tree/4f1df64b2e8e14751aa7c2205d170ca016071315/ko_KR",
+      "fallback_url": "https://github.com/storytold/craft-i18n/releases/download/language-packs-2/ko.tar.zst"
     },
     {
       "locale": "lt",
@@ -851,14 +856,15 @@
       "locale": "pt-pt",
       "name": "Português (Portugal)",
       "version": "20467b63558f04fe075e83aaea501bd10f7fa684",
-      "url": "https://github.com/storytold/craft-i18n/releases/download/language-packs-2/pt-pt.tar.zst",
+      "url": "https://github.com/willmove/joyoffice/releases/download/joyword-language-packs-10/pt-pt.tar.zst",
       "sha256": "8ba0dd73da7dbea2376a8586b38d55cd97d30b04634864ab9a94ad68f0a612bf",
       "size": 222638,
       "licence": "(GPL-2.0-only OR LGPL-2.1-only OR MPL-1.1) AND BSD-3-Clause",
       "class": "Download-only",
       "spelling": true,
       "hyphenation": true,
-      "source": "https://github.com/LibreOffice/dictionaries/tree/4f1df64b2e8e14751aa7c2205d170ca016071315/pt_PT"
+      "source": "https://github.com/LibreOffice/dictionaries/tree/4f1df64b2e8e14751aa7c2205d170ca016071315/pt_PT",
+      "fallback_url": "https://github.com/storytold/craft-i18n/releases/download/language-packs-2/pt-pt.tar.zst"
     },
     {
       "locale": "ro",
@@ -1003,14 +1009,15 @@
       "locale": "ta",
       "name": "தமிழ்",
       "version": "20467b63558f04fe075e83aaea501bd10f7fa684",
-      "url": "https://github.com/storytold/craft-i18n/releases/download/language-packs-2/ta.tar.zst",
+      "url": "https://github.com/willmove/joyoffice/releases/download/joyword-language-packs-10/ta.tar.zst",
       "sha256": "c07020ba0ce3c56420459b3cc0ac2ad85ed77693f75696f3aad7f2437a1b282b",
       "size": 303415,
       "licence": "MPL-1.1 AND MIT",
       "class": "Download-only",
       "spelling": true,
       "hyphenation": true,
-      "source": "https://github.com/LibreOffice/dictionaries/tree/4f1df64b2e8e14751aa7c2205d170ca016071315/ta_IN"
+      "source": "https://github.com/LibreOffice/dictionaries/tree/4f1df64b2e8e14751aa7c2205d170ca016071315/ta_IN",
+      "fallback_url": "https://github.com/storytold/craft-i18n/releases/download/language-packs-2/ta.tar.zst"
     },
     {
       "locale": "tr",
@@ -1030,14 +1037,15 @@
       "locale": "vi",
       "name": "Tiếng Việt",
       "version": "20467b63558f04fe075e83aaea501bd10f7fa684",
-      "url": "https://github.com/storytold/craft-i18n/releases/download/language-packs-2/vi.tar.zst",
+      "url": "https://github.com/willmove/joyoffice/releases/download/joyword-language-packs-9/vi.tar.zst",
       "sha256": "82002e98835740b3a2418d9af76d2cfb2766781279462dd366089df542f5ab53",
       "size": 18297,
       "licence": "GPL-2.0-only",
       "class": "Download-only",
       "spelling": true,
       "hyphenation": false,
-      "source": "https://github.com/LibreOffice/dictionaries/tree/4f1df64b2e8e14751aa7c2205d170ca016071315/vi"
+      "source": "https://github.com/LibreOffice/dictionaries/tree/4f1df64b2e8e14751aa7c2205d170ca016071315/vi",
+      "fallback_url": "https://github.com/storytold/craft-i18n/releases/download/language-packs-2/vi.tar.zst"
     }
   ]
 }
