@@ -1,7 +1,7 @@
 //! Soft wipe and split masks. The incoming texture stays in slide coordinates.
 //! Equal-opacity contours are parallel lines, so only the moving band needs a mesh.
 use crate::transition::{FULL, Layer, P, R, Source, corners};
-use crate::transition_geom::clip;
+use crate::transition_space::clip;
 
 struct Sweep {
     /// Distance from the entering edge in units of one complete sweep.

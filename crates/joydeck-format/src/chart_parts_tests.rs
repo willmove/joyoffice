@@ -104,6 +104,28 @@ fn large_chart_payload_is_a_referenced_zip_entry() {
 }
 
 #[test]
+fn oversized_chart_xml_is_read_from_a_budgeted_reference() {
+    let mut deck = fixture(vec![1, 2]);
+    let raw = format!("<chartSpace>{}</chartSpace>", " ".repeat(8 << 20));
+    if let ShapeKind::Group { children, .. } =
+        &mut Arc::make_mut(&mut deck.slides[0]).shapes[0].kind
+        && let ShapeKind::Chart(chart) = &mut children[0].kind
+    {
+        chart.raw = Some(raw.clone());
+    }
+    let saved = save(&deck).unwrap();
+    let mut zip = zip::ZipArchive::new(Cursor::new(saved.as_slice())).unwrap();
+    assert!(zip.by_name("presentation.json").unwrap().size() < 128 * 1024);
+    let mut segments = read_entry(&mut zip, "chart-xml/0/0").unwrap();
+    assert_eq!(segments.len(), 8 << 20);
+    segments.extend(read_entry(&mut zip, "chart-xml/0/1").unwrap());
+    assert_eq!(segments, raw.as_bytes());
+    assert_eq!(load(&saved).unwrap(), deck);
+    let invalid = rewrite_manifest(&saved, |doc| doc["chart_xml"] = json!([[0, 2], [0, 2]]));
+    assert!(load(&invalid).is_err());
+}
+
+#[test]
 fn chart_parts_share_media_byte_and_item_budgets() {
     let mut p = fixture(vec![7; 600]);
     p.add_media("a.bin", "application/octet-stream", vec![8; 600])

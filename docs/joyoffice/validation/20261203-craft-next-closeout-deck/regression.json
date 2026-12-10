@@ -1,0 +1,337 @@
+{
+  "previous": "c2197491",
+  "frozen": "14cbb296",
+  "tests": 1105,
+  "focusedMorphTests": 3,
+  "frames": {
+    "objects": {
+      "seconds": 2.0,
+      "matchedFrames": 7,
+      "hashes": [
+        "8e1467c9c4721e584d460a68f980cabc3cdd94cb87072ebaf4aa1113df887cc0",
+        "fb86282d1b4c595fbc056e861937f06cc74382fbe8eb77823240faf498427cbd",
+        "ad84bb59e35d9b2a5c61fb602c7f9ffb1b57be3b6474f1f59a8cd37e2f0082cb",
+        "fd7507015892fede7af73db68d60543736c800637ca073bac1633f2fe9474fef",
+        "5b804d5a4bdd30c0c3f22964292971e3e6c048e342e7737794ad0f9b98844dee",
+        "7f48572166dde6484a631897be984d2247b50fac0ac8f0ba5a87ddb4a4893162",
+        "374ab1c0268caecac3301b4b4ac8f2fb0ccb4850a38dbe717349be3b0851f889"
+      ]
+    },
+    "words": {
+      "seconds": 2.0,
+      "matchedFrames": 7,
+      "hashes": [
+        "8e1467c9c4721e584d460a68f980cabc3cdd94cb87072ebaf4aa1113df887cc0",
+        "2216f8f5e23c6a67b87484c4299586c37e7fc4b306748e62cb7e6cc50ca8eb35",
+        "61ad727f065b20a037f4699e93f34812fe61cd61eb9726f76d346742c49b4f14",
+        "7f2fe8df8a50e882e7db2dd58302af3af2c1f83789741bcd812cddefad54f337",
+        "90937a231d1497f06edd91bfebfc1239444bda74e73fbb6717882360f30a82f2",
+        "03d6bb66ff0d30f263e83a20864b6cc3f944b1e2b3d5b70935ae4eda1e31f1f5",
+        "374ab1c0268caecac3301b4b4ac8f2fb0ccb4850a38dbe717349be3b0851f889"
+      ]
+    },
+    "characters": {
+      "seconds": 2.0,
+      "matchedFrames": 7,
+      "hashes": [
+        "8e1467c9c4721e584d460a68f980cabc3cdd94cb87072ebaf4aa1113df887cc0",
+        "adc65179f91e493909b42b82ddda135c118c9d917da1b1cc166c381fe28fa67c",
+        "d61d64748b8ca6191e505a2807483a24e2e94f301e187e194d26a7017e4845a1",
+        "cb9adb41a8271b31d06bd814212faf0078981aa6c91facec8a5f3b2c2a099859",
+        "341b2ec72c53f1be5111edfb073d471050bf59cce71b837dcfa98c7b149ff862",
+        "2c67d436c324800e8c84cde8b9f2660417a141f880216ab0dd6a10d0881892b1",
+        "374ab1c0268caecac3301b4b4ac8f2fb0ccb4850a38dbe717349be3b0851f889"
+      ]
+    }
+  },
+  "desktop": {
+    "binarySha256": "3cd75e5afa400be083e9a1f3788a39d68c9bd53f2d9cee27cac6510000637dba",
+    "originalSha256": "1f5d2c57cb53fb453f2642267206a742600733303418bc5ce5c74a54d2ed250e",
+    "resultSha256": "534a2d9f543c64c9a7a186cb6542a589397774ca650d9449ec0f6f8b7cb64655",
+    "openedSlides": 2,
+    "reopenedSlides": 3,
+    "undoRedo": true,
+    "retainedOriginalSlideParts": 2
+  },
+  "powerpoint": {
+    "version": "16.0.20625.20142",
+    "applicationVersion": "16.0",
+    "frozenCliSha256": "f8fd32a31570e241f17ced00dbce66f7e2ae53739b18e3c70bea03c2e78794f7",
+    "candidateCliSha256": "fe83812dcad777e3d2b67758a4144f2ad88dbb0eee97a9a508f9812666f5916e",
+    "cases": [
+      {
+        "input": "craft-stage4-deck-20261126/morph-objects.pptx",
+        "inputSha256": "1f5d2c57cb53fb453f2642267206a742600733303418bc5ce5c74a54d2ed250e",
+        "output": "01-morph-objects-powerpoint.pptx",
+        "outputSha256": "c525b105db03c5d9ddf949314e1ee439786afa0268c2813ca8149270d73c9f07",
+        "slides": [
+          {
+            "id": 256,
+            "shapeTypes": [
+              1,
+              1,
+              1
+            ],
+            "effects": 0,
+            "notes": 3
+          },
+          {
+            "id": 257,
+            "shapeTypes": [
+              1,
+              1,
+              1
+            ],
+            "effects": 0,
+            "notes": 3
+          }
+        ],
+        "seriesOrderDifference": false
+      },
+      {
+        "input": "native-outline-morph/渐变 保存重开.pptx",
+        "inputSha256": "534a2d9f543c64c9a7a186cb6542a589397774ca650d9449ec0f6f8b7cb64655",
+        "output": "02-渐变 保存重开-powerpoint.pptx",
+        "outputSha256": "cedf0ebc1aee864d899a6e08f835433c5df366b69322feed45cd0bc49859959f",
+        "slides": [
+          {
+            "id": 256,
+            "shapeTypes": [
+              1,
+              1,
+              1
+            ],
+            "effects": 0,
+            "notes": 3
+          },
+          {
+            "id": 258,
+            "shapeTypes": [],
+            "effects": 0,
+            "notes": 3
+          },
+          {
+            "id": 257,
+            "shapeTypes": [
+              1,
+              1,
+              1
+            ],
+            "effects": 0,
+            "notes": 3
+          }
+        ],
+        "seriesOrderDifference": false
+      },
+      {
+        "input": "craft-stage4-deck-20261126/morph-words.pptx",
+        "inputSha256": "3b64a75a133ea5929c2bccff054a2e813e7fdbb99ce50154390a5bd3d2086f0e",
+        "output": "03-morph-words-powerpoint.pptx",
+        "outputSha256": "c30a04d826ad44f221776f7086a1e51f93963021c2f9840ea009a25e14588345",
+        "slides": [
+          {
+            "id": 256,
+            "shapeTypes": [
+              1,
+              1,
+              1
+            ],
+            "effects": 0,
+            "notes": 3
+          },
+          {
+            "id": 257,
+            "shapeTypes": [
+              1,
+              1,
+              1
+            ],
+            "effects": 0,
+            "notes": 3
+          }
+        ],
+        "seriesOrderDifference": false
+      },
+      {
+        "input": "craft-stage4-deck-20261126/morph-characters.pptx",
+        "inputSha256": "eb841a479fafc197399fc556a408310af6ceff780c7ec497e668634ce6133d14",
+        "output": "04-morph-characters-powerpoint.pptx",
+        "outputSha256": "1d7192e875d8902d1adddec5309979f8ce7c7bae0e971b97b51d15b140390b9c",
+        "slides": [
+          {
+            "id": 256,
+            "shapeTypes": [
+              1,
+              1,
+              1
+            ],
+            "effects": 0,
+            "notes": 3
+          },
+          {
+            "id": 257,
+            "shapeTypes": [
+              1,
+              1,
+              1
+            ],
+            "effects": 0,
+            "notes": 3
+          }
+        ],
+        "seriesOrderDifference": false
+      }
+    ]
+  },
+  "packageVerification": {
+    "reads": 234,
+    "successfulFiles": 100,
+    "exactUnpackedOutputPairs": 50,
+    "outputPartDifferences": []
+  },
+  "sourceAudit": {
+    "identicalFrames": 54,
+    "sourceLedgerRecords": 195,
+    "mappedCompiledRustByCrate": {
+      "joydeck-anim": 12,
+      "joydeck-color": 1,
+      "joydeck-fonts": 5,
+      "joydeck-format": 2,
+      "joydeck-geom": 9,
+      "joydeck-metafile": 8,
+      "joydeck-model": 14,
+      "joydeck-pdf": 1,
+      "joydeck-pptx": 16,
+      "joydeck-render": 25,
+      "joydeck-text": 10,
+      "joydeck-ui-gpui": 1,
+      "joyoffice-metafile": 1
+    },
+    "mappedCompiledRust": 105,
+    "mappedBuildScripts": 0
+  },
+  "licenseLookup": {
+    "mac-release-tree": {
+      "url": "https://api.github.com/repos/reem/rust-mac/git/trees/66afc663b68a65633ea165c742b5a9c6734581c2?recursive=1",
+      "http": "200",
+      "gotJson": true,
+      "sha256": "59f29eecdb99185318d3bc235b5c2938b92a6fe196599edf6bc9523973128b9d",
+      "entries": 13,
+      "noticeFiles": []
+    },
+    "mac-fork-list": {
+      "url": "https://api.github.com/repos/reem/rust-mac/forks?sort=oldest&per_page=12",
+      "http": "200",
+      "gotJson": true,
+      "sha256": "c47116b486c3f93022d3206e9f706e61f89833db91bb5f3c96928f1145f0583f",
+      "forks": [
+        "tbu-/rust-mac",
+        "kmcallister/rust-mac",
+        "utkarshkukreti/rust-mac",
+        "chansuke/rust-mac",
+        "durka/rust-mac",
+        "Artoria2e5/rust-mac",
+        "saethlin/rust-mac",
+        "Dzikolsy/rust-mac",
+        "amekisuki/rust-mac"
+      ]
+    },
+    "seahash-release-tree": {
+      "url": "https://archive.softwareheritage.org/api/1/directory/0903f041ae9759df8be982b638be18bd3790df63/",
+      "http": "200",
+      "gotJson": true,
+      "sha256": "186b562be892bf79919c6a8f450855ee31c816ae62b43995ba7c43c96696f313",
+      "entries": 8,
+      "noticeFiles": []
+    },
+    "pathfinder-release-commit": {
+      "url": "https://api.github.com/repos/servo/pathfinder/git/commits/a5e98fac00f433fe2ff4b2135383d82491b8bfc5",
+      "http": "404",
+      "gotJson": true,
+      "sha256": "480b68d3e07504b0f25d86e362e371ed3dca7e7e8ea2a5bf599b677de2b66032"
+    },
+    "pathfinder-match-tree": {
+      "url": "https://api.github.com/repos/servo/pathfinder/git/trees/1cd5966d3d7c3d395b6886d1ed63eb7b306f9be3",
+      "http": "200",
+      "gotJson": true,
+      "sha256": "d3f1fc5df3c52c834c89e306f2ef2467b9fad96e58348aef75ba99d96a6ad06b",
+      "entries": 31,
+      "noticeFiles": [
+        "LICENSE-APACHE",
+        "LICENSE-MIT"
+      ]
+    }
+  },
+  "macForkHistory": [
+    {
+      "fork": "tbu-/rust-mac",
+      "url": "https://api.github.com/repos/tbu-/rust-mac/git/trees/master",
+      "status": 200,
+      "tree": "6316d3f4663756180fd236b126a84e245e978765",
+      "noticeFiles": []
+    },
+    {
+      "fork": "kmcallister/rust-mac",
+      "url": "https://api.github.com/repos/kmcallister/rust-mac/git/trees/master",
+      "status": 200,
+      "tree": "348d7cacdb57a2fcbc61dedb924b1e90c0e5d91b",
+      "noticeFiles": []
+    },
+    {
+      "fork": "utkarshkukreti/rust-mac",
+      "url": "https://api.github.com/repos/utkarshkukreti/rust-mac/git/trees/master",
+      "status": 200,
+      "tree": "63084a55ff777c2ca1829b613f770332b5c13ab8",
+      "noticeFiles": []
+    },
+    {
+      "fork": "chansuke/rust-mac",
+      "url": "https://api.github.com/repos/chansuke/rust-mac/git/trees/master",
+      "status": 200,
+      "tree": "6316d3f4663756180fd236b126a84e245e978765",
+      "noticeFiles": []
+    },
+    {
+      "fork": "durka/rust-mac",
+      "url": "https://api.github.com/repos/durka/rust-mac/git/trees/master",
+      "status": 200,
+      "tree": "dcc9155e9d23a81e92e325899d4b6bed098bcded",
+      "noticeFiles": []
+    },
+    {
+      "fork": "Artoria2e5/rust-mac",
+      "url": "https://api.github.com/repos/Artoria2e5/rust-mac/git/trees/master",
+      "status": 200,
+      "tree": "66afc663b68a65633ea165c742b5a9c6734581c2",
+      "noticeFiles": []
+    },
+    {
+      "fork": "saethlin/rust-mac",
+      "url": "https://api.github.com/repos/saethlin/rust-mac/git/trees/master",
+      "status": 200,
+      "tree": "66afc663b68a65633ea165c742b5a9c6734581c2",
+      "noticeFiles": []
+    },
+    {
+      "fork": "Dzikolsy/rust-mac",
+      "url": "https://api.github.com/repos/Dzikolsy/rust-mac/git/trees/master",
+      "status": 200,
+      "tree": "66afc663b68a65633ea165c742b5a9c6734581c2",
+      "noticeFiles": []
+    },
+    {
+      "fork": "amekisuki/rust-mac",
+      "url": "https://api.github.com/repos/amekisuki/rust-mac/git/trees/master",
+      "status": 200,
+      "tree": "66afc663b68a65633ea165c742b5a9c6734581c2",
+      "noticeFiles": []
+    }
+  ],
+  "interactivePrint": {
+    "previousDialogOutcome": "cancelled",
+    "currentNativeHelperLaunched": true,
+    "windowsAssistantError": 267,
+    "currentDialogOutcome": "",
+    "savedPdfVerified": false
+  }
+}

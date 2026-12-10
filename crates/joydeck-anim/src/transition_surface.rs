@@ -1,6 +1,6 @@
 //! Continuous motion curves, 3-D perspective projection and textured surfaces
 //! for JoyOffice slide transitions.
-use crate::easing::{ease, smooth};
+use crate::time_curve::{ease, smooth};
 use crate::transition::{Layer, P, Q, R, Source, corners};
 
 /// Smoothstep ease in-out in `[0, 1]`.

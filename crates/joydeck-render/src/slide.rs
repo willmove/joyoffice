@@ -1,5 +1,5 @@
 use super::opts::{RenderOpts, SlideFields};
-use super::raster::{Image, MAX_SIDE};
+use super::pixel_output::{Image, MAX_SIDE};
 use super::renderer::{Frame, RENDERER, Renderer};
 use super::{
     Affine, Ctx, PathMorph, Presentation, Rect, RenderContext, Shape, ShapeId, Slide, TextMorph,

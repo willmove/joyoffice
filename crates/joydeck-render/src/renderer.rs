@@ -2,10 +2,12 @@ use super::geometry::{
     Caster, blur, border_outside, camera_turn, color, drawable, fill_opacity, outside_line,
     scale_of, shadow_local, shape_geometry,
 };
+use super::line_end::LineEnds;
 use super::opts::{RenderOpts, ShapeState, SlideFields};
-use super::raster::Image;
+use super::pixel_output::Image;
 use super::slide::{SlidePart, needs_filters, output_size};
-use super::stroke::{arrowheads, head_trims, stroke, trim_ends};
+use super::stroke;
+use super::stroke_path::trim_ends;
 use super::text_draw::{
     draw_layout_with, draw_text, line_bounds, preview_empty_bullets, prompt_body, text_transform,
     text_warp,
@@ -29,7 +31,7 @@ pub struct Renderer {
     /// filled with the group's fill (`a:grpFill`) show it, as one fill across the whole group.
     group_fill: Option<(Fill, Affine, Rect)>,
     /// Their aligned outlines, kept from frame to frame.
-    morphs: morph_path::Cache,
+    morphs: outline_morph::Cache,
     /// Whether we are currently drawing an outer-shadow silhouette pass for an ancestor group.
     in_shadow_pass: bool,
     /// Cumulative shape traversal counter to prevent nested group amplification DoS.
@@ -48,7 +50,7 @@ impl Default for Renderer {
             drawn: None,
             view: Affine::IDENTITY,
             group_fill: None,
-            morphs: morph_path::Cache::default(),
+            morphs: outline_morph::Cache::default(),
             in_shadow_pass: false,
             render_work: 0,
             shadow_work: 0,
@@ -347,7 +349,7 @@ impl Renderer {
             let find = |id: ShapeId| shapes.iter().map(|(s, _)| s).find(|s| s.id == id);
             if let (Some(a), Some(b)) = (find(tm.old), find(tm.new)) {
                 let now = b.xfrm.unwrap_or_else(|| resolve::xfrm(&cn, b));
-                morph_text::draw(
+                text_transition::draw(
                     &mut ctx,
                     (&co, a, &fo.fields),
                     (&cn, b, &fnew.fields),
@@ -860,7 +862,7 @@ impl Renderer {
         let (fill, fill_ph) = resolve::fill(rctx, s);
         let (line, line_ph) = resolve::line(rctx, s);
         let (effects, fx_ph) = resolve::effects(rctx, s);
-        let reach = extent::spill(Some(&line), effects.as_ref(), w, h);
+        let reach = canvas_bounds::spill(Some(&line), effects.as_ref(), w, h);
         self.track(m, Rect::new(0.0, 0.0, w, h).inflate(reach, reach));
         let is_pic = matches!(s.kind, ShapeKind::Picture { .. });
         let outline = geo.outline();
@@ -895,6 +897,21 @@ impl Renderer {
             is_pic,
             empty_ph,
         };
+        if let Some(raw) = d
+            .effects
+            .as_ref()
+            .and_then(|effects| effects.raw3d.as_deref())
+            && let Some(preset) = light::wireframe_camera(raw)
+        {
+            let pt = self.point_scale(&d);
+            let back = extrude::wireframe_back(raw, &preset, w, h, pt);
+            if back.is_finite() {
+                self.track(m * back, Rect::new(0.0, 0.0, w, h).inflate(pt, pt));
+                extrude::draw_wireframe(ctx, &d.outline, m, back, pt);
+            }
+            self.draw_text_body(ctx, &d);
+            return;
+        }
         self.cast_effects(ctx, &d);
         let soft = d
             .effects
@@ -1218,10 +1235,8 @@ impl Renderer {
         let effects = &d.effects;
         let outline = &d.outline;
         // A 3-D bevel: the face and a band inside the outline lit as surfaces.
-        if let Some(bv) = effects
-            .as_ref()
-            .and_then(|e| e.raw3d.as_deref())
-            .and_then(bevel::from_raw)
+        if let Some(raw) = effects.as_ref().and_then(|e| e.raw3d.as_deref())
+            && let Some(bv) = bevel::from_raw(raw)
         {
             let bv = bevel::Bevel {
                 w: bv.w * pt,
@@ -1249,6 +1264,7 @@ impl Renderer {
                     Rect::new(0.0, 0.0, w, h),
                     m,
                     1.0,
+                    raw,
                 );
             }
         }
@@ -1291,19 +1307,16 @@ impl Renderer {
                             .iter()
                             .any(|e| matches!(e, PathEl::ClosePath))
                     }));
-            let trims = if ends {
-                head_trims(&line, lw)
+            let decorations = if ends {
+                LineEnds::from_style(&line)
             } else {
-                (0.0, 0.0)
+                LineEnds::default()
             };
-            let has_heads = ends
-                && [&line.head, &line.tail]
-                    .iter()
-                    .any(|e| e.as_ref().is_some_and(|e| e.kind != "none"));
+            let trims = decorations.trims(lw, line.cap);
             // A see-through line and its arrowheads are one shape in PowerPoint: drawn opaque into
             // a layer that is then faded, so they don't darken where they meet.
             let see_through = match &line.fill {
-                Some(Fill::Solid { color: c }) if has_heads => {
+                Some(Fill::Solid { color: c }) if !decorations.is_empty() => {
                     Some(rctx.color(c, line_ph)).filter(|c| c.a < 255)
                 }
                 _ => None,
@@ -1372,8 +1385,17 @@ impl Renderer {
                     fade(i).stroke,
                 );
             }
-            if ends {
-                arrowheads(ctx, rctx, &line, line_ph, geo, rel, base, lw);
+            if let Some(path) = first_stroked.and_then(|index| geo.paths.get(index)) {
+                decorations.draw(
+                    ctx,
+                    rctx,
+                    line.fill.as_ref(),
+                    line_ph,
+                    &path.path,
+                    rel,
+                    base,
+                    lw,
+                );
             }
             if clipped {
                 ctx.pop_layer();

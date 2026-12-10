@@ -1,0 +1,4493 @@
+{
+  "frozen": "14cbb296",
+  "previous": "535dea63",
+  "authoredCases": {
+    "histogram": {
+      "sourceSha256": "03b47927f21feb8e0e1061c088e0d8b0f67605147e09ddbeaf13b0e7e70fb295",
+      "preserve": {
+        "settingsPreserved": true,
+        "embeddedCells": 17,
+        "frozenReopen": true
+      },
+      "regenerate": {
+        "settingsPreserved": true,
+        "embeddedCells": 17,
+        "frozenReopen": true
+      },
+      "changedPixels": 50378
+    },
+    "pareto": {
+      "sourceSha256": "1c63fc92d3f987a5715a11fd97bc93b791c12b8bc336675eaa80a5e65bf7800a",
+      "preserve": {
+        "settingsPreserved": true,
+        "embeddedCells": 17,
+        "frozenReopen": true
+      },
+      "regenerate": {
+        "settingsPreserved": true,
+        "embeddedCells": 17,
+        "frozenReopen": true
+      },
+      "changedPixels": 29644
+    },
+    "map": {
+      "sourceSha256": "f733361bea47e074bbe0a710dd85df335aa81edc2782d08a8ef9afadee848d75",
+      "preserve": {
+        "settingsPreserved": true,
+        "embeddedCells": 15,
+        "frozenReopen": true
+      },
+      "regenerate": {
+        "settingsPreserved": true,
+        "embeddedCells": 15,
+        "frozenReopen": true
+      },
+      "changedPixels": 98359,
+      "colorStopPixels": {
+        "(33, 58, 158)": 14962,
+        "(178, 109, 51)": 14808,
+        "(12, 126, 88)": 14784
+      },
+      "keptGeoCache": true
+    }
+  },
+  "editedModel": {
+    "histogram": {
+      "wroteEditedModel": true,
+      "firstValue": 2.5,
+      "keptSettings": true
+    },
+    "pareto": {
+      "wroteEditedModel": true,
+      "firstValue": 2.5,
+      "keptSettings": true
+    },
+    "map": {
+      "wroteEditedModel": true,
+      "firstValue": -10.5,
+      "keptSettings": true,
+      "customPositionsPreservedInSourceSave": true,
+      "numericPositionsRemovedInRebuiltChart": true
+    }
+  },
+  "powerPointRoundTrips": {
+    "version": "16.0.20625.20142",
+    "applicationVersion": "16.0",
+    "candidateCliSha256": "055b30923111cebf9e26046703ff25007c53e86dffd8ac7bc2300821760346cf",
+    "cases": [
+      {
+        "input": "authored-final/histogram-preserve.pptx",
+        "inputSha256": "334f6b40d6c63c9a16caf490c82a376aaacb081d37340cc4e2249b36630544b0",
+        "output": "01-histogram-preserve-powerpoint.pptx",
+        "outputSha256": "ae3c61bb3c9d6e4ebf56ddfc5956bc22b70c8a83f0b65a4fabccfe428a466a7c",
+        "slides": [
+          {
+            "id": 256,
+            "shapeTypes": [
+              3
+            ],
+            "effects": 0,
+            "notes": 3,
+            "chartTypes": [
+              118
+            ]
+          }
+        ],
+        "seriesOrderDifference": false,
+        "frozenMatchesPreviousModel": true,
+        "expectedModelFields": [
+          "binning"
+        ],
+        "settingsBeforeSave": {
+          "embedCells": 17,
+          "binning": {
+            "intervalClosed": "r",
+            "underflow": "20",
+            "overflow": "70",
+            "widthOrCount": [
+              [
+                "binCount",
+                "5"
+              ]
+            ]
+          }
+        },
+        "settingsAfterSave": {
+          "embedCells": 17,
+          "binning": {
+            "intervalClosed": "r",
+            "underflow": "20",
+            "overflow": "70",
+            "widthOrCount": [
+              [
+                "binCount",
+                "5"
+              ]
+            ]
+          }
+        },
+        "matchingSettings": true
+      },
+      {
+        "input": "authored-final/histogram-regenerate.pptx",
+        "inputSha256": "cfdffe534a2654c37660c34e0bcaff8dd306ea621e458f9680d36eb550909697",
+        "output": "02-histogram-regenerate-powerpoint.pptx",
+        "outputSha256": "abc68156fb0bbd54f692fecedf675e0ebd4e43f3262166b9f024333f90a776d9",
+        "slides": [
+          {
+            "id": 256,
+            "shapeTypes": [
+              3
+            ],
+            "effects": 0,
+            "notes": 3,
+            "chartTypes": [
+              118
+            ]
+          }
+        ],
+        "seriesOrderDifference": false,
+        "frozenMatchesPreviousModel": true,
+        "expectedModelFields": [
+          "binning"
+        ],
+        "settingsBeforeSave": {
+          "embedCells": 17,
+          "binning": {
+            "intervalClosed": "r",
+            "underflow": "20",
+            "overflow": "70",
+            "widthOrCount": [
+              [
+                "binCount",
+                "5"
+              ]
+            ]
+          }
+        },
+        "settingsAfterSave": {
+          "embedCells": 17,
+          "binning": {
+            "intervalClosed": "r",
+            "underflow": "20",
+            "overflow": "70",
+            "widthOrCount": [
+              [
+                "binCount",
+                "5"
+              ]
+            ]
+          }
+        },
+        "matchingSettings": true
+      },
+      {
+        "input": "authored-final/map-preserve.pptx",
+        "inputSha256": "4e778a64dffaa73f3cc04c944360134311da8d38d0a6c17cf155fcab8c93fd47",
+        "output": "03-map-preserve-powerpoint.pptx",
+        "outputSha256": "23802a946af3caa85f03223cbaf7c36eae896434df08855a4e8a949d9bc41c45",
+        "slides": [
+          {
+            "id": 256,
+            "shapeTypes": [
+              3
+            ],
+            "effects": 0,
+            "notes": 3,
+            "chartTypes": [
+              140
+            ]
+          }
+        ],
+        "seriesOrderDifference": false,
+        "frozenMatchesPreviousModel": true,
+        "expectedModelFields": [
+          "regionColors"
+        ],
+        "settingsBeforeSave": {
+          "embedCells": 15,
+          "valueColors": [
+            "213A9E",
+            "CB6B2E",
+            "0C7E58"
+          ],
+          "binary": "70f4af3fcdf770fd6fc51fd07659b6143c6198b44c331ef8761eb36a173439de"
+        },
+        "settingsAfterSave": {
+          "embedCells": 15,
+          "valueColors": [
+            "213A9E",
+            "CB6B2E",
+            "0C7E58"
+          ],
+          "binary": "70f4af3fcdf770fd6fc51fd07659b6143c6198b44c331ef8761eb36a173439de"
+        },
+        "matchingSettings": true
+      },
+      {
+        "input": "authored-final/map-regenerate.pptx",
+        "inputSha256": "9c34efb9380e19591bcbeecae9483c05a2a4acaa868476a46b30e2a3e232b0b5",
+        "output": "04-map-regenerate-powerpoint.pptx",
+        "outputSha256": "c31a6612a01f9badc4a95efdc63d4feb63f5b568b0dcd5393a6fe5a202dacc6e",
+        "slides": [
+          {
+            "id": 256,
+            "shapeTypes": [
+              3
+            ],
+            "effects": 0,
+            "notes": 3,
+            "chartTypes": [
+              140
+            ]
+          }
+        ],
+        "seriesOrderDifference": false,
+        "frozenMatchesPreviousModel": true,
+        "expectedModelFields": [
+          "regionColors"
+        ],
+        "settingsBeforeSave": {
+          "embedCells": 15,
+          "valueColors": [
+            "213A9E",
+            "CB6B2E",
+            "0C7E58"
+          ],
+          "binary": "70f4af3fcdf770fd6fc51fd07659b6143c6198b44c331ef8761eb36a173439de"
+        },
+        "settingsAfterSave": {
+          "embedCells": 15,
+          "valueColors": [
+            "213A9E",
+            "CB6B2E",
+            "0C7E58"
+          ],
+          "binary": "70f4af3fcdf770fd6fc51fd07659b6143c6198b44c331ef8761eb36a173439de"
+        },
+        "matchingSettings": true
+      },
+      {
+        "input": "authored-final/pareto-preserve.pptx",
+        "inputSha256": "c6ad23df9c6642f5ed92950ad95364dd8236ba9c5af3468ced941cd4e87d117a",
+        "output": "05-pareto-preserve-powerpoint.pptx",
+        "outputSha256": "9705abf21d1e40e561169105f9a0eeb19dd3024a94c254da3318be8f1bf4ac0b",
+        "slides": [
+          {
+            "id": 256,
+            "shapeTypes": [
+              3
+            ],
+            "effects": 0,
+            "notes": 3,
+            "chartTypes": [
+              122
+            ]
+          }
+        ],
+        "seriesOrderDifference": false,
+        "frozenMatchesPreviousModel": true,
+        "expectedModelFields": [
+          "binning"
+        ],
+        "settingsBeforeSave": {
+          "embedCells": 17,
+          "binning": {
+            "intervalClosed": "l",
+            "underflow": "20",
+            "overflow": "70",
+            "widthOrCount": [
+              [
+                "binSize",
+                "10"
+              ]
+            ]
+          }
+        },
+        "settingsAfterSave": {
+          "embedCells": 17,
+          "binning": {
+            "intervalClosed": "l",
+            "underflow": "20",
+            "overflow": "70",
+            "widthOrCount": [
+              [
+                "binSize",
+                "10"
+              ]
+            ]
+          }
+        },
+        "matchingSettings": true
+      },
+      {
+        "input": "authored-final/pareto-regenerate.pptx",
+        "inputSha256": "4af574174b787d08756ee3d019e9f23bb0730689fb216580f28415c297b5d3c6",
+        "output": "06-pareto-regenerate-powerpoint.pptx",
+        "outputSha256": "7a689596dd98b33c7fdc799ac3fa3b892b53dd5462ea6410e29d5a015f2b80e0",
+        "slides": [
+          {
+            "id": 256,
+            "shapeTypes": [
+              3
+            ],
+            "effects": 0,
+            "notes": 3,
+            "chartTypes": [
+              122
+            ]
+          }
+        ],
+        "seriesOrderDifference": false,
+        "frozenMatchesPreviousModel": true,
+        "expectedModelFields": [
+          "binning"
+        ],
+        "settingsBeforeSave": {
+          "embedCells": 17,
+          "binning": {
+            "intervalClosed": "l",
+            "underflow": "20",
+            "overflow": "70",
+            "widthOrCount": [
+              [
+                "binSize",
+                "10"
+              ]
+            ]
+          }
+        },
+        "settingsAfterSave": {
+          "embedCells": 17,
+          "binning": {
+            "intervalClosed": "l",
+            "underflow": "20",
+            "overflow": "70",
+            "widthOrCount": [
+              [
+                "binSize",
+                "10"
+              ]
+            ]
+          }
+        },
+        "matchingSettings": true
+      }
+    ],
+    "powerPointEngineComparisonSha256": "055b30923111cebf9e26046703ff25007c53e86dffd8ac7bc2300821760346cf",
+    "frozenSha256": "f8fd32a31570e241f17ced00dbce66f7e2ae53739b18e3c70bea03c2e78794f7"
+  },
+  "powerPointEditedCharts": {
+    "version": "16.0.20625.20142",
+    "applicationVersion": "16.0",
+    "candidateCliSha256": "055b30923111cebf9e26046703ff25007c53e86dffd8ac7bc2300821760346cf",
+    "cases": [
+      {
+        "input": "rebuilt-from-edited-model/rebuilt-histogram.pptx",
+        "inputSha256": "663bb8f4b143dfecce0cb50c61c6485a40b6137350f6a165a3655ed9823bb3b6",
+        "output": "01-rebuilt-histogram-powerpoint.pptx",
+        "outputSha256": "e1d5b1d54190338035636c51046ddc47ccbc7a5f35f87ac5b3bc02badc0f6545",
+        "slides": [
+          {
+            "id": 256,
+            "shapeTypes": [
+              3
+            ],
+            "effects": 0,
+            "notes": 3,
+            "chartTypes": [
+              118
+            ]
+          }
+        ],
+        "seriesOrderDifference": false,
+        "frozenMatchesPreviousModel": true,
+        "expectedModelFields": [
+          "binning"
+        ],
+        "settingsBeforeSave": {
+          "embedCells": 17,
+          "binning": {
+            "intervalClosed": "r",
+            "underflow": "20",
+            "overflow": "70",
+            "widthOrCount": [
+              [
+                "binCount",
+                "5"
+              ]
+            ]
+          }
+        },
+        "settingsAfterSave": {
+          "embedCells": 17,
+          "binning": {
+            "intervalClosed": "r",
+            "underflow": "20",
+            "overflow": "70",
+            "widthOrCount": [
+              [
+                "binCount",
+                "5"
+              ]
+            ]
+          }
+        },
+        "matchingSettings": true
+      },
+      {
+        "input": "rebuilt-from-edited-model/rebuilt-map.pptx",
+        "inputSha256": "7cd4a9c55594a1063026eb55624afe404fd08fe8266051204884b36e380aaa41",
+        "output": "02-rebuilt-map-powerpoint.pptx",
+        "outputSha256": "3b7dc6ed6f31d126bac32453b5d7e1fa4f721a76b9a7bc10b6ecc9e33485e41d",
+        "slides": [
+          {
+            "id": 256,
+            "shapeTypes": [
+              3
+            ],
+            "effects": 0,
+            "notes": 3,
+            "chartTypes": [
+              140
+            ]
+          }
+        ],
+        "seriesOrderDifference": false,
+        "frozenMatchesPreviousModel": true,
+        "expectedModelFields": [
+          "regionColors"
+        ],
+        "settingsBeforeSave": {
+          "embedCells": 15,
+          "valueColors": [
+            "213A9E",
+            "CB6B2E",
+            "0C7E58"
+          ],
+          "binary": "70f4af3fcdf770fd6fc51fd07659b6143c6198b44c331ef8761eb36a173439de"
+        },
+        "settingsAfterSave": {
+          "embedCells": 15,
+          "valueColors": [
+            "213A9E",
+            "CB6B2E",
+            "0C7E58"
+          ],
+          "binary": "70f4af3fcdf770fd6fc51fd07659b6143c6198b44c331ef8761eb36a173439de"
+        },
+        "matchingSettings": true
+      },
+      {
+        "input": "rebuilt-from-edited-model/rebuilt-pareto.pptx",
+        "inputSha256": "ab82348f7fe490e3e6913353d2007ab7345404788dd6bb73ac49ec290da44a17",
+        "output": "03-rebuilt-pareto-powerpoint.pptx",
+        "outputSha256": "206f62e3e539bf2588e1e5866cdc91d63180033df9221a6f9cf985e9686cafd6",
+        "slides": [
+          {
+            "id": 256,
+            "shapeTypes": [
+              3
+            ],
+            "effects": 0,
+            "notes": 3,
+            "chartTypes": [
+              122
+            ]
+          }
+        ],
+        "seriesOrderDifference": false,
+        "frozenMatchesPreviousModel": true,
+        "expectedModelFields": [
+          "binning"
+        ],
+        "settingsBeforeSave": {
+          "embedCells": 17,
+          "binning": {
+            "intervalClosed": "l",
+            "underflow": "20",
+            "overflow": "70",
+            "widthOrCount": [
+              [
+                "binSize",
+                "10"
+              ]
+            ]
+          }
+        },
+        "settingsAfterSave": {
+          "embedCells": 17,
+          "binning": {
+            "intervalClosed": "l",
+            "underflow": "20",
+            "overflow": "70",
+            "widthOrCount": [
+              [
+                "binSize",
+                "10"
+              ]
+            ]
+          }
+        },
+        "matchingSettings": true
+      }
+    ],
+    "powerPointEngineComparisonSha256": "055b30923111cebf9e26046703ff25007c53e86dffd8ac7bc2300821760346cf",
+    "frozenSha256": "f8fd32a31570e241f17ced00dbce66f7e2ae53739b18e3c70bea03c2e78794f7"
+  },
+  "windows": {
+    "histogram": {
+      "binarySha256": "3e3bb6b09f18d5939b679f97bdfbca7bd631dec9509e93f82543f49f4508f906",
+      "originalSha256": "03b47927f21feb8e0e1061c088e0d8b0f67605147e09ddbeaf13b0e7e70fb295",
+      "resultSha256": "1c7ee23f3adc6d900c24a84f1794a261882ca79d204f4391af0c61b4f6402166",
+      "openedSlides": 1,
+      "reopenedSlides": 2,
+      "undoRedo": true,
+      "containedChartAndWorkbook": true,
+      "settingsSurvivedDesktopSave": true
+    },
+    "pareto": {
+      "binarySha256": "3e3bb6b09f18d5939b679f97bdfbca7bd631dec9509e93f82543f49f4508f906",
+      "originalSha256": "1c63fc92d3f987a5715a11fd97bc93b791c12b8bc336675eaa80a5e65bf7800a",
+      "resultSha256": "74ca9db524697ba2b4a469186496a50eeaecdc01dfcb28ca56bcbd06554de1ff",
+      "openedSlides": 1,
+      "reopenedSlides": 2,
+      "undoRedo": true,
+      "containedChartAndWorkbook": true,
+      "settingsSurvivedDesktopSave": true
+    },
+    "map": {
+      "binarySha256": "3e3bb6b09f18d5939b679f97bdfbca7bd631dec9509e93f82543f49f4508f906",
+      "originalSha256": "f733361bea47e074bbe0a710dd85df335aa81edc2782d08a8ef9afadee848d75",
+      "resultSha256": "a03f1b486ec1a0e1058d24c4ee475b048aea24ff98125427bcb4e1fafad43fb8",
+      "openedSlides": 1,
+      "reopenedSlides": 2,
+      "undoRedo": true,
+      "containedChartAndWorkbook": true,
+      "settingsSurvivedDesktopSave": true
+    }
+  },
+  "exchange": {
+    "binarySha256": {
+      "frozen": "b469772955cbcf5d3d1edf8e53ac2d918a3569bda618ea3264f4f06765bec725",
+      "candidate": "055b30923111cebf9e26046703ff25007c53e86dffd8ac7bc2300821760346cf"
+    },
+    "samples": [
+      {
+        "name": "independent.pptx",
+        "inputSha256": "6e3aa914dd5f40cd261ab35ceff2f1b584f100fa0ffb0569f6cb9af53bed6933",
+        "reads": 14,
+        "outputs": {
+          "native": {
+            "frozen": {
+              "status": 0,
+              "sha256": "bc03c9aee9c4c6de8df4a9241263bfb7c408fb8cb12b0bb25483e9879d8e4851"
+            },
+            "candidate": {
+              "status": 0,
+              "sha256": "bc03c9aee9c4c6de8df4a9241263bfb7c408fb8cb12b0bb25483e9879d8e4851"
+            }
+          },
+          "preserve": {
+            "frozen": {
+              "status": 0,
+              "exactParts": 52,
+              "sha256": "3506251b16de2bac3bca83e46cc241df543513c77f5a75f59edfea276b325dba"
+            },
+            "candidate": {
+              "status": 0,
+              "exactParts": 52,
+              "sha256": "3506251b16de2bac3bca83e46cc241df543513c77f5a75f59edfea276b325dba"
+            }
+          },
+          "regenerate": {
+            "frozen": {
+              "status": 0,
+              "graph": {
+                "slides": [
+                  [
+                    256,
+                    "ppt/slides/slide1.xml"
+                  ],
+                  [
+                    257,
+                    "ppt/slides/slide2.xml"
+                  ],
+                  [
+                    258,
+                    "ppt/slides/slide3.xml"
+                  ]
+                ],
+                "masters": [
+                  [
+                    2147483648,
+                    "ppt/slideMasters/slideMaster1.xml"
+                  ]
+                ],
+                "layouts": {
+                  "ppt/slideMasters/slideMaster1.xml": [
+                    [
+                      2147483649,
+                      "ppt/slideLayouts/slideLayout1.xml"
+                    ],
+                    [
+                      2147483650,
+                      "ppt/slideLayouts/slideLayout2.xml"
+                    ],
+                    [
+                      2147483651,
+                      "ppt/slideLayouts/slideLayout3.xml"
+                    ],
+                    [
+                      2147483652,
+                      "ppt/slideLayouts/slideLayout4.xml"
+                    ],
+                    [
+                      2147483653,
+                      "ppt/slideLayouts/slideLayout5.xml"
+                    ],
+                    [
+                      2147483654,
+                      "ppt/slideLayouts/slideLayout6.xml"
+                    ],
+                    [
+                      2147483655,
+                      "ppt/slideLayouts/slideLayout7.xml"
+                    ],
+                    [
+                      2147483656,
+                      "ppt/slideLayouts/slideLayout8.xml"
+                    ],
+                    [
+                      2147483657,
+                      "ppt/slideLayouts/slideLayout9.xml"
+                    ],
+                    [
+                      2147483658,
+                      "ppt/slideLayouts/slideLayout10.xml"
+                    ],
+                    [
+                      2147483659,
+                      "ppt/slideLayouts/slideLayout11.xml"
+                    ]
+                  ]
+                },
+                "contentType": "application/vnd.openxmlformats-officedocument.presentationml.presentation.main+xml",
+                "relationshipKinds": {
+                  "slideMaster": 12,
+                  "slideLayout": 14,
+                  "theme": 3,
+                  "notesMaster": 4,
+                  "slide": 6,
+                  "notesSlide": 3,
+                  "image": 1,
+                  "presProps": 1,
+                  "viewProps": 1,
+                  "tableStyles": 1,
+                  "officeDocument": 1,
+                  "core-properties": 1,
+                  "extended-properties": 1
+                },
+                "relationshipSha256": "d22eff354cbf71fb6570bc588dfc3c7e2c1bf1a480319f328de73861879c6954",
+                "mediaSha256": {
+                  "ppt/media/image1.png": "4f460c5736569a9152077115ad6ea7f342887249a26ea89606632bfa62060d53"
+                },
+                "timingSha256": {},
+                "missingRelationships": []
+              },
+              "sha256": "9031faa46266d441b533c4f79c01bc9ba58871e75a4d4817aea4950486986077"
+            },
+            "candidate": {
+              "status": 0,
+              "graph": {
+                "slides": [
+                  [
+                    256,
+                    "ppt/slides/slide1.xml"
+                  ],
+                  [
+                    257,
+                    "ppt/slides/slide2.xml"
+                  ],
+                  [
+                    258,
+                    "ppt/slides/slide3.xml"
+                  ]
+                ],
+                "masters": [
+                  [
+                    2147483648,
+                    "ppt/slideMasters/slideMaster1.xml"
+                  ]
+                ],
+                "layouts": {
+                  "ppt/slideMasters/slideMaster1.xml": [
+                    [
+                      2147483649,
+                      "ppt/slideLayouts/slideLayout1.xml"
+                    ],
+                    [
+                      2147483650,
+                      "ppt/slideLayouts/slideLayout2.xml"
+                    ],
+                    [
+                      2147483651,
+                      "ppt/slideLayouts/slideLayout3.xml"
+                    ],
+                    [
+                      2147483652,
+                      "ppt/slideLayouts/slideLayout4.xml"
+                    ],
+                    [
+                      2147483653,
+                      "ppt/slideLayouts/slideLayout5.xml"
+                    ],
+                    [
+                      2147483654,
+                      "ppt/slideLayouts/slideLayout6.xml"
+                    ],
+                    [
+                      2147483655,
+                      "ppt/slideLayouts/slideLayout7.xml"
+                    ],
+                    [
+                      2147483656,
+                      "ppt/slideLayouts/slideLayout8.xml"
+                    ],
+                    [
+                      2147483657,
+                      "ppt/slideLayouts/slideLayout9.xml"
+                    ],
+                    [
+                      2147483658,
+                      "ppt/slideLayouts/slideLayout10.xml"
+                    ],
+                    [
+                      2147483659,
+                      "ppt/slideLayouts/slideLayout11.xml"
+                    ]
+                  ]
+                },
+                "contentType": "application/vnd.openxmlformats-officedocument.presentationml.presentation.main+xml",
+                "relationshipKinds": {
+                  "slideMaster": 12,
+                  "slideLayout": 14,
+                  "theme": 3,
+                  "notesMaster": 4,
+                  "slide": 6,
+                  "notesSlide": 3,
+                  "image": 1,
+                  "presProps": 1,
+                  "viewProps": 1,
+                  "tableStyles": 1,
+                  "officeDocument": 1,
+                  "core-properties": 1,
+                  "extended-properties": 1
+                },
+                "relationshipSha256": "d22eff354cbf71fb6570bc588dfc3c7e2c1bf1a480319f328de73861879c6954",
+                "mediaSha256": {
+                  "ppt/media/image1.png": "4f460c5736569a9152077115ad6ea7f342887249a26ea89606632bfa62060d53"
+                },
+                "timingSha256": {},
+                "missingRelationships": []
+              },
+              "sha256": "9031faa46266d441b533c4f79c01bc9ba58871e75a4d4817aea4950486986077"
+            }
+          }
+        }
+      },
+      {
+        "name": "m10-powerpoint-authored-motion.pptx",
+        "inputSha256": "4894295c02485ed37eef99e2bb93562661793a682ef0675257f5a0d7b869bfdd",
+        "reads": 14,
+        "outputs": {
+          "native": {
+            "frozen": {
+              "status": 0,
+              "sha256": "4766b6378a195bd51d813ad5154bbc0e78e8cbbad79964891a877c7c6a08e44a"
+            },
+            "candidate": {
+              "status": 0,
+              "sha256": "4766b6378a195bd51d813ad5154bbc0e78e8cbbad79964891a877c7c6a08e44a"
+            }
+          },
+          "preserve": {
+            "frozen": {
+              "status": 0,
+              "exactParts": 37,
+              "sha256": "2a30e06e50315e848c10b32aa17c4ec282495c939fd7cf89c3ba6643e065abeb"
+            },
+            "candidate": {
+              "status": 0,
+              "exactParts": 37,
+              "sha256": "2a30e06e50315e848c10b32aa17c4ec282495c939fd7cf89c3ba6643e065abeb"
+            }
+          },
+          "regenerate": {
+            "frozen": {
+              "status": 0,
+              "graph": {
+                "slides": [
+                  [
+                    256,
+                    "ppt/slides/slide1.xml"
+                  ]
+                ],
+                "masters": [
+                  [
+                    2147483648,
+                    "ppt/slideMasters/slideMaster1.xml"
+                  ]
+                ],
+                "layouts": {
+                  "ppt/slideMasters/slideMaster1.xml": [
+                    [
+                      2147483649,
+                      "ppt/slideLayouts/slideLayout1.xml"
+                    ],
+                    [
+                      2147483650,
+                      "ppt/slideLayouts/slideLayout2.xml"
+                    ],
+                    [
+                      2147483651,
+                      "ppt/slideLayouts/slideLayout3.xml"
+                    ],
+                    [
+                      2147483652,
+                      "ppt/slideLayouts/slideLayout4.xml"
+                    ],
+                    [
+                      2147483653,
+                      "ppt/slideLayouts/slideLayout5.xml"
+                    ],
+                    [
+                      2147483654,
+                      "ppt/slideLayouts/slideLayout6.xml"
+                    ],
+                    [
+                      2147483655,
+                      "ppt/slideLayouts/slideLayout7.xml"
+                    ],
+                    [
+                      2147483656,
+                      "ppt/slideLayouts/slideLayout8.xml"
+                    ],
+                    [
+                      2147483657,
+                      "ppt/slideLayouts/slideLayout9.xml"
+                    ],
+                    [
+                      2147483658,
+                      "ppt/slideLayouts/slideLayout10.xml"
+                    ],
+                    [
+                      2147483659,
+                      "ppt/slideLayouts/slideLayout11.xml"
+                    ]
+                  ]
+                },
+                "contentType": "application/vnd.openxmlformats-officedocument.presentationml.presentation.main+xml",
+                "relationshipKinds": {
+                  "slideMaster": 12,
+                  "slideLayout": 12,
+                  "theme": 2,
+                  "slide": 1,
+                  "presProps": 1,
+                  "viewProps": 1,
+                  "tableStyles": 1,
+                  "officeDocument": 1,
+                  "core-properties": 1,
+                  "extended-properties": 1
+                },
+                "relationshipSha256": "d014f4def88326149f617d6dcc3712ba5652ac4a202e8a3a50bca6631e3b9c86",
+                "mediaSha256": {},
+                "timingSha256": {
+                  "ppt/slides/slide1.xml": "b9bee0d81186ab27f7e8807bc085f7d59b1762ee88e075cc03eefc6326d0e24b"
+                },
+                "missingRelationships": []
+              },
+              "sha256": "a61485305e5130621e22f0fc87cfc31f7264491129a0bcae3c7a3d3d7a2eddcf"
+            },
+            "candidate": {
+              "status": 0,
+              "graph": {
+                "slides": [
+                  [
+                    256,
+                    "ppt/slides/slide1.xml"
+                  ]
+                ],
+                "masters": [
+                  [
+                    2147483648,
+                    "ppt/slideMasters/slideMaster1.xml"
+                  ]
+                ],
+                "layouts": {
+                  "ppt/slideMasters/slideMaster1.xml": [
+                    [
+                      2147483649,
+                      "ppt/slideLayouts/slideLayout1.xml"
+                    ],
+                    [
+                      2147483650,
+                      "ppt/slideLayouts/slideLayout2.xml"
+                    ],
+                    [
+                      2147483651,
+                      "ppt/slideLayouts/slideLayout3.xml"
+                    ],
+                    [
+                      2147483652,
+                      "ppt/slideLayouts/slideLayout4.xml"
+                    ],
+                    [
+                      2147483653,
+                      "ppt/slideLayouts/slideLayout5.xml"
+                    ],
+                    [
+                      2147483654,
+                      "ppt/slideLayouts/slideLayout6.xml"
+                    ],
+                    [
+                      2147483655,
+                      "ppt/slideLayouts/slideLayout7.xml"
+                    ],
+                    [
+                      2147483656,
+                      "ppt/slideLayouts/slideLayout8.xml"
+                    ],
+                    [
+                      2147483657,
+                      "ppt/slideLayouts/slideLayout9.xml"
+                    ],
+                    [
+                      2147483658,
+                      "ppt/slideLayouts/slideLayout10.xml"
+                    ],
+                    [
+                      2147483659,
+                      "ppt/slideLayouts/slideLayout11.xml"
+                    ]
+                  ]
+                },
+                "contentType": "application/vnd.openxmlformats-officedocument.presentationml.presentation.main+xml",
+                "relationshipKinds": {
+                  "slideMaster": 12,
+                  "slideLayout": 12,
+                  "theme": 2,
+                  "slide": 1,
+                  "presProps": 1,
+                  "viewProps": 1,
+                  "tableStyles": 1,
+                  "officeDocument": 1,
+                  "core-properties": 1,
+                  "extended-properties": 1
+                },
+                "relationshipSha256": "d014f4def88326149f617d6dcc3712ba5652ac4a202e8a3a50bca6631e3b9c86",
+                "mediaSha256": {},
+                "timingSha256": {
+                  "ppt/slides/slide1.xml": "b9bee0d81186ab27f7e8807bc085f7d59b1762ee88e075cc03eefc6326d0e24b"
+                },
+                "missingRelationships": []
+              },
+              "sha256": "a61485305e5130621e22f0fc87cfc31f7264491129a0bcae3c7a3d3d7a2eddcf"
+            }
+          }
+        }
+      },
+      {
+        "name": "m8-powerpoint-edited.pptx",
+        "inputSha256": "3d0728c6d07d787de01711f983ef0c3e6104f67cc66a2a0e91cc08f4c24040bd",
+        "reads": 14,
+        "outputs": {
+          "native": {
+            "frozen": {
+              "status": 0,
+              "sha256": "027828009b5b56e8335b069bf793469da5a4183ffba56fd9c140366a33a113a6"
+            },
+            "candidate": {
+              "status": 0,
+              "sha256": "027828009b5b56e8335b069bf793469da5a4183ffba56fd9c140366a33a113a6"
+            }
+          },
+          "preserve": {
+            "frozen": {
+              "status": 0,
+              "exactParts": 19,
+              "sha256": "767d34a2e64c8418c687e74be10f84657fc6cdb00e91603845704d55a5a87a1c"
+            },
+            "candidate": {
+              "status": 0,
+              "exactParts": 19,
+              "sha256": "767d34a2e64c8418c687e74be10f84657fc6cdb00e91603845704d55a5a87a1c"
+            }
+          },
+          "regenerate": {
+            "frozen": {
+              "status": 0,
+              "graph": {
+                "slides": [
+                  [
+                    256,
+                    "ppt/slides/slide1.xml"
+                  ]
+                ],
+                "masters": [
+                  [
+                    2147483648,
+                    "ppt/slideMasters/slideMaster1.xml"
+                  ]
+                ],
+                "layouts": {
+                  "ppt/slideMasters/slideMaster1.xml": [
+                    [
+                      2147483649,
+                      "ppt/slideLayouts/slideLayout1.xml"
+                    ]
+                  ]
+                },
+                "contentType": "application/vnd.openxmlformats-officedocument.presentationml.presentation.main+xml",
+                "relationshipKinds": {
+                  "slideMaster": 2,
+                  "slideLayout": 2,
+                  "theme": 2,
+                  "slide": 1,
+                  "presProps": 1,
+                  "viewProps": 1,
+                  "tableStyles": 1,
+                  "customXml": 1,
+                  "customXmlProps": 1,
+                  "officeDocument": 1,
+                  "core-properties": 1,
+                  "extended-properties": 1
+                },
+                "relationshipSha256": "dec164709b6757579ea77f44d9b3cd565f2c19b7a161a8229e7c464ad63d71e7",
+                "mediaSha256": {},
+                "timingSha256": {},
+                "missingRelationships": []
+              },
+              "sha256": "3f1a449fd5c8317785ee57b66325e2f8047ab3731aa56308772547c7d4653ae0"
+            },
+            "candidate": {
+              "status": 0,
+              "graph": {
+                "slides": [
+                  [
+                    256,
+                    "ppt/slides/slide1.xml"
+                  ]
+                ],
+                "masters": [
+                  [
+                    2147483648,
+                    "ppt/slideMasters/slideMaster1.xml"
+                  ]
+                ],
+                "layouts": {
+                  "ppt/slideMasters/slideMaster1.xml": [
+                    [
+                      2147483649,
+                      "ppt/slideLayouts/slideLayout1.xml"
+                    ]
+                  ]
+                },
+                "contentType": "application/vnd.openxmlformats-officedocument.presentationml.presentation.main+xml",
+                "relationshipKinds": {
+                  "slideMaster": 2,
+                  "slideLayout": 2,
+                  "theme": 2,
+                  "slide": 1,
+                  "presProps": 1,
+                  "viewProps": 1,
+                  "tableStyles": 1,
+                  "customXml": 1,
+                  "customXmlProps": 1,
+                  "officeDocument": 1,
+                  "core-properties": 1,
+                  "extended-properties": 1
+                },
+                "relationshipSha256": "dec164709b6757579ea77f44d9b3cd565f2c19b7a161a8229e7c464ad63d71e7",
+                "mediaSha256": {},
+                "timingSha256": {},
+                "missingRelationships": []
+              },
+              "sha256": "3f1a449fd5c8317785ee57b66325e2f8047ab3731aa56308772547c7d4653ae0"
+            }
+          }
+        }
+      },
+      {
+        "name": "m9-powerpoint-edited-chart.pptx",
+        "inputSha256": "fb186510d923be988f8e721b8e66c8915b4bbc0eb3c6515f8e380af3eb577631",
+        "reads": 14,
+        "outputs": {
+          "native": {
+            "frozen": {
+              "status": 0,
+              "sha256": "bec7cf0b2949c88ad371a40c5bb5e6e6819ed6baeba8cdbe7464a588c469d196"
+            },
+            "candidate": {
+              "status": 0,
+              "sha256": "bec7cf0b2949c88ad371a40c5bb5e6e6819ed6baeba8cdbe7464a588c469d196"
+            }
+          },
+          "preserve": {
+            "frozen": {
+              "status": 0,
+              "exactParts": 63,
+              "sha256": "6ffcf0b5aa04c0c6ba844cdd040fb7af76f9c63dec52dcacaf130a0756e5c88e"
+            },
+            "candidate": {
+              "status": 0,
+              "exactParts": 63,
+              "sha256": "6ffcf0b5aa04c0c6ba844cdd040fb7af76f9c63dec52dcacaf130a0756e5c88e"
+            }
+          },
+          "regenerate": {
+            "frozen": {
+              "status": 0,
+              "graph": {
+                "slides": [
+                  [
+                    256,
+                    "ppt/slides/slide1.xml"
+                  ],
+                  [
+                    257,
+                    "ppt/slides/slide2.xml"
+                  ],
+                  [
+                    258,
+                    "ppt/slides/slide3.xml"
+                  ],
+                  [
+                    259,
+                    "ppt/slides/slide4.xml"
+                  ],
+                  [
+                    260,
+                    "ppt/slides/slide5.xml"
+                  ],
+                  [
+                    261,
+                    "ppt/slides/slide6.xml"
+                  ],
+                  [
+                    262,
+                    "ppt/slides/slide7.xml"
+                  ]
+                ],
+                "masters": [
+                  [
+                    2147483648,
+                    "ppt/slideMasters/slideMaster1.xml"
+                  ]
+                ],
+                "layouts": {
+                  "ppt/slideMasters/slideMaster1.xml": [
+                    [
+                      2147483649,
+                      "ppt/slideLayouts/slideLayout1.xml"
+                    ]
+                  ]
+                },
+                "contentType": "application/vnd.openxmlformats-officedocument.presentationml.presentation.main+xml",
+                "relationshipKinds": {
+                  "slideMaster": 2,
+                  "slideLayout": 8,
+                  "theme": 3,
+                  "notesMaster": 8,
+                  "slide": 14,
+                  "package": 5,
+                  "notesSlide": 7,
+                  "chart": 5,
+                  "presProps": 1,
+                  "viewProps": 1,
+                  "tableStyles": 1,
+                  "customXml": 1,
+                  "customXmlProps": 1,
+                  "officeDocument": 1,
+                  "core-properties": 1,
+                  "extended-properties": 1
+                },
+                "relationshipSha256": "1470193da5a31fd6b64411f56d0442d16a5916c950b0ec180e9bf275f2964e76",
+                "mediaSha256": {
+                  "ppt/embeddings/kept1.xlsx": "7fdb66240f73c63830eb6c57482520147a6a57b760b559df3fd4cd5c79b9d037",
+                  "ppt/embeddings/kept2.xlsx": "4b78caf3c91c5c7939a98e1451ae497f00b9490a240959fc19ba69a4347f720c",
+                  "ppt/embeddings/kept3.xlsx": "4b78caf3c91c5c7939a98e1451ae497f00b9490a240959fc19ba69a4347f720c",
+                  "ppt/embeddings/kept4.xlsx": "4b78caf3c91c5c7939a98e1451ae497f00b9490a240959fc19ba69a4347f720c",
+                  "ppt/embeddings/kept5.xlsx": "e6c2b2dff276de74b4ef827d680851a239f1914b312659499b3e639e229914c5"
+                },
+                "timingSha256": {
+                  "ppt/slides/slide1.xml": "0e3de6987652b9b58d814f76e6c9b6fff1068900972ca4a9c3d04fec498c0873",
+                  "ppt/slides/slide2.xml": "8044d7569a96e4bcf0bcdb13e65af1f016e4d2189bec44f722369e20aba4128b",
+                  "ppt/slides/slide3.xml": "8044d7569a96e4bcf0bcdb13e65af1f016e4d2189bec44f722369e20aba4128b",
+                  "ppt/slides/slide4.xml": "8044d7569a96e4bcf0bcdb13e65af1f016e4d2189bec44f722369e20aba4128b",
+                  "ppt/slides/slide5.xml": "8044d7569a96e4bcf0bcdb13e65af1f016e4d2189bec44f722369e20aba4128b",
+                  "ppt/slides/slide6.xml": "8044d7569a96e4bcf0bcdb13e65af1f016e4d2189bec44f722369e20aba4128b",
+                  "ppt/slides/slide7.xml": "8044d7569a96e4bcf0bcdb13e65af1f016e4d2189bec44f722369e20aba4128b"
+                },
+                "missingRelationships": []
+              },
+              "sha256": "74bdbe6997a878e6957a9e4c7bdb7615c8cac7d2e007569b307fa4e0265f1904"
+            },
+            "candidate": {
+              "status": 0,
+              "graph": {
+                "slides": [
+                  [
+                    256,
+                    "ppt/slides/slide1.xml"
+                  ],
+                  [
+                    257,
+                    "ppt/slides/slide2.xml"
+                  ],
+                  [
+                    258,
+                    "ppt/slides/slide3.xml"
+                  ],
+                  [
+                    259,
+                    "ppt/slides/slide4.xml"
+                  ],
+                  [
+                    260,
+                    "ppt/slides/slide5.xml"
+                  ],
+                  [
+                    261,
+                    "ppt/slides/slide6.xml"
+                  ],
+                  [
+                    262,
+                    "ppt/slides/slide7.xml"
+                  ]
+                ],
+                "masters": [
+                  [
+                    2147483648,
+                    "ppt/slideMasters/slideMaster1.xml"
+                  ]
+                ],
+                "layouts": {
+                  "ppt/slideMasters/slideMaster1.xml": [
+                    [
+                      2147483649,
+                      "ppt/slideLayouts/slideLayout1.xml"
+                    ]
+                  ]
+                },
+                "contentType": "application/vnd.openxmlformats-officedocument.presentationml.presentation.main+xml",
+                "relationshipKinds": {
+                  "slideMaster": 2,
+                  "slideLayout": 8,
+                  "theme": 3,
+                  "notesMaster": 8,
+                  "slide": 14,
+                  "package": 5,
+                  "notesSlide": 7,
+                  "chart": 5,
+                  "presProps": 1,
+                  "viewProps": 1,
+                  "tableStyles": 1,
+                  "customXml": 1,
+                  "customXmlProps": 1,
+                  "officeDocument": 1,
+                  "core-properties": 1,
+                  "extended-properties": 1
+                },
+                "relationshipSha256": "1470193da5a31fd6b64411f56d0442d16a5916c950b0ec180e9bf275f2964e76",
+                "mediaSha256": {
+                  "ppt/embeddings/kept1.xlsx": "7fdb66240f73c63830eb6c57482520147a6a57b760b559df3fd4cd5c79b9d037",
+                  "ppt/embeddings/kept2.xlsx": "4b78caf3c91c5c7939a98e1451ae497f00b9490a240959fc19ba69a4347f720c",
+                  "ppt/embeddings/kept3.xlsx": "4b78caf3c91c5c7939a98e1451ae497f00b9490a240959fc19ba69a4347f720c",
+                  "ppt/embeddings/kept4.xlsx": "4b78caf3c91c5c7939a98e1451ae497f00b9490a240959fc19ba69a4347f720c",
+                  "ppt/embeddings/kept5.xlsx": "e6c2b2dff276de74b4ef827d680851a239f1914b312659499b3e639e229914c5"
+                },
+                "timingSha256": {
+                  "ppt/slides/slide1.xml": "0e3de6987652b9b58d814f76e6c9b6fff1068900972ca4a9c3d04fec498c0873",
+                  "ppt/slides/slide2.xml": "8044d7569a96e4bcf0bcdb13e65af1f016e4d2189bec44f722369e20aba4128b",
+                  "ppt/slides/slide3.xml": "8044d7569a96e4bcf0bcdb13e65af1f016e4d2189bec44f722369e20aba4128b",
+                  "ppt/slides/slide4.xml": "8044d7569a96e4bcf0bcdb13e65af1f016e4d2189bec44f722369e20aba4128b",
+                  "ppt/slides/slide5.xml": "8044d7569a96e4bcf0bcdb13e65af1f016e4d2189bec44f722369e20aba4128b",
+                  "ppt/slides/slide6.xml": "8044d7569a96e4bcf0bcdb13e65af1f016e4d2189bec44f722369e20aba4128b",
+                  "ppt/slides/slide7.xml": "8044d7569a96e4bcf0bcdb13e65af1f016e4d2189bec44f722369e20aba4128b"
+                },
+                "missingRelationships": []
+              },
+              "sha256": "74bdbe6997a878e6957a9e4c7bdb7615c8cac7d2e007569b307fa4e0265f1904"
+            }
+          }
+        }
+      },
+      {
+        "name": "m9-powerpoint-stale-cache.pptx",
+        "inputSha256": "f90322718427319ae4f2c2d6facab7468718a7c477c2c3029b726d5660e56fa1",
+        "reads": 14,
+        "outputs": {
+          "native": {
+            "frozen": {
+              "status": 0,
+              "sha256": "7276cbd4f0c5b4839848fac8544a6a361471c2064a545cfbe2c6b87bec8a65ff"
+            },
+            "candidate": {
+              "status": 0,
+              "sha256": "7276cbd4f0c5b4839848fac8544a6a361471c2064a545cfbe2c6b87bec8a65ff"
+            }
+          },
+          "preserve": {
+            "frozen": {
+              "status": 0,
+              "exactParts": 63,
+              "sha256": "b01de4061362777c5545498c6a91da0d865311aa0d421d8bb522324238db8af1"
+            },
+            "candidate": {
+              "status": 0,
+              "exactParts": 63,
+              "sha256": "b01de4061362777c5545498c6a91da0d865311aa0d421d8bb522324238db8af1"
+            }
+          },
+          "regenerate": {
+            "frozen": {
+              "status": 0,
+              "graph": {
+                "slides": [
+                  [
+                    256,
+                    "ppt/slides/slide1.xml"
+                  ],
+                  [
+                    257,
+                    "ppt/slides/slide2.xml"
+                  ],
+                  [
+                    258,
+                    "ppt/slides/slide3.xml"
+                  ],
+                  [
+                    259,
+                    "ppt/slides/slide4.xml"
+                  ],
+                  [
+                    260,
+                    "ppt/slides/slide5.xml"
+                  ],
+                  [
+                    261,
+                    "ppt/slides/slide6.xml"
+                  ],
+                  [
+                    262,
+                    "ppt/slides/slide7.xml"
+                  ]
+                ],
+                "masters": [
+                  [
+                    2147483648,
+                    "ppt/slideMasters/slideMaster1.xml"
+                  ]
+                ],
+                "layouts": {
+                  "ppt/slideMasters/slideMaster1.xml": [
+                    [
+                      2147483649,
+                      "ppt/slideLayouts/slideLayout1.xml"
+                    ]
+                  ]
+                },
+                "contentType": "application/vnd.openxmlformats-officedocument.presentationml.presentation.main+xml",
+                "relationshipKinds": {
+                  "slideMaster": 2,
+                  "slideLayout": 8,
+                  "theme": 3,
+                  "notesMaster": 8,
+                  "slide": 14,
+                  "package": 5,
+                  "notesSlide": 7,
+                  "chart": 5,
+                  "presProps": 1,
+                  "viewProps": 1,
+                  "tableStyles": 1,
+                  "customXml": 1,
+                  "customXmlProps": 1,
+                  "officeDocument": 1,
+                  "core-properties": 1,
+                  "extended-properties": 1
+                },
+                "relationshipSha256": "1470193da5a31fd6b64411f56d0442d16a5916c950b0ec180e9bf275f2964e76",
+                "mediaSha256": {
+                  "ppt/embeddings/kept1.xlsx": "1a52b4ea171621f7e501e9ca12f5fa6c3e24763b6a3bc85081fb7105b9110074",
+                  "ppt/embeddings/kept2.xlsx": "4b78caf3c91c5c7939a98e1451ae497f00b9490a240959fc19ba69a4347f720c",
+                  "ppt/embeddings/kept3.xlsx": "4b78caf3c91c5c7939a98e1451ae497f00b9490a240959fc19ba69a4347f720c",
+                  "ppt/embeddings/kept4.xlsx": "4b78caf3c91c5c7939a98e1451ae497f00b9490a240959fc19ba69a4347f720c",
+                  "ppt/embeddings/kept5.xlsx": "e6c2b2dff276de74b4ef827d680851a239f1914b312659499b3e639e229914c5"
+                },
+                "timingSha256": {
+                  "ppt/slides/slide1.xml": "0e3de6987652b9b58d814f76e6c9b6fff1068900972ca4a9c3d04fec498c0873",
+                  "ppt/slides/slide2.xml": "8044d7569a96e4bcf0bcdb13e65af1f016e4d2189bec44f722369e20aba4128b",
+                  "ppt/slides/slide3.xml": "8044d7569a96e4bcf0bcdb13e65af1f016e4d2189bec44f722369e20aba4128b",
+                  "ppt/slides/slide4.xml": "8044d7569a96e4bcf0bcdb13e65af1f016e4d2189bec44f722369e20aba4128b",
+                  "ppt/slides/slide5.xml": "8044d7569a96e4bcf0bcdb13e65af1f016e4d2189bec44f722369e20aba4128b",
+                  "ppt/slides/slide6.xml": "8044d7569a96e4bcf0bcdb13e65af1f016e4d2189bec44f722369e20aba4128b",
+                  "ppt/slides/slide7.xml": "8044d7569a96e4bcf0bcdb13e65af1f016e4d2189bec44f722369e20aba4128b"
+                },
+                "missingRelationships": []
+              },
+              "sha256": "be0556c924a84f41d415c73f7022b91ac4e5df64176884b442757324ce45b331"
+            },
+            "candidate": {
+              "status": 0,
+              "graph": {
+                "slides": [
+                  [
+                    256,
+                    "ppt/slides/slide1.xml"
+                  ],
+                  [
+                    257,
+                    "ppt/slides/slide2.xml"
+                  ],
+                  [
+                    258,
+                    "ppt/slides/slide3.xml"
+                  ],
+                  [
+                    259,
+                    "ppt/slides/slide4.xml"
+                  ],
+                  [
+                    260,
+                    "ppt/slides/slide5.xml"
+                  ],
+                  [
+                    261,
+                    "ppt/slides/slide6.xml"
+                  ],
+                  [
+                    262,
+                    "ppt/slides/slide7.xml"
+                  ]
+                ],
+                "masters": [
+                  [
+                    2147483648,
+                    "ppt/slideMasters/slideMaster1.xml"
+                  ]
+                ],
+                "layouts": {
+                  "ppt/slideMasters/slideMaster1.xml": [
+                    [
+                      2147483649,
+                      "ppt/slideLayouts/slideLayout1.xml"
+                    ]
+                  ]
+                },
+                "contentType": "application/vnd.openxmlformats-officedocument.presentationml.presentation.main+xml",
+                "relationshipKinds": {
+                  "slideMaster": 2,
+                  "slideLayout": 8,
+                  "theme": 3,
+                  "notesMaster": 8,
+                  "slide": 14,
+                  "package": 5,
+                  "notesSlide": 7,
+                  "chart": 5,
+                  "presProps": 1,
+                  "viewProps": 1,
+                  "tableStyles": 1,
+                  "customXml": 1,
+                  "customXmlProps": 1,
+                  "officeDocument": 1,
+                  "core-properties": 1,
+                  "extended-properties": 1
+                },
+                "relationshipSha256": "1470193da5a31fd6b64411f56d0442d16a5916c950b0ec180e9bf275f2964e76",
+                "mediaSha256": {
+                  "ppt/embeddings/kept1.xlsx": "1a52b4ea171621f7e501e9ca12f5fa6c3e24763b6a3bc85081fb7105b9110074",
+                  "ppt/embeddings/kept2.xlsx": "4b78caf3c91c5c7939a98e1451ae497f00b9490a240959fc19ba69a4347f720c",
+                  "ppt/embeddings/kept3.xlsx": "4b78caf3c91c5c7939a98e1451ae497f00b9490a240959fc19ba69a4347f720c",
+                  "ppt/embeddings/kept4.xlsx": "4b78caf3c91c5c7939a98e1451ae497f00b9490a240959fc19ba69a4347f720c",
+                  "ppt/embeddings/kept5.xlsx": "e6c2b2dff276de74b4ef827d680851a239f1914b312659499b3e639e229914c5"
+                },
+                "timingSha256": {
+                  "ppt/slides/slide1.xml": "0e3de6987652b9b58d814f76e6c9b6fff1068900972ca4a9c3d04fec498c0873",
+                  "ppt/slides/slide2.xml": "8044d7569a96e4bcf0bcdb13e65af1f016e4d2189bec44f722369e20aba4128b",
+                  "ppt/slides/slide3.xml": "8044d7569a96e4bcf0bcdb13e65af1f016e4d2189bec44f722369e20aba4128b",
+                  "ppt/slides/slide4.xml": "8044d7569a96e4bcf0bcdb13e65af1f016e4d2189bec44f722369e20aba4128b",
+                  "ppt/slides/slide5.xml": "8044d7569a96e4bcf0bcdb13e65af1f016e4d2189bec44f722369e20aba4128b",
+                  "ppt/slides/slide6.xml": "8044d7569a96e4bcf0bcdb13e65af1f016e4d2189bec44f722369e20aba4128b",
+                  "ppt/slides/slide7.xml": "8044d7569a96e4bcf0bcdb13e65af1f016e4d2189bec44f722369e20aba4128b"
+                },
+                "missingRelationships": []
+              },
+              "sha256": "be0556c924a84f41d415c73f7022b91ac4e5df64176884b442757324ce45b331"
+            }
+          }
+        }
+      },
+      {
+        "name": "native-20.joydeck",
+        "inputSha256": "b01b770d75c5cf47851f8895ba916ebac000a530f1416cfc923dccfc6be044f9",
+        "reads": 14,
+        "outputs": {
+          "native": {
+            "frozen": {
+              "status": 0,
+              "sha256": "9e37c24822c02d74227aa8ce098a5070ba784e0595bc2523cd3c1e90f0a02733"
+            },
+            "candidate": {
+              "status": 0,
+              "sha256": "9e37c24822c02d74227aa8ce098a5070ba784e0595bc2523cd3c1e90f0a02733"
+            }
+          },
+          "preserve": {
+            "frozen": {
+              "status": 0,
+              "sha256": "ca81e1c8cbf5d8280fa6f597f91cb766e639f2e1c9dbe7df557f61b1c4990fb6"
+            },
+            "candidate": {
+              "status": 0,
+              "sha256": "ca81e1c8cbf5d8280fa6f597f91cb766e639f2e1c9dbe7df557f61b1c4990fb6"
+            }
+          },
+          "regenerate": {
+            "frozen": {
+              "status": 0,
+              "graph": {
+                "slides": [
+                  [
+                    256,
+                    "ppt/slides/slide1.xml"
+                  ],
+                  [
+                    257,
+                    "ppt/slides/slide2.xml"
+                  ],
+                  [
+                    258,
+                    "ppt/slides/slide3.xml"
+                  ],
+                  [
+                    259,
+                    "ppt/slides/slide4.xml"
+                  ],
+                  [
+                    260,
+                    "ppt/slides/slide5.xml"
+                  ],
+                  [
+                    261,
+                    "ppt/slides/slide6.xml"
+                  ],
+                  [
+                    262,
+                    "ppt/slides/slide7.xml"
+                  ],
+                  [
+                    263,
+                    "ppt/slides/slide8.xml"
+                  ],
+                  [
+                    264,
+                    "ppt/slides/slide9.xml"
+                  ],
+                  [
+                    265,
+                    "ppt/slides/slide10.xml"
+                  ],
+                  [
+                    266,
+                    "ppt/slides/slide11.xml"
+                  ],
+                  [
+                    267,
+                    "ppt/slides/slide12.xml"
+                  ],
+                  [
+                    268,
+                    "ppt/slides/slide13.xml"
+                  ],
+                  [
+                    269,
+                    "ppt/slides/slide14.xml"
+                  ],
+                  [
+                    270,
+                    "ppt/slides/slide15.xml"
+                  ],
+                  [
+                    271,
+                    "ppt/slides/slide16.xml"
+                  ],
+                  [
+                    272,
+                    "ppt/slides/slide17.xml"
+                  ],
+                  [
+                    273,
+                    "ppt/slides/slide18.xml"
+                  ],
+                  [
+                    274,
+                    "ppt/slides/slide19.xml"
+                  ],
+                  [
+                    275,
+                    "ppt/slides/slide20.xml"
+                  ]
+                ],
+                "masters": [
+                  [
+                    2147483648,
+                    "ppt/slideMasters/slideMaster1.xml"
+                  ]
+                ],
+                "layouts": {
+                  "ppt/slideMasters/slideMaster1.xml": [
+                    [
+                      2147483649,
+                      "ppt/slideLayouts/slideLayout1.xml"
+                    ]
+                  ]
+                },
+                "contentType": "application/vnd.openxmlformats-officedocument.presentationml.presentation.main+xml",
+                "relationshipKinds": {
+                  "slideMaster": 2,
+                  "slideLayout": 21,
+                  "theme": 2,
+                  "tags": 140,
+                  "slide": 20,
+                  "presProps": 1,
+                  "viewProps": 1,
+                  "tableStyles": 1,
+                  "officeDocument": 1,
+                  "core-properties": 1,
+                  "extended-properties": 1
+                },
+                "relationshipSha256": "7c7d4cbd0fccb3c495db7fb3d4b487aee3d940434f563037635529412e23ad7d",
+                "mediaSha256": {},
+                "timingSha256": {},
+                "missingRelationships": []
+              },
+              "sha256": "401d0d8e5cf6a411b5223664c3fe7207bb125848c615bd1aae034f36577dfb2b"
+            },
+            "candidate": {
+              "status": 0,
+              "graph": {
+                "slides": [
+                  [
+                    256,
+                    "ppt/slides/slide1.xml"
+                  ],
+                  [
+                    257,
+                    "ppt/slides/slide2.xml"
+                  ],
+                  [
+                    258,
+                    "ppt/slides/slide3.xml"
+                  ],
+                  [
+                    259,
+                    "ppt/slides/slide4.xml"
+                  ],
+                  [
+                    260,
+                    "ppt/slides/slide5.xml"
+                  ],
+                  [
+                    261,
+                    "ppt/slides/slide6.xml"
+                  ],
+                  [
+                    262,
+                    "ppt/slides/slide7.xml"
+                  ],
+                  [
+                    263,
+                    "ppt/slides/slide8.xml"
+                  ],
+                  [
+                    264,
+                    "ppt/slides/slide9.xml"
+                  ],
+                  [
+                    265,
+                    "ppt/slides/slide10.xml"
+                  ],
+                  [
+                    266,
+                    "ppt/slides/slide11.xml"
+                  ],
+                  [
+                    267,
+                    "ppt/slides/slide12.xml"
+                  ],
+                  [
+                    268,
+                    "ppt/slides/slide13.xml"
+                  ],
+                  [
+                    269,
+                    "ppt/slides/slide14.xml"
+                  ],
+                  [
+                    270,
+                    "ppt/slides/slide15.xml"
+                  ],
+                  [
+                    271,
+                    "ppt/slides/slide16.xml"
+                  ],
+                  [
+                    272,
+                    "ppt/slides/slide17.xml"
+                  ],
+                  [
+                    273,
+                    "ppt/slides/slide18.xml"
+                  ],
+                  [
+                    274,
+                    "ppt/slides/slide19.xml"
+                  ],
+                  [
+                    275,
+                    "ppt/slides/slide20.xml"
+                  ]
+                ],
+                "masters": [
+                  [
+                    2147483648,
+                    "ppt/slideMasters/slideMaster1.xml"
+                  ]
+                ],
+                "layouts": {
+                  "ppt/slideMasters/slideMaster1.xml": [
+                    [
+                      2147483649,
+                      "ppt/slideLayouts/slideLayout1.xml"
+                    ]
+                  ]
+                },
+                "contentType": "application/vnd.openxmlformats-officedocument.presentationml.presentation.main+xml",
+                "relationshipKinds": {
+                  "slideMaster": 2,
+                  "slideLayout": 21,
+                  "theme": 2,
+                  "tags": 140,
+                  "slide": 20,
+                  "presProps": 1,
+                  "viewProps": 1,
+                  "tableStyles": 1,
+                  "officeDocument": 1,
+                  "core-properties": 1,
+                  "extended-properties": 1
+                },
+                "relationshipSha256": "7c7d4cbd0fccb3c495db7fb3d4b487aee3d940434f563037635529412e23ad7d",
+                "mediaSha256": {},
+                "timingSha256": {},
+                "missingRelationships": []
+              },
+              "sha256": "401d0d8e5cf6a411b5223664c3fe7207bb125848c615bd1aae034f36577dfb2b"
+            }
+          }
+        }
+      },
+      {
+        "name": "public-format-20.pptx",
+        "inputSha256": "b7b20112ec9105150a4721352df127eafa121f1d2a0c892de66f04ce7f8f5ffc",
+        "reads": 14,
+        "outputs": {
+          "native": {
+            "frozen": {
+              "status": 0,
+              "sha256": "3e0819b68bfd63469a880d059eb0df096ad60be51c3b53d6ad2a7ee94632453e"
+            },
+            "candidate": {
+              "status": 0,
+              "sha256": "3e0819b68bfd63469a880d059eb0df096ad60be51c3b53d6ad2a7ee94632453e"
+            }
+          },
+          "preserve": {
+            "frozen": {
+              "status": 0,
+              "exactParts": 24,
+              "sha256": "5263ec488be90b27f838a5702172f5e1bfb734326b4ce0bce4b7c16498005aae"
+            },
+            "candidate": {
+              "status": 0,
+              "exactParts": 24,
+              "sha256": "5263ec488be90b27f838a5702172f5e1bfb734326b4ce0bce4b7c16498005aae"
+            }
+          },
+          "regenerate": {
+            "frozen": {
+              "status": 0,
+              "graph": {
+                "slides": [
+                  [
+                    256,
+                    "ppt/slides/slide1.xml"
+                  ],
+                  [
+                    257,
+                    "ppt/slides/slide2.xml"
+                  ],
+                  [
+                    258,
+                    "ppt/slides/slide3.xml"
+                  ],
+                  [
+                    259,
+                    "ppt/slides/slide4.xml"
+                  ],
+                  [
+                    260,
+                    "ppt/slides/slide5.xml"
+                  ],
+                  [
+                    261,
+                    "ppt/slides/slide6.xml"
+                  ],
+                  [
+                    262,
+                    "ppt/slides/slide7.xml"
+                  ],
+                  [
+                    263,
+                    "ppt/slides/slide8.xml"
+                  ],
+                  [
+                    264,
+                    "ppt/slides/slide9.xml"
+                  ],
+                  [
+                    265,
+                    "ppt/slides/slide10.xml"
+                  ],
+                  [
+                    266,
+                    "ppt/slides/slide11.xml"
+                  ],
+                  [
+                    267,
+                    "ppt/slides/slide12.xml"
+                  ],
+                  [
+                    268,
+                    "ppt/slides/slide13.xml"
+                  ],
+                  [
+                    269,
+                    "ppt/slides/slide14.xml"
+                  ],
+                  [
+                    270,
+                    "ppt/slides/slide15.xml"
+                  ],
+                  [
+                    271,
+                    "ppt/slides/slide16.xml"
+                  ],
+                  [
+                    272,
+                    "ppt/slides/slide17.xml"
+                  ],
+                  [
+                    273,
+                    "ppt/slides/slide18.xml"
+                  ],
+                  [
+                    274,
+                    "ppt/slides/slide19.xml"
+                  ],
+                  [
+                    275,
+                    "ppt/slides/slide20.xml"
+                  ]
+                ],
+                "masters": [
+                  [
+                    2147483648,
+                    "ppt/slideMasters/slideMaster1.xml"
+                  ]
+                ],
+                "layouts": {
+                  "ppt/slideMasters/slideMaster1.xml": [
+                    [
+                      2147483649,
+                      "ppt/slideLayouts/slideLayout1.xml"
+                    ],
+                    [
+                      2147483650,
+                      "ppt/slideLayouts/slideLayout2.xml"
+                    ],
+                    [
+                      2147483651,
+                      "ppt/slideLayouts/slideLayout3.xml"
+                    ],
+                    [
+                      2147483652,
+                      "ppt/slideLayouts/slideLayout4.xml"
+                    ],
+                    [
+                      2147483653,
+                      "ppt/slideLayouts/slideLayout5.xml"
+                    ],
+                    [
+                      2147483654,
+                      "ppt/slideLayouts/slideLayout6.xml"
+                    ],
+                    [
+                      2147483655,
+                      "ppt/slideLayouts/slideLayout7.xml"
+                    ],
+                    [
+                      2147483656,
+                      "ppt/slideLayouts/slideLayout8.xml"
+                    ],
+                    [
+                      2147483657,
+                      "ppt/slideLayouts/slideLayout9.xml"
+                    ],
+                    [
+                      2147483658,
+                      "ppt/slideLayouts/slideLayout10.xml"
+                    ],
+                    [
+                      2147483659,
+                      "ppt/slideLayouts/slideLayout11.xml"
+                    ]
+                  ]
+                },
+                "contentType": "application/vnd.openxmlformats-officedocument.presentationml.presentation.main+xml",
+                "relationshipKinds": {
+                  "slideMaster": 12,
+                  "slideLayout": 31,
+                  "theme": 2,
+                  "slide": 20,
+                  "presProps": 1,
+                  "viewProps": 1,
+                  "tableStyles": 1,
+                  "officeDocument": 1,
+                  "core-properties": 1,
+                  "extended-properties": 1
+                },
+                "relationshipSha256": "36de28e78d504c20dae42c8991d2ca04579ab8367e02eaf8cb83b54c2742c1ef",
+                "mediaSha256": {},
+                "timingSha256": {},
+                "missingRelationships": []
+              },
+              "sha256": "c5e39a950643b62f3244df6243e8c8d9f9cb636f72f1edf0aed10e7fec16d01d"
+            },
+            "candidate": {
+              "status": 0,
+              "graph": {
+                "slides": [
+                  [
+                    256,
+                    "ppt/slides/slide1.xml"
+                  ],
+                  [
+                    257,
+                    "ppt/slides/slide2.xml"
+                  ],
+                  [
+                    258,
+                    "ppt/slides/slide3.xml"
+                  ],
+                  [
+                    259,
+                    "ppt/slides/slide4.xml"
+                  ],
+                  [
+                    260,
+                    "ppt/slides/slide5.xml"
+                  ],
+                  [
+                    261,
+                    "ppt/slides/slide6.xml"
+                  ],
+                  [
+                    262,
+                    "ppt/slides/slide7.xml"
+                  ],
+                  [
+                    263,
+                    "ppt/slides/slide8.xml"
+                  ],
+                  [
+                    264,
+                    "ppt/slides/slide9.xml"
+                  ],
+                  [
+                    265,
+                    "ppt/slides/slide10.xml"
+                  ],
+                  [
+                    266,
+                    "ppt/slides/slide11.xml"
+                  ],
+                  [
+                    267,
+                    "ppt/slides/slide12.xml"
+                  ],
+                  [
+                    268,
+                    "ppt/slides/slide13.xml"
+                  ],
+                  [
+                    269,
+                    "ppt/slides/slide14.xml"
+                  ],
+                  [
+                    270,
+                    "ppt/slides/slide15.xml"
+                  ],
+                  [
+                    271,
+                    "ppt/slides/slide16.xml"
+                  ],
+                  [
+                    272,
+                    "ppt/slides/slide17.xml"
+                  ],
+                  [
+                    273,
+                    "ppt/slides/slide18.xml"
+                  ],
+                  [
+                    274,
+                    "ppt/slides/slide19.xml"
+                  ],
+                  [
+                    275,
+                    "ppt/slides/slide20.xml"
+                  ]
+                ],
+                "masters": [
+                  [
+                    2147483648,
+                    "ppt/slideMasters/slideMaster1.xml"
+                  ]
+                ],
+                "layouts": {
+                  "ppt/slideMasters/slideMaster1.xml": [
+                    [
+                      2147483649,
+                      "ppt/slideLayouts/slideLayout1.xml"
+                    ],
+                    [
+                      2147483650,
+                      "ppt/slideLayouts/slideLayout2.xml"
+                    ],
+                    [
+                      2147483651,
+                      "ppt/slideLayouts/slideLayout3.xml"
+                    ],
+                    [
+                      2147483652,
+                      "ppt/slideLayouts/slideLayout4.xml"
+                    ],
+                    [
+                      2147483653,
+                      "ppt/slideLayouts/slideLayout5.xml"
+                    ],
+                    [
+                      2147483654,
+                      "ppt/slideLayouts/slideLayout6.xml"
+                    ],
+                    [
+                      2147483655,
+                      "ppt/slideLayouts/slideLayout7.xml"
+                    ],
+                    [
+                      2147483656,
+                      "ppt/slideLayouts/slideLayout8.xml"
+                    ],
+                    [
+                      2147483657,
+                      "ppt/slideLayouts/slideLayout9.xml"
+                    ],
+                    [
+                      2147483658,
+                      "ppt/slideLayouts/slideLayout10.xml"
+                    ],
+                    [
+                      2147483659,
+                      "ppt/slideLayouts/slideLayout11.xml"
+                    ]
+                  ]
+                },
+                "contentType": "application/vnd.openxmlformats-officedocument.presentationml.presentation.main+xml",
+                "relationshipKinds": {
+                  "slideMaster": 12,
+                  "slideLayout": 31,
+                  "theme": 2,
+                  "slide": 20,
+                  "presProps": 1,
+                  "viewProps": 1,
+                  "tableStyles": 1,
+                  "officeDocument": 1,
+                  "core-properties": 1,
+                  "extended-properties": 1
+                },
+                "relationshipSha256": "36de28e78d504c20dae42c8991d2ca04579ab8367e02eaf8cb83b54c2742c1ef",
+                "mediaSha256": {},
+                "timingSha256": {},
+                "missingRelationships": []
+              },
+              "sha256": "c5e39a950643b62f3244df6243e8c8d9f9cb636f72f1edf0aed10e7fec16d01d"
+            }
+          }
+        }
+      },
+      {
+        "name": "r1-preview.deckcraft",
+        "inputSha256": "7bff9a5b4984c8f4a3873dbe6f44ebdcac9b1792da67a91c61ace559b32aec5f",
+        "reads": 10,
+        "outputs": {
+          "native": {
+            "frozen": {
+              "status": 0,
+              "sha256": "e4b5be47a2d9fdc9a42642b818b5fc7236f9ac93670b3982527a7ad598365ae7"
+            },
+            "candidate": {
+              "status": 0,
+              "sha256": "e4b5be47a2d9fdc9a42642b818b5fc7236f9ac93670b3982527a7ad598365ae7"
+            }
+          },
+          "regenerate": {
+            "frozen": {
+              "status": 0,
+              "graph": {
+                "slides": [
+                  [
+                    256,
+                    "ppt/slides/slide1.xml"
+                  ],
+                  [
+                    257,
+                    "ppt/slides/slide2.xml"
+                  ],
+                  [
+                    258,
+                    "ppt/slides/slide3.xml"
+                  ]
+                ],
+                "masters": [
+                  [
+                    2147483648,
+                    "ppt/slideMasters/slideMaster1.xml"
+                  ]
+                ],
+                "layouts": {
+                  "ppt/slideMasters/slideMaster1.xml": [
+                    [
+                      2147483649,
+                      "ppt/slideLayouts/slideLayout1.xml"
+                    ],
+                    [
+                      2147483650,
+                      "ppt/slideLayouts/slideLayout2.xml"
+                    ],
+                    [
+                      2147483651,
+                      "ppt/slideLayouts/slideLayout3.xml"
+                    ],
+                    [
+                      2147483652,
+                      "ppt/slideLayouts/slideLayout4.xml"
+                    ],
+                    [
+                      2147483653,
+                      "ppt/slideLayouts/slideLayout5.xml"
+                    ],
+                    [
+                      2147483654,
+                      "ppt/slideLayouts/slideLayout6.xml"
+                    ],
+                    [
+                      2147483655,
+                      "ppt/slideLayouts/slideLayout7.xml"
+                    ],
+                    [
+                      2147483656,
+                      "ppt/slideLayouts/slideLayout8.xml"
+                    ],
+                    [
+                      2147483657,
+                      "ppt/slideLayouts/slideLayout9.xml"
+                    ],
+                    [
+                      2147483658,
+                      "ppt/slideLayouts/slideLayout10.xml"
+                    ],
+                    [
+                      2147483659,
+                      "ppt/slideLayouts/slideLayout11.xml"
+                    ]
+                  ]
+                },
+                "contentType": "application/vnd.openxmlformats-officedocument.presentationml.presentation.main+xml",
+                "relationshipKinds": {
+                  "slideMaster": 12,
+                  "slideLayout": 14,
+                  "theme": 3,
+                  "notesMaster": 4,
+                  "slide": 6,
+                  "notesSlide": 3,
+                  "presProps": 1,
+                  "viewProps": 1,
+                  "tableStyles": 1,
+                  "officeDocument": 1,
+                  "core-properties": 1,
+                  "extended-properties": 1
+                },
+                "relationshipSha256": "a875f718efc586c055eaa1157f9442c56c671d99bdb3595e3e1bbf5b9ecdb38f",
+                "mediaSha256": {},
+                "timingSha256": {},
+                "missingRelationships": []
+              },
+              "sha256": "59988df0d3b2737022168cd151fad2d1de236e36a3a585f9f377007772a6045c"
+            },
+            "candidate": {
+              "status": 0,
+              "graph": {
+                "slides": [
+                  [
+                    256,
+                    "ppt/slides/slide1.xml"
+                  ],
+                  [
+                    257,
+                    "ppt/slides/slide2.xml"
+                  ],
+                  [
+                    258,
+                    "ppt/slides/slide3.xml"
+                  ]
+                ],
+                "masters": [
+                  [
+                    2147483648,
+                    "ppt/slideMasters/slideMaster1.xml"
+                  ]
+                ],
+                "layouts": {
+                  "ppt/slideMasters/slideMaster1.xml": [
+                    [
+                      2147483649,
+                      "ppt/slideLayouts/slideLayout1.xml"
+                    ],
+                    [
+                      2147483650,
+                      "ppt/slideLayouts/slideLayout2.xml"
+                    ],
+                    [
+                      2147483651,
+                      "ppt/slideLayouts/slideLayout3.xml"
+                    ],
+                    [
+                      2147483652,
+                      "ppt/slideLayouts/slideLayout4.xml"
+                    ],
+                    [
+                      2147483653,
+                      "ppt/slideLayouts/slideLayout5.xml"
+                    ],
+                    [
+                      2147483654,
+                      "ppt/slideLayouts/slideLayout6.xml"
+                    ],
+                    [
+                      2147483655,
+                      "ppt/slideLayouts/slideLayout7.xml"
+                    ],
+                    [
+                      2147483656,
+                      "ppt/slideLayouts/slideLayout8.xml"
+                    ],
+                    [
+                      2147483657,
+                      "ppt/slideLayouts/slideLayout9.xml"
+                    ],
+                    [
+                      2147483658,
+                      "ppt/slideLayouts/slideLayout10.xml"
+                    ],
+                    [
+                      2147483659,
+                      "ppt/slideLayouts/slideLayout11.xml"
+                    ]
+                  ]
+                },
+                "contentType": "application/vnd.openxmlformats-officedocument.presentationml.presentation.main+xml",
+                "relationshipKinds": {
+                  "slideMaster": 12,
+                  "slideLayout": 14,
+                  "theme": 3,
+                  "notesMaster": 4,
+                  "slide": 6,
+                  "notesSlide": 3,
+                  "presProps": 1,
+                  "viewProps": 1,
+                  "tableStyles": 1,
+                  "officeDocument": 1,
+                  "core-properties": 1,
+                  "extended-properties": 1
+                },
+                "relationshipSha256": "a875f718efc586c055eaa1157f9442c56c671d99bdb3595e3e1bbf5b9ecdb38f",
+                "mediaSha256": {},
+                "timingSha256": {},
+                "missingRelationships": []
+              },
+              "sha256": "59988df0d3b2737022168cd151fad2d1de236e36a3a585f9f377007772a6045c"
+            }
+          }
+        }
+      },
+      {
+        "name": "r1-preview.pptx",
+        "inputSha256": "d6f81497635b517ae63c071f987d3da57449072939630456303871474950e691",
+        "reads": 14,
+        "outputs": {
+          "native": {
+            "frozen": {
+              "status": 0,
+              "sha256": "7c45b8ab30012a50c18b135ea77b275bbcc3a5c70ba24b018fc60cfb88b5ef3c"
+            },
+            "candidate": {
+              "status": 0,
+              "sha256": "7c45b8ab30012a50c18b135ea77b275bbcc3a5c70ba24b018fc60cfb88b5ef3c"
+            }
+          },
+          "preserve": {
+            "frozen": {
+              "status": 0,
+              "exactParts": 49,
+              "sha256": "f7da3084fa702fa93b24b4c5723f652abd4a7f14399f082816fbae226d0b57b8"
+            },
+            "candidate": {
+              "status": 0,
+              "exactParts": 49,
+              "sha256": "f7da3084fa702fa93b24b4c5723f652abd4a7f14399f082816fbae226d0b57b8"
+            }
+          },
+          "regenerate": {
+            "frozen": {
+              "status": 0,
+              "graph": {
+                "slides": [
+                  [
+                    256,
+                    "ppt/slides/slide1.xml"
+                  ],
+                  [
+                    257,
+                    "ppt/slides/slide2.xml"
+                  ],
+                  [
+                    258,
+                    "ppt/slides/slide3.xml"
+                  ]
+                ],
+                "masters": [
+                  [
+                    2147483648,
+                    "ppt/slideMasters/slideMaster1.xml"
+                  ]
+                ],
+                "layouts": {
+                  "ppt/slideMasters/slideMaster1.xml": [
+                    [
+                      2147483649,
+                      "ppt/slideLayouts/slideLayout1.xml"
+                    ],
+                    [
+                      2147483650,
+                      "ppt/slideLayouts/slideLayout2.xml"
+                    ],
+                    [
+                      2147483651,
+                      "ppt/slideLayouts/slideLayout3.xml"
+                    ],
+                    [
+                      2147483652,
+                      "ppt/slideLayouts/slideLayout4.xml"
+                    ],
+                    [
+                      2147483653,
+                      "ppt/slideLayouts/slideLayout5.xml"
+                    ],
+                    [
+                      2147483654,
+                      "ppt/slideLayouts/slideLayout6.xml"
+                    ],
+                    [
+                      2147483655,
+                      "ppt/slideLayouts/slideLayout7.xml"
+                    ],
+                    [
+                      2147483656,
+                      "ppt/slideLayouts/slideLayout8.xml"
+                    ],
+                    [
+                      2147483657,
+                      "ppt/slideLayouts/slideLayout9.xml"
+                    ],
+                    [
+                      2147483658,
+                      "ppt/slideLayouts/slideLayout10.xml"
+                    ],
+                    [
+                      2147483659,
+                      "ppt/slideLayouts/slideLayout11.xml"
+                    ]
+                  ]
+                },
+                "contentType": "application/vnd.openxmlformats-officedocument.presentationml.presentation.main+xml",
+                "relationshipKinds": {
+                  "slideMaster": 12,
+                  "slideLayout": 14,
+                  "theme": 3,
+                  "notesMaster": 4,
+                  "slide": 6,
+                  "notesSlide": 3,
+                  "presProps": 1,
+                  "viewProps": 1,
+                  "tableStyles": 1,
+                  "officeDocument": 1,
+                  "core-properties": 1,
+                  "extended-properties": 1
+                },
+                "relationshipSha256": "a875f718efc586c055eaa1157f9442c56c671d99bdb3595e3e1bbf5b9ecdb38f",
+                "mediaSha256": {},
+                "timingSha256": {},
+                "missingRelationships": []
+              },
+              "sha256": "3b7114d5a2e58feb43561b7273ccc96fa8af36db66cdb68b38a30953f4cb8830"
+            },
+            "candidate": {
+              "status": 0,
+              "graph": {
+                "slides": [
+                  [
+                    256,
+                    "ppt/slides/slide1.xml"
+                  ],
+                  [
+                    257,
+                    "ppt/slides/slide2.xml"
+                  ],
+                  [
+                    258,
+                    "ppt/slides/slide3.xml"
+                  ]
+                ],
+                "masters": [
+                  [
+                    2147483648,
+                    "ppt/slideMasters/slideMaster1.xml"
+                  ]
+                ],
+                "layouts": {
+                  "ppt/slideMasters/slideMaster1.xml": [
+                    [
+                      2147483649,
+                      "ppt/slideLayouts/slideLayout1.xml"
+                    ],
+                    [
+                      2147483650,
+                      "ppt/slideLayouts/slideLayout2.xml"
+                    ],
+                    [
+                      2147483651,
+                      "ppt/slideLayouts/slideLayout3.xml"
+                    ],
+                    [
+                      2147483652,
+                      "ppt/slideLayouts/slideLayout4.xml"
+                    ],
+                    [
+                      2147483653,
+                      "ppt/slideLayouts/slideLayout5.xml"
+                    ],
+                    [
+                      2147483654,
+                      "ppt/slideLayouts/slideLayout6.xml"
+                    ],
+                    [
+                      2147483655,
+                      "ppt/slideLayouts/slideLayout7.xml"
+                    ],
+                    [
+                      2147483656,
+                      "ppt/slideLayouts/slideLayout8.xml"
+                    ],
+                    [
+                      2147483657,
+                      "ppt/slideLayouts/slideLayout9.xml"
+                    ],
+                    [
+                      2147483658,
+                      "ppt/slideLayouts/slideLayout10.xml"
+                    ],
+                    [
+                      2147483659,
+                      "ppt/slideLayouts/slideLayout11.xml"
+                    ]
+                  ]
+                },
+                "contentType": "application/vnd.openxmlformats-officedocument.presentationml.presentation.main+xml",
+                "relationshipKinds": {
+                  "slideMaster": 12,
+                  "slideLayout": 14,
+                  "theme": 3,
+                  "notesMaster": 4,
+                  "slide": 6,
+                  "notesSlide": 3,
+                  "presProps": 1,
+                  "viewProps": 1,
+                  "tableStyles": 1,
+                  "officeDocument": 1,
+                  "core-properties": 1,
+                  "extended-properties": 1
+                },
+                "relationshipSha256": "a875f718efc586c055eaa1157f9442c56c671d99bdb3595e3e1bbf5b9ecdb38f",
+                "mediaSha256": {},
+                "timingSha256": {},
+                "missingRelationships": []
+              },
+              "sha256": "3b7114d5a2e58feb43561b7273ccc96fa8af36db66cdb68b38a30953f4cb8830"
+            }
+          }
+        }
+      },
+      {
+        "name": "r4-r5/independent-complex.pptx",
+        "inputSha256": "3908ab2ead42451118627853ee5a245fe9591cd57bda14e1ebe2c808de544ffe",
+        "reads": 14,
+        "outputs": {
+          "native": {
+            "frozen": {
+              "status": 0,
+              "sha256": "258bd78e800c367c53a6bd54b8c9970d4c43fdb531ed411f471ab38675d783fa"
+            },
+            "candidate": {
+              "status": 0,
+              "sha256": "258bd78e800c367c53a6bd54b8c9970d4c43fdb531ed411f471ab38675d783fa"
+            }
+          },
+          "preserve": {
+            "frozen": {
+              "status": 0,
+              "exactParts": 56,
+              "sha256": "86bc4233828399d68c249f0668a837c6d7cda9afef55d0720d1b70ed104196c6"
+            },
+            "candidate": {
+              "status": 0,
+              "exactParts": 56,
+              "sha256": "86bc4233828399d68c249f0668a837c6d7cda9afef55d0720d1b70ed104196c6"
+            }
+          },
+          "regenerate": {
+            "frozen": {
+              "status": 0,
+              "graph": {
+                "slides": [
+                  [
+                    256,
+                    "ppt/slides/slide1.xml"
+                  ],
+                  [
+                    257,
+                    "ppt/slides/slide2.xml"
+                  ],
+                  [
+                    258,
+                    "ppt/slides/slide3.xml"
+                  ]
+                ],
+                "masters": [
+                  [
+                    2147483648,
+                    "ppt/slideMasters/slideMaster1.xml"
+                  ]
+                ],
+                "layouts": {
+                  "ppt/slideMasters/slideMaster1.xml": [
+                    [
+                      2147483649,
+                      "ppt/slideLayouts/slideLayout1.xml"
+                    ],
+                    [
+                      2147483650,
+                      "ppt/slideLayouts/slideLayout2.xml"
+                    ],
+                    [
+                      2147483651,
+                      "ppt/slideLayouts/slideLayout3.xml"
+                    ],
+                    [
+                      2147483652,
+                      "ppt/slideLayouts/slideLayout4.xml"
+                    ],
+                    [
+                      2147483653,
+                      "ppt/slideLayouts/slideLayout5.xml"
+                    ],
+                    [
+                      2147483654,
+                      "ppt/slideLayouts/slideLayout6.xml"
+                    ],
+                    [
+                      2147483655,
+                      "ppt/slideLayouts/slideLayout7.xml"
+                    ],
+                    [
+                      2147483656,
+                      "ppt/slideLayouts/slideLayout8.xml"
+                    ],
+                    [
+                      2147483657,
+                      "ppt/slideLayouts/slideLayout9.xml"
+                    ],
+                    [
+                      2147483658,
+                      "ppt/slideLayouts/slideLayout10.xml"
+                    ],
+                    [
+                      2147483659,
+                      "ppt/slideLayouts/slideLayout11.xml"
+                    ]
+                  ]
+                },
+                "contentType": "application/vnd.openxmlformats-officedocument.presentationml.presentation.main+xml",
+                "relationshipKinds": {
+                  "slideMaster": 12,
+                  "slideLayout": 14,
+                  "theme": 3,
+                  "notesMaster": 4,
+                  "slide": 6,
+                  "notesSlide": 3,
+                  "package": 1,
+                  "image": 1,
+                  "chart": 1,
+                  "presProps": 1,
+                  "viewProps": 1,
+                  "tableStyles": 1,
+                  "officeDocument": 1,
+                  "core-properties": 1,
+                  "extended-properties": 1
+                },
+                "relationshipSha256": "4539a2a7053f3f73fb39bb985259f75fbd9896580d9ab5146e27d2b8f561562c",
+                "mediaSha256": {
+                  "ppt/media/image1.png": "53b8dd766a9a5cdb1cb82e14f56b403088abdccb5376ef366edd2bf208f718ab",
+                  "ppt/embeddings/kept1.xlsx": "649900ae0ebef74bfa99380a1751707b34d2147d6063f3757fdc2d59e635bd82"
+                },
+                "timingSha256": {},
+                "missingRelationships": []
+              },
+              "sha256": "9dee595d0a2dff6464f1ae67bfc986b370d3372c58fb709655bd34821ec2b769"
+            },
+            "candidate": {
+              "status": 0,
+              "graph": {
+                "slides": [
+                  [
+                    256,
+                    "ppt/slides/slide1.xml"
+                  ],
+                  [
+                    257,
+                    "ppt/slides/slide2.xml"
+                  ],
+                  [
+                    258,
+                    "ppt/slides/slide3.xml"
+                  ]
+                ],
+                "masters": [
+                  [
+                    2147483648,
+                    "ppt/slideMasters/slideMaster1.xml"
+                  ]
+                ],
+                "layouts": {
+                  "ppt/slideMasters/slideMaster1.xml": [
+                    [
+                      2147483649,
+                      "ppt/slideLayouts/slideLayout1.xml"
+                    ],
+                    [
+                      2147483650,
+                      "ppt/slideLayouts/slideLayout2.xml"
+                    ],
+                    [
+                      2147483651,
+                      "ppt/slideLayouts/slideLayout3.xml"
+                    ],
+                    [
+                      2147483652,
+                      "ppt/slideLayouts/slideLayout4.xml"
+                    ],
+                    [
+                      2147483653,
+                      "ppt/slideLayouts/slideLayout5.xml"
+                    ],
+                    [
+                      2147483654,
+                      "ppt/slideLayouts/slideLayout6.xml"
+                    ],
+                    [
+                      2147483655,
+                      "ppt/slideLayouts/slideLayout7.xml"
+                    ],
+                    [
+                      2147483656,
+                      "ppt/slideLayouts/slideLayout8.xml"
+                    ],
+                    [
+                      2147483657,
+                      "ppt/slideLayouts/slideLayout9.xml"
+                    ],
+                    [
+                      2147483658,
+                      "ppt/slideLayouts/slideLayout10.xml"
+                    ],
+                    [
+                      2147483659,
+                      "ppt/slideLayouts/slideLayout11.xml"
+                    ]
+                  ]
+                },
+                "contentType": "application/vnd.openxmlformats-officedocument.presentationml.presentation.main+xml",
+                "relationshipKinds": {
+                  "slideMaster": 12,
+                  "slideLayout": 14,
+                  "theme": 3,
+                  "notesMaster": 4,
+                  "slide": 6,
+                  "notesSlide": 3,
+                  "package": 1,
+                  "image": 1,
+                  "chart": 1,
+                  "presProps": 1,
+                  "viewProps": 1,
+                  "tableStyles": 1,
+                  "officeDocument": 1,
+                  "core-properties": 1,
+                  "extended-properties": 1
+                },
+                "relationshipSha256": "4539a2a7053f3f73fb39bb985259f75fbd9896580d9ab5146e27d2b8f561562c",
+                "mediaSha256": {
+                  "ppt/media/image1.png": "53b8dd766a9a5cdb1cb82e14f56b403088abdccb5376ef366edd2bf208f718ab",
+                  "ppt/embeddings/kept1.xlsx": "649900ae0ebef74bfa99380a1751707b34d2147d6063f3757fdc2d59e635bd82"
+                },
+                "timingSha256": {},
+                "missingRelationships": []
+              },
+              "sha256": "9dee595d0a2dff6464f1ae67bfc986b370d3372c58fb709655bd34821ec2b769"
+            }
+          }
+        }
+      },
+      {
+        "name": "r6-r7/delivery-media.pptx",
+        "inputSha256": "2644d3e6925aa788f7a4629c9a639ecfb4a5f9ba37951135a08db35102949067",
+        "reads": 14,
+        "outputs": {
+          "native": {
+            "frozen": {
+              "status": 0,
+              "sha256": "1ad512a038265447e60840031e4c84c4d3c86ebf7679d3f2e9c6549d6b2deee3"
+            },
+            "candidate": {
+              "status": 0,
+              "sha256": "1ad512a038265447e60840031e4c84c4d3c86ebf7679d3f2e9c6549d6b2deee3"
+            }
+          },
+          "preserve": {
+            "frozen": {
+              "status": 0,
+              "exactParts": 54,
+              "sha256": "af3ff0ebb4e54ec3bbdedc1be172f8e56977e05c8d2158cadb175bc844566fc4"
+            },
+            "candidate": {
+              "status": 0,
+              "exactParts": 54,
+              "sha256": "af3ff0ebb4e54ec3bbdedc1be172f8e56977e05c8d2158cadb175bc844566fc4"
+            }
+          },
+          "regenerate": {
+            "frozen": {
+              "status": 0,
+              "graph": {
+                "slides": [
+                  [
+                    256,
+                    "ppt/slides/slide1.xml"
+                  ],
+                  [
+                    257,
+                    "ppt/slides/slide2.xml"
+                  ],
+                  [
+                    258,
+                    "ppt/slides/slide3.xml"
+                  ]
+                ],
+                "masters": [
+                  [
+                    2147483648,
+                    "ppt/slideMasters/slideMaster1.xml"
+                  ]
+                ],
+                "layouts": {
+                  "ppt/slideMasters/slideMaster1.xml": [
+                    [
+                      2147483649,
+                      "ppt/slideLayouts/slideLayout1.xml"
+                    ],
+                    [
+                      2147483650,
+                      "ppt/slideLayouts/slideLayout2.xml"
+                    ],
+                    [
+                      2147483651,
+                      "ppt/slideLayouts/slideLayout3.xml"
+                    ],
+                    [
+                      2147483652,
+                      "ppt/slideLayouts/slideLayout4.xml"
+                    ],
+                    [
+                      2147483653,
+                      "ppt/slideLayouts/slideLayout5.xml"
+                    ],
+                    [
+                      2147483654,
+                      "ppt/slideLayouts/slideLayout6.xml"
+                    ],
+                    [
+                      2147483655,
+                      "ppt/slideLayouts/slideLayout7.xml"
+                    ],
+                    [
+                      2147483656,
+                      "ppt/slideLayouts/slideLayout8.xml"
+                    ],
+                    [
+                      2147483657,
+                      "ppt/slideLayouts/slideLayout9.xml"
+                    ],
+                    [
+                      2147483658,
+                      "ppt/slideLayouts/slideLayout10.xml"
+                    ],
+                    [
+                      2147483659,
+                      "ppt/slideLayouts/slideLayout11.xml"
+                    ]
+                  ]
+                },
+                "contentType": "application/vnd.openxmlformats-officedocument.presentationml.presentation.main+xml",
+                "relationshipKinds": {
+                  "slideMaster": 12,
+                  "slideLayout": 14,
+                  "theme": 3,
+                  "notesMaster": 4,
+                  "slide": 6,
+                  "notesSlide": 3,
+                  "hyperlink": 1,
+                  "video": 1,
+                  "media": 1,
+                  "image": 1,
+                  "presProps": 1,
+                  "viewProps": 1,
+                  "tableStyles": 1,
+                  "officeDocument": 1,
+                  "core-properties": 1,
+                  "extended-properties": 1
+                },
+                "relationshipSha256": "a8ed3fb2f6058d3b9f49f11a2fdb0747a9aa355e727f731b7e3650fd9e8062f1",
+                "mediaSha256": {
+                  "ppt/media/media1.mp4": "98b4d61d13c8b87604f9b328c9cdfa4c9b69e9b5e5daf721e26130cbf28ec017",
+                  "ppt/media/image1.png": "53b8dd766a9a5cdb1cb82e14f56b403088abdccb5376ef366edd2bf208f718ab"
+                },
+                "timingSha256": {},
+                "missingRelationships": []
+              },
+              "sha256": "4da530df83bfc81107d2498b1d4ec20136d88b6b4c9397f19db119376d3e8375"
+            },
+            "candidate": {
+              "status": 0,
+              "graph": {
+                "slides": [
+                  [
+                    256,
+                    "ppt/slides/slide1.xml"
+                  ],
+                  [
+                    257,
+                    "ppt/slides/slide2.xml"
+                  ],
+                  [
+                    258,
+                    "ppt/slides/slide3.xml"
+                  ]
+                ],
+                "masters": [
+                  [
+                    2147483648,
+                    "ppt/slideMasters/slideMaster1.xml"
+                  ]
+                ],
+                "layouts": {
+                  "ppt/slideMasters/slideMaster1.xml": [
+                    [
+                      2147483649,
+                      "ppt/slideLayouts/slideLayout1.xml"
+                    ],
+                    [
+                      2147483650,
+                      "ppt/slideLayouts/slideLayout2.xml"
+                    ],
+                    [
+                      2147483651,
+                      "ppt/slideLayouts/slideLayout3.xml"
+                    ],
+                    [
+                      2147483652,
+                      "ppt/slideLayouts/slideLayout4.xml"
+                    ],
+                    [
+                      2147483653,
+                      "ppt/slideLayouts/slideLayout5.xml"
+                    ],
+                    [
+                      2147483654,
+                      "ppt/slideLayouts/slideLayout6.xml"
+                    ],
+                    [
+                      2147483655,
+                      "ppt/slideLayouts/slideLayout7.xml"
+                    ],
+                    [
+                      2147483656,
+                      "ppt/slideLayouts/slideLayout8.xml"
+                    ],
+                    [
+                      2147483657,
+                      "ppt/slideLayouts/slideLayout9.xml"
+                    ],
+                    [
+                      2147483658,
+                      "ppt/slideLayouts/slideLayout10.xml"
+                    ],
+                    [
+                      2147483659,
+                      "ppt/slideLayouts/slideLayout11.xml"
+                    ]
+                  ]
+                },
+                "contentType": "application/vnd.openxmlformats-officedocument.presentationml.presentation.main+xml",
+                "relationshipKinds": {
+                  "slideMaster": 12,
+                  "slideLayout": 14,
+                  "theme": 3,
+                  "notesMaster": 4,
+                  "slide": 6,
+                  "notesSlide": 3,
+                  "hyperlink": 1,
+                  "video": 1,
+                  "media": 1,
+                  "image": 1,
+                  "presProps": 1,
+                  "viewProps": 1,
+                  "tableStyles": 1,
+                  "officeDocument": 1,
+                  "core-properties": 1,
+                  "extended-properties": 1
+                },
+                "relationshipSha256": "a8ed3fb2f6058d3b9f49f11a2fdb0747a9aa355e727f731b7e3650fd9e8062f1",
+                "mediaSha256": {
+                  "ppt/media/media1.mp4": "98b4d61d13c8b87604f9b328c9cdfa4c9b69e9b5e5daf721e26130cbf28ec017",
+                  "ppt/media/image1.png": "53b8dd766a9a5cdb1cb82e14f56b403088abdccb5376ef366edd2bf208f718ab"
+                },
+                "timingSha256": {},
+                "missingRelationships": []
+              },
+              "sha256": "4da530df83bfc81107d2498b1d4ec20136d88b6b4c9397f19db119376d3e8375"
+            }
+          }
+        }
+      },
+      {
+        "name": "r6-r7/legacy-1.0.joydeck",
+        "inputSha256": "b01b770d75c5cf47851f8895ba916ebac000a530f1416cfc923dccfc6be044f9",
+        "reads": 14,
+        "outputs": {
+          "native": {
+            "frozen": {
+              "status": 0,
+              "sha256": "9e37c24822c02d74227aa8ce098a5070ba784e0595bc2523cd3c1e90f0a02733"
+            },
+            "candidate": {
+              "status": 0,
+              "sha256": "9e37c24822c02d74227aa8ce098a5070ba784e0595bc2523cd3c1e90f0a02733"
+            }
+          },
+          "preserve": {
+            "frozen": {
+              "status": 0,
+              "sha256": "ca81e1c8cbf5d8280fa6f597f91cb766e639f2e1c9dbe7df557f61b1c4990fb6"
+            },
+            "candidate": {
+              "status": 0,
+              "sha256": "ca81e1c8cbf5d8280fa6f597f91cb766e639f2e1c9dbe7df557f61b1c4990fb6"
+            }
+          },
+          "regenerate": {
+            "frozen": {
+              "status": 0,
+              "graph": {
+                "slides": [
+                  [
+                    256,
+                    "ppt/slides/slide1.xml"
+                  ],
+                  [
+                    257,
+                    "ppt/slides/slide2.xml"
+                  ],
+                  [
+                    258,
+                    "ppt/slides/slide3.xml"
+                  ],
+                  [
+                    259,
+                    "ppt/slides/slide4.xml"
+                  ],
+                  [
+                    260,
+                    "ppt/slides/slide5.xml"
+                  ],
+                  [
+                    261,
+                    "ppt/slides/slide6.xml"
+                  ],
+                  [
+                    262,
+                    "ppt/slides/slide7.xml"
+                  ],
+                  [
+                    263,
+                    "ppt/slides/slide8.xml"
+                  ],
+                  [
+                    264,
+                    "ppt/slides/slide9.xml"
+                  ],
+                  [
+                    265,
+                    "ppt/slides/slide10.xml"
+                  ],
+                  [
+                    266,
+                    "ppt/slides/slide11.xml"
+                  ],
+                  [
+                    267,
+                    "ppt/slides/slide12.xml"
+                  ],
+                  [
+                    268,
+                    "ppt/slides/slide13.xml"
+                  ],
+                  [
+                    269,
+                    "ppt/slides/slide14.xml"
+                  ],
+                  [
+                    270,
+                    "ppt/slides/slide15.xml"
+                  ],
+                  [
+                    271,
+                    "ppt/slides/slide16.xml"
+                  ],
+                  [
+                    272,
+                    "ppt/slides/slide17.xml"
+                  ],
+                  [
+                    273,
+                    "ppt/slides/slide18.xml"
+                  ],
+                  [
+                    274,
+                    "ppt/slides/slide19.xml"
+                  ],
+                  [
+                    275,
+                    "ppt/slides/slide20.xml"
+                  ]
+                ],
+                "masters": [
+                  [
+                    2147483648,
+                    "ppt/slideMasters/slideMaster1.xml"
+                  ]
+                ],
+                "layouts": {
+                  "ppt/slideMasters/slideMaster1.xml": [
+                    [
+                      2147483649,
+                      "ppt/slideLayouts/slideLayout1.xml"
+                    ]
+                  ]
+                },
+                "contentType": "application/vnd.openxmlformats-officedocument.presentationml.presentation.main+xml",
+                "relationshipKinds": {
+                  "slideMaster": 2,
+                  "slideLayout": 21,
+                  "theme": 2,
+                  "tags": 140,
+                  "slide": 20,
+                  "presProps": 1,
+                  "viewProps": 1,
+                  "tableStyles": 1,
+                  "officeDocument": 1,
+                  "core-properties": 1,
+                  "extended-properties": 1
+                },
+                "relationshipSha256": "7c7d4cbd0fccb3c495db7fb3d4b487aee3d940434f563037635529412e23ad7d",
+                "mediaSha256": {},
+                "timingSha256": {},
+                "missingRelationships": []
+              },
+              "sha256": "401d0d8e5cf6a411b5223664c3fe7207bb125848c615bd1aae034f36577dfb2b"
+            },
+            "candidate": {
+              "status": 0,
+              "graph": {
+                "slides": [
+                  [
+                    256,
+                    "ppt/slides/slide1.xml"
+                  ],
+                  [
+                    257,
+                    "ppt/slides/slide2.xml"
+                  ],
+                  [
+                    258,
+                    "ppt/slides/slide3.xml"
+                  ],
+                  [
+                    259,
+                    "ppt/slides/slide4.xml"
+                  ],
+                  [
+                    260,
+                    "ppt/slides/slide5.xml"
+                  ],
+                  [
+                    261,
+                    "ppt/slides/slide6.xml"
+                  ],
+                  [
+                    262,
+                    "ppt/slides/slide7.xml"
+                  ],
+                  [
+                    263,
+                    "ppt/slides/slide8.xml"
+                  ],
+                  [
+                    264,
+                    "ppt/slides/slide9.xml"
+                  ],
+                  [
+                    265,
+                    "ppt/slides/slide10.xml"
+                  ],
+                  [
+                    266,
+                    "ppt/slides/slide11.xml"
+                  ],
+                  [
+                    267,
+                    "ppt/slides/slide12.xml"
+                  ],
+                  [
+                    268,
+                    "ppt/slides/slide13.xml"
+                  ],
+                  [
+                    269,
+                    "ppt/slides/slide14.xml"
+                  ],
+                  [
+                    270,
+                    "ppt/slides/slide15.xml"
+                  ],
+                  [
+                    271,
+                    "ppt/slides/slide16.xml"
+                  ],
+                  [
+                    272,
+                    "ppt/slides/slide17.xml"
+                  ],
+                  [
+                    273,
+                    "ppt/slides/slide18.xml"
+                  ],
+                  [
+                    274,
+                    "ppt/slides/slide19.xml"
+                  ],
+                  [
+                    275,
+                    "ppt/slides/slide20.xml"
+                  ]
+                ],
+                "masters": [
+                  [
+                    2147483648,
+                    "ppt/slideMasters/slideMaster1.xml"
+                  ]
+                ],
+                "layouts": {
+                  "ppt/slideMasters/slideMaster1.xml": [
+                    [
+                      2147483649,
+                      "ppt/slideLayouts/slideLayout1.xml"
+                    ]
+                  ]
+                },
+                "contentType": "application/vnd.openxmlformats-officedocument.presentationml.presentation.main+xml",
+                "relationshipKinds": {
+                  "slideMaster": 2,
+                  "slideLayout": 21,
+                  "theme": 2,
+                  "tags": 140,
+                  "slide": 20,
+                  "presProps": 1,
+                  "viewProps": 1,
+                  "tableStyles": 1,
+                  "officeDocument": 1,
+                  "core-properties": 1,
+                  "extended-properties": 1
+                },
+                "relationshipSha256": "7c7d4cbd0fccb3c495db7fb3d4b487aee3d940434f563037635529412e23ad7d",
+                "mediaSha256": {},
+                "timingSha256": {},
+                "missingRelationships": []
+              },
+              "sha256": "401d0d8e5cf6a411b5223664c3fe7207bb125848c615bd1aae034f36577dfb2b"
+            }
+          }
+        }
+      },
+      {
+        "name": "r6-r7/legacy-1.11.joydeck",
+        "inputSha256": "4d8187b2f5dffeca0a9ec5c57e5e092db297f12cb48cd47b47acb3eb72e1d3ef",
+        "reads": 14,
+        "outputs": {
+          "native": {
+            "frozen": {
+              "status": 0,
+              "sha256": "9a4f9e505b6461930cc88f2be3f31973f9b6596b1d38a8ea0b7b047bdd811cb5"
+            },
+            "candidate": {
+              "status": 0,
+              "sha256": "9a4f9e505b6461930cc88f2be3f31973f9b6596b1d38a8ea0b7b047bdd811cb5"
+            }
+          },
+          "preserve": {
+            "frozen": {
+              "status": 0,
+              "sha256": "109c275863f894ae8d09b13660b7b60c3ff7da0e08270da0d64ad2941e45b248"
+            },
+            "candidate": {
+              "status": 0,
+              "sha256": "109c275863f894ae8d09b13660b7b60c3ff7da0e08270da0d64ad2941e45b248"
+            }
+          },
+          "regenerate": {
+            "frozen": {
+              "status": 0,
+              "graph": {
+                "slides": [
+                  [
+                    256,
+                    "ppt/slides/slide1.xml"
+                  ]
+                ],
+                "masters": [
+                  [
+                    2147483648,
+                    "ppt/slideMasters/slideMaster1.xml"
+                  ]
+                ],
+                "layouts": {
+                  "ppt/slideMasters/slideMaster1.xml": [
+                    [
+                      2147483649,
+                      "ppt/slideLayouts/slideLayout1.xml"
+                    ]
+                  ]
+                },
+                "contentType": "application/vnd.openxmlformats-officedocument.presentationml.presentation.main+xml",
+                "relationshipKinds": {
+                  "slideMaster": 2,
+                  "slideLayout": 2,
+                  "theme": 2,
+                  "tags": 2,
+                  "slide": 1,
+                  "presProps": 1,
+                  "viewProps": 1,
+                  "tableStyles": 1,
+                  "officeDocument": 1,
+                  "core-properties": 1,
+                  "extended-properties": 1
+                },
+                "relationshipSha256": "1e730865dcf6752fa2144c101f25a1ad7c15b93866a55b778755f8e9fcf79e96",
+                "mediaSha256": {},
+                "timingSha256": {},
+                "missingRelationships": []
+              },
+              "sha256": "491065da87f4aadaeab1113ae6d64a57c92fd73b4bfaf4017e29e51fbc022cec"
+            },
+            "candidate": {
+              "status": 0,
+              "graph": {
+                "slides": [
+                  [
+                    256,
+                    "ppt/slides/slide1.xml"
+                  ]
+                ],
+                "masters": [
+                  [
+                    2147483648,
+                    "ppt/slideMasters/slideMaster1.xml"
+                  ]
+                ],
+                "layouts": {
+                  "ppt/slideMasters/slideMaster1.xml": [
+                    [
+                      2147483649,
+                      "ppt/slideLayouts/slideLayout1.xml"
+                    ]
+                  ]
+                },
+                "contentType": "application/vnd.openxmlformats-officedocument.presentationml.presentation.main+xml",
+                "relationshipKinds": {
+                  "slideMaster": 2,
+                  "slideLayout": 2,
+                  "theme": 2,
+                  "tags": 2,
+                  "slide": 1,
+                  "presProps": 1,
+                  "viewProps": 1,
+                  "tableStyles": 1,
+                  "officeDocument": 1,
+                  "core-properties": 1,
+                  "extended-properties": 1
+                },
+                "relationshipSha256": "1e730865dcf6752fa2144c101f25a1ad7c15b93866a55b778755f8e9fcf79e96",
+                "mediaSha256": {},
+                "timingSha256": {},
+                "missingRelationships": []
+              },
+              "sha256": "491065da87f4aadaeab1113ae6d64a57c92fd73b4bfaf4017e29e51fbc022cec"
+            }
+          }
+        }
+      },
+      {
+        "name": "r6-r7/powerpoint-authored-motion.pptx",
+        "inputSha256": "4894295c02485ed37eef99e2bb93562661793a682ef0675257f5a0d7b869bfdd",
+        "reads": 14,
+        "outputs": {
+          "native": {
+            "frozen": {
+              "status": 0,
+              "sha256": "4766b6378a195bd51d813ad5154bbc0e78e8cbbad79964891a877c7c6a08e44a"
+            },
+            "candidate": {
+              "status": 0,
+              "sha256": "4766b6378a195bd51d813ad5154bbc0e78e8cbbad79964891a877c7c6a08e44a"
+            }
+          },
+          "preserve": {
+            "frozen": {
+              "status": 0,
+              "exactParts": 37,
+              "sha256": "2a30e06e50315e848c10b32aa17c4ec282495c939fd7cf89c3ba6643e065abeb"
+            },
+            "candidate": {
+              "status": 0,
+              "exactParts": 37,
+              "sha256": "2a30e06e50315e848c10b32aa17c4ec282495c939fd7cf89c3ba6643e065abeb"
+            }
+          },
+          "regenerate": {
+            "frozen": {
+              "status": 0,
+              "graph": {
+                "slides": [
+                  [
+                    256,
+                    "ppt/slides/slide1.xml"
+                  ]
+                ],
+                "masters": [
+                  [
+                    2147483648,
+                    "ppt/slideMasters/slideMaster1.xml"
+                  ]
+                ],
+                "layouts": {
+                  "ppt/slideMasters/slideMaster1.xml": [
+                    [
+                      2147483649,
+                      "ppt/slideLayouts/slideLayout1.xml"
+                    ],
+                    [
+                      2147483650,
+                      "ppt/slideLayouts/slideLayout2.xml"
+                    ],
+                    [
+                      2147483651,
+                      "ppt/slideLayouts/slideLayout3.xml"
+                    ],
+                    [
+                      2147483652,
+                      "ppt/slideLayouts/slideLayout4.xml"
+                    ],
+                    [
+                      2147483653,
+                      "ppt/slideLayouts/slideLayout5.xml"
+                    ],
+                    [
+                      2147483654,
+                      "ppt/slideLayouts/slideLayout6.xml"
+                    ],
+                    [
+                      2147483655,
+                      "ppt/slideLayouts/slideLayout7.xml"
+                    ],
+                    [
+                      2147483656,
+                      "ppt/slideLayouts/slideLayout8.xml"
+                    ],
+                    [
+                      2147483657,
+                      "ppt/slideLayouts/slideLayout9.xml"
+                    ],
+                    [
+                      2147483658,
+                      "ppt/slideLayouts/slideLayout10.xml"
+                    ],
+                    [
+                      2147483659,
+                      "ppt/slideLayouts/slideLayout11.xml"
+                    ]
+                  ]
+                },
+                "contentType": "application/vnd.openxmlformats-officedocument.presentationml.presentation.main+xml",
+                "relationshipKinds": {
+                  "slideMaster": 12,
+                  "slideLayout": 12,
+                  "theme": 2,
+                  "slide": 1,
+                  "presProps": 1,
+                  "viewProps": 1,
+                  "tableStyles": 1,
+                  "officeDocument": 1,
+                  "core-properties": 1,
+                  "extended-properties": 1
+                },
+                "relationshipSha256": "d014f4def88326149f617d6dcc3712ba5652ac4a202e8a3a50bca6631e3b9c86",
+                "mediaSha256": {},
+                "timingSha256": {
+                  "ppt/slides/slide1.xml": "b9bee0d81186ab27f7e8807bc085f7d59b1762ee88e075cc03eefc6326d0e24b"
+                },
+                "missingRelationships": []
+              },
+              "sha256": "a61485305e5130621e22f0fc87cfc31f7264491129a0bcae3c7a3d3d7a2eddcf"
+            },
+            "candidate": {
+              "status": 0,
+              "graph": {
+                "slides": [
+                  [
+                    256,
+                    "ppt/slides/slide1.xml"
+                  ]
+                ],
+                "masters": [
+                  [
+                    2147483648,
+                    "ppt/slideMasters/slideMaster1.xml"
+                  ]
+                ],
+                "layouts": {
+                  "ppt/slideMasters/slideMaster1.xml": [
+                    [
+                      2147483649,
+                      "ppt/slideLayouts/slideLayout1.xml"
+                    ],
+                    [
+                      2147483650,
+                      "ppt/slideLayouts/slideLayout2.xml"
+                    ],
+                    [
+                      2147483651,
+                      "ppt/slideLayouts/slideLayout3.xml"
+                    ],
+                    [
+                      2147483652,
+                      "ppt/slideLayouts/slideLayout4.xml"
+                    ],
+                    [
+                      2147483653,
+                      "ppt/slideLayouts/slideLayout5.xml"
+                    ],
+                    [
+                      2147483654,
+                      "ppt/slideLayouts/slideLayout6.xml"
+                    ],
+                    [
+                      2147483655,
+                      "ppt/slideLayouts/slideLayout7.xml"
+                    ],
+                    [
+                      2147483656,
+                      "ppt/slideLayouts/slideLayout8.xml"
+                    ],
+                    [
+                      2147483657,
+                      "ppt/slideLayouts/slideLayout9.xml"
+                    ],
+                    [
+                      2147483658,
+                      "ppt/slideLayouts/slideLayout10.xml"
+                    ],
+                    [
+                      2147483659,
+                      "ppt/slideLayouts/slideLayout11.xml"
+                    ]
+                  ]
+                },
+                "contentType": "application/vnd.openxmlformats-officedocument.presentationml.presentation.main+xml",
+                "relationshipKinds": {
+                  "slideMaster": 12,
+                  "slideLayout": 12,
+                  "theme": 2,
+                  "slide": 1,
+                  "presProps": 1,
+                  "viewProps": 1,
+                  "tableStyles": 1,
+                  "officeDocument": 1,
+                  "core-properties": 1,
+                  "extended-properties": 1
+                },
+                "relationshipSha256": "d014f4def88326149f617d6dcc3712ba5652ac4a202e8a3a50bca6631e3b9c86",
+                "mediaSha256": {},
+                "timingSha256": {
+                  "ppt/slides/slide1.xml": "b9bee0d81186ab27f7e8807bc085f7d59b1762ee88e075cc03eefc6326d0e24b"
+                },
+                "missingRelationships": []
+              },
+              "sha256": "a61485305e5130621e22f0fc87cfc31f7264491129a0bcae3c7a3d3d7a2eddcf"
+            }
+          }
+        }
+      },
+      {
+        "name": "r9-ui2/legacy-review-media.joydeck",
+        "inputSha256": "cf1e8aa32d97b2b29db68706351c59c0bcf268166f7df5400279f6113700f3e1",
+        "reads": 14,
+        "outputs": {
+          "native": {
+            "frozen": {
+              "status": 0,
+              "sha256": "d4280830ae89e7b082cc64db4be09c9825edf928ddfc2e1c9923d922b0513814"
+            },
+            "candidate": {
+              "status": 0,
+              "sha256": "d4280830ae89e7b082cc64db4be09c9825edf928ddfc2e1c9923d922b0513814"
+            }
+          },
+          "preserve": {
+            "frozen": {
+              "status": 0,
+              "sha256": "e7f0c51158929b2262eabf8d4b79dc31a60447718baec1b3b3611cf210b3f336"
+            },
+            "candidate": {
+              "status": 0,
+              "sha256": "e7f0c51158929b2262eabf8d4b79dc31a60447718baec1b3b3611cf210b3f336"
+            }
+          },
+          "regenerate": {
+            "frozen": {
+              "status": 0,
+              "graph": {
+                "slides": [
+                  [
+                    256,
+                    "ppt/slides/slide1.xml"
+                  ],
+                  [
+                    257,
+                    "ppt/slides/slide2.xml"
+                  ]
+                ],
+                "masters": [
+                  [
+                    2147483648,
+                    "ppt/slideMasters/slideMaster1.xml"
+                  ]
+                ],
+                "layouts": {
+                  "ppt/slideMasters/slideMaster1.xml": [
+                    [
+                      2147483649,
+                      "ppt/slideLayouts/slideLayout1.xml"
+                    ]
+                  ]
+                },
+                "contentType": "application/vnd.openxmlformats-officedocument.presentationml.presentation.main+xml",
+                "relationshipKinds": {
+                  "slideMaster": 2,
+                  "slideLayout": 3,
+                  "theme": 2,
+                  "comments": 2,
+                  "slide": 3,
+                  "tags": 4,
+                  "audio": 1,
+                  "media": 1,
+                  "image": 1,
+                  "commentAuthors": 1,
+                  "authors": 1,
+                  "presProps": 1,
+                  "viewProps": 1,
+                  "tableStyles": 1,
+                  "officeDocument": 1,
+                  "core-properties": 1,
+                  "extended-properties": 1
+                },
+                "relationshipSha256": "c90a9ff34878a90eb89bf44e0e1428da5c28f946f61c2f8cdb2aef31e25f0050",
+                "mediaSha256": {
+                  "ppt/media/media1.wav": "78dffb5a391cf32fa888354f2037a4204a723bdd03294c59147e9ae05dc64d45",
+                  "ppt/media/image1.png": "eacb1a012fc0820bb358ea06380857fd97d62a420932142014ac89bcc4afbbc3"
+                },
+                "timingSha256": {},
+                "missingRelationships": []
+              },
+              "sha256": "8c728cdc0041a24cccb3e620156f3028cd7dd1c937e5f64badaf41ba8aad1845"
+            },
+            "candidate": {
+              "status": 0,
+              "graph": {
+                "slides": [
+                  [
+                    256,
+                    "ppt/slides/slide1.xml"
+                  ],
+                  [
+                    257,
+                    "ppt/slides/slide2.xml"
+                  ]
+                ],
+                "masters": [
+                  [
+                    2147483648,
+                    "ppt/slideMasters/slideMaster1.xml"
+                  ]
+                ],
+                "layouts": {
+                  "ppt/slideMasters/slideMaster1.xml": [
+                    [
+                      2147483649,
+                      "ppt/slideLayouts/slideLayout1.xml"
+                    ]
+                  ]
+                },
+                "contentType": "application/vnd.openxmlformats-officedocument.presentationml.presentation.main+xml",
+                "relationshipKinds": {
+                  "slideMaster": 2,
+                  "slideLayout": 3,
+                  "theme": 2,
+                  "comments": 2,
+                  "slide": 3,
+                  "tags": 4,
+                  "audio": 1,
+                  "media": 1,
+                  "image": 1,
+                  "commentAuthors": 1,
+                  "authors": 1,
+                  "presProps": 1,
+                  "viewProps": 1,
+                  "tableStyles": 1,
+                  "officeDocument": 1,
+                  "core-properties": 1,
+                  "extended-properties": 1
+                },
+                "relationshipSha256": "c90a9ff34878a90eb89bf44e0e1428da5c28f946f61c2f8cdb2aef31e25f0050",
+                "mediaSha256": {
+                  "ppt/media/media1.wav": "78dffb5a391cf32fa888354f2037a4204a723bdd03294c59147e9ae05dc64d45",
+                  "ppt/media/image1.png": "eacb1a012fc0820bb358ea06380857fd97d62a420932142014ac89bcc4afbbc3"
+                },
+                "timingSha256": {},
+                "missingRelationships": []
+              },
+              "sha256": "8c728cdc0041a24cccb3e620156f3028cd7dd1c937e5f64badaf41ba8aad1845"
+            }
+          }
+        }
+      },
+      {
+        "name": "native-with-extension.joydeck",
+        "inputSha256": "0f02cbf426529a608102340a1cda30ed46c0aa6eba63e8f480ed72c819e32ddd",
+        "reads": 14,
+        "outputs": {
+          "native": {
+            "frozen": {
+              "status": 0,
+              "sha256": "24e115929c5d04de486b3b7621e0d51e1457311b78d7fa8565bd29a9cd77722a"
+            },
+            "candidate": {
+              "status": 0,
+              "sha256": "24e115929c5d04de486b3b7621e0d51e1457311b78d7fa8565bd29a9cd77722a"
+            }
+          },
+          "preserve": {
+            "frozen": {
+              "status": 0,
+              "sha256": "3506251b16de2bac3bca83e46cc241df543513c77f5a75f59edfea276b325dba"
+            },
+            "candidate": {
+              "status": 0,
+              "sha256": "3506251b16de2bac3bca83e46cc241df543513c77f5a75f59edfea276b325dba"
+            }
+          },
+          "regenerate": {
+            "frozen": {
+              "status": 0,
+              "graph": {
+                "slides": [
+                  [
+                    256,
+                    "ppt/slides/slide1.xml"
+                  ],
+                  [
+                    257,
+                    "ppt/slides/slide2.xml"
+                  ],
+                  [
+                    258,
+                    "ppt/slides/slide3.xml"
+                  ]
+                ],
+                "masters": [
+                  [
+                    2147483648,
+                    "ppt/slideMasters/slideMaster1.xml"
+                  ]
+                ],
+                "layouts": {
+                  "ppt/slideMasters/slideMaster1.xml": [
+                    [
+                      2147483649,
+                      "ppt/slideLayouts/slideLayout1.xml"
+                    ],
+                    [
+                      2147483650,
+                      "ppt/slideLayouts/slideLayout2.xml"
+                    ],
+                    [
+                      2147483651,
+                      "ppt/slideLayouts/slideLayout3.xml"
+                    ],
+                    [
+                      2147483652,
+                      "ppt/slideLayouts/slideLayout4.xml"
+                    ],
+                    [
+                      2147483653,
+                      "ppt/slideLayouts/slideLayout5.xml"
+                    ],
+                    [
+                      2147483654,
+                      "ppt/slideLayouts/slideLayout6.xml"
+                    ],
+                    [
+                      2147483655,
+                      "ppt/slideLayouts/slideLayout7.xml"
+                    ],
+                    [
+                      2147483656,
+                      "ppt/slideLayouts/slideLayout8.xml"
+                    ],
+                    [
+                      2147483657,
+                      "ppt/slideLayouts/slideLayout9.xml"
+                    ],
+                    [
+                      2147483658,
+                      "ppt/slideLayouts/slideLayout10.xml"
+                    ],
+                    [
+                      2147483659,
+                      "ppt/slideLayouts/slideLayout11.xml"
+                    ]
+                  ]
+                },
+                "contentType": "application/vnd.openxmlformats-officedocument.presentationml.presentation.main+xml",
+                "relationshipKinds": {
+                  "slideMaster": 12,
+                  "slideLayout": 14,
+                  "theme": 3,
+                  "notesMaster": 4,
+                  "slide": 6,
+                  "notesSlide": 3,
+                  "image": 1,
+                  "presProps": 1,
+                  "viewProps": 1,
+                  "tableStyles": 1,
+                  "officeDocument": 1,
+                  "core-properties": 1,
+                  "extended-properties": 1
+                },
+                "relationshipSha256": "d22eff354cbf71fb6570bc588dfc3c7e2c1bf1a480319f328de73861879c6954",
+                "mediaSha256": {
+                  "ppt/media/image1.png": "4f460c5736569a9152077115ad6ea7f342887249a26ea89606632bfa62060d53"
+                },
+                "timingSha256": {},
+                "missingRelationships": []
+              },
+              "sha256": "9031faa46266d441b533c4f79c01bc9ba58871e75a4d4817aea4950486986077"
+            },
+            "candidate": {
+              "status": 0,
+              "graph": {
+                "slides": [
+                  [
+                    256,
+                    "ppt/slides/slide1.xml"
+                  ],
+                  [
+                    257,
+                    "ppt/slides/slide2.xml"
+                  ],
+                  [
+                    258,
+                    "ppt/slides/slide3.xml"
+                  ]
+                ],
+                "masters": [
+                  [
+                    2147483648,
+                    "ppt/slideMasters/slideMaster1.xml"
+                  ]
+                ],
+                "layouts": {
+                  "ppt/slideMasters/slideMaster1.xml": [
+                    [
+                      2147483649,
+                      "ppt/slideLayouts/slideLayout1.xml"
+                    ],
+                    [
+                      2147483650,
+                      "ppt/slideLayouts/slideLayout2.xml"
+                    ],
+                    [
+                      2147483651,
+                      "ppt/slideLayouts/slideLayout3.xml"
+                    ],
+                    [
+                      2147483652,
+                      "ppt/slideLayouts/slideLayout4.xml"
+                    ],
+                    [
+                      2147483653,
+                      "ppt/slideLayouts/slideLayout5.xml"
+                    ],
+                    [
+                      2147483654,
+                      "ppt/slideLayouts/slideLayout6.xml"
+                    ],
+                    [
+                      2147483655,
+                      "ppt/slideLayouts/slideLayout7.xml"
+                    ],
+                    [
+                      2147483656,
+                      "ppt/slideLayouts/slideLayout8.xml"
+                    ],
+                    [
+                      2147483657,
+                      "ppt/slideLayouts/slideLayout9.xml"
+                    ],
+                    [
+                      2147483658,
+                      "ppt/slideLayouts/slideLayout10.xml"
+                    ],
+                    [
+                      2147483659,
+                      "ppt/slideLayouts/slideLayout11.xml"
+                    ]
+                  ]
+                },
+                "contentType": "application/vnd.openxmlformats-officedocument.presentationml.presentation.main+xml",
+                "relationshipKinds": {
+                  "slideMaster": 12,
+                  "slideLayout": 14,
+                  "theme": 3,
+                  "notesMaster": 4,
+                  "slide": 6,
+                  "notesSlide": 3,
+                  "image": 1,
+                  "presProps": 1,
+                  "viewProps": 1,
+                  "tableStyles": 1,
+                  "officeDocument": 1,
+                  "core-properties": 1,
+                  "extended-properties": 1
+                },
+                "relationshipSha256": "d22eff354cbf71fb6570bc588dfc3c7e2c1bf1a480319f328de73861879c6954",
+                "mediaSha256": {
+                  "ppt/media/image1.png": "4f460c5736569a9152077115ad6ea7f342887249a26ea89606632bfa62060d53"
+                },
+                "timingSha256": {},
+                "missingRelationships": []
+              },
+              "sha256": "9031faa46266d441b533c4f79c01bc9ba58871e75a4d4817aea4950486986077"
+            }
+          }
+        }
+      },
+      {
+        "name": "extended-chart-hierarchy.pptx",
+        "inputSha256": "f2da46de81da2c047f0609dc16c12cc175cda6d98031ff4cfe6958e6f5a78003",
+        "reads": 14,
+        "outputs": {
+          "native": {
+            "frozen": {
+              "status": 0,
+              "sha256": "1a8474936dd48c176acc5e9ab059860654d93019ace4422fd9d5518d5fbb53d2"
+            },
+            "candidate": {
+              "status": 0,
+              "sha256": "1a8474936dd48c176acc5e9ab059860654d93019ace4422fd9d5518d5fbb53d2"
+            }
+          },
+          "preserve": {
+            "frozen": {
+              "status": 0,
+              "exactParts": 56,
+              "sha256": "fc571854786bc9cd4cce1694683e9c54dc4df80eb7968e3e25ce423913b78b5d"
+            },
+            "candidate": {
+              "status": 0,
+              "exactParts": 56,
+              "sha256": "fc571854786bc9cd4cce1694683e9c54dc4df80eb7968e3e25ce423913b78b5d"
+            }
+          },
+          "regenerate": {
+            "frozen": {
+              "status": 0,
+              "graph": {
+                "slides": [
+                  [
+                    256,
+                    "ppt/slides/slide1.xml"
+                  ],
+                  [
+                    257,
+                    "ppt/slides/slide2.xml"
+                  ],
+                  [
+                    258,
+                    "ppt/slides/slide3.xml"
+                  ]
+                ],
+                "masters": [
+                  [
+                    2147483648,
+                    "ppt/slideMasters/slideMaster1.xml"
+                  ]
+                ],
+                "layouts": {
+                  "ppt/slideMasters/slideMaster1.xml": [
+                    [
+                      2147483649,
+                      "ppt/slideLayouts/slideLayout1.xml"
+                    ],
+                    [
+                      2147483650,
+                      "ppt/slideLayouts/slideLayout2.xml"
+                    ],
+                    [
+                      2147483651,
+                      "ppt/slideLayouts/slideLayout3.xml"
+                    ],
+                    [
+                      2147483652,
+                      "ppt/slideLayouts/slideLayout4.xml"
+                    ],
+                    [
+                      2147483653,
+                      "ppt/slideLayouts/slideLayout5.xml"
+                    ],
+                    [
+                      2147483654,
+                      "ppt/slideLayouts/slideLayout6.xml"
+                    ],
+                    [
+                      2147483655,
+                      "ppt/slideLayouts/slideLayout7.xml"
+                    ],
+                    [
+                      2147483656,
+                      "ppt/slideLayouts/slideLayout8.xml"
+                    ],
+                    [
+                      2147483657,
+                      "ppt/slideLayouts/slideLayout9.xml"
+                    ],
+                    [
+                      2147483658,
+                      "ppt/slideLayouts/slideLayout10.xml"
+                    ],
+                    [
+                      2147483659,
+                      "ppt/slideLayouts/slideLayout11.xml"
+                    ]
+                  ]
+                },
+                "contentType": "application/vnd.openxmlformats-officedocument.presentationml.presentation.main+xml",
+                "relationshipKinds": {
+                  "slideMaster": 12,
+                  "slideLayout": 14,
+                  "theme": 3,
+                  "notesMaster": 4,
+                  "slide": 6,
+                  "notesSlide": 3,
+                  "package": 1,
+                  "chartStyle": 1,
+                  "chartColorStyle": 1,
+                  "image": 1,
+                  "chartEx": 1,
+                  "chart": 1,
+                  "presProps": 1,
+                  "viewProps": 1,
+                  "tableStyles": 1,
+                  "officeDocument": 1,
+                  "core-properties": 1,
+                  "extended-properties": 1
+                },
+                "relationshipSha256": "b9a1bb65cf75d6c4d22deffedcbf58c3bbd6e723a774b5754250dfa25a6f03be",
+                "mediaSha256": {
+                  "ppt/media/image1.png": "53b8dd766a9a5cdb1cb82e14f56b403088abdccb5376ef366edd2bf208f718ab",
+                  "ppt/embeddings/kept1.xlsx": "649900ae0ebef74bfa99380a1751707b34d2147d6063f3757fdc2d59e635bd82"
+                },
+                "timingSha256": {},
+                "missingRelationships": []
+              },
+              "sha256": "cc213cfea50a21fd45b7ab48825f8554f4e99dcef883b39fd59cc1835c746ce2"
+            },
+            "candidate": {
+              "status": 0,
+              "graph": {
+                "slides": [
+                  [
+                    256,
+                    "ppt/slides/slide1.xml"
+                  ],
+                  [
+                    257,
+                    "ppt/slides/slide2.xml"
+                  ],
+                  [
+                    258,
+                    "ppt/slides/slide3.xml"
+                  ]
+                ],
+                "masters": [
+                  [
+                    2147483648,
+                    "ppt/slideMasters/slideMaster1.xml"
+                  ]
+                ],
+                "layouts": {
+                  "ppt/slideMasters/slideMaster1.xml": [
+                    [
+                      2147483649,
+                      "ppt/slideLayouts/slideLayout1.xml"
+                    ],
+                    [
+                      2147483650,
+                      "ppt/slideLayouts/slideLayout2.xml"
+                    ],
+                    [
+                      2147483651,
+                      "ppt/slideLayouts/slideLayout3.xml"
+                    ],
+                    [
+                      2147483652,
+                      "ppt/slideLayouts/slideLayout4.xml"
+                    ],
+                    [
+                      2147483653,
+                      "ppt/slideLayouts/slideLayout5.xml"
+                    ],
+                    [
+                      2147483654,
+                      "ppt/slideLayouts/slideLayout6.xml"
+                    ],
+                    [
+                      2147483655,
+                      "ppt/slideLayouts/slideLayout7.xml"
+                    ],
+                    [
+                      2147483656,
+                      "ppt/slideLayouts/slideLayout8.xml"
+                    ],
+                    [
+                      2147483657,
+                      "ppt/slideLayouts/slideLayout9.xml"
+                    ],
+                    [
+                      2147483658,
+                      "ppt/slideLayouts/slideLayout10.xml"
+                    ],
+                    [
+                      2147483659,
+                      "ppt/slideLayouts/slideLayout11.xml"
+                    ]
+                  ]
+                },
+                "contentType": "application/vnd.openxmlformats-officedocument.presentationml.presentation.main+xml",
+                "relationshipKinds": {
+                  "slideMaster": 12,
+                  "slideLayout": 14,
+                  "theme": 3,
+                  "notesMaster": 4,
+                  "slide": 6,
+                  "notesSlide": 3,
+                  "package": 1,
+                  "chartStyle": 1,
+                  "chartColorStyle": 1,
+                  "image": 1,
+                  "chartEx": 1,
+                  "chart": 1,
+                  "presProps": 1,
+                  "viewProps": 1,
+                  "tableStyles": 1,
+                  "officeDocument": 1,
+                  "core-properties": 1,
+                  "extended-properties": 1
+                },
+                "relationshipSha256": "b9a1bb65cf75d6c4d22deffedcbf58c3bbd6e723a774b5754250dfa25a6f03be",
+                "mediaSha256": {
+                  "ppt/media/image1.png": "53b8dd766a9a5cdb1cb82e14f56b403088abdccb5376ef366edd2bf208f718ab",
+                  "ppt/embeddings/kept1.xlsx": "649900ae0ebef74bfa99380a1751707b34d2147d6063f3757fdc2d59e635bd82"
+                },
+                "timingSha256": {},
+                "missingRelationships": []
+              },
+              "sha256": "cc213cfea50a21fd45b7ab48825f8554f4e99dcef883b39fd59cc1835c746ce2"
+            }
+          }
+        }
+      }
+    ],
+    "invalidInputs": {
+      "broken-pptx": {
+        "frozen": {
+          "status": 1,
+          "diagnostic": "JoyDeck CLI: invalid package: NotZip"
+        },
+        "candidate": {
+          "status": 1,
+          "diagnostic": "JoyDeck CLI: invalid package: NotZip"
+        }
+      },
+      "future-native": {
+        "frozen": {
+          "status": 1,
+          "diagnostic": "JoyDeck CLI: unsupported JoyDeck version/required capability; file kept unchanged"
+        },
+        "candidate": {
+          "status": 1,
+          "diagnostic": "JoyDeck CLI: unsupported JoyDeck version/required capability; file kept unchanged"
+        }
+      },
+      "unknown-capability": {
+        "frozen": {
+          "status": 1,
+          "diagnostic": "JoyDeck CLI: unsupported JoyDeck version/required capability; file kept unchanged"
+        },
+        "candidate": {
+          "status": 1,
+          "diagnostic": "JoyDeck CLI: unsupported JoyDeck version/required capability; file kept unchanged"
+        }
+      },
+      "unbound-source": {
+        "frozen": {
+          "status": 1,
+          "diagnostic": "JoyDeck CLI: source format/binding mismatch"
+        },
+        "candidate": {
+          "status": 1,
+          "diagnostic": "JoyDeck CLI: source format/binding mismatch"
+        }
+      },
+      "utf16-dtd": {
+        "frozen": {
+          "status": 1,
+          "diagnostic": "JoyDeck CLI: extra/utf16.xml: DTDs are unsupported"
+        },
+        "candidate": {
+          "status": 1,
+          "diagnostic": "JoyDeck CLI: extra/utf16.xml: DTDs are unsupported"
+        }
+      },
+      "symlink-metadata": {
+        "frozen": {
+          "status": 1,
+          "diagnostic": "JoyDeck CLI: symlink package entries are unsupported"
+        },
+        "candidate": {
+          "status": 1,
+          "diagnostic": "JoyDeck CLI: symlink package entries are unsupported"
+        }
+      },
+      "bad-member-crc": {
+        "frozen": {
+          "status": 1,
+          "diagnostic": "JoyDeck CLI: extra/check.bin: Corrupt { name: \"extra/check.bin\" }"
+        },
+        "candidate": {
+          "status": 1,
+          "diagnostic": "JoyDeck CLI: extra/check.bin: Corrupt { name: \"extra/check.bin\" }"
+        }
+      }
+    },
+    "writeRefusals": [
+      "signed",
+      "macro-enabled"
+    ],
+    "templates": {
+      "potx": {
+        "slides": [
+          [
+            256,
+            "ppt/slides/slide1.xml"
+          ],
+          [
+            257,
+            "ppt/slides/slide2.xml"
+          ],
+          [
+            258,
+            "ppt/slides/slide3.xml"
+          ]
+        ],
+        "masters": [
+          [
+            2147483648,
+            "ppt/slideMasters/slideMaster1.xml"
+          ]
+        ],
+        "layouts": {
+          "ppt/slideMasters/slideMaster1.xml": [
+            [
+              2147483649,
+              "ppt/slideLayouts/slideLayout1.xml"
+            ],
+            [
+              2147483650,
+              "ppt/slideLayouts/slideLayout2.xml"
+            ],
+            [
+              2147483651,
+              "ppt/slideLayouts/slideLayout3.xml"
+            ],
+            [
+              2147483652,
+              "ppt/slideLayouts/slideLayout4.xml"
+            ],
+            [
+              2147483653,
+              "ppt/slideLayouts/slideLayout5.xml"
+            ],
+            [
+              2147483654,
+              "ppt/slideLayouts/slideLayout6.xml"
+            ],
+            [
+              2147483655,
+              "ppt/slideLayouts/slideLayout7.xml"
+            ],
+            [
+              2147483656,
+              "ppt/slideLayouts/slideLayout8.xml"
+            ],
+            [
+              2147483657,
+              "ppt/slideLayouts/slideLayout9.xml"
+            ],
+            [
+              2147483658,
+              "ppt/slideLayouts/slideLayout10.xml"
+            ],
+            [
+              2147483659,
+              "ppt/slideLayouts/slideLayout11.xml"
+            ]
+          ]
+        },
+        "contentType": "application/vnd.openxmlformats-officedocument.presentationml.template.main+xml",
+        "relationshipKinds": {
+          "slideMaster": 12,
+          "slideLayout": 14,
+          "theme": 3,
+          "notesMaster": 4,
+          "slide": 6,
+          "notesSlide": 3,
+          "image": 1,
+          "presProps": 1,
+          "viewProps": 1,
+          "tableStyles": 1,
+          "officeDocument": 1,
+          "core-properties": 1,
+          "extended-properties": 1
+        },
+        "relationshipSha256": "d22eff354cbf71fb6570bc588dfc3c7e2c1bf1a480319f328de73861879c6954",
+        "mediaSha256": {
+          "ppt/media/image1.png": "4f460c5736569a9152077115ad6ea7f342887249a26ea89606632bfa62060d53"
+        },
+        "timingSha256": {},
+        "missingRelationships": []
+      },
+      "ppsx": {
+        "slides": [
+          [
+            256,
+            "ppt/slides/slide1.xml"
+          ],
+          [
+            257,
+            "ppt/slides/slide2.xml"
+          ],
+          [
+            258,
+            "ppt/slides/slide3.xml"
+          ]
+        ],
+        "masters": [
+          [
+            2147483648,
+            "ppt/slideMasters/slideMaster1.xml"
+          ]
+        ],
+        "layouts": {
+          "ppt/slideMasters/slideMaster1.xml": [
+            [
+              2147483649,
+              "ppt/slideLayouts/slideLayout1.xml"
+            ],
+            [
+              2147483650,
+              "ppt/slideLayouts/slideLayout2.xml"
+            ],
+            [
+              2147483651,
+              "ppt/slideLayouts/slideLayout3.xml"
+            ],
+            [
+              2147483652,
+              "ppt/slideLayouts/slideLayout4.xml"
+            ],
+            [
+              2147483653,
+              "ppt/slideLayouts/slideLayout5.xml"
+            ],
+            [
+              2147483654,
+              "ppt/slideLayouts/slideLayout6.xml"
+            ],
+            [
+              2147483655,
+              "ppt/slideLayouts/slideLayout7.xml"
+            ],
+            [
+              2147483656,
+              "ppt/slideLayouts/slideLayout8.xml"
+            ],
+            [
+              2147483657,
+              "ppt/slideLayouts/slideLayout9.xml"
+            ],
+            [
+              2147483658,
+              "ppt/slideLayouts/slideLayout10.xml"
+            ],
+            [
+              2147483659,
+              "ppt/slideLayouts/slideLayout11.xml"
+            ]
+          ]
+        },
+        "contentType": "application/vnd.openxmlformats-officedocument.presentationml.slideshow.main+xml",
+        "relationshipKinds": {
+          "slideMaster": 12,
+          "slideLayout": 14,
+          "theme": 3,
+          "notesMaster": 4,
+          "slide": 6,
+          "notesSlide": 3,
+          "image": 1,
+          "presProps": 1,
+          "viewProps": 1,
+          "tableStyles": 1,
+          "officeDocument": 1,
+          "core-properties": 1,
+          "extended-properties": 1
+        },
+        "relationshipSha256": "d22eff354cbf71fb6570bc588dfc3c7e2c1bf1a480319f328de73861879c6954",
+        "mediaSha256": {
+          "ppt/media/image1.png": "4f460c5736569a9152077115ad6ea7f342887249a26ea89606632bfa62060d53"
+        },
+        "timingSha256": {},
+        "missingRelationships": []
+      }
+    },
+    "retainedMarkup": [
+      "ppt/slides/Slide2.xml"
+    ],
+    "notesOnlyChangedParts": [
+      "ppt/notesSlides/notesSlide2.xml"
+    ],
+    "reads": 234,
+    "successfulFiles": 100,
+    "expectedRefusals": 0,
+    "comparisonBase": "535dea63",
+    "exactUnpackedOutputPairs": 50,
+    "outputPartDifferences": []
+  }
+}

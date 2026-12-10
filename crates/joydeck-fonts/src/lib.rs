@@ -1,5 +1,5 @@
-//! DeckCraft fonts: the font database (craft-fonts families, user and system fonts, and open
-//! substitutes for the Office fonts presentations ask for), vertical metrics, glyph outlines and
+//! JoyDeck font database with registered, user and system fonts, and open
+//! substitutes for Office fonts, plus vertical metrics, glyph outlines and
 //! OpenType shaping, script/slot classification and per-cluster fallback.
 //!
 //! Shaping here is style-agnostic: [`shape`] and [`shape_range`] turn text in one face into glyph
@@ -33,8 +33,7 @@ pub use kurbo::BezPath;
 pub use script::{FontSlot, ScriptTag};
 pub use shape::{ShapeParams, ShapedGlyph, shape_range};
 
-/// A font from the optional craft-fonts build input (https://github.com/storytold/craft-fonts;
-/// empty unless built with `CRAFT_FONTS_DIR`, see `build.rs`).
+/// A font entry in the legacy embedded font catalog.
 pub struct CraftFont {
     pub family: &'static str,
     pub style: &'static str,
@@ -43,9 +42,10 @@ pub struct CraftFont {
     pub bytes: &'static [u8],
 }
 
-include!(concat!(env!("OUT_DIR"), "/craft_fonts.rs"));
+/// Legacy catalog kept available to font fallback callers.
+pub static CRAFT_FONTS: &[CraftFont] = &[];
 
-/// The craft-fonts faces for Japanese (`"Jpan"`), in manifest order. Empty without craft-fonts.
+/// The Japanese (`"Jpan"`) entries of the legacy catalog.
 pub fn japanese_fonts() -> impl Iterator<Item = &'static CraftFont> {
     CRAFT_FONTS.iter().filter(|f| f.scripts.contains(&"Jpan"))
 }

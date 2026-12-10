@@ -1,6 +1,6 @@
 //! Dynamic Content slide transitions: Pan, Ferris, Conveyor, Window and Flythrough.
 //! Every layer animates slide backgrounds and foreground contents independently.
-use crate::easing::ease;
+use crate::time_curve::ease;
 use crate::transition::{FULL, Layer, Source, corners};
 use crate::transition_stage::bifold;
 use crate::transition_surface::{

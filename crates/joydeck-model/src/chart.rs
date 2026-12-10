@@ -4,6 +4,9 @@ use serde::{Deserialize, Serialize};
 
 use crate::style::{ColorRef, Fill, Line};
 
+mod histogram;
+pub use histogram::{Bin, MAX_BINS};
+
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub enum ChartType {
@@ -223,6 +226,15 @@ impl Default for Trendline {
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 #[serde(default, rename_all = "camelCase")]
 pub struct Series {
+    /// Colour stops for the offline preview of a ChartEx region map.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub region_colors: Option<[Option<ColorRef>; 3]>,
+    /// Explicit two- or three-stop mode from ChartEx valueColorPositions.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub region_color_count: Option<u8>,
+    /// Authored minimum, midpoint and maximum of an extended chart's value scale.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub region_color_positions: Option<[Option<RegionColorPosition>; 3]>,
     pub name: String,
     pub values: Vec<Option<f64>>,
     /// X values for scatter/bubble.
@@ -250,6 +262,57 @@ pub struct Series {
     /// `c:errBars` on the values (y bars; a bar chart's run along its value axis).
     #[serde(skip_serializing_if = "Option::is_none")]
     pub error_bars: Option<ErrorBars>,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub enum BinCutoff {
+    Auto,
+    Number(f64),
+}
+
+impl BinCutoff {
+    fn finite(self) -> Option<f64> {
+        match self {
+            Self::Number(number) if number.is_finite() => Some(number),
+            _ => None,
+        }
+    }
+}
+
+/// ChartEx settings shared by the histogram bars and their Pareto projection.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default, rename_all = "camelCase")]
+pub struct Binning {
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub left_closed: bool,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub underflow: Option<BinCutoff>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub overflow: Option<BinCutoff>,
+}
+
+impl Binning {
+    fn is_default(&self) -> bool {
+        self == &Self::default()
+    }
+
+    fn numeric_bounds(self) -> (Option<f64>, Option<f64>) {
+        let low = self.underflow.and_then(BinCutoff::finite);
+        let high = self.overflow.and_then(BinCutoff::finite);
+        if matches!((low, high), (Some(low), Some(high)) if low > high) {
+            return (None, None);
+        }
+        (low, high)
+    }
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub enum RegionColorPosition {
+    Extreme,
+    Number(f64),
+    Percent(f64),
 }
 
 /// Error bars (`c:errBars`): how far each point's bar reaches below and above it.
@@ -338,6 +401,60 @@ impl ErrorBars {
     }
 }
 
+/// Calendar units in a classic DrawingML date axis.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub enum DateUnit {
+    #[default]
+    Days,
+    Months,
+    Years,
+}
+
+impl DateUnit {
+    fn is_days(unit: &Self) -> bool {
+        *unit == Self::Days
+    }
+
+    /// Advance from an Excel serial without treating all months as equal.
+    pub fn advance(self, serial: f64, steps: u32, date_1904: bool) -> Option<f64> {
+        match self {
+            Self::Days => Some(serial + f64::from(steps)),
+            Self::Months => crate::numfmt::advance_months(serial, steps, date_1904),
+            Self::Years => crate::numfmt::advance_months(serial, steps.checked_mul(12)?, date_1904),
+        }
+    }
+}
+
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default, rename_all = "camelCase")]
+pub struct DateAxis {
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub min: Option<f64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub max: Option<f64>,
+    #[serde(skip_serializing_if = "DateUnit::is_days")]
+    pub base: DateUnit,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub major: Option<f64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub major_time_unit: Option<DateUnit>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub minor: Option<f64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub minor_time_unit: Option<DateUnit>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub between: Option<bool>,
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub hidden: bool,
+}
+
+impl DateAxis {
+    fn is_default(&self) -> bool {
+        self == &Self::default()
+    }
+}
+
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(default, rename_all = "camelCase")]
 pub struct Chart {
@@ -393,6 +510,18 @@ pub struct Chart {
     pub y2_hidden: bool,
     /// The chart's language (`c:lang`, e.g. `ru-RU`): digit grouping and decimal mark.
     pub lang: Option<String>,
+    /// Date serials start on January 1, 1904 when the chart sets DrawingML date1904.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub date_1904: bool,
+    /// Number code carried by a horizontal value axis or a date category axis.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub x_format: Option<String>,
+    /// A classic date axis has numeric serial categories.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub date_categories: bool,
+    /// Scaling and calendar settings of a DrawingML date axis.
+    #[serde(skip_serializing_if = "DateAxis::is_default")]
+    pub date_axis: DateAxis,
     /// A waterfall's total points (`cx:subtotals`): bars that stand on the axis and restart
     /// the running total, instead of floating.
     #[serde(skip_serializing_if = "Vec::is_empty")]
@@ -415,6 +544,8 @@ pub struct Chart {
     /// A histogram's bin width (`cx:binSize`).
     #[serde(skip_serializing_if = "Option::is_none")]
     pub bin_size: Option<f64>,
+    #[serde(skip_serializing_if = "Binning::is_default")]
+    pub binning: Binning,
     /// Original chart XML part kept for round-trip of unmodelled options.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub raw: Option<String>,
@@ -505,12 +636,17 @@ impl Default for Chart {
             y2_format: None,
             y2_hidden: false,
             lang: None,
+            date_1904: false,
+            x_format: None,
+            date_categories: false,
+            date_axis: DateAxis::default(),
             subtotals: vec![],
             category_levels: vec![],
             inclusive_quartiles: false,
             up_down_bars: false,
             bin_count: None,
             bin_size: None,
+            binning: Binning::default(),
             raw: None,
             kept: ChartKept::default(),
         }
@@ -863,7 +999,7 @@ impl Chart {
             None | Some("General") if !secondary && self.kind.percent() => "0%",
             c => c.unwrap_or("General"),
         };
-        crate::numfmt::format(code, v, self.lang.as_deref())
+        self.format_number(code, v)
     }
 
     /// A data label of series `s`: its number format, else its axis', in the chart's language.
@@ -874,11 +1010,39 @@ impl Chart {
             &self.y_format
         };
         let code = s.number_format.as_ref().or(axis.as_ref());
-        crate::numfmt::format(
-            code.map_or("General", String::as_str),
-            v,
-            self.lang.as_deref(),
-        )
+        self.format_number(code.map_or("General", String::as_str), v)
+    }
+
+    pub fn format_number(&self, code: &str, value: f64) -> String {
+        crate::numfmt::format_at_epoch(code, value, self.lang.as_deref(), self.date_1904)
+    }
+
+    /// Whether half a category band is visible at each date-axis endpoint.
+    pub fn dates_between_categories(&self) -> bool {
+        self.date_axis
+            .between
+            .unwrap_or_else(|| self.kind.is_bar_like() || self.kind == ChartType::Stock)
+    }
+
+    /// Use numeric category cells only when all nonempty values are finite serials.
+    pub fn category_serials(&self) -> Option<Vec<Option<f64>>> {
+        if !self.date_categories || self.categories.is_empty() {
+            return None;
+        }
+        self.categories
+            .iter()
+            .map(|text| {
+                let text = text.trim();
+                if text.is_empty() {
+                    Some(None)
+                } else {
+                    text.parse::<f64>()
+                        .ok()
+                        .filter(|value| value.is_finite())
+                        .map(Some)
+                }
+            })
+            .collect()
     }
 
     /// Does series `s` show its data labels? The series' own `c:dLbls/c:showVal` wins — an
@@ -1508,18 +1672,6 @@ mod tests {
     }
 }
 
-/// One histogram bin: `[lo, hi]` (the first bin is closed on both sides, later ones open on the
-/// left, as Excel bins) and how many observations fall in it.
-#[derive(Clone, Copy, Debug, PartialEq)]
-pub struct Bin {
-    pub lo: f64,
-    pub hi: f64,
-    pub count: usize,
-}
-
-/// Bins a histogram has at most (a hostile bin size cannot make millions).
-pub const MAX_BINS: usize = 1000;
-
 /// A box and whisker summary of one group: quartiles by Excel's exclusive method, whiskers at
 /// the furthest points within 1.5 IQR of the box, and the points beyond them.
 #[derive(Clone, Debug, PartialEq)]
@@ -1534,197 +1686,54 @@ pub struct BoxStats {
 }
 
 impl Chart {
-    /// The first series' finite observations.
-    fn observations(&self) -> Vec<f64> {
-        self.series
-            .first()
-            .map(|s| {
-                s.values
-                    .iter()
-                    .flatten()
-                    .copied()
-                    .filter(|v| v.is_finite())
-                    .collect()
-            })
-            .unwrap_or_default()
-    }
-
-    /// The histogram's bins over the first series: by `bin_size`, else `bin_count`, else
-    /// Scott's rule (3.49·σ·n^(-1/3)). Empty without observations.
+    /// Frequency intervals over the first series' finite values.
     pub fn histogram_bins(&self) -> Vec<Bin> {
-        let mut v = self.observations();
-        if v.is_empty() {
-            return vec![];
-        }
-        v.sort_by(f64::total_cmp);
-        let (lo, hi) = (v[0], v[v.len() - 1]);
-        let span = hi - lo;
-        let n = v.len() as f64;
-        let width = if let Some(w) = self.bin_size.filter(|w| w.is_finite() && *w > 0.0) {
-            w
-        } else if let Some(k) = self.bin_count.filter(|k| *k > 0) {
-            span / f64::from(k)
-        } else {
-            let mean = v.iter().sum::<f64>() / n;
-            let sd =
-                (v.iter().map(|x| (x - mean).powi(2)).sum::<f64>() / (n - 1.0).max(1.0)).sqrt();
-            3.49 * sd / n.cbrt()
-        };
-        let fixed = self.bin_count.filter(|k| *k > 0).filter(|_| {
-            self.bin_size
-                .filter(|w| w.is_finite() && *w > 0.0)
-                .is_none()
-        });
-        let count = if span <= 0.0 || !width.is_finite() || width <= 0.0 {
-            1
-        } else if let Some(k) = fixed {
-            (k as usize).clamp(1, MAX_BINS)
-        } else {
-            ((span / width).ceil() as usize).clamp(1, MAX_BINS)
-        };
-        let width = if count == 1 && (span <= 0.0 || !width.is_finite() || width <= 0.0) {
-            span.max(1.0)
-        } else {
-            width.max(span / MAX_BINS as f64)
-        };
-        let mut bins: Vec<Bin> = (0..count)
-            .map(|i| Bin {
-                lo: lo + width * i as f64,
-                hi: lo + width * (i + 1) as f64,
-                count: 0,
-            })
-            .collect();
-        for x in v {
-            // (lo, hi] bins, the first one also holding the minimum.
-            let mut i = (((x - lo) / width).ceil() as usize)
-                .saturating_sub(1)
-                .min(count - 1);
-            // The division can round across an edge: settle on the bin whose stored bounds hold x.
-            while i > 0 && x <= bins[i - 1].hi {
-                i -= 1;
-            }
-            while i + 1 < count && x > bins[i].hi {
-                i += 1;
-            }
-            if let Some(b) = bins.get_mut(i) {
-                b.count += 1;
-            }
-        }
-        bins
+        histogram::frequencies(self)
     }
 
-    /// A histogram (or Pareto) as the chart that draws it: a column chart of the bin counts with
-    /// touching columns, labelled by bin range. A Pareto sorts the bins by count and adds the
-    /// cumulative percentage as a line on a 0–100 % secondary axis.
+    /// The Cartesian chart used to draw histogram frequencies and the Pareto line.
     pub fn histogram_view(&self) -> Chart {
-        let mut bins = self.histogram_bins();
-        let pareto = self.kind == ChartType::Pareto;
-        if pareto {
-            bins.sort_by_key(|b| std::cmp::Reverse(b.count));
-        }
-        let fmt = |v: f64| {
-            let r = (v * 100.0).round() / 100.0;
-            if (r - r.round()).abs() < 1e-9 {
-                format!("{}", r.round() as i64)
-            } else {
-                format!("{r}")
-            }
-        };
-        let first_lo = bins.iter().map(|b| b.lo).fold(f64::INFINITY, f64::min);
-        let mut v = Chart {
-            kind: if pareto {
-                ChartType::Combo
-            } else {
-                ChartType::Column
-            },
-            categories: bins
-                .iter()
-                .map(|b| {
-                    if b.lo <= first_lo {
-                        format!("[{}, {}]", fmt(b.lo), fmt(b.hi))
-                    } else {
-                        format!("({}, {}]", fmt(b.lo), fmt(b.hi))
-                    }
-                })
-                .collect(),
-            series: vec![],
-            gap_width: 0.0,
-            raw: None,
-            subtotals: vec![],
-            ..self.clone()
-        };
-        let name = self
-            .series
-            .first()
-            .map(|s| s.name.clone())
-            .unwrap_or_default();
-        let base = self.series.first().cloned().unwrap_or_default();
-        v.series.push(Series {
-            name,
-            values: bins.iter().map(|b| Some(b.count as f64)).collect(),
-            kind: pareto.then_some(ChartType::Column),
-            number_format: None,
-            ..base
-        });
-        if pareto {
-            let total = bins.iter().map(|b| b.count).sum::<usize>().max(1) as f64;
-            let mut run = 0.0;
-            v.series.push(Series {
-                name: "Cumulative %".into(),
-                values: bins
-                    .iter()
-                    .map(|b| {
-                        run += b.count as f64;
-                        Some(run / total)
-                    })
-                    .collect(),
-                kind: Some(ChartType::Line),
-                secondary_axis: true,
-                ..Default::default()
-            });
-            v.y2_min = Some(0.0);
-            v.y2_max = Some(1.0);
-            v.y2_major = Some(0.2);
-            v.y2_format = Some("0%".into());
-        }
-        v.vary_colors = false;
-        v
+        histogram::projected_chart(self)
     }
 
     /// The box chart's groups (distinct category labels in order of appearance; one unnamed
     /// group without categories) and, per series, each group's summary (None when it has no
     /// points).
     pub fn box_groups(&self) -> (Vec<String>, Vec<Vec<Option<BoxStats>>>) {
-        let mut groups: Vec<String> = Vec::new();
-        for c in &self.categories {
-            if !groups.contains(c) {
-                groups.push(c.clone());
-            }
+        let mut groups = Vec::new();
+        let mut indices = std::collections::HashMap::new();
+        for category in &self.categories {
+            indices.entry(category.as_str()).or_insert_with(|| {
+                let index = groups.len();
+                groups.push(category.clone());
+                index
+            });
         }
         if groups.is_empty() {
+            indices.insert("", 0);
             groups.push(String::new());
         }
+        let group_at = self
+            .categories
+            .iter()
+            .map(|name| indices[name.as_str()])
+            .collect::<Vec<_>>();
+        let default_group = indices.get("").copied();
         let stats = self
             .series
             .iter()
-            .map(|s| {
-                groups
-                    .iter()
-                    .map(|g| {
-                        let pts: Vec<f64> = s
-                            .values
-                            .iter()
-                            .enumerate()
-                            .filter(|(i, _)| {
-                                self.categories
-                                    .get(*i)
-                                    .map_or(g.is_empty() || self.categories.is_empty(), |c| c == g)
-                            })
-                            .filter_map(|(_, v)| *v)
-                            .filter(|v| v.is_finite())
-                            .collect();
-                        box_stats_by(pts, self.inclusive_quartiles)
-                    })
+            .map(|series| {
+                let mut samples = vec![Vec::new(); groups.len()];
+                for (i, &value) in series.values.iter().enumerate() {
+                    if let Some(group) = group_at.get(i).copied().or(default_group)
+                        && let Some(value) = value.filter(|n| n.is_finite())
+                    {
+                        samples[group].push(value);
+                    }
+                }
+                samples
+                    .into_iter()
+                    .map(|values| box_stats_by(values, self.inclusive_quartiles))
                     .collect()
             })
             .collect();
@@ -1738,67 +1747,61 @@ fn widen(ext: &mut (f64, f64), v: f64) {
     ext.1 = ext.1.max(v);
 }
 
-/// Excel's QUARTILE.EXC position `p·(n+1)` (1-based) on sorted data, clamped to the ends.
-fn quantile_exc(v: &[f64], p: f64) -> f64 {
-    let n = v.len();
-    let pos = (p * (n as f64 + 1.0)).clamp(1.0, n as f64);
-    let i = pos.floor() as usize;
-    let frac = pos - i as f64;
-    let a = v[i.saturating_sub(1).min(n - 1)];
-    let b = v[i.min(n - 1)];
-    a + (b - a) * frac
-}
-
-/// Excel's QUARTILE.INC position `p·(n-1)` (0-based) on sorted data.
-fn quantile_inc(v: &[f64], p: f64) -> f64 {
-    let n = v.len();
-    let pos = (p * (n as f64 - 1.0)).clamp(0.0, (n - 1) as f64);
-    let i = pos.floor() as usize;
-    let a = v[i.min(n - 1)];
-    let b = v[(i + 1).min(n - 1)];
-    a + (b - a) * (pos - i as f64)
-}
-
 /// The summary of one group's points, with exclusive quartiles.
 pub fn box_stats(pts: Vec<f64>) -> Option<BoxStats> {
     box_stats_by(pts, false)
 }
 
-/// The summary of one group's points; `inclusive` picks QUARTILE.INC over QUARTILE.EXC.
+/// The summary of one group's points. The inclusive and exclusive modes use
+/// the spreadsheet quartile positions of the existing ChartEx model.
 pub fn box_stats_by(mut pts: Vec<f64>, inclusive: bool) -> Option<BoxStats> {
-    if pts.is_empty() {
-        return None;
-    }
+    pts.retain(|n| n.is_finite());
     pts.sort_by(f64::total_cmp);
-    let q = |p: f64| {
-        if inclusive {
-            quantile_inc(&pts, p)
+    let last = pts.len().checked_sub(1)?;
+    let quantile = |p: f64| {
+        let rank = if inclusive {
+            p * last as f64
         } else {
-            quantile_exc(&pts, p)
+            (p * (pts.len() as f64 + 1.0) - 1.0).clamp(0.0, last as f64)
+        };
+        let lower = rank.floor() as usize;
+        let a = pts[lower];
+        let b = pts[rank.ceil() as usize];
+        let f = rank.fract();
+        if (b - a).is_finite() {
+            a + f * (b - a)
+        } else {
+            (1.0 - f) * a + f * b
         }
     };
-    let (q1, median, q3) = (q(0.25), q(0.5), q(0.75));
+    let (q1, median, q3) = (quantile(0.25), quantile(0.5), quantile(0.75));
     let iqr = q3 - q1;
-    let (lo_fence, hi_fence) = (q1 - 1.5 * iqr, q3 + 1.5 * iqr);
-    let inside: Vec<f64> = pts
-        .iter()
-        .copied()
-        .filter(|v| *v >= lo_fence && *v <= hi_fence)
-        .collect();
-    let low = inside.first().copied().unwrap_or(q1).min(q1);
-    let high = inside.last().copied().unwrap_or(q3).max(q3);
-    let mean = pts.iter().sum::<f64>() / pts.len() as f64;
-    let outliers = pts
-        .iter()
-        .copied()
-        .filter(|v| *v < lo_fence || *v > hi_fence)
-        .collect();
+    let lower_fence = q1 - 1.5 * iqr;
+    let upper_fence = q3 + 1.5 * iqr;
+    let first = pts.partition_point(|v| *v < lower_fence);
+    let end = pts.partition_point(|v| *v <= upper_fence);
+    let mut outliers = pts[..first].to_vec();
+    outliers.extend_from_slice(&pts[end..]);
+    let n = pts.len() as f64;
+    let sum = pts.iter().sum::<f64>();
+    let mean = if sum.is_finite() {
+        sum / n
+    } else {
+        let scale = pts[0].abs().max(pts[last].abs());
+        let scaled = pts.iter().map(|value| value / scale).sum::<f64>() / n;
+        scaled.clamp(-1.0, 1.0) * scale
+    };
     Some(BoxStats {
-        low,
+        low: pts.get(first).copied().unwrap_or(q1).min(q1),
         q1,
         median,
         q3,
-        high,
+        high: end
+            .checked_sub(1)
+            .and_then(|i| pts.get(i))
+            .copied()
+            .unwrap_or(q3)
+            .max(q3),
         mean,
         outliers,
     })
@@ -1958,10 +1961,68 @@ mod chartex_tests {
     }
 
     #[test]
+    fn authored_cutoffs_and_edges_are_used_by_histogram_and_pareto() {
+        let mut chart = obs(&[0.0, 1.0, 2.0, 3.0, 4.0, 5.0, 7.0, 9.0]);
+        chart.bin_count = Some(5);
+        chart.binning.underflow = Some(BinCutoff::Number(1.0));
+        chart.binning.overflow = Some(BinCutoff::Number(7.0));
+        let counts = |c: &Chart| {
+            c.histogram_bins()
+                .iter()
+                .map(|bin| bin.count)
+                .collect::<Vec<_>>()
+        };
+        assert_eq!(counts(&chart), [2, 2, 2, 1, 1]);
+        chart.binning.left_closed = true;
+        assert_eq!(counts(&chart), [2, 1, 2, 2, 1]);
+        let hist = chart.histogram_view();
+        assert_eq!(
+            hist.categories,
+            ["\u{2264} 1", "(1, 3)", "[3, 5)", "[5, 7]", "> 7"]
+        );
+        chart.kind = ChartType::Pareto;
+        let view = chart.histogram_view();
+        assert_eq!(
+            view.categories,
+            ["\u{2264} 1", "[3, 5)", "[5, 7]", "(1, 3)", "> 7"]
+        );
+        assert_eq!(
+            view.series[1].values,
+            [Some(0.25), Some(0.5), Some(0.75), Some(0.875), Some(1.0)]
+        );
+    }
+
+    #[test]
     fn histogram_fixed_bin_count_is_exact_despite_float_rounding() {
         let mut c = obs(&[0.0, 1.0, 2.1]);
         c.bin_count = Some(7);
         assert_eq!(c.histogram_bins().len(), 7);
+    }
+
+    #[test]
+    fn histogram_conserves_samples_at_floating_point_limits() {
+        let mut c = obs(&[-f64::MAX, -1.0, 0.0, 1.0, f64::MAX, f64::NAN]);
+        c.bin_count = Some(2);
+        let bins = c.histogram_bins();
+        assert_eq!(
+            bins,
+            [
+                Bin {
+                    lo: -f64::MAX,
+                    hi: 0.0,
+                    count: 3
+                },
+                Bin {
+                    lo: 0.0,
+                    hi: f64::MAX,
+                    count: 2
+                },
+            ]
+        );
+        let c = obs(&[1e-280, 2e-280, 3e-280, 4e-280]);
+        let bins = c.histogram_bins();
+        assert!(bins.len() > 1);
+        assert_eq!(bins.iter().map(|b| b.count).sum::<usize>(), 4);
     }
 
     #[test]
@@ -2076,6 +2137,23 @@ mod chartex_tests {
             stats
                 .iter()
                 .all(|s| s.len() == 2 && s.iter().all(Option::is_some))
+        );
+    }
+
+    #[test]
+    fn box_stats_omit_invalid_values_and_keep_finite_extreme_quartiles() {
+        let stats = box_stats_by(vec![f64::NAN, -f64::MAX, f64::MAX, f64::INFINITY], true);
+        assert_eq!(
+            stats.as_ref().map(|stats| (stats.median, stats.mean)),
+            Some((0.0, 0.0))
+        );
+        assert!(stats.is_some_and(|stats| {
+            (stats.q1 / f64::MAX + 0.5).abs() <= f64::EPSILON
+                && (stats.q3 / f64::MAX - 0.5).abs() <= f64::EPSILON
+        }));
+        assert_eq!(
+            box_stats(vec![f64::MAX; 3]).map(|stats| stats.mean),
+            Some(f64::MAX)
         );
     }
 }

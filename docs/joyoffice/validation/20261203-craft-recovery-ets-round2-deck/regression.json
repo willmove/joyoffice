@@ -1,0 +1,211 @@
+{
+  "frozen": "14cbb296",
+  "productBase": "36127a04",
+  "fontInputRejections": [
+    "CRAFT_FONTS_DIR",
+    "CRAFT_FONTS_REQUIRED"
+  ],
+  "audit": {
+    "render": {
+      "map": {
+        "product1": {
+          "slide-0001.png": "f305b064ec1f27808c253b1375a6ad020615b069c71a3ce09eb3ba3a3854114d"
+        },
+        "product2": {
+          "slide-0001.png": "f305b064ec1f27808c253b1375a6ad020615b069c71a3ce09eb3ba3a3854114d"
+        },
+        "frozen": {
+          "slide-0001.png": "11295048f5a789c2c8b005b157d5d9fcfc5508c42ee1cd372b75971d2b423fed"
+        }
+      },
+      "independent": {
+        "product1": {
+          "slide-0001.png": "b4791682b995cf631b600796f870dc8d724f979ce181a5ab6d2c0f6147414ead",
+          "slide-0002.png": "3c825ea69747b57e2251f2ec106ade0f7146e46478288091be348e66fd341939",
+          "slide-0003.png": "9c3e8fb2388ec30c8d4fbb5c03c0250bf8e944562445370a05600792e0df240e"
+        },
+        "product2": {
+          "slide-0001.png": "b4791682b995cf631b600796f870dc8d724f979ce181a5ab6d2c0f6147414ead",
+          "slide-0002.png": "3c825ea69747b57e2251f2ec106ade0f7146e46478288091be348e66fd341939",
+          "slide-0003.png": "9c3e8fb2388ec30c8d4fbb5c03c0250bf8e944562445370a05600792e0df240e"
+        },
+        "frozen": {
+          "slide-0001.png": "b4791682b995cf631b600796f870dc8d724f979ce181a5ab6d2c0f6147414ead",
+          "slide-0002.png": "3c825ea69747b57e2251f2ec106ade0f7146e46478288091be348e66fd341939",
+          "slide-0003.png": "9c3e8fb2388ec30c8d4fbb5c03c0250bf8e944562445370a05600792e0df240e"
+        }
+      }
+    },
+    "production": {
+      "ledgerRecords": 195,
+      "mappedBuildScripts": [],
+      "retired": [
+        "crates/joydeck-engine/src/history_cost.rs",
+        "crates/joydeck-engine/src/media_refs.rs",
+        "crates/joydeck-engine/src/transfer.rs",
+        "crates/joydeck-fonts/build.rs",
+        "crates/joydeck-fonts/tests/build_input.rs",
+        "crates/joydeck-fonts/tests/fixtures/latin-families.txt",
+        "crates/joydeck-format/src/chart_parts.rs",
+        "crates/joydeck-format/src/finite.rs",
+        "crates/joydeck-metafile/src/clip.rs",
+        "crates/joydeck-metafile/src/dib.rs",
+        "crates/joydeck-metafile/src/geom.rs",
+        "crates/joydeck-metafile/src/place.rs",
+        "crates/joydeck-model/src/numfmt.rs",
+        "crates/joydeck-pptx/src/custgeom.rs",
+        "crates/joydeck-pptx/src/read/chartex.rs",
+        "crates/joydeck-pptx/src/read/theme.rs",
+        "crates/joydeck-pptx/src/tables.rs",
+        "crates/joydeck-pptx/src/write/theme.rs",
+        "crates/joydeck-pptx/src/xml.rs"
+      ],
+      "otherActiveLedgerPaths": [
+        "crates/joydeck-anim/Cargo.toml",
+        "crates/joydeck-anim/src/tests.rs",
+        "crates/joydeck-anim/src/tests_interact.rs",
+        "crates/joydeck-anim/src/transition_tests.rs",
+        "crates/joydeck-color/Cargo.toml",
+        "crates/joydeck-fonts/Cargo.toml",
+        "crates/joydeck-fonts/src/tests.rs",
+        "crates/joydeck-fonts/tests/fixtures/legacy-regular.ttf",
+        "crates/joydeck-fonts/tests/fixtures/legacy-semibold.ttf",
+        "crates/joydeck-fonts/tests/fixtures/make_legacy_font.py",
+        "crates/joydeck-format/Cargo.toml",
+        "crates/joydeck-format/src/chart_parts_tests.rs",
+        "crates/joydeck-format/src/tests.rs",
+        "crates/joydeck-geom/Cargo.toml",
+        "crates/joydeck-geom/src/preset/extra.rs",
+        "crates/joydeck-geom/src/preset/tests.rs",
+        "crates/joydeck-geom/src/warp/tests.rs",
+        "crates/joydeck-metafile/Cargo.toml",
+        "crates/joydeck-metafile/src/tests.rs",
+        "crates/joydeck-model/Cargo.toml",
+        "crates/joydeck-model/src/tests.rs",
+        "crates/joydeck-pdf/Cargo.toml",
+        "crates/joydeck-pptx/Cargo.toml",
+        "crates/joydeck-render/Cargo.toml",
+        "crates/joydeck-render/src/tests.rs",
+        "crates/joydeck-render/src/tests_wild.rs",
+        "crates/joydeck-render/tests/fixtures/colr-squares.ttf",
+        "crates/joydeck-render/tests/fixtures/make_colr_font.py",
+        "crates/joydeck-text/Cargo.toml",
+        "crates/joydeck-text/src/tests.rs",
+        "docs/joydeck/upstream-tests/joydeck-pptx/cfb-tests.rs",
+        "docs/joydeck/upstream-tests/joydeck-pptx/chart_data_labels.rs",
+        "docs/joydeck/upstream-tests/joydeck-pptx/it/anchor.rs",
+        "docs/joydeck/upstream-tests/joydeck-pptx/it/anim_auto_reverse.rs",
+        "docs/joydeck/upstream-tests/joydeck-pptx/it/chart_embed.rs",
+        "docs/joydeck/upstream-tests/joydeck-pptx/it/comments.rs",
+        "docs/joydeck/upstream-tests/joydeck-pptx/it/corpus.rs",
+        "docs/joydeck/upstream-tests/joydeck-pptx/it/corpus_charts.rs",
+        "docs/joydeck/upstream-tests/joydeck-pptx/it/corpus_elements.rs",
+        "docs/joydeck/upstream-tests/joydeck-pptx/it/corpus_kinds.rs",
+        "docs/joydeck/upstream-tests/joydeck-pptx/it/corpus_media.rs",
+        "docs/joydeck/upstream-tests/joydeck-pptx/it/corpus_style.rs",
+        "docs/joydeck/upstream-tests/joydeck-pptx/it/corpus_themes.rs",
+        "docs/joydeck/upstream-tests/joydeck-pptx/it/fills.rs",
+        "docs/joydeck/upstream-tests/joydeck-pptx/it/kept_parts.rs",
+        "docs/joydeck/upstream-tests/joydeck-pptx/it/locks.rs",
+        "docs/joydeck/upstream-tests/joydeck-pptx/it/main.rs",
+        "docs/joydeck/upstream-tests/joydeck-pptx/it/malformed.rs",
+        "docs/joydeck/upstream-tests/joydeck-pptx/it/math_ns.rs",
+        "docs/joydeck/upstream-tests/joydeck-pptx/it/media_timing.rs",
+        "docs/joydeck/upstream-tests/joydeck-pptx/it/notes.rs",
+        "docs/joydeck/upstream-tests/joydeck-pptx/it/ole.rs",
+        "docs/joydeck/upstream-tests/joydeck-pptx/it/ole_vml.rs",
+        "docs/joydeck/upstream-tests/joydeck-pptx/it/placeholders.rs",
+        "docs/joydeck/upstream-tests/joydeck-pptx/it/roundtrip.rs",
+        "docs/joydeck/upstream-tests/joydeck-pptx/it/sample.rs",
+        "docs/joydeck/upstream-tests/joydeck-pptx/it/smartart.rs",
+        "docs/joydeck/upstream-tests/joydeck-pptx/it/sniff.rs",
+        "docs/joydeck/upstream-tests/joydeck-pptx/it/table_styles.rs",
+        "docs/joydeck/upstream-tests/joydeck-pptx/it/tags.rs",
+        "docs/joydeck/upstream-tests/joydeck-pptx/it/transition_xml.rs",
+        "docs/joydeck/upstream-tests/joydeck-pptx/it/trigger_steps.rs",
+        "licenses/deckcraft/ATTRIBUTION-upstream.md"
+      ],
+      "mappedCompiledRuntimeCount": 111
+    }
+  },
+  "native": {
+    "binarySha256": "2c793202aa9ef0983c9e277411714ea0483c351cd2cb73f40fd7369d5ccf899f",
+    "originalSha256": "bc18929365a8b5ed54072d3f8de21705e638bc5dacef65b28de14a1a255a3cad",
+    "resultSha256": "be58c3729db8d4701fdb0a62711d11df0dd3f9f07eb8bcb2a3f4333aa750246a",
+    "openedSlides": 3,
+    "reopenedSlides": 4,
+    "undoRedo": true,
+    "chartXmlEntriesVerified": 6
+  },
+  "pptx": {
+    "binarySha256": "2c793202aa9ef0983c9e277411714ea0483c351cd2cb73f40fd7369d5ccf899f",
+    "originalSha256": "be58c3729db8d4701fdb0a62711d11df0dd3f9f07eb8bcb2a3f4333aa750246a",
+    "resultSha256": "c676adc6434664bb661768e9154de4375acb42adbcd742ce9b030d6bb4c35eab",
+    "openedSlides": 4,
+    "reopenedSlides": 5,
+    "undoRedo": true,
+    "chartPartsAndRelationshipsUnchanged": true
+  },
+  "preservedRecoveryAndSource": true,
+  "nativeBytes": 90229493,
+  "powerPoint": {
+    "version": "16.0.20625.20142",
+    "applicationVersion": "16.0",
+    "frozenCliSha256": "639b2abd5897b9b80437d3cf5fbac9513e4182ba9ae418d3c552c3fac0f3a962",
+    "candidateCliSha256": "04a539c8fb590b53891377b1c83415f3c132c159fa8ef30eea425a9a7fb6941f",
+    "cases": [
+      {
+        "input": "native-unshared-pptx-final/图表 编辑后保存.pptx",
+        "inputSha256": "c676adc6434664bb661768e9154de4375acb42adbcd742ce9b030d6bb4c35eab",
+        "output": "01-图表 编辑后保存-powerpoint.pptx",
+        "outputSha256": "caaf0d2b5a3ef86e9308de54b3dc9dd1d84c23121b02ffc09e66afa6712b15d5",
+        "slides": [
+          {
+            "id": 256,
+            "shapeTypes": [
+              3
+            ],
+            "effects": 0,
+            "notes": 3,
+            "chartTypes": [
+              140
+            ]
+          },
+          {
+            "id": 258,
+            "shapeTypes": [],
+            "effects": 0,
+            "notes": 3,
+            "chartTypes": []
+          },
+          {
+            "id": 259,
+            "shapeTypes": [],
+            "effects": 0,
+            "notes": 3,
+            "chartTypes": []
+          },
+          {
+            "id": 260,
+            "shapeTypes": [],
+            "effects": 0,
+            "notes": 3,
+            "chartTypes": []
+          },
+          {
+            "id": 257,
+            "shapeTypes": [
+              3
+            ],
+            "effects": 0,
+            "notes": 3,
+            "chartTypes": [
+              140
+            ]
+          }
+        ],
+        "seriesOrderDifference": false
+      }
+    ]
+  }
+}

@@ -12,7 +12,7 @@ use joydeck_model::{
 };
 
 use crate::clampf;
-use crate::easing::smooth;
+use crate::time_curve::smooth;
 
 fn text_of(s: &Shape) -> String {
     s.text.as_ref().map(|t| t.text()).unwrap_or_default()

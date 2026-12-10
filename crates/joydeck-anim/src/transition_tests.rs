@@ -4,7 +4,7 @@
 use joydeck_model::anim::TRANSITIONS;
 
 use crate::transition::{Layer, Source, transition_frame, transition_layers, uses_slide_parts};
-use crate::transition_geom::{q2, ss};
+use crate::transition_space::{q2, ss};
 
 const A: f64 = 16.0 / 9.0;
 

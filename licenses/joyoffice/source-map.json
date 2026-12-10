@@ -74,7 +74,7 @@
     "source_path": "scripts/joydeck/package-native.py",
     "target_path": "scripts/joydeck/package-native.py",
     "source_sha256": "a4ae844b6c2488524872bc69e418673dce6cd1599530447e9efc54ab6be1398e",
-    "adapted_sha256": "49c98bd4b27f852d77588e4317b0be80950060baf76cebd8d9921d656dd84ad4",
+    "adapted_sha256": "7b66e749866d82455b7a3cf0febc75cd1010c96535dd496972f38d5d3b1dde79",
     "local_changes": "adapt product packaging and Cargo artifact discovery; add source checks, selected SBOM and atomic ZIP; LF; R1 rustfmt and bounded reader/CPU-renderer/palette/notes adapters as applicable; R2 editable viewer adapter, background save/recovery, command-driven gestures, coordinate anchoring and close guard; rustfmt; R4/R5 scene/content workspace adaptation; R6/R7 adapter additions and repository rustfmt/LF normalization.; R8 native editor, clipboard or product package version adaptation; R9 host integration and explicit command schema negotiation",
     "r9_ui2_gui_fix": "Include reviewed local platform-adapter source in package fingerprint",
     "unified_version": "Resolve the host workspace package version and render it in the bundled README",
@@ -88,7 +88,8 @@
     "release_architecture": "Use the Rust host target for package architecture labels, including Windows ARM64.",
     "stable_package_labels": "Use the normal release package label for the suite release layout.",
     "desktop_product_icons": "2026-11-18: embedded native product icons/logos for every product window; portable desktop registration and complete shared artwork source fingerprints; original attribution retained.",
-    "release_parity_uos": "2026-11-24: align macOS DMG, Linux DEB (xz, glibc 2.28 UOS 20/25 compatible), and Linux TAR.GZ outputs via shared package_installers."
+    "release_parity_uos": "2026-11-24: align macOS DMG, Linux DEB (xz, glibc 2.28 UOS 20/25 compatible), and Linux TAR.GZ outputs via shared package_installers.",
+    "windows_embedded_adapters": "Verify the adapters reported by Cargo are embedded in both Windows executables and record their provenance in the package."
   },
   {
     "source_commit": "a973f75d7d58ab8dd5f05b0e3db5f0c53137d57d",
@@ -548,9 +549,10 @@
     "target_path": "crates/joydeck-shell/src/helpers.rs",
     "source_sha256": "bfdaa2a67622fde5309842ae12d7a7be1cb6ef3dabd9efd5e7e45d9ed918e5e5",
     "local_changes": "Owned helper lookup, isolated scratch and kill-on-drop approach adapted to Windows and canonical native paths.; R9: cfg-scoped Windows command mutability",
-    "adapted_sha256": "332688e8a176d268a8ae89bc4f3faf6ef2edf048509492475623e0f8796e04cf",
+    "adapted_sha256": "60c962c36b57eff7f665a3caac99ed001a120183cb2848c37ffe19cc1915b744",
     "macos_static_video": "Discover the bundled macOS video helper while preserving Windows adapter lookup.",
-    "macos_media_playback": "Discover the bundled macOS AVFoundation media helper alongside the executable and Cargo integration test profile directory."
+    "macos_media_playback": "Discover the bundled macOS AVFoundation media helper alongside the executable and Cargo integration test profile directory.",
+    "windows_embedded_adapters": "Materialize the Cargo-embedded Windows playback, print and video export adapters in each operation's owned scratch directory."
   },
   {
     "source_commit": "a973f75d7d58ab8dd5f05b0e3db5f0c53137d57d",
@@ -558,8 +560,9 @@
     "target_path": "crates/joydeck-shell/src/playback.rs",
     "source_sha256": "bfb3f6a0d1e81134b43c828480ee869442f19f89343befc8c4e266a65cb82824",
     "local_changes": "Private bounded stdio decoder process pattern adapted to Windows WPF, JSON frames, timeout poisoning and owned cleanup.",
-    "adapted_sha256": "895c9029721d1a8639818c787efd9d566a7098ab700cc2d33be9853bee96036e",
-    "macos_media_playback": "Prefer native media helper with accurate missing-adapter/codec errors, m4v support, and macOS Homebrew FFmpeg fallback path."
+    "adapted_sha256": "459160609823112da458637fd1f12fa7e39c183e8bb49c19621b192622ecc561",
+    "macos_media_playback": "Prefer native media helper with accurate missing-adapter/codec errors, m4v support, and macOS Homebrew FFmpeg fallback path.",
+    "windows_media_playback": "Launch the embedded WPF adapter from the playback scratch directory and maintain fallback decoding."
   },
   {
     "source_commit": "a973f75d7d58ab8dd5f05b0e3db5f0c53137d57d",

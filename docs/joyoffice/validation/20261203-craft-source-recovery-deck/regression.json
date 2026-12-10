@@ -1,0 +1,100 @@
+{
+  "windowsProject": {
+    "binarySha256": "b8251a61c7b90105df83d1467950dffb3f3e6649d4c849189304fa53163cf5e3",
+    "originalSha256": "0461f3e44378b8fe2c5c90825f14e3327a936296aed95b925a9e3acaeffed062",
+    "resultSha256": "61f343c764861b656394d72f8fd540b90335644f23570c055fae445b3562c322",
+    "openedSlides": 2,
+    "reopenedSlides": 3,
+    "undoRedo": true,
+    "chartXmlEntriesVerified": 6
+  },
+  "windowsPptx": {
+    "binarySha256": "b8251a61c7b90105df83d1467950dffb3f3e6649d4c849189304fa53163cf5e3",
+    "originalSha256": "61f343c764861b656394d72f8fd540b90335644f23570c055fae445b3562c322",
+    "resultSha256": "b5d4f3c2f5f6fbb94135c6df217ddcffe2561d38e2b8f3a7a0aa7c17093a298f",
+    "openedSlides": 3,
+    "reopenedSlides": 4,
+    "undoRedo": true,
+    "chartPartsAndRelationshipsUnchanged": true
+  },
+  "powerPoint": {
+    "version": "16.0.20625.20142",
+    "applicationVersion": "16.0",
+    "frozenCliSha256": "c7e399e5d1461abf1320065e50eae652b966a68034d7ddc0b0a7f76f3db9b935",
+    "candidateCliSha256": "08eb14df286df915c03b1185d3e77c70d84bc4dcb025a6454af13b22a720ac06",
+    "cases": [
+      {
+        "input": "native-pptx/图表 编辑后保存.pptx",
+        "inputSha256": "b5d4f3c2f5f6fbb94135c6df217ddcffe2561d38e2b8f3a7a0aa7c17093a298f",
+        "output": "01-图表 编辑后保存-powerpoint.pptx",
+        "outputSha256": "622de2548290849645d35dcd2d055d78a32149c3edd0d115d45625ccd5201fab",
+        "slides": [
+          {
+            "id": 256,
+            "shapeTypes": [
+              3
+            ],
+            "effects": 0,
+            "notes": 3,
+            "chartTypes": [
+              140
+            ]
+          },
+          {
+            "id": 258,
+            "shapeTypes": [],
+            "effects": 0,
+            "notes": 3,
+            "chartTypes": []
+          },
+          {
+            "id": 259,
+            "shapeTypes": [],
+            "effects": 0,
+            "notes": 3,
+            "chartTypes": []
+          },
+          {
+            "id": 257,
+            "shapeTypes": [
+              3
+            ],
+            "effects": 0,
+            "notes": 3,
+            "chartTypes": [
+              140
+            ]
+          }
+        ],
+        "seriesOrderDifference": false
+      },
+      {
+        "input": "native-stops-final/breakpoints-from-chart-options.pptx",
+        "inputSha256": "0e11a0a5ff21e60ec9c1e3022ac360cdf8cc3367badb4826fa2d0607be97c78c",
+        "output": "02-breakpoints-from-chart-options-powerpoint.pptx",
+        "outputSha256": "e84958d9310c7fda382cf0f7e4ae02870997809d420204f8e59b6a990f0990fd",
+        "slides": [
+          {
+            "id": 256,
+            "shapeTypes": [
+              3
+            ],
+            "effects": 0,
+            "notes": 3,
+            "chartTypes": [
+              140
+            ]
+          }
+        ],
+        "seriesOrderDifference": false
+      }
+    ]
+  },
+  "originalSize": 60206964,
+  "savedSize": 60216622,
+  "deltaSize": 11675,
+  "originalModelSize": 30080192,
+  "exactOriginalModelRestored": true,
+  "exactSourceRetained": true,
+  "frozenReaderOpened": true
+}

@@ -1,20 +1,11 @@
-//! Compound outlines (`a:ln/@cmpd`): double, thick-thin, thin-thick and triple lines.
-//!
-//! PowerPoint splits the line's width into bands across the path, measured from its left side
-//! (looking along the path) to its right, as these shares of the width (read from PowerPoint's
-//! export of 24 pt lines of each kind):
-//! - double: 1/3 line, 1/3 gap, 1/3 line;
-//! - thin-thick: 1/5 line, 1/5 gap, 3/5 line; thick-thin the mirror;
-//! - triple: 1/6 line, 1/6 gap, 1/3 line, 1/6 gap, 1/6 line.
-//!
-//! On a shape drawn clockwise (all presets) the left side is the outside.
+//! Compound DrawingML outlines, split into parallel bands across the stroke.
 
 use joydeck_model::style::Compound;
-use kurbo::{BezPath, CubicBez, ParamCurve, PathEl, PathSeg, Point, Vec2};
+use kurbo::{BezPath, CubicBez, Line, ParamCurve, PathEl, PathSeg, Point, QuadBez, Vec2};
 
-/// The bands of `c` as (from, to) shares of the width, left side first.
-pub fn bands(c: Compound) -> &'static [(f64, f64)] {
-    match c {
+/// Fractions of the stroke width occupied by ink, from left to right.
+pub fn bands(compound: Compound) -> &'static [(f64, f64)] {
+    match compound {
         Compound::Single => &[(0.0, 1.0)],
         Compound::Double => &[(0.0, 1.0 / 3.0), (2.0 / 3.0, 1.0)],
         Compound::ThinThick => &[(0.0, 0.2), (0.4, 1.0)],
@@ -23,189 +14,215 @@ pub fn bands(c: Compound) -> &'static [(f64, f64)] {
     }
 }
 
-/// Unit normal pointing to the right of travel (y down), or None for a zero-length tangent.
-fn right(t: Vec2) -> Option<Vec2> {
-    let l = t.hypot();
-    (l > 1e-12 && l.is_finite()).then(|| Vec2::new(-t.y, t.x) / l)
-}
-
-/// `path` moved `d` to the right of travel (negative: to the left). Line corners meet at their
-/// miter point (bevelled when sharper than about 11°); curves are offset by kurbo; other joins are
-/// bridged by a straight line.
-pub fn offset(path: &BezPath, d: f64, tolerance: f64) -> BezPath {
-    let mut out = BezPath::new();
-    if d.abs() < 1e-9 {
+/// Displace each subpath rightward by a signed distance in y-down coordinates.
+pub fn offset(path: &BezPath, distance: f64, tolerance: f64) -> BezPath {
+    if distance.abs() < 1e-9 {
         return path.clone();
     }
-    // Each subpath as segments, offset one by one.
-    let mut segs: Vec<PathSeg> = Vec::new();
-    let mut closed = false;
-    let flush = |segs: &mut Vec<PathSeg>, closed: bool, out: &mut BezPath| {
-        let pieces: Vec<(PathSeg, BezPath)> = segs
-            .iter()
-            .filter_map(|s| offset_seg(*s, d, tolerance).map(|p| (*s, p)))
-            .collect();
-        let begin = out.elements().len();
-        for (i, (seg, piece)) in pieces.iter().enumerate() {
-            let Some(PathEl::MoveTo(p)) = piece.elements().first().copied() else {
+    if !distance.is_finite() {
+        return BezPath::new();
+    }
+
+    let mut output = BezPath::new();
+    let mut curve = BezPath::new();
+    let mut contour = Contour::default();
+    let mut origin = Point::ZERO;
+    let mut cursor = Point::ZERO;
+    for &element in path.elements() {
+        let segment = match element {
+            PathEl::MoveTo(next) => {
+                contour = Contour::default();
+                origin = next;
+                cursor = next;
                 continue;
-            };
-            match i.checked_sub(1).and_then(|j| pieces.get(j)) {
-                None => out.move_to(p),
-                Some((prev, _)) => join(out, *prev, *seg, p, d),
             }
-            for e in piece.elements().iter().skip(1) {
-                out.push(*e);
-            }
+            PathEl::LineTo(next) => PathSeg::Line(Line::new(cursor, next)),
+            PathEl::QuadTo(control, next) => PathSeg::Quad(QuadBez::new(cursor, control, next)),
+            PathEl::CurveTo(a, b, next) => PathSeg::Cubic(CubicBez::new(cursor, a, b, next)),
+            PathEl::ClosePath => PathSeg::Line(Line::new(cursor, origin)),
+        };
+        let closes = element == PathEl::ClosePath;
+        cursor = segment.end();
+        if !closes || (segment.end() - segment.start()).hypot() > 1e-9 {
+            contour.emit(&mut output, &mut curve, segment, distance, tolerance);
         }
-        if closed && let (Some((last, _)), Some((first, piece))) = (pieces.last(), pieces.first()) {
-            if let Some(PathEl::MoveTo(p)) = piece.elements().first().copied() {
-                // Lines meeting at the start: both ends move to their miter point.
-                match miter(*last, *first, d) {
-                    Some(m) if is_line(*last) && is_line(*first) => {
-                        set_last(out, m);
-                        if let Some(PathEl::MoveTo(_)) = out.elements().get(begin) {
-                            out.elements_mut()[begin] = PathEl::MoveTo(m);
-                        }
-                    }
-                    _ => out.line_to(p),
-                }
-            }
-            out.close_path();
-        }
-        segs.clear();
-    };
-    let mut start = Point::ZERO;
-    let mut cur = Point::ZERO;
-    for el in path.elements() {
-        match *el {
-            PathEl::MoveTo(p) => {
-                flush(&mut segs, closed, &mut out);
-                closed = false;
-                start = p;
-                cur = p;
-            }
-            PathEl::LineTo(p) => {
-                segs.push(PathSeg::Line(kurbo::Line::new(cur, p)));
-                cur = p;
-            }
-            PathEl::QuadTo(a, b) => {
-                segs.push(PathSeg::Quad(kurbo::QuadBez::new(cur, a, b)));
-                cur = b;
-            }
-            PathEl::CurveTo(a, b, c) => {
-                segs.push(PathSeg::Cubic(CubicBez::new(cur, a, b, c)));
-                cur = c;
-            }
-            PathEl::ClosePath => {
-                if (cur - start).hypot() > 1e-9 {
-                    segs.push(PathSeg::Line(kurbo::Line::new(cur, start)));
-                }
-                closed = true;
-                flush(&mut segs, closed, &mut out);
-                closed = false;
-                cur = start;
-            }
+        if closes {
+            std::mem::take(&mut contour).close(&mut output, distance);
         }
     }
-    flush(&mut segs, closed, &mut out);
-    out
+    output
 }
 
-fn offset_seg(s: PathSeg, d: f64, tolerance: f64) -> Option<BezPath> {
-    // Far-off or non-finite geometry (hostile files) is left out rather than offset.
-    let sane = |p: Point| p.is_finite() && p.x.abs() < 1e7 && p.y.abs() < 1e7;
-    let ok = match s {
-        PathSeg::Line(l) => sane(l.p0) && sane(l.p1),
-        PathSeg::Quad(q) => sane(q.p0) && sane(q.p1) && sane(q.p2),
-        PathSeg::Cubic(c) => sane(c.p0) && sane(c.p1) && sane(c.p2) && sane(c.p3),
-    };
-    if !ok || !d.is_finite() {
+#[derive(Clone, Copy)]
+struct Edge {
+    corner: Point,
+    entry: Option<Vec2>,
+    exit: Option<Vec2>,
+    straight: bool,
+}
+
+impl Edge {
+    fn from_controls(points: &[Point], straight: bool) -> Option<Self> {
+        let (&start, &end) = (points.first()?, points.last()?);
+        if points
+            .iter()
+            .any(|p| !p.is_finite() || p.x.abs() >= 1e7 || p.y.abs() >= 1e7)
+        {
+            return None;
+        }
+        let entry = points
+            .iter()
+            .map(|&p| p - start)
+            .find(|v| v.hypot2() > 1e-18);
+        let exit = points
+            .iter()
+            .rev()
+            .map(|&p| end - p)
+            .find(|v| v.hypot2() > 1e-18);
+        // A segment may still produce a short straight band even though its
+        // tangent is below the threshold used to build a stable corner.
+        Some(Self {
+            corner: end,
+            entry: entry.and_then(normal),
+            exit: exit.and_then(normal),
+            straight,
+        })
+    }
+
+    fn at(segment: PathSeg) -> Option<Self> {
+        match segment {
+            PathSeg::Line(l) => Self::from_controls(&[l.p0, l.p1], true),
+            PathSeg::Quad(q) => Self::from_controls(&[q.p0, q.p1, q.p2], false),
+            PathSeg::Cubic(c) => Self::from_controls(&[c.p0, c.p1, c.p2, c.p3], false),
+        }
+    }
+
+    fn corner_with(self, next: Self, distance: f64) -> Option<Point> {
+        let (before, after) = (self.exit?, next.entry?);
+        let alignment = 1.0 + before.dot(after);
+        // The miter exceeds ten times the offset near a reversal. Bridge
+        // those corners to keep the offset local.
+        (alignment > 0.02)
+            .then(|| self.corner + (before + after) * (distance / alignment))
+            .filter(|point| point.is_finite())
+    }
+}
+
+#[derive(Default)]
+struct Contour {
+    first: Option<(usize, Point, Edge)>,
+    last: Option<Edge>,
+}
+
+impl Contour {
+    fn emit(
+        &mut self,
+        out: &mut BezPath,
+        scratch: &mut BezPath,
+        segment: PathSeg,
+        distance: f64,
+        tolerance: f64,
+    ) {
+        let Some(edge) = Edge::at(segment) else {
+            return;
+        };
+        // Straight segments are kept on the stack. Reuse one buffer for all
+        // curved offsets across the input path.
+        let straight;
+        let piece = if let Some(line) = line_approximation(segment) {
+            let Some(n) = normal(line.p1 - line.p0) else {
+                return;
+            };
+            let shift = n * distance;
+            straight = [
+                PathEl::MoveTo(line.p0 + shift),
+                PathEl::LineTo(line.p1 + shift),
+            ];
+            &straight[..]
+        } else {
+            let Some(cubic) = cubic(segment) else { return };
+            scratch.truncate(0);
+            kurbo::offset::offset_cubic(cubic, distance, tolerance, scratch);
+            scratch.elements()
+        };
+        let [PathEl::MoveTo(start), rest @ ..] = piece else {
+            return;
+        };
+
+        match self.last {
+            None => {
+                self.first = Some((out.elements().len(), *start, edge));
+                out.move_to(*start);
+            }
+            Some(last) => match last.corner_with(edge, distance) {
+                Some(corner) if last.straight && edge.straight => move_line_endpoint(out, corner),
+                corner => {
+                    if let Some(point) = corner {
+                        out.line_to(point);
+                    }
+                    out.line_to(*start);
+                }
+            },
+        }
+        out.extend(rest.iter().copied());
+        self.last = Some(edge);
+    }
+
+    fn close(self, out: &mut BezPath, distance: f64) {
+        let (Some((move_index, start, first)), Some(last)) = (self.first, self.last) else {
+            return;
+        };
+        match last
+            .corner_with(first, distance)
+            .filter(|_| last.straight && first.straight)
+        {
+            Some(point) => {
+                move_line_endpoint(out, point);
+                if let Some(movement) = out.elements_mut().get_mut(move_index) {
+                    *movement = PathEl::MoveTo(point);
+                }
+            }
+            None => out.line_to(start),
+        }
+        out.close_path();
+    }
+}
+
+fn normal(vector: Vec2) -> Option<Vec2> {
+    let length = vector.hypot();
+    (length > 1e-12 && length.is_finite()).then(|| Vec2::new(-vector.y, vector.x) / length)
+}
+
+fn cubic(segment: PathSeg) -> Option<CubicBez> {
+    match segment {
+        PathSeg::Quad(quad) => Some(quad.raise()),
+        PathSeg::Cubic(curve) => Some(curve),
+        PathSeg::Line(_) => None,
+    }
+}
+
+fn line_approximation(segment: PathSeg) -> Option<Line> {
+    if let PathSeg::Line(line) = segment {
+        return Some(line);
+    }
+    let curve = cubic(segment)?;
+    if [curve.p1, curve.p2]
+        .iter()
+        .any(|p| p.x.abs() >= 1e7 || p.y.abs() >= 1e7)
+    {
         return None;
     }
-    match s {
-        PathSeg::Line(l) => {
-            let n = right(l.p1 - l.p0)?;
-            let mut p = BezPath::new();
-            p.move_to(l.p0 + n * d);
-            p.line_to(l.p1 + n * d);
-            Some(p)
-        }
-        PathSeg::Quad(q) => offset_seg(PathSeg::Cubic(q.raise()), d, tolerance),
-        PathSeg::Cubic(c) => {
-            // Nearly straight cubics (collinear control points) are offset as lines.
-            let chord = c.p3 - c.p0;
-            let flat = |p: Point| chord.cross(p - c.p0).abs() <= 1e-9 * chord.hypot2().max(1e-18);
-            if flat(c.p1) && flat(c.p2) {
-                return offset_seg(PathSeg::Line(kurbo::Line::new(c.p0, c.p3)), d, tolerance);
-            }
-            let mut p = BezPath::new();
-            kurbo::offset::offset_cubic(c, d, tolerance, &mut p);
-            Some(p)
-        }
-    }
+    let chord = curve.p3 - curve.p0;
+    let tolerance = 1e-9 * chord.hypot2().max(1e-18);
+    [curve.p1, curve.p2]
+        .iter()
+        .all(|&p| chord.cross(p - curve.p0).abs() <= tolerance)
+        .then(|| Line::new(curve.p0, curve.p3))
 }
 
-/// The segment's tangent at its start and at its end (the first non-zero control vector).
-fn tangents(s: PathSeg) -> (Vec2, Vec2) {
-    let first = |v: &[Vec2]| {
-        v.iter()
-            .copied()
-            .find(|v| v.hypot2() > 1e-18)
-            .unwrap_or(Vec2::ZERO)
-    };
-    match s {
-        PathSeg::Line(l) => (l.p1 - l.p0, l.p1 - l.p0),
-        PathSeg::Quad(q) => (
-            first(&[q.p1 - q.p0, q.p2 - q.p0]),
-            first(&[q.p2 - q.p1, q.p2 - q.p0]),
-        ),
-        PathSeg::Cubic(c) => (
-            first(&[c.p1 - c.p0, c.p2 - c.p0, c.p3 - c.p0]),
-            first(&[c.p3 - c.p2, c.p3 - c.p1, c.p3 - c.p0]),
-        ),
-    }
-}
-
-fn is_line(s: PathSeg) -> bool {
-    matches!(s, PathSeg::Line(_))
-}
-
-/// Move the path's last point to `p`.
-fn set_last(out: &mut BezPath, p: Point) {
-    if let Some(e) = out.elements_mut().last_mut() {
-        match e {
-            PathEl::MoveTo(q) | PathEl::LineTo(q) => *q = p,
-            PathEl::QuadTo(_, q) => *q = p,
-            PathEl::CurveTo(_, _, q) => *q = p,
-            PathEl::ClosePath => {}
-        }
-    }
-}
-
-/// Where the offsets of `prev` and `next` meet at their shared corner (their miter point), or
-/// None for a corner sharper than about 11 degrees or a degenerate tangent.
-fn miter(prev: PathSeg, next: PathSeg, d: f64) -> Option<Point> {
-    let (_, t0) = tangents(prev);
-    let (t1, _) = tangents(next);
-    let (n0, n1) = (right(t0)?, right(t1)?);
-    let denom = 1.0 + n0.dot(n1);
-    (denom > 0.02)
-        .then(|| prev.end() + (n0 + n1) * (d / denom))
-        .filter(|m| m.is_finite())
-}
-
-/// Join the offset of `prev` (ending at `out`'s current point) to the offset of `next`, which
-/// starts at `p`: two lines meet at their miter point (both ends moved there, so an inner corner
-/// doesn't loop); anything else is bridged straight.
-fn join(out: &mut BezPath, prev: PathSeg, next: PathSeg, p: Point, d: f64) {
-    match miter(prev, next, d) {
-        Some(m) if is_line(prev) && is_line(next) => set_last(out, m),
-        Some(m) => {
-            out.line_to(m);
-            out.line_to(p);
-        }
-        None => out.line_to(p),
+fn move_line_endpoint(out: &mut BezPath, point: Point) {
+    if let Some(PathEl::LineTo(last)) = out.elements_mut().last_mut() {
+        *last = point;
     }
 }
 

@@ -28,6 +28,7 @@ vello_cpu = { workspace = true }
 vello_common = { workspace = true }
 image = { workspace = true, features = ["png", "jpeg", "webp", "gif", "tiff", "bmp"] }
 log = { workspace = true }
+quick-xml = { workspace = true }
 kurbo = { workspace = true, features = ["serde"] }
 skrifa = { workspace = true }
 serde = { workspace = true }

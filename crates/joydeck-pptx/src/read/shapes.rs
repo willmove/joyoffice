@@ -396,6 +396,7 @@ fn frame(imp: &mut Imp, part: &Part, ctx: &mut IdCtx, e: &El, depth: usize) -> S
                 super::read_chart_xml(bytes)
             }
         {
+            crate::region_color_tags::read(&mut chart, &mut s.tags);
             chart.kept = crate::chart_sidecars::capture(imp, &rel.target);
             s.kind = ShapeKind::Chart(Box::new(chart));
             return s;

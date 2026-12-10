@@ -281,6 +281,29 @@ fn trimming_a_path_leaves_its_ends_off_by_arc_length() {
     );
 }
 
+#[test]
+fn arrow_trims_keep_closed_middle_subpaths_and_trim_the_outer_curves() {
+    let mut path = BezPath::new();
+    path.move_to((0.0, 0.0));
+    path.quad_to((10.0, 0.0), (20.0, 0.0));
+    let middle = Rect::new(40.0, 0.0, 50.0, 10.0).to_path(0.1);
+    path.extend(middle.elements().iter().copied());
+    path.move_to((70.0, 0.0));
+    path.curve_to((80.0, 0.0), (90.0, 0.0), (100.0, 0.0));
+
+    let trimmed = trim_ends(&path, 5.0, 10.0);
+    let elements = trimmed.elements();
+    let Some(PathEl::MoveTo(start)) = elements.first() else {
+        panic!("missing start of the first subpath");
+    };
+    let Some(PathEl::CurveTo(_, _, end)) = elements.last() else {
+        panic!("missing end of the last subpath");
+    };
+    assert!((start.x - 5.0).abs() < 1e-3, "{start:?}");
+    assert!((end.x - 90.0).abs() < 1e-3, "{end:?}");
+    assert_eq!(&elements[2..2 + middle.elements().len()], middle.elements());
+}
+
 fn radial(focus: [f64; 4]) -> Shape {
     use joydeck_model::style::{Gradient, GradientShape, GradientStop};
     let stops = vec![

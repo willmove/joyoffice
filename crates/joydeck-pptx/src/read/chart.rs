@@ -109,6 +109,9 @@ fn chart_within(root: &El, budget: usize) -> Option<Chart> {
             .filter(|n| !n.is_empty());
     }
     c.lang = root.child_val("lang").map(str::to_string);
+    c.date_1904 = root
+        .child("date1904")
+        .is_some_and(|node| node.bool("val").unwrap_or(true));
     let (val_ax, cat_ax) = axes.apply(&mut c);
     read_text_styles(&mut c, root, ch, val_ax, cat_ax);
     Some(c)

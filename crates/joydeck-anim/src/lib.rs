@@ -20,27 +20,27 @@
 )]
 #![forbid(unsafe_code)]
 
-mod easing;
 mod effects;
 mod interact;
-mod mesh;
 mod morph;
-mod path;
+mod motion_geometry;
 mod show;
 mod slide_motion;
+mod time_curve;
 mod timeline;
 mod transition;
+mod transition_dispatch;
 mod transition_dynamic;
 mod transition_fabric;
 mod transition_fold;
-mod transition_fx;
-mod transition_geom;
 mod transition_mask;
+mod transition_mesh;
 mod transition_panels;
 mod transition_paper;
 mod transition_particles;
 mod transition_pattern;
 mod transition_prism;
+mod transition_space;
 mod transition_stage;
 mod transition_subtle;
 mod transition_surface;
@@ -73,18 +73,18 @@ mod transition_tests;
 pub use joydeck_model::Rgba;
 use serde::{Deserialize, Serialize};
 
-pub use easing::ease;
 pub use interact::{Click, HitShape, Target};
-pub use mesh::{MeshVertex, layer_mesh};
 pub use morph::{
     MorphFrame, MorphPath, MorphText, morph_crop, morph_frame, morph_pairs, morph_xfrm,
 };
-pub use path::{MotionPath, default_path};
+pub use motion_geometry::{MotionPath, default_path};
 pub use show::{LinkJump, ShowAction, ShowState, safe_url, show_order};
+pub use time_curve::ease;
 pub use timeline::{EffectTiming, Sequence, StepStamp, Timeline, TriggerPlay};
 pub use transition::{
     DEFAULT_ASPECT, Layer, Source, transition_frame, transition_layers, uses_slide_parts,
 };
+pub use transition_mesh::{MeshVertex, layer_mesh};
 
 /// Animation state of one shape (or one paragraph of a shape's text) at one moment of the show.
 ///

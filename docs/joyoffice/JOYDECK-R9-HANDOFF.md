@@ -55,7 +55,7 @@ python scripts/check_gates.py
 python scripts/check_docs.py
 ```
 
-`pwsh.exe -File scripts/joydeck/dev.ps1 run` 同样可用。工具会定位 Visual Studio 的 CMake。Windows 原生 helper 在开发运行前准备，包内已包含。包使用实际 Cargo 返回的可执行文件和原生 host target；开发包名带 R9 和源码指纹，源码在构建中改变会拒绝出包。`--release-layout` 接入宿主正式归档命名/元数据检查，但不代表已取得签名或多平台发行资格。
+`pwsh.exe -File scripts/joydeck/dev.ps1 run` 同样可用。工具会定位 Visual Studio 的 CMake。Windows 放映、打印和静态 MP4 导出适配器由 Cargo 编入 GUI 和 CLI。构建使用 .NET Framework C# 编译器和 Windows SDK WinRT 元数据。包使用实际 Cargo 返回的可执行文件和原生 host target，开发包名带 R9 和源码指纹，源码在构建中改变会拒绝出包。`--release-layout` 接入宿主正式归档命名/元数据检查，但不代表已取得签名或多平台发行资格。
 
 修改根锁、feature、公共库或工程工具后，须验证 Word/Sheet 及联合组合：
 

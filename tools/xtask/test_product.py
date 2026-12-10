@@ -154,6 +154,13 @@ class ProductRouting(unittest.TestCase):
         self.assertEqual(cli, ['cargo', 'run', '--locked', '-p', 'joydeck-cli',
                                '--target', target, '--', 'capabilities'])
 
+    def test_windows_deck_run_uses_embedded_adapters_from_cargo(self):
+        data = {**graph(), 'target_directory': self.root / 'target'}
+        with patch.object(product.sys, 'platform', 'win32'), \
+                patch.object(product, 'metadata', return_value=data), patch.object(product, 'run') as run:
+            product.main(['run', 'joydeck', '--', 'example.pptx'])
+        run.assert_called_once_with(['cargo', 'run', '--locked', '-p', 'joydeck', '--', 'example.pptx'])
+
     def test_macos_deck_test_builds_native_helpers(self):
         data = {**graph(), 'target_directory': self.root / 'target'}
         with patch.object(product.sys, 'platform', 'darwin'), \

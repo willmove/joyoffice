@@ -13,6 +13,7 @@
 )]
 #![forbid(unsafe_code)]
 
+pub mod custom_path;
 mod hit;
 pub use hit::fill_winding;
 pub mod morph;

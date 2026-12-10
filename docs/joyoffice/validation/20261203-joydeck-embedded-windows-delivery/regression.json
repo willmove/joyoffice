@@ -1,0 +1,91 @@
+{
+  "adapterCode": "65e096db",
+  "package": {
+    "archive_sha256": "9420a41ed4df6ba3fb009d0fc3d2b3c1679148273b735c831a12a240a5367083",
+    "source_sha256": "1add805fc981d0c6b4c435864244b02027b733d1f05480735b84c5c237d8aa10",
+    "target": "x86_64-pc-windows-msvc",
+    "profile": "debug",
+    "sbom_packages": 492,
+    "missing_license_texts": [],
+    "signed": false
+  },
+  "packagesContainOnlyMainExecutables": true,
+  "embedded": {
+    "system_framework": "Windows .NET Framework 4.x / WPF / WinForms / WinRT",
+    "embedded_in": {
+      "joydeck.exe": {
+        "compiler": "C:\\Windows\\Microsoft.NET\\Framework64\\v4.0.30319\\csc.exe",
+        "compiler_sha256": "eca02e6b15cde93009a59a3d129d5a77fb5008f2e1cf62cf573b6737c747ecc3",
+        "sdk_metadata": "C:\\Program Files (x86)\\Windows Kits\\10\\UnionMetadata\\10.0.26100.0\\Windows.winmd",
+        "sdk_metadata_sha256": "11191cbcc796e520d47547b3f986be94a48556fe336d4e63334596d9f31a7806",
+        "adapters": {
+          "joydeck-media-windows.exe": "392e848a38c9e3246633d6832d9fee7e308c1872d62f6cac72e01198a56832cf",
+          "joydeck-print-windows.exe": "4e9161e9f02b84eec9f8b8299062ff30397860dfc7ae604f08d066cc0c58ccf3",
+          "joydeck-video-windows.exe": "ad46a40ad1c419b0797a4cb215618b4c2aa952c41aa20e78705db4d7a7eec10b"
+        }
+      },
+      "joydeck-cli.exe": {
+        "compiler": "C:\\Windows\\Microsoft.NET\\Framework64\\v4.0.30319\\csc.exe",
+        "compiler_sha256": "eca02e6b15cde93009a59a3d129d5a77fb5008f2e1cf62cf573b6737c747ecc3",
+        "sdk_metadata": "C:\\Program Files (x86)\\Windows Kits\\10\\UnionMetadata\\10.0.26100.0\\Windows.winmd",
+        "sdk_metadata_sha256": "11191cbcc796e520d47547b3f986be94a48556fe336d4e63334596d9f31a7806",
+        "adapters": {
+          "joydeck-media-windows.exe": "80d22aef11561dfb588fad682c1c02e82ad47c32194a059b047118c6df6df99a",
+          "joydeck-print-windows.exe": "dea5afdc140feb92898a75e167c78c9dd29cfae9bf336e42b3f788819132ef78",
+          "joydeck-video-windows.exe": "436b729de44e973a9fb15b08ef9e24b40e9c83785566c3a5c0902a9663abe81b"
+        }
+      }
+    },
+    "sources": {
+      "media-windows.cs": "9225fcbf2823af3fa36cb504c841107758b1b03b5cacf93d84b26743257d7422",
+      "print-windows.cs": "f123c70f8cf1ad3e4e45946abb44817f725c10bdd399d7fc8ed4f9398f2213bc",
+      "video-windows.cs": "c589d7ba5b1c9fbf6b2bddbbcd08900935dd908998396a74ce90cd2172bddfba"
+    }
+  },
+  "desktop": {
+    "binarySha256": "9297db641e7ecc1283a268b54859285badff28fee22e024b782d7d38c95c63e6",
+    "originalSha256": "2644d3e6925aa788f7a4629c9a639ecfb4a5f9ba37951135a08db35102949067",
+    "resultSha256": "bf42ff8259ba515a26d202d826179d071308e859ecaef625130842d383262397",
+    "openedSlides": 3,
+    "reopenedSlides": 4,
+    "undoRedo": true,
+    "retainedOriginalSlideParts": 3
+  },
+  "delivery": {
+    "cliCalls": 35,
+    "mcpResponses": 88,
+    "mediaBackend": "Windows WPF MediaPlayer",
+    "mp4Tracks": [
+      "vide"
+    ],
+    "pdfLayouts": [
+      {
+        "layout": "slides",
+        "pages": 3,
+        "embeddedFonts": true
+      },
+      {
+        "layout": "notes",
+        "pages": 3,
+        "embeddedFonts": true
+      },
+      {
+        "layout": "handouts-3",
+        "pages": 1,
+        "embeddedFonts": true
+      }
+    ],
+    "pdfRasterMeanAbsoluteChannelError": 1.9670290352080475
+  },
+  "printing": {
+    "packagedPrintAdapterMatched": true,
+    "stagedPages": 3,
+    "spooledPdf": {
+      "pages": 3,
+      "bytes": 151293,
+      "sha256": "2cbfac6ee403b1b9dfd37d7b39fd2543cbcad5291c5126f23ed5e1558a5fbfa9"
+    },
+    "interactiveDialogConfirmed": false,
+    "localVirtualPrinter": "Microsoft Print to PDF"
+  }
+}

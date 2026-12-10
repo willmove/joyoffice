@@ -1,0 +1,83 @@
+{
+  "frozen": "14cbb296",
+  "previous": "5441ae62",
+  "newSeries": {
+    "changedKinds": [
+      "stock",
+      "stackedArea",
+      "radar",
+      "bubble"
+    ],
+    "embeddedBubbleSizes": [
+      1,
+      4,
+      9
+    ],
+    "paintedBubbleAreas": [
+      207.015625,
+      841.4140625,
+      1905.5546875
+    ],
+    "paintedAreaRatios": [
+      1.0,
+      4.0644954336176315,
+      9.204883387425467
+    ],
+    "preserveByteIdentical": true,
+    "threeReaders": true
+  },
+  "office": {
+    "version": "16.0.20625.20142",
+    "cases": [
+      "all-series/series-generated.pptx",
+      "all-series/series-preserved.pptx"
+    ]
+  },
+  "windows": {
+    "binarySha256": "3522c8fc1f9827f7adbaae66860cdf836ef803a69e691cebb4a42ddaeeb503b6",
+    "originalSha256": "25bf9b6bc1f52ea16ba566682174f44c363cc1f42c32f483e086577232c144d6",
+    "resultSha256": "9abf6a8299194e28fcacf9adeccc9b0549d2a8f341548b30d1df0e9f23729f2e",
+    "openedSlides": 7,
+    "reopenedSlides": 8,
+    "undoRedo": true,
+    "containedChartAndWorkbook": true
+  },
+  "raster": {
+    "native": {
+      "pages": 7,
+      "changesFromPrevious": [],
+      "exactWithFrozen": 2
+    },
+    "localized": {
+      "pages": 7,
+      "changesFromPrevious": [],
+      "exactWithFrozen": 2
+    },
+    "date": {
+      "pages": 7,
+      "changesFromPrevious": [],
+      "exactWithFrozen": 2
+    },
+    "treemap": {
+      "pages": 1,
+      "changesFromPrevious": [],
+      "exactWithFrozen": 0
+    },
+    "waterfall": {
+      "pages": 1,
+      "changesFromPrevious": [],
+      "exactWithFrozen": 0
+    },
+    "trendline": {
+      "pages": 7,
+      "changesFromPrevious": [],
+      "exactWithFrozen": 2
+    }
+  },
+  "packageExchange": {
+    "documents": 17,
+    "reads": 234,
+    "exactPartPairs": 50
+  },
+  "testsPassed": 1101
+}

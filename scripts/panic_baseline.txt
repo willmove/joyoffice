@@ -27,29 +27,6 @@ crates/joydeck-engine/src/content.rs:479:assert!(s.execute(Command::Undo).unwrap
 crates/joydeck-engine/src/content.rs:482:assert!(s.execute(Command::Redo).unwrap());
 crates/joydeck-engine/src/content.rs:505:.unwrap();
 crates/joydeck-engine/src/content.rs:513:.unwrap();
-crates/joydeck-fonts/build.rs:281:std::fs::create_dir(&path).unwrap();
-crates/joydeck-fonts/build.rs:282:std::fs::create_dir(path.join("fonts")).unwrap();
-crates/joydeck-fonts/build.rs:283:std::fs::write(path.join("fonts/fixture.ttf"), b"build-input path fixture").unwrap();
-crates/joydeck-fonts/build.rs:289:.unwrap();
-crates/joydeck-fonts/build.rs:295:std::fs::write(self.0.join("fonts/manifest.txt"), text).unwrap();
-crates/joydeck-fonts/build.rs:300:std::fs::write(self.0.join("fonts/latin-manifest.txt"), text).unwrap();
-crates/joydeck-fonts/build.rs:318:std::fs::write(self.0.join("fonts/simplified-chinese-manifest.txt"), text).unwrap();
-crates/joydeck-fonts/build.rs:337:assert_eq!(input_fonts(None, false, false).unwrap(), "");
-crates/joydeck-fonts/build.rs:345:let main = input_fonts(Some(&fixture.0), false, false).unwrap();
-crates/joydeck-fonts/build.rs:347:assert_eq!(input_fonts(Some(&fixture.0), false, false).unwrap(), main);
-crates/joydeck-fonts/build.rs:350:assert_eq!(input_fonts(Some(&fixture.0), false, false).unwrap(), main);
-crates/joydeck-fonts/build.rs:359:let before = input_fonts(Some(&fixture.0), true, true).unwrap();
-crates/joydeck-fonts/build.rs:361:let native = input_fonts(Some(&fixture.0), false, true).unwrap();
-crates/joydeck-fonts/build.rs:363:assert_eq!(input_fonts(Some(&fixture.0), true, true).unwrap(), before);
-crates/joydeck-fonts/build.rs:365:assert_eq!(input_fonts(Some(&fixture.0), true, true).unwrap(), before);
-crates/joydeck-fonts/build.rs:421:let native = input_fonts(Some(&fixture.0), false, true).unwrap();
-crates/joydeck-fonts/build.rs:456:let native = input_fonts(Some(&fixture.0), false, true).unwrap();
-crates/joydeck-fonts/build.rs:480:let catalog = input_fonts(Some(&fixture.0), wasm, false).unwrap();
-crates/joydeck-fonts/build.rs:510:let native = input_fonts(Some(&fixture.0), false, true).unwrap();
-crates/joydeck-fonts/build.rs:534:let web = input_fonts(Some(&fixture.0), true, true).unwrap();
-crates/joydeck-fonts/build.rs:630:let web = input_fonts(Some(&fixture.0), true, true).unwrap();
-crates/joydeck-fonts/build.rs:646:let static_catalog = input_fonts(Some(&fixture.0), wasm, true).unwrap();
-crates/joydeck-fonts/build.rs:651:let variable_catalog = input_fonts(Some(&fixture.0), wasm, true).unwrap();
 crates/joydeck-fonts/src/fallback.rs:362:.expect("cascade did not return");
 crates/joydeck-fonts/src/fontdb.rs:891:.expect("the compiled-in last-resort face parses");
 crates/joydeck-format/src/chart_parts_tests.rs:18:.unwrap();
@@ -182,8 +159,6 @@ crates/joydeck-model/src/trendline.rs:798:.expect("linear");
 crates/joydeck-model/src/trendline.rs:803:let quad = poly.fit(&xs, &ys).expect("poly");
 crates/joydeck-model/src/trendline.rs:806:let log = line(TrendlineType::Log).fit(&xs, &ys).expect("log");
 crates/joydeck-model/src/trendline.rs:810:.expect("zero");
-crates/joydeck-pptx/src/custgeom.rs:503:let d = parse(x).unwrap();
-crates/joydeck-pptx/src/custgeom.rs:530:let d = parse(w.s.as_bytes()).unwrap();
 crates/joydeck-pptx/src/dgm.rs:1102:let doc = crate::xml::parse(&xml).unwrap();
 crates/joydeck-pptx/src/dgm.rs:1104:let s = String::from_utf8(xml).unwrap();
 crates/joydeck-pptx/src/dgm.rs:1134:.unwrap()
@@ -274,8 +249,6 @@ crates/joydeck-render/src/camera.rs:299:.unwrap();
 crates/joydeck-render/src/camera.rs:300:let k = corners(affine(&c, 100.0, 75.0).unwrap(), 100.0, 75.0);
 crates/joydeck-render/src/chart.rs:2113:clip_seg(Point::new(-50.0, 25.0), Point::new(150.0, 25.0), r).expect("clipped");
 crates/joydeck-render/src/chart.rs:2117:let (a, b) = clip_seg(Point::new(10.0, 10.0), Point::new(40.0, 20.0), r).expect("inside");
-crates/joydeck-render/src/extent.rs:313:.unwrap()
-crates/joydeck-render/src/extent.rs:329:.unwrap();
 crates/joydeck-render/src/extrude.rs:216:let e = from_raw(raw).unwrap();
 crates/joydeck-render/src/images.rs:621:.expect("encode");
 crates/joydeck-render/src/images.rs:633:let img = decode_raster(&png, rgba).expect("fits exactly");
@@ -473,3 +446,18 @@ crates/joydeck-shell/src/output.rs:596:serde_json::from_slice(&std::fs::read(pat
 crates/joydeck-shell/src/output.rs:602:let expected = doc.render_output(slide, 0.5, false, &cancel).unwrap();
 crates/joydeck-shell/src/output.rs:604:std::fs::read(scratch.0.join(file)).unwrap(),
 crates/joydeck-shell/src/output.rs:608:let interrupted = crate::helpers::Scratch::new().unwrap();
+crates/joydeck-format/src/chart_parts_tests.rs:116:let saved = save(&deck).unwrap();
+crates/joydeck-format/src/chart_parts_tests.rs:117:let mut zip = zip::ZipArchive::new(Cursor::new(saved.as_slice())).unwrap();
+crates/joydeck-format/src/chart_parts_tests.rs:118:assert!(zip.by_name("presentation.json").unwrap().size() < 128 * 1024);
+crates/joydeck-format/src/chart_parts_tests.rs:119:let mut segments = read_entry(&mut zip, "chart-xml/0/0").unwrap();
+crates/joydeck-format/src/chart_parts_tests.rs:121:segments.extend(read_entry(&mut zip, "chart-xml/0/1").unwrap());
+crates/joydeck-format/src/chart_parts_tests.rs:123:assert_eq!(load(&saved).unwrap(), deck);
+crates/joydeck-pptx/src/chart_exchange_tests.rs:290:let mut reopened = crate::import(&bytes).expect("reopen histogram");
+crates/joydeck-render/src/canvas_bounds.rs:314:.unwrap()
+crates/joydeck-render/src/canvas_bounds.rs:330:.unwrap();
+crates/joydeck-render/src/tests_wild.rs:297:panic!("missing start of the first subpath");
+crates/joydeck-render/src/tests_wild.rs:300:panic!("missing end of the last subpath");
+crates/joydeck-shell/src/native/recovery_backup.rs:137:.unwrap();
+crates/joydeck-shell/src/native/recovery_backup.rs:142:.unwrap();
+crates/joydeck-shell/src/native/recovery_backup.rs:143:let delta = compact(&original, &current).unwrap();
+crates/joydeck-shell/src/native/recovery_backup.rs:145:assert_eq!(expand(&delta, &current).unwrap(), original);

@@ -283,6 +283,7 @@ fn embedded_video_inspect_play_seek_and_composite() {
     let mp4_path = repo_root().join("tests/fixtures/joydeck/media/original-h264-aac.mp4");
     let info = match inspect(&mp4_path) {
         Ok(v) => v,
+        #[cfg(not(windows))]
         Err(e)
             if e.contains("requires ffmpeg")
                 || e.contains("requires ffprobe")
@@ -297,6 +298,8 @@ fn embedded_video_inspect_play_seek_and_composite() {
     assert_eq!(info["video"], true);
     assert_eq!(info["audio"], true);
     assert!(info["duration"].as_f64().unwrap_or(0.0) > 0.1);
+    #[cfg(windows)]
+    assert_eq!(info["backend"], "Windows WPF MediaPlayer");
     #[cfg(target_os = "macos")]
     assert_eq!(info["backend"], "macOS AVFoundation");
 
@@ -363,7 +366,21 @@ fn embedded_video_inspect_play_seek_and_composite() {
         let audio_path = repo_root()
             .join("tests/fixtures/joydeck/media")
             .join(fixture);
-        let audio_info = inspect(&audio_path).unwrap();
+        let audio_info = match inspect(&audio_path) {
+            Ok(info) => info,
+            #[cfg(windows)]
+            Err(error)
+                if matches!(
+                    std::env::var("RUNNER_ENVIRONMENT").as_deref(),
+                    Ok("github-hosted")
+                ) && error.contains("0xC00D11BA") =>
+            {
+                // A hosted Windows VM can lack the endpoint WPF needs for audio-only files.
+                eprintln!("{fixture}: WPF sound device unavailable on hosted Windows: {error}");
+                continue;
+            }
+            Err(error) => panic!("{fixture}: {error}"),
+        };
         assert_eq!(audio_info["ready"], true, "{fixture}");
         assert_eq!(audio_info["audio"], expect_audio, "{fixture}");
         assert_eq!(audio_info["video"], false, "{fixture}");
