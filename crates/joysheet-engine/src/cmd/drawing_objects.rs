@@ -274,6 +274,7 @@ fn extract(s: &mut Session, p: &Json) -> Result<Json> {
     let Some(DrawingObject::Embedded { data, .. }) = object else {
         return Err(bad("object.extract", "select an embedded file"));
     };
+    super::file::protect_export(s, path)?;
     crate::io::write_file(path, data)?;
     Ok(json!({"path":path,"bytes":data.len()}))
 }

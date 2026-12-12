@@ -769,12 +769,7 @@ impl Desktop {
                             let view = if kind == "app.save" {
                                 self.window_id.and_then(|id| c.snapshot.window(id))
                             } else if kind == "app.open" && value.get("alreadyOpen").and_then(Value::as_bool) == Some(true) {
-                                self.barriers[index]
-                                    .call
-                                    .params
-                                    .get("path")
-                                    .and_then(Value::as_str)
-                                    .and_then(|path| c.snapshot.windows.iter().find(|w| w.path.as_deref() == Some(path)))
+                                value["doc"].as_u64().and_then(|doc| c.snapshot.windows.iter().find(|w| w.doc == doc))
                             } else {
                                 c.snapshot.active()
                             };

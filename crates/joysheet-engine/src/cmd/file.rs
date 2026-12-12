@@ -43,15 +43,35 @@ fn new_workbook(s: &mut Session, p: &Json) -> Result<Json> {
     Ok(json!({"index": i, "title": s.doc()?.display_title()}))
 }
 
+fn owns_path(doc: &DocState, path: &str) -> bool {
+    doc.path
+        .as_deref()
+        .is_some_and(|original| original == path || crate::io::source_path(original).is_some_and(|p| Some(p) == crate::io::source_path(path)))
+        || doc.source_stamp.as_ref().is_some_and(|stamp| stamp.matches(path))
+}
+
+/// Exports are copies, so they must not replace any workbook in this session.
+pub(super) fn protect_export(s: &Session, path: &str) -> Result<()> {
+    crate::io::script_sandbox_check(path)?;
+    for doc in s.documents() {
+        protect_encrypted_origin(doc, path)?;
+        if owns_path(doc, path) {
+            return Err(EngineError::Other("Choose a different destination to preserve the open workbook.".into()));
+        }
+    }
+    Ok(())
+}
+
 fn open(s: &mut Session, p: &Json) -> Result<Json> {
     let base64 = str_param(p, "base64");
     let (name, bytes) = if let Some(b) = base64 {
         (str_param(p, "name").unwrap_or("Book.xlsx").to_string(), crate::io::base64_decode(b).ok_or_else(|| bad("file.open", "invalid base64"))?)
     } else if let Some(path) = str_param(p, "path") {
         // Already open? Switch to it.
-        if let Some(i) = s.documents().iter().position(|d| d.path.as_deref() == Some(path)) {
+        crate::io::script_sandbox_check(path)?;
+        if let Some(i) = s.documents().iter().position(|d| owns_path(d, path)) {
             s.set_active(i);
-            return Ok(json!({"index": i, "alreadyOpen": true}));
+            return Ok(json!({"index": i, "alreadyOpen": true, "doc":s.doc()?.uid}));
         }
         (path.to_string(), crate::io::read_file(path)?)
     } else {
@@ -77,7 +97,7 @@ fn open(s: &mut Session, p: &Json) -> Result<Json> {
         std::path::Path::new(&name).file_name().and_then(std::ffi::OsStr::to_str).unwrap_or("Book").to_string()
     };
     // Imports and decrypted workbooks have no default save target.
-    let path = str_param(p, "path").filter(|_| !imported && !encrypted).map(str::to_string);
+    let path = str_param(p, "path").filter(|_| base64.is_none() && !imported && !encrypted).map(str::to_string);
     // Replace an untouched blank Book1 like Excel does.
     if s.documents().len() == 1
         && s.active().is_some_and(|d| {
@@ -88,6 +108,7 @@ fn open(s: &mut Session, p: &Json) -> Result<Json> {
     }
     // Someone else may have made the file: its active content asks before it runs.
     let mut doc = DocState::new(wb, path, title, crate::Trust::FromFile);
+    doc.source_stamp = doc.path.as_deref().map(|path| crate::io::SourceStamp::capture(path, &bytes));
     if encrypted {
         doc.encrypted_origin = Some(
             str_param(p, "path")
@@ -144,8 +165,15 @@ fn save(s: &mut Session, p: &Json) -> Result<Json> {
     if std::path::Path::new(&path).extension().and_then(std::ffi::OsStr::to_str).is_some_and(|e| e.eq_ignore_ascii_case("pdf")) {
         return super::print::export_pdf(s, &json!({"path": path}));
     }
+    crate::io::script_sandbox_check(&path)?;
+    for (i, other) in s.documents().iter().enumerate() {
+        protect_encrypted_origin(other, &path)?;
+        if i != s.active_index() && owns_path(other, &path) {
+            return Err(EngineError::Other("目标工作簿已打开，请另存副本。 Destination already open. Save a copy instead.".into()));
+        }
+    }
     let d = s.doc_mut()?;
-    protect_encrypted_origin(d, &path)?;
+    let original = owns_path(d, &path);
     store_save_view(d, p)?;
     // The document's own file keeps the format its content had when opened; any other path
     // goes by its extension. Relative paths to linked workbooks are rewritten for the new folder.
@@ -156,7 +184,12 @@ fn save(s: &mut Session, p: &Json) -> Result<Json> {
         Some(kind) => crate::io::save_bytes_as(wb, &path, kind)?,
         None => crate::io::save_bytes(wb, &path)?,
     };
-    crate::io::write_file(&path, &bytes)?;
+    crate::io::write_checked(&path, &bytes, d.source_stamp.as_ref().filter(|_| original))?;
+    if original || matches!(kind, Some(crate::io::FileKind::Xlsx | crate::io::FileKind::Json)) {
+        let published = crate::io::SourceStamp::capture(&path, &bytes);
+        published.verify(&path)?;
+        d.source_stamp = Some(published);
+    }
     // Only a full-fidelity format clears the dirty flag and becomes the document's file.
     if matches!(kind, Some(crate::io::FileKind::Xlsx | crate::io::FileKind::Json)) {
         // The new file is the workbook's own now, so `CELL("filename")` reports it (#1489). Set
@@ -219,7 +252,7 @@ fn export(s: &mut Session, p: &Json, ext: &str) -> Result<Json> {
         wb.set_active_sheet(target_sheet(s, p)?);
     }
     let target = if path.ends_with(&format!(".{ext}")) { path.clone() } else { format!("{path}.{ext}") };
-    protect_encrypted_origin(d, &target)?;
+    protect_export(s, &target)?;
     let bytes = crate::io::save_bytes(&wb, &target)?;
     crate::io::write_file(&target, &bytes)?;
     Ok(json!({"path": target, "bytes": bytes.len()}))

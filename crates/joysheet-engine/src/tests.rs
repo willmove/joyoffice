@@ -22,6 +22,49 @@ fn v(s: &Session, a: &str) -> Value {
 }
 
 #[test]
+fn stale_writer_keeps_changes_and_can_save_a_copy() {
+    let dir = std::env::temp_dir().join(format!("joysheet-conflicts-{}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    let path = dir.join("book.xlsx");
+    let copy = dir.join("copy.xlsx");
+    let alias = dir.join(".").join("book.xlsx");
+    let mut first = s();
+    first.execute("file.save", json!({"path":path})).unwrap();
+    let mut second = s();
+    second.execute("file.open", json!({"path":path})).unwrap();
+    second.execute("cell.set", json!({"cell":"B1","input":"2"})).unwrap();
+    first.execute("cell.set", json!({"cell":"A1","input":"1"})).unwrap();
+    first.execute("file.save", json!({})).unwrap();
+    let newer = std::fs::read(&path).unwrap();
+    for (cmd, params) in [("file.save", json!({})), ("file.saveAs", json!({"path":alias}))] {
+        assert!(second.execute(cmd, params).is_err());
+        assert_eq!(std::fs::read(&path).unwrap(), newer);
+        assert!(second.doc().unwrap().is_dirty());
+        assert_eq!(v(&second, "B1"), Value::Number(2.0));
+        assert!(!dir.join("book.xlsx.sctmp").exists());
+    }
+    second.execute("file.saveAs", json!({"path":copy})).unwrap();
+    second.execute("file.save", json!({})).unwrap();
+    assert!(!second.doc().unwrap().is_dirty());
+    second.execute("file.open", json!({"path":path})).unwrap();
+    second.execute("file.open", json!({"path":alias})).unwrap();
+    assert_eq!(second.documents().len(), 2);
+    assert_eq!(v(&second, "A1"), Value::Number(1.0));
+    assert!(second.execute("file.saveAs", json!({"path":copy})).is_err());
+    assert!(second.execute("file.exportPdf", json!({"path":alias})).is_err());
+    let mut changed = newer.clone();
+    changed[0] ^= 1;
+    std::fs::write(&path, &changed).unwrap();
+    assert!(first.execute("file.save", json!({})).is_err());
+    assert_eq!(std::fs::read(&path).unwrap(), changed);
+    std::fs::remove_file(&path).unwrap();
+    assert!(first.execute("file.save", json!({})).is_err());
+    assert!(!path.exists());
+    std::fs::remove_file(copy).unwrap();
+    std::fs::remove_dir(dir).unwrap();
+}
+
+#[test]
 fn entering_empty_cells_preserves_whole_sheet_formatting() {
     let mut s = s();
     s.execute("cell.set", json!({"cell": "A1", "input": "existing"})).unwrap();
@@ -5001,7 +5044,8 @@ fn window_swaps_share_the_workbook_and_save_records_the_latest_window_sheet() {
     s.execute_in(crate::Target::Window(second), "file.save", json!({"path": path})).unwrap();
     let mut t = Session::new();
     t.execute("file.open", json!({"path": path})).unwrap();
-    let _ = std::fs::remove_file(&path);
+    // The next save is an ordinary overwrite. Deleting the source here would be
+    // an external conflict, covered by stale_writer_keeps_changes_and_can_save_a_copy.
     assert_eq!(t.doc().unwrap().wb.active_sheet(), 1);
     s.activate_window(first);
     s.execute("file.save", json!({"path": path})).unwrap();

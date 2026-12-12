@@ -4,6 +4,7 @@ use std::fmt::Write as _;
 
 use joysheet_core::{CellRef, RangeRef};
 use joysheet_model::{Sheet, Workbook};
+use sha2::{Digest, Sha256};
 
 use crate::{EngineError, Result};
 
@@ -606,7 +607,7 @@ impl Drop for ScriptSandbox {
 
 /// Refuses file access while a [`ScriptSandbox`] is alive (and, failing closed, while the
 /// thread is being torn down).
-fn script_sandbox_check(path: &str) -> Result<()> {
+pub(crate) fn script_sandbox_check(path: &str) -> Result<()> {
     if SCRIPT_SANDBOX.try_with(|c| c.get() > 0).unwrap_or(true) {
         return Err(EngineError::Other(format!("{path}: scripts can't read or write files")));
     }
@@ -615,7 +616,6 @@ fn script_sandbox_check(path: &str) -> Result<()> {
 
 /// The largest native file the reader still touches: its own cap plus one, used to stop
 /// reads whose bytes arrive faster than metadata can claim (device files, growing files).
-#[cfg(not(target_arch = "wasm32"))]
 const MAX_READ_BYTES: u64 = 2 * 1024 * 1024 * 1024;
 
 #[cfg(not(target_arch = "wasm32"))]
@@ -643,8 +643,64 @@ pub fn read_file(path: &str) -> Result<Vec<u8>> {
     Err(EngineError::Other(format!("{path}: no file system in the browser")))
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+/// Capture the bytes that actually produced the editable workbook. Never refresh this
+/// baseline from a later disk read, even after a successful save.
+#[derive(Clone, Debug)]
+pub(crate) struct SourceStamp {
+    target: std::path::PathBuf,
+    digest: [u8; 32],
+}
+
+impl SourceStamp {
+    pub(crate) fn capture(path: &str, bytes: &[u8]) -> Self {
+        Self {
+            target: resolved_path(path.as_ref()).or_else(|| source_path(path)).unwrap_or_else(|| path.into()),
+            digest: Sha256::digest(bytes).into(),
+        }
+    }
+
+    pub(crate) fn matches(&self, path: &str) -> bool {
+        resolved_path(path.as_ref()).is_some_and(|p| p == self.target)
+    }
+
+    pub(crate) fn verify(&self, path: &str) -> Result<()> {
+        use std::io::Read;
+        let conflict = || {
+            EngineError::Other(format!(
+                "{path}: 文件已更改、删除或无法核对，请另存副本。 File changed, missing or unverifiable. Save a copy instead."
+            ))
+        };
+        if !self.matches(path) {
+            return Err(conflict());
+        }
+        let file = std::fs::File::open(path).map_err(|_| conflict())?;
+        let metadata = file.metadata().map_err(|_| conflict())?;
+        if !metadata.is_file() || metadata.len() > MAX_READ_BYTES {
+            return Err(conflict());
+        }
+        let mut input = file.take(MAX_READ_BYTES + 1);
+        let mut hash = Sha256::new();
+        let mut buf = [0; 16384];
+        loop {
+            let n = input.read(&mut buf).map_err(|_| conflict())?;
+            if n == 0 {
+                break;
+            }
+            hash.update(&buf[..n]);
+        }
+        if input.limit() == 0 || <[u8; 32]>::from(hash.finalize()) != self.digest {
+            return Err(conflict());
+        }
+        Ok(())
+    }
+}
+
 pub fn write_file(path: &str, bytes: &[u8]) -> Result<()> {
+    write_checked(path, bytes, None)
+}
+
+#[cfg(not(target_arch = "wasm32"))]
+pub(crate) fn write_checked(path: &str, bytes: &[u8], expected: Option<&SourceStamp>) -> Result<()> {
     use std::io::Write;
     script_sandbox_check(path)?;
     // Write to a temporary file, then rename: a crash never leaves a half-written workbook.
@@ -668,10 +724,20 @@ pub fn write_file(path: &str, bytes: &[u8]) -> Result<()> {
     if let Some(p) = &prior {
         let _ = f.set_permissions(p.clone());
     }
-    f.write_all(bytes).and_then(|()| f.flush()).map_err(|e| {
+    let staged = f.write_all(bytes).and_then(|()| f.sync_all());
+    drop(f);
+    staged.map_err(|e| {
         let _ = std::fs::remove_file(&tmp);
         EngineError::Other(format!("{path}: {e}"))
     })?;
+    // The exclusive staging path serializes cooperating writers. Compare as late as
+    // possible so edits made during serialization also prevent publication.
+    if let Some(stamp) = expected
+        && let Err(error) = stamp.verify(path)
+    {
+        let _ = std::fs::remove_file(&tmp);
+        return Err(error);
+    }
     std::fs::rename(&tmp, path).map_err(|e| {
         // A write or rename that fails (full disk, the workbook locked by another app) leaves
         // no temporary file beside the user's workbook.
@@ -681,7 +747,7 @@ pub fn write_file(path: &str, bytes: &[u8]) -> Result<()> {
 }
 
 #[cfg(target_arch = "wasm32")]
-pub fn write_file(path: &str, _bytes: &[u8]) -> Result<()> {
+pub(crate) fn write_checked(path: &str, _bytes: &[u8], _expected: Option<&SourceStamp>) -> Result<()> {
     script_sandbox_check(path)?;
     Err(EngineError::Other(format!("{path}: no file system in the browser")))
 }
