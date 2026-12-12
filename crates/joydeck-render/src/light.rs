@@ -78,9 +78,14 @@ struct SurfaceLight {
     rig: Option<String>,
     direction: Option<String>,
     material: Option<String>,
-    camera: Option<String>,
+    camera: Option<SceneCamera>,
     scene: bool,
     rotation: Option<RigRotation>,
+}
+
+pub(super) struct SceneCamera {
+    pub preset: Option<String>,
+    pub rotation: Option<[f64; 3]>,
 }
 
 #[derive(Clone, Copy, Default)]
@@ -142,6 +147,7 @@ impl SurfaceLight {
         let mut depth = 0usize;
         let mut scene = false;
         let mut rig = false;
+        let mut camera = false;
         while let Ok((namespace, event)) = reader.read_resolved_event() {
             let drawing = match namespace {
                 ResolveResult::Bound(ns) => matches!(ns.as_ref(), DRAWINGML | STRICT_DRAWINGML),
@@ -162,13 +168,26 @@ impl SurfaceLight {
                         }
                         (1, _, _) => {
                             rig = scene && drawing && name.as_ref() == b"lightRig";
-                            if scene && drawing && name.as_ref() == b"camera" {
-                                light.camera = attribute(element, b"prst");
+                            camera = scene && drawing && name.as_ref() == b"camera";
+                            if camera {
+                                light.camera = Some(SceneCamera {
+                                    preset: attribute(element, b"prst"),
+                                    rotation: None,
+                                });
                             }
                             if rig {
                                 light.rig = attribute(element, b"rig");
                                 light.direction = attribute(element, b"dir");
                                 light.rotation = None;
+                            }
+                        }
+                        (2, true, b"rot") if camera => {
+                            if let Some(camera) = &mut light.camera {
+                                camera.rotation = Some([b"lat", b"lon", b"rev"].map(|key| {
+                                    attribute(element, key)
+                                        .and_then(|value| value.parse::<i32>().ok())
+                                        .map_or(0.0, |angle| f64::from(angle) / 60_000.0)
+                                }));
                             }
                         }
                         (2, true, b"rot") if rig => {
@@ -189,12 +208,20 @@ impl SurfaceLight {
     }
 }
 
+pub(super) fn scene_camera(raw: &str) -> Option<SceneCamera> {
+    SurfaceLight::read(raw).camera
+}
+
 /// The classic wireframe material is rendered as geometry edges. Legacy
 /// oblique cameras shift depth while leaving the face parallel to the screen.
 pub(super) fn wireframe_camera(raw: &str) -> Option<String> {
     let surface = SurfaceLight::read(raw);
-    (surface.scene && surface.material.as_deref() == Some("legacyWireframe"))
-        .then(|| surface.camera.unwrap_or_else(|| "orthographicFront".into()))
+    (surface.scene && surface.material.as_deref() == Some("legacyWireframe")).then(|| {
+        surface
+            .camera
+            .and_then(|camera| camera.preset)
+            .unwrap_or_else(|| "orthographicFront".into())
+    })
 }
 
 #[derive(Clone, Copy)]
@@ -398,18 +425,26 @@ impl Lighting {
         // The response was measured on flat, unbeveled faces with a fixed
         // top light rig and the orthographic camera's explicit tilt. Keep
         // side normals and the existing response for independently turned rays.
-        if (surface.camera.as_deref() == Some("orthographicFront")
+        if (surface
+            .camera
+            .as_ref()
+            .and_then(|camera| camera.preset.as_deref())
+            == Some("orthographicFront")
             || (rig == Some("threePt") && surface.material.as_deref() == Some("warmMatte")))
             && surface.direction.as_deref().unwrap_or("t") == "t"
             && surface.rotation.is_none()
             && let (Some(rig), Some(material)) = (rig, surface.material.as_deref())
         {
-            let normal = crate::camera::from_raw(raw).map_or([0.0, 0.0, 1.0], |camera| {
-                crate::camera::rotate(
-                    &crate::camera::Camera { rev: 0.0, ..camera },
-                    [0.0, 0.0, 1.0],
-                )
-            });
+            let normal = surface
+                .camera
+                .as_ref()
+                .and_then(crate::camera::from_scene)
+                .map_or([0.0, 0.0, 1.0], |camera| {
+                    crate::camera::rotate(
+                        &crate::camera::Camera { rev: 0.0, ..camera },
+                        [0.0, 0.0, 1.0],
+                    )
+                });
             if let Some(shaded) = smooth::shade(rig, material, color, normal) {
                 return shaded;
             }

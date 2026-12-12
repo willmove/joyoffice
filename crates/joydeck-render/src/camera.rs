@@ -91,44 +91,18 @@ pub struct Camera {
     pub dist: f64,
 }
 
-/// The value of attribute `name` in the first `tag` element of `raw` (XML as kept from the file).
-fn attr<'a>(tag: &'a str, name: &str) -> Option<&'a str> {
-    let key = format!(" {name}=\"");
-    let s = tag.find(&key)? + key.len();
-    let rest = tag.get(s..)?;
-    rest.get(..rest.find('"')?)
-}
-
 /// The camera of 3-D XML kept from the file, when it turns the shape.
 pub fn from_raw(raw: &str) -> Option<Camera> {
-    let i = raw.find("camera ")?;
-    let rest = raw.get(i..)?;
-    let open_end = rest.find('>')?;
-    let open = rest.get(..open_end)?;
-    let prst = attr(open, "prst").unwrap_or("orthographicFront");
+    from_scene(&crate::light::scene_camera(raw)?)
+}
+
+pub(super) fn from_scene(scene: &crate::light::SceneCamera) -> Option<Camera> {
+    let prst = scene.preset.as_deref().unwrap_or("orthographicFront");
     let preset = PRESETS.iter().find(|p| p.0 == prst);
     let perspective = prst.starts_with("perspective");
-    // Its own `a:rot` (inside the camera element, not the light rig's).
-    let self_closing = open.ends_with('/');
-    let own_rot = if self_closing {
-        None
-    } else {
-        let body = rest.get(open_end..rest.find("camera>").unwrap_or(rest.len()))?;
-        body.find("rot ").and_then(|j| {
-            let t = body.get(j..)?;
-            let t = t.get(..t.find('>')?)?;
-            let deg = |n: &str| {
-                attr(t, n)
-                    .and_then(|v| v.parse::<f64>().ok())
-                    .map(|v| v / 60000.0)
-                    .unwrap_or(0.0)
-            };
-            Some((deg("lat"), deg("lon"), deg("rev")))
-        })
-    };
-    let cam = match (own_rot, preset) {
+    let cam = match (scene.rotation, preset) {
         // PowerPoint turns the other way about the horizontal and vertical axes for `a:rot`.
-        (Some((lat, lon, rev)), p) => {
+        (Some([lat, lon, rev]), p) => {
             let dist = match p {
                 Some(p) if p.4 > 0.0 => p.4,
                 _ if perspective => PERSPECTIVE_DIST,
@@ -288,6 +262,35 @@ mod tests {
             assert_eq!(from_raw(raw), None);
         }
         assert_eq!(from_raw("<a:sp3d/>"), None);
+    }
+
+    #[test]
+    fn only_drawingml_camera_and_its_direct_rotation_affect_the_shape() {
+        let from_preset = from_raw(r#"<a:scene3d><a:camera prst="isometricTopUp"/></a:scene3d>"#);
+        let same = from_raw(
+            "<g:scene3d xmlns:g='http://purl.oclc.org/ooxml/drawingml/main'>\n\
+             <g:camera\n prst='isometricTopUp'><g:extLst><g:rot rev='1800000'/></g:extLst></g:camera>\n\
+             <g:lightRig><g:rot rev='2400000'/></g:lightRig></g:scene3d>",
+        );
+        assert_eq!(same, from_preset);
+        assert!(same.is_some());
+        assert_eq!(
+            from_raw(
+                r#"<a:scene3d xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main">
+                    <a:camera xmlns:a="urn:vendor" prst="isometricTopUp"/>
+                    <a:camera/>
+                    <a:lightRig><a:rot rev="2400000"/></a:lightRig>
+                </a:scene3d>"#
+            ),
+            None
+        );
+        let rotation = from_raw(
+            r#"<scene3d xmlns="http://schemas.openxmlformats.org/drawingml/2006/main"><camera>
+                <rot lon="-1800000"/>
+            </camera></scene3d>"#,
+        )
+        .unwrap();
+        assert_eq!(rotation.lon, 30.0);
     }
 
     #[test]
