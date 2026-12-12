@@ -55,7 +55,9 @@
     "declaredVcsLookup": {
       "canonicalRepositoryHttp": 422,
       "authorForkHttp": 422,
-      "githubCommitSearchCount": 0
+      "githubCommitSearchCount": 0,
+      "canonicalGitObjectHttp": 404,
+      "canonicalGitTreeHttp": 404
     }
   }
 }

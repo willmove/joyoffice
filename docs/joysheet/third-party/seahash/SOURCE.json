@@ -10,7 +10,10 @@
       "Cargo.toml.orig",
       "README.md"
     ],
-    "standaloneNoticePresent": false
+    "standaloneNoticePresent": false,
+    "canonicalRelease": "https://gitlab.redox-os.org/redox-os/seahash/-/commit/94b632aeac099031c373599313d5b5f0acbbaec0",
+    "canonicalTreeFilesCompared": 14,
+    "canonicalTreeMatchesRegistryArchive": true
   },
   "files": {
     "Cargo.toml.orig": "dd213de338ca98b7ef7a2562bcf4e4214d215d1a8277750a6a72b4e809c8d0dd",

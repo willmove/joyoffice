@@ -113,6 +113,19 @@ impl RigRotation {
         })
     }
 
+    fn highlight_attenuation(self) -> f64 {
+        // A tilted rig turned past a quarter roll places its specular
+        // peak outside the single-axis fit. Fade the extrapolated energy
+        // in as the camera-facing component of the roll becomes negative.
+        let tilt = self
+            .lat
+            .to_radians()
+            .sin()
+            .hypot(self.lon.to_radians().sin());
+        let reverse_roll = (-self.rev.to_radians().cos()).max(0.0);
+        0.65 * reverse_roll * (tilt / 20.0_f64.to_radians().sin()).min(1.0)
+    }
+
     fn to_rig(self, normal: [f64; 3]) -> [f64; 3] {
         // The rig's forward transform is orthogonal. Its transformed basis
         // gives the three coordinates of a camera-space normal in rig space.
@@ -150,6 +163,7 @@ pub(super) struct SurfaceResponse {
     basis: [[f64; 3]; 3],
     response: smooth::Response,
     weight: f64,
+    highlight_attenuation: f64,
 }
 
 impl SurfaceResponse {
@@ -161,7 +175,9 @@ impl SurfaceResponse {
                 .map(|(v, weight)| v[axis] * weight)
                 .sum()
         });
-        let calibrated = self.response.shade(color, transformed);
+        let calibrated = self
+            .response
+            .shade(color, transformed, self.highlight_attenuation);
         if self.weight == 1.0 {
             return calibrated;
         }
@@ -497,10 +513,14 @@ impl Lighting {
         } else {
             1.0
         };
+        let highlight_attenuation = surface
+            .rotation
+            .map_or(0.0, RigRotation::highlight_attenuation);
         Some(SurfaceResponse {
             basis,
             response,
             weight,
+            highlight_attenuation,
         })
     }
 
@@ -580,6 +600,23 @@ fn face_channels(color: Rgba, gain: [f64; 3], lift: f64) -> Rgba {
 )]
 mod tests {
     use super::*;
+
+    #[test]
+    fn peak_attenuation_requires_both_tilt_and_a_reverse_roll() {
+        let tilt = RigRotation {
+            lat: -20.0,
+            lon: 10.0,
+            rev: 0.0,
+        };
+        assert_eq!(tilt.highlight_attenuation(), 0.0);
+        let roll_only = RigRotation {
+            rev: 180.0,
+            ..Default::default()
+        };
+        assert_eq!(roll_only.highlight_attenuation(), 0.0);
+        let reverse_roll = RigRotation { rev: 180.0, ..tilt };
+        assert!(reverse_roll.highlight_attenuation() > 0.6);
+    }
 
     #[test]
     fn classical_highlights_follow_the_light_rig_on_an_oblique_face() {

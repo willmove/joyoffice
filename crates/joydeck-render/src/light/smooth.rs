@@ -22,13 +22,16 @@ pub(super) struct Response {
 }
 
 impl Response {
-    pub(super) fn shade(&self, color: Rgba, normal: [f64; 3]) -> Rgba {
+    pub(super) fn shade(&self, color: Rgba, normal: [f64; 3], attenuation: f64) -> Rgba {
         let highlight = self
             .lobes
             .iter()
             .map(|&(axis, power, peak)| peak * super::dot(normal, axis).max(0.0).powi(power))
-            .sum();
-        super::face_channels(color, self.gain, highlight)
+            .sum::<f64>();
+        // Keep the low and middle highlights. Compress the top of the lobe
+        // before adding the diffuse paint or applying the output color limit.
+        let lift = highlight - attenuation * (highlight - 45.0).max(0.0);
+        super::face_channels(color, self.gain, lift)
     }
 }
 

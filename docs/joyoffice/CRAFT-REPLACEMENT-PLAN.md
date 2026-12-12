@@ -8,7 +8,7 @@
 
 JoySheet 校正了 Excel ETS 原生样本的输入区，修复两种日期制中的 10 格预测端点，并通过 Excel 16 的实心数据条、动态引用和 Windows 保存回归。JoyWord 四个待授权包完成旧地址重装，两种构建通过编辑事务和保存读回。JoyDeck 切换场景摄像机读取，验证原生 PowerPoint 回存和冻结版 3D 回退。最新结果和未完成事项见本轮记录。[验收与剩余事项](validation/20261212-craft-p0/README.md)
 
-后续复验再修复每种日期制 22 格独立 ETS 差异，并补齐 XLSX 数据条和经典材质照明的原生回归。四个语言包保留原地址。 [第二批原生实测与待办](validation/20261212-craft-followup/README.md)
+后续复验再修复每种日期制 22 格独立 ETS 差异，并补齐 XLSX 数据条和经典材质照明的原生回归。四个语言包保留原地址。 [第二批原生实测与待办](validation/20261212-craft-followup/README.md) [ETS 趋势、高光峰值与授权复核](validation/20261212-craft-ets-peaks/README.md)
 
 ## 2026-12-02 三产品推进安排
 

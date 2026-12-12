@@ -1465,8 +1465,9 @@
       "source_path": "crates/render/src/light.rs",
       "source_sha256": "e8b9f52981335dcd21e5bae556f1d237cf18802af6152a53a7361158b376c010",
       "target_path": "crates/joydeck-render/src/light.rs",
-      "adapted_sha256": "1e887a78002d49d472da7af6d1d3a9cb49e41f8e36d37ab6dfb7c7cdc1b0f2c5",
+      "adapted_sha256": "d90b6e74b1639eb137076d74f5e2c6e3067e7b8b4350daf3b77bde73cde9699c",
       "changes": [
+        "compress extrapolated specular peaks when a tilted rig reverses roll",
         "rotate calibrated classical highlights with the light rig and refine peak response from native samples",
         "share DrawingML camera and light-rig parsing without leaking foreign namespace elements",
         "namespace and dependency alignment",

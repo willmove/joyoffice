@@ -341,3 +341,49 @@ fn long_noisy_series_projects_the_observed_endpoint_when_trailing_drift_resumes(
     close_tol(ev("FORECAST.ETS", vec![n(82.0), range(&values), range(&dates), n(0.0)]), -9.464_919_602_529_369, 1e-9);
     close_tol(ev("FORECAST.ETS", vec![n(83.0), range(&values), range(&dates), n(0.0)]), -9.489_839_205_058_717, 1e-9);
 }
+
+#[test]
+fn responsive_residual_fit_reports_the_projected_trend() {
+    // Excel 16 returns the full-series drift for this unseasonal forecast
+    // but scores the residual history using the responsive smoothing fit.
+    let series = [
+        54.743397846,
+        54.435052469,
+        46.387082196,
+        60.373784423,
+        58.134972068,
+        57.897532696,
+        56.451088864,
+        60.192882233,
+        50.839320296,
+        52.631045593,
+        61.587726425,
+        57.311340797,
+        58.931704281,
+        56.830154263,
+        54.971062292,
+        55.24479681,
+        59.100165759,
+        58.801722536,
+        60.583724815,
+        65.128586229,
+        59.031532628,
+        57.932245902,
+        62.524787105,
+        65.117812152,
+        66.584738362,
+        67.724441681,
+        72.018665795,
+        73.054344598,
+        71.397842717,
+        68.493946628,
+        74.489335791,
+        62.832565052,
+        57.40244597,
+        84.90744155844264,
+    ];
+    let result = fit(&series, 0);
+    assert_eq!(result.beta, 0.001);
+    assert!((result.forecast(1.0) - 85.482_047_096_397_82).abs() < 1e-9);
+    assert!((result.forecast(2.0) - 86.056_652_634_352_99).abs() < 1e-9);
+}
