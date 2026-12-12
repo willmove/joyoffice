@@ -96,6 +96,10 @@ struct RigRotation {
 }
 
 impl RigRotation {
+    fn is_identity(self) -> bool {
+        self.lat == 0.0 && self.lon == 0.0 && self.rev == 0.0
+    }
+
     fn read(element: &BytesStart<'_>) -> Option<Self> {
         let angle = |name: &[u8]| {
             attribute(element, name)
@@ -107,6 +111,16 @@ impl RigRotation {
             lon: angle(b"lon").unwrap_or_default(),
             rev: angle(b"rev")?,
         })
+    }
+
+    fn to_rig(self, normal: [f64; 3]) -> [f64; 3] {
+        // The rig's forward transform is orthogonal. Its transformed basis
+        // gives the three coordinates of a camera-space normal in rig space.
+        [
+            dot(normal, self.direction(0.0, 0.0)),
+            dot(normal, self.direction(90.0, 0.0)),
+            dot(normal, self.direction(0.0, 90.0)),
+        ]
     }
 
     fn direction(self, az: f64, el: f64) -> [f64; 3] {
@@ -128,6 +142,38 @@ impl RigRotation {
             rev_s * turned_x + rev_c * tilted_y,
             turned_z,
         ]
+    }
+}
+
+/// The normal transformation is precomputed once for the face and its bevel.
+pub(super) struct SurfaceResponse {
+    basis: [[f64; 3]; 3],
+    response: smooth::Response,
+    weight: f64,
+}
+
+impl SurfaceResponse {
+    pub(super) fn shade(&self, light: &Lighting, color: Rgba, normal: [f64; 3]) -> Rgba {
+        let transformed = std::array::from_fn(|axis| {
+            self.basis
+                .iter()
+                .zip(normal)
+                .map(|(v, weight)| v[axis] * weight)
+                .sum()
+        });
+        let calibrated = self.response.shade(color, transformed);
+        if self.weight == 1.0 {
+            return calibrated;
+        }
+        let reference = light.shade(color, normal);
+        let mix =
+            |a, b| (f64::from(a) * self.weight + f64::from(b) * (1.0 - self.weight)).round() as u8;
+        Rgba {
+            r: mix(calibrated.r, reference.r),
+            g: mix(calibrated.g, reference.g),
+            b: mix(calibrated.b, reference.b),
+            a: color.a,
+        }
     }
 }
 
@@ -407,46 +453,67 @@ impl Lighting {
         }
     }
 
-    /// Some smooth materials use the rig's reference face color independent
-    /// of tilt. Warm matte keeps that diffuse color and adds camera-local
-    /// highlights. Bevel bands and extrusion sides use their own normals.
-    pub(super) fn smooth_face(&self, color: Rgba, raw: &str) -> Rgba {
+    pub(super) fn bevel_response(raw: &str) -> Option<SurfaceResponse> {
         let surface = SurfaceLight::read(raw);
-        if !surface.scene {
-            return self.shade(color, [0.0, 0.0, 1.0]);
-        }
-        let rig = surface.rig.as_deref();
-        let gain = rig.and_then(measured_rig_gain);
-        if surface.material.as_deref() == Some("legacyMatte")
-            && let Some(gain) = gain
-        {
-            return face_channels(color, gain, 0.0);
-        }
-        // The response was measured on flat, unbeveled faces with a fixed
-        // top light rig and the orthographic camera's explicit tilt. Keep
-        // side normals and the existing response for independently turned rays.
-        if (surface
+        matches!(
+            surface.material.as_deref(),
+            Some("legacyPlastic" | "legacyMetal")
+        )
+        .then(|| Self::surface_response(&surface))
+        .flatten()
+    }
+
+    fn surface_response(surface: &SurfaceLight) -> Option<SurfaceResponse> {
+        let rig = surface.rig.as_deref()?;
+        let material = surface.material.as_deref()?;
+        let camera = surface
             .camera
             .as_ref()
-            .and_then(|camera| camera.preset.as_deref())
-            == Some("orthographicFront")
-            || (rig == Some("threePt") && surface.material.as_deref() == Some("warmMatte")))
-            && surface.direction.as_deref().unwrap_or("t") == "t"
-            && surface.rotation.is_none()
-            && let (Some(rig), Some(material)) = (rig, surface.material.as_deref())
+            .and_then(|camera| camera.preset.as_deref());
+        if !(camera == Some("orthographicFront") || (rig == "threePt" && material == "warmMatte"))
+            || surface.direction.as_deref().unwrap_or("t") != "t"
+            || (surface.rotation.is_some() && material == "warmMatte")
         {
-            let normal = surface
-                .camera
-                .as_ref()
-                .and_then(crate::camera::from_scene)
-                .map_or([0.0, 0.0, 1.0], |camera| {
-                    crate::camera::rotate(
-                        &crate::camera::Camera { rev: 0.0, ..camera },
-                        [0.0, 0.0, 1.0],
-                    )
-                });
-            if let Some(shaded) = smooth::shade(rig, material, color, normal) {
-                return shaded;
+            return None;
+        }
+        let response = smooth::response(rig, material)?;
+        let camera = surface.camera.as_ref().and_then(crate::camera::from_scene);
+        let basis = [[1.0, 0.0, 0.0], [0.0, 1.0, 0.0], [0.0, 0.0, 1.0]].map(|normal| {
+            let normal = camera.map_or(normal, |camera| {
+                crate::camera::rotate(&crate::camera::Camera { rev: 0.0, ..camera }, normal)
+            });
+            surface
+                .rotation
+                .map_or(normal, |rotation| rotation.to_rig(normal))
+        });
+        // Blend the camera-space lobe and the lamp response when the rig
+        // turns away from the measured orientation. This damps the peak
+        // overshoot on both colors of the native non-axial rotation probes.
+        let weight = if surface
+            .rotation
+            .is_some_and(|rotation| !rotation.is_identity())
+        {
+            0.65
+        } else {
+            1.0
+        };
+        Some(SurfaceResponse {
+            basis,
+            response,
+            weight,
+        })
+    }
+
+    pub(super) fn smooth_face(&self, color: Rgba, raw: &str) -> Rgba {
+        let surface = SurfaceLight::read(raw);
+        if surface.scene {
+            if surface.material.as_deref() == Some("legacyMatte")
+                && let Some(gain) = surface.rig.as_deref().and_then(measured_rig_gain)
+            {
+                return face_channels(color, gain, 0.0);
+            }
+            if let Some(response) = Self::surface_response(&surface) {
+                return response.shade(self, color, [0.0, 0.0, 1.0]);
             }
         }
         self.shade(color, [0.0, 0.0, 1.0])
@@ -513,6 +580,38 @@ fn face_channels(color: Rgba, gain: [f64; 3], lift: f64) -> Rgba {
 )]
 mod tests {
     use super::*;
+
+    #[test]
+    fn classical_highlights_follow_the_light_rig_on_an_oblique_face() {
+        let make = |rot: &str| {
+            format!(
+                r#"<a:scene3d><a:camera prst="orthographicFront"><a:rot lat="1080000" lon="20160000" rev="0"/></a:camera>
+                <a:lightRig rig="legacyFlat2" dir="t">{rot}</a:lightRig></a:scene3d><a:sp3d prstMaterial="legacyPlastic"/>"#
+            )
+        };
+        let fixed = make("");
+        let identity = make(r#"<a:rot lat="0" lon="0" rev="0"/>"#);
+        let rotated = make(r#"<a:rot lat="0" lon="0" rev="16200000"/>"#);
+        let color = Rgba {
+            r: 37,
+            g: 120,
+            b: 149,
+            a: 255,
+        };
+        let face = |raw: &str| Lighting::from_raw(raw).smooth_face(color, raw);
+        assert_eq!(face(&fixed), face(&identity));
+        assert_ne!(face(&fixed), face(&rotated));
+        let response = Lighting::bevel_response(&rotated).unwrap();
+        let light = Lighting::from_raw(&rotated);
+        assert_eq!(
+            response.shade(&light, color, [0.0, 0.0, 1.0]),
+            face(&rotated)
+        );
+        assert_ne!(
+            response.shade(&light, color, [0.6, 0.0, 0.8]),
+            face(&rotated)
+        );
+    }
 
     #[test]
     fn classic_materials_share_the_specular_response_and_keep_their_tints() {

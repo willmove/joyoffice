@@ -16,7 +16,23 @@ struct RigFace {
     warm_highlights: &'static [Lobe],
 }
 
-pub(super) fn shade(rig: &str, material: &str, color: Rgba, normal: [f64; 3]) -> Option<Rgba> {
+pub(super) struct Response {
+    gain: [f64; 3],
+    lobes: &'static [Lobe],
+}
+
+impl Response {
+    pub(super) fn shade(&self, color: Rgba, normal: [f64; 3]) -> Rgba {
+        let highlight = self
+            .lobes
+            .iter()
+            .map(|&(axis, power, peak)| peak * super::dot(normal, axis).max(0.0).powi(power))
+            .sum();
+        super::face_channels(color, self.gain, highlight)
+    }
+}
+
+pub(super) fn response(rig: &str, material: &str) -> Option<Response> {
     let face = RIGS
         .iter()
         .find(|(name, _)| *name == rig)
@@ -27,11 +43,7 @@ pub(super) fn shade(rig: &str, material: &str, color: Rgba, normal: [f64; 3]) ->
         "warmMatte" => (face.warm_matte, face.warm_highlights),
         _ => return None,
     };
-    let highlight = lobes
-        .iter()
-        .map(|&(axis, power, peak)| peak * super::dot(normal, axis).max(0.0).powi(power))
-        .sum();
-    Some(super::face_channels(color, gain, highlight))
+    Some(Response { gain, lobes })
 }
 
 const RIGS: &[(&str, RigFace)] = &[

@@ -42,6 +42,52 @@ fn cfvos(e: &El) -> Vec<CfValueKind> {
         .collect()
 }
 
+fn data_bar_lengths(db: &El) -> Option<[u8; 2]> {
+    let min = db.attr_u32("minLength");
+    let max = db.attr_u32("maxLength");
+    if min.is_none() && max.is_none() {
+        return None;
+    }
+    let max = max.unwrap_or(90).min(100);
+    Some([min.unwrap_or(10).min(max) as u8, max as u8])
+}
+
+pub(super) fn read_data_bar_extension(cx: &Ctx<'_>, db: &El, rule: &mut CfRule) {
+    let CfRule::DataBar { min, max, color, gradient, show_value, options } = rule else { return };
+    let values = cfvos(db);
+    if let [low, high] = values.as_slice() {
+        min.clone_from(low);
+        max.clone_from(high);
+    }
+    *gradient = db.flag("gradient", true);
+    *show_value = db.flag("showValue", *show_value);
+    let read = |tag| db.child(tag).map(|c| read_color(c, &cx.palette));
+    if let Some(fill) = read("fillColor") {
+        *color = fill;
+    }
+    options.lengths = data_bar_lengths(db).or(options.lengths);
+    options.axis = match db.attr("axisPosition") {
+        Some("automatic") => Some(DataBarAxis::Automatic),
+        Some("middle") => Some(DataBarAxis::Middle),
+        Some("none") => Some(DataBarAxis::None),
+        _ if db.child("axisColor").is_some() => Some(DataBarAxis::Automatic),
+        _ => None,
+    };
+    options.axis_color = read("axisColor");
+    options.direction = match db.attr("direction") {
+        Some("leftToRight") => DataBarDirection::LeftToRight,
+        Some("rightToLeft") => DataBarDirection::RightToLeft,
+        _ => DataBarDirection::Context,
+    };
+    options.border = db.flag("border", false).then(|| read("borderColor").unwrap_or(*color));
+    options.negative_fill = read("negativeFillColor").filter(|_| !db.flag("negativeBarColorSameAsPositive", false));
+    options.negative_border =
+        read("negativeBorderColor").filter(|_| options.border.is_some() && !db.flag("negativeBarBorderColorSameAsPositive", true));
+    let mut endpoints = db.kids("cfvo");
+    options.automatic_min = endpoints.next().and_then(|e| e.attr("type")) == Some("autoMin");
+    options.automatic_max = endpoints.next().and_then(|e| e.attr("type")) == Some("autoMax");
+}
+
 pub(super) fn read_cf(cx: &mut Ctx<'_>, e: &El, sheet: &mut Sheet) {
     let ranges = parse_sqref(e.attr("sqref"));
     if ranges.is_empty() {
@@ -92,6 +138,7 @@ pub(super) fn read_cf(cx: &mut Ctx<'_>, e: &El, sheet: &mut Sheet) {
                     color: db.child("color").map(|c| read_color(c, &cx.palette)).unwrap_or_default(),
                     gradient: true,
                     show_value: db.flag("showValue", true),
+                    options: DataBarOptions { lengths: data_bar_lengths(db), ..Default::default() },
                 }
             }
             "iconSet" => {

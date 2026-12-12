@@ -5,8 +5,8 @@ use std::fmt::Write as _;
 
 use joysheet_core::{CellError, CellRef, MAX_COLS, MAX_ROWS, RangeRef, Value};
 use joysheet_model::{
-    Cell, CfOperator, CfRule, CfValueKind, Color, CondFormat, ErrorStyle, FilterCriterion, LineInfo, NoteBox, NoteCorner, Sheet, SparklineKind,
-    Style, Table, TotalsFn, Validation, ValidationKind, Workbook, default_icon_thresholds, icon_count,
+    Cell, CfOperator, CfRule, CfValueKind, Color, CondFormat, DataBarAxis, DataBarDirection, DataBarOptions, ErrorStyle, FilterCriterion, LineInfo,
+    NoteBox, NoteCorner, Sheet, SparklineKind, Style, Table, TotalsFn, Validation, ValidationKind, Workbook, default_icon_thresholds, icon_count,
 };
 
 use crate::drawing::{Obj, image_content_type, image_ext};
@@ -23,7 +23,7 @@ mod rules;
 
 use crate::passthrough::extensions::X14_CONDITIONAL_FORMAT_URI;
 use parts::{autofilter_xml, comments_xml, protected_ranges_xml, table_columns, table_name, table_xml, thread_ids, threaded_xml, vml_xml};
-use rules::{cf_rule_xml, solid_bar_id, validation_xml, x14_cfvo};
+use rules::{cf_rule_xml, solid_bar_id, validation_xml, x14_bar_xml};
 
 fn sqref(ranges: &[RangeRef]) -> String {
     ranges.iter().map(|r| r.a1()).collect::<Vec<_>>().join(" ")
@@ -377,26 +377,30 @@ pub fn write_sheet(wb: &Workbook, si: usize, selected: bool, out: &mut Out) -> R
     }
     let timeline_ext = crate::timeline::write_sheet(wb, si, out, &mut rels);
     // Excel 2010 extensions: solid data bars, then sparklines.
-    let solid_bars: Vec<(&CondFormat, u32)> = sheet
+    let extended_bars: Vec<(&CondFormat, u32)> = sheet
         .cond_formats
         .iter()
         .enumerate()
-        .filter(|(_, cf)| !cf.ranges.is_empty() && matches!(cf.rule, CfRule::DataBar { gradient: false, .. }))
+        .filter(|(_, cf)| {
+            !cf.ranges.is_empty() && matches!(&cf.rule, CfRule::DataBar { gradient, options, .. } if !*gradient || !options.is_default())
+        })
         .map(|(i, cf)| (cf, prio.get(i).copied().unwrap_or(1)))
         .collect();
     let extensions = kept.extensions()?;
-    let has_extensions = !solid_bars.is_empty() || !sheet.sparklines.is_empty() || !timeline_ext.is_empty() || !extensions.is_empty();
+    let has_extensions = !extended_bars.is_empty() || !sheet.sparklines.is_empty() || !timeline_ext.is_empty() || !extensions.is_empty();
     if has_extensions {
         s.push_str("<extLst>");
     }
-    if !solid_bars.is_empty() {
+    if !extended_bars.is_empty() {
         let _ = write!(s, "<ext uri=\"{X14_CONDITIONAL_FORMAT_URI}\" xmlns:x14=\"{X14_NS}\" xmlns:xm=\"{XM_NS}\"><x14:conditionalFormattings>");
-        for (cf, p) in &solid_bars {
-            if let CfRule::DataBar { min, max, .. } = &cf.rule {
-                let (id, lo, hi) = (solid_bar_id(*p), x14_cfvo(min, formulas), x14_cfvo(max, formulas));
-                let _ = write!(s, "<x14:conditionalFormatting><x14:cfRule type=\"dataBar\" id=\"{id}\"><x14:dataBar gradient=\"0\">{lo}{hi}");
-                let _ = write!(s, "</x14:dataBar></x14:cfRule><xm:sqref>{}</xm:sqref></x14:conditionalFormatting>", sqref(&cf.ranges));
-            }
+        for (cf, p) in &extended_bars {
+            let id = solid_bar_id(*p);
+            let bar = x14_bar_xml(&cf.rule, formulas);
+            let _ = write!(
+                s,
+                "<x14:conditionalFormatting><x14:cfRule type=\"dataBar\" id=\"{id}\">{bar}</x14:cfRule><xm:sqref>{}</xm:sqref></x14:conditionalFormatting>",
+                sqref(&cf.ranges)
+            );
         }
         s.push_str("</x14:conditionalFormattings></ext>");
     }

@@ -194,6 +194,7 @@ pub fn draw(
     let edges = band_edges(&polys, bevel.w);
     let face = lit.factor([0.0, 0.0, 1.0]);
     let ratio = bevel.h / bevel.w;
+    let calibrated = fill.and_then(|_| Lighting::bevel_response(raw));
     let opacity = alpha.clamp(0.0, 1.0);
     let mut data = Vec::with_capacity((pw * ph) as usize);
     let columns: Vec<_> = (0..pw)
@@ -212,7 +213,9 @@ pub fn draw(
             let n = band_normal(&active, Point::new(x, y), bevel, ratio);
             let px = match fill {
                 Some(c) => {
-                    let lc = lit.shade(c, n);
+                    let lc = calibrated
+                        .as_ref()
+                        .map_or_else(|| lit.shade(c, n), |response| response.shade(lit, c, n));
                     let ca = f64::from(c.a) * opacity / 255.0;
                     let pm = |v: u8| (f64::from(v) * ca).round().clamp(0.0, 255.0) as u8;
                     vello_cpu::color::PremulRgba8 {

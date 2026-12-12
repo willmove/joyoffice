@@ -455,10 +455,13 @@ fn paint_sheet(state: &PaintState, area: Bounds<Pixels>, window: &mut Window, cx
                     window.paint_quad(gpui::fill(rect, rgba((state.paper_accent << 8) | 0x16)));
                 }
                 if let Some(look) = &look
-                    && let Some((fraction, [r, g, b], gradient)) = look.bar
+                    && let Some(visual) = look.bar
                 {
-                    let bar = bounds(ox + x + 2., oy + y + 3., (width - 4.) * fraction, height - 6.);
-                    if gradient {
+                    let [r, g, b] = visual.rgb;
+                    let usable = (width - 4.).max(0.0);
+                    let bx = ox + x + 2.;
+                    let bar = bounds(bx + usable * visual.start, oy + y + 3., usable * (visual.end - visual.start), (height - 6.).max(0.));
+                    if visual.gradient {
                         for i in 0..16 {
                             let mut segment = bar;
                             segment.origin.x += bar.size.width * (i as f32 / 16.);
@@ -467,6 +470,24 @@ fn paint_sheet(state: &PaintState, area: Bounds<Pixels>, window: &mut Window, cx
                         }
                     } else {
                         window.paint_quad(gpui::fill(bar, rgba(((r as u32) << 24) | ((g as u32) << 16) | ((b as u32) << 8) | 0x77)));
+                    }
+                    if let Some([r, g, b]) = visual.border
+                        && bar.size.width >= px(1.)
+                        && bar.size.height >= px(1.)
+                    {
+                        let color = rgb(u32::from_be_bytes([0, r, g, b]));
+                        for edge in [
+                            bounds(bx + usable * visual.start, oy + y + 3., usable * (visual.end - visual.start), 1.),
+                            bounds(bx + usable * visual.start, oy + y + height - 4., usable * (visual.end - visual.start), 1.),
+                            bounds(bx + usable * visual.start, oy + y + 3., 1., (height - 6.).max(0.)),
+                            bounds(bx + usable * visual.end - 1., oy + y + 3., 1., (height - 6.).max(0.)),
+                        ] {
+                            window.paint_quad(gpui::fill(edge, color));
+                        }
+                    }
+                    if let Some((at, [r, g, b])) = visual.axis {
+                        let axis = bounds(bx + usable * at, oy + y + 2., 1., (height - 4.).max(0.));
+                        window.paint_quad(gpui::fill(axis, rgb(u32::from_be_bytes([0, r, g, b]))));
                     }
                 }
                 if style.num_fmt.as_str() == "checkbox" && matches!(sheet.value(anchor), CellValue::Bool(_) | CellValue::Empty) {

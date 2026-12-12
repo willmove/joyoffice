@@ -232,6 +232,7 @@ pub fn parse_cf_rule(rule: &Json) -> Result<CfRule> {
             min: value_kind(rule.get("min"), CfValueKind::Min),
             max: value_kind(rule.get("max"), CfValueKind::Max),
             color: crate::cmd::format::color_param(rule.get("color")).unwrap_or(Color::rgb(0x63, 0x8E, 0xC6)),
+            options: Default::default(),
             gradient: rule.get("gradient").and_then(Json::as_bool).unwrap_or(true),
             show_value: true,
         },

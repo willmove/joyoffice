@@ -145,6 +145,46 @@ pub enum CfValueKind {
     Formula(String),
 }
 
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub enum DataBarAxis {
+    Automatic,
+    Middle,
+    None,
+}
+
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub enum DataBarDirection {
+    #[default]
+    Context,
+    LeftToRight,
+    RightToLeft,
+}
+
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct DataBarOptions {
+    pub lengths: Option<[u8; 2]>,
+    pub axis: Option<DataBarAxis>,
+    pub axis_color: Option<Color>,
+    pub direction: DataBarDirection,
+    pub border: Option<Color>,
+    pub negative_fill: Option<Color>,
+    pub negative_border: Option<Color>,
+    pub automatic_min: bool,
+    pub automatic_max: bool,
+}
+
+impl DataBarOptions {
+    pub fn is_default(&self) -> bool {
+        *self == Self::default()
+    }
+
+    pub fn length_bounds(self) -> [u8; 2] {
+        let [min, max] = self.lengths.unwrap_or([10, 90]);
+        let max = max.min(100);
+        [min.min(max), max]
+    }
+}
+
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub enum CfRule {
     /// Cell value compared with one or two formulas.
@@ -220,6 +260,8 @@ pub enum CfRule {
         color: Color,
         gradient: bool,
         show_value: bool,
+        #[serde(default, skip_serializing_if = "DataBarOptions::is_default")]
+        options: DataBarOptions,
     },
     /// Icon set name (`3Arrows`, `3TrafficLights1`, `4Rating`, `5Quarters`…).
     IconSet {

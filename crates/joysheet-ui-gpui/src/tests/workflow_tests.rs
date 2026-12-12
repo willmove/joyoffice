@@ -26,6 +26,7 @@ fn rule_edit_retains_custom_style_thresholds_and_preserves_formula_validation() 
         min: CfValueKind::Number(5.),
         max: CfValueKind::Formula("A1*3".into()),
         color: Color::Theme(4, 250),
+        options: Default::default(),
         gradient: false,
         show_value: false,
     };

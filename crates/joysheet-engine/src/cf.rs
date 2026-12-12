@@ -4,7 +4,10 @@
 use std::collections::HashMap;
 
 use joysheet_core::{CellRef, RangeRef, Value, compare};
-use joysheet_model::{CfOperator, CfRule, CfValueKind, Color, CondFormat, PatternType, Sheet, Style, Underline, Workbook, default_icon_thresholds};
+use joysheet_model::{
+    CfOperator, CfRule, CfValueKind, Color, CondFormat, DataBarAxis, DataBarDirection, DataBarOptions, PatternType, Sheet, Style, Underline,
+    Workbook, default_icon_thresholds,
+};
 
 /// The conditional look of one cell.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -13,11 +16,54 @@ pub struct CfLook {
     pub style: Option<Style>,
     /// Fill from a colour scale (RGB).
     pub scale_fill: Option<[u8; 3]>,
-    /// Data bar: fraction 0..=1 of the cell width, colour, gradient.
-    pub bar: Option<(f32, [u8; 3], bool)>,
+    pub bar: Option<DataBarLook>,
     /// Icon: set name and index (0 = lowest).
     pub icon: Option<(String, usize)>,
     pub hide_value: bool,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct DataBarLook {
+    pub start: f32,
+    pub end: f32,
+    pub rgb: [u8; 3],
+    pub gradient: bool,
+    pub border: Option<[u8; 3]>,
+    pub axis: Option<(f32, [u8; 3])>,
+}
+
+fn data_bar_look(wb: &Workbook, value: f64, lo: f64, hi: f64, color: Color, gradient: bool, options: DataBarOptions) -> DataBarLook {
+    let rgb = |color: Color| color.resolve(&wb.theme);
+    let negative = value < 0.0;
+    let color = if negative { options.negative_fill.unwrap_or(color) } else { color };
+    let border = options.border.and_then(|positive| rgb(if negative { options.negative_border.unwrap_or(positive) } else { positive }));
+    let [min, max] = options.length_bounds().map(|n| f32::from(n) / 100.0);
+    let zero_axis = match options.axis {
+        Some(DataBarAxis::Middle) if lo < 0.0 => Some(0.5),
+        Some(DataBarAxis::Automatic) if lo < 0.0 && hi > 0.0 => Some((-lo / (hi - lo)) as f32),
+        _ => None,
+    };
+    let (start, end) = if let Some(zero) = zero_axis {
+        let scale = if negative { -lo } else { hi };
+        let fraction = if scale > 0.0 { (value.abs() / scale).clamp(0.0, 1.0) as f32 } else { 0.0 };
+        let factor = if value == 0.0 { 0.0 } else { min + (max - min) * fraction };
+        if negative { (zero - factor * zero, zero) } else { (zero, zero + factor * (1.0 - zero)) }
+    } else {
+        let lo = if options.is_default() { lo.min(0.0) } else { lo };
+        let fraction = if hi > lo { ((value - lo) / (hi - lo)).clamp(0.0, 1.0) as f32 } else { 1.0 };
+        let start = if options.is_default() && fraction == 0.0 { 0.0 } else { min };
+        (0.0, start + (max - min) * fraction)
+    };
+    let flip = options.direction == DataBarDirection::RightToLeft;
+    let (start, end) = if flip { (1.0 - end, 1.0 - start) } else { (start, end) };
+    DataBarLook {
+        start,
+        end,
+        rgb: rgb(color).unwrap_or([0x63, 0x8E, 0xC6]),
+        gradient,
+        border,
+        axis: zero_axis.map(|x| (if flip { 1.0 - x } else { x }, options.axis_color.and_then(rgb).unwrap_or([0, 0, 0]))),
+    }
 }
 
 /// Precomputed statistics per rule (min/max/percentiles/top-N thresholds/duplicates).
@@ -284,18 +330,13 @@ impl CfCache {
                     }
                     None
                 }
-                CfRule::DataBar { min, max, color, gradient, show_value } => {
+                CfRule::DataBar { min, max, color, gradient, show_value, options } => {
                     if let Some(n) = v.as_f64() {
                         let lo = threshold(wb, sheet, c, st, min);
                         let hi = threshold(wb, sheet, c, st, max);
-                        let lo = if lo > 0.0 { 0.0 } else { lo };
-                        let frac = if hi > lo { ((n - lo) / (hi - lo)).clamp(0.0, 1.0) } else { 1.0 };
+
                         if out.bar.is_none() {
-                            out.bar = Some((
-                                (frac as f32) * 0.9 + 0.1 * (frac > 0.0) as u8 as f32,
-                                color.resolve(&wb.theme).unwrap_or([0x63, 0x8E, 0xC6]),
-                                *gradient,
-                            ));
+                            out.bar = Some(data_bar_look(wb, n, lo, hi, *color, *gradient, *options));
                             out.hide_value |= !show_value;
                             any = true;
                         }

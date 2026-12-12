@@ -1290,8 +1290,9 @@
       "source_path": "crates/render/src/bevel.rs",
       "source_sha256": "4bd6263179c96b4d9b29a9d0309dc1b4f214fe7dd31abf7379724ded3abc2736",
       "target_path": "crates/joydeck-render/src/bevel.rs",
-      "adapted_sha256": "2ea8ddbdf234f9bc2414582e9dda633656cacfc4a10ef18d7cae7dd50d107517",
+      "adapted_sha256": "e46dcd362a3e8b271e6e61bf1a487e1b1ddbee53a780602efc6d8a65e0199fa4",
       "changes": [
+        "shade the bevel surface with calibrated normals in camera and light-rig space",
         "namespace and dependency alignment",
         "test assertion scope",
         "PPTX engine-dependent integration/CFB tests retained for R2 in tests-upstream",
@@ -1464,8 +1465,9 @@
       "source_path": "crates/render/src/light.rs",
       "source_sha256": "e8b9f52981335dcd21e5bae556f1d237cf18802af6152a53a7361158b376c010",
       "target_path": "crates/joydeck-render/src/light.rs",
-      "adapted_sha256": "916309a835b5f1646c332aa6f914bd71c96f6af66252bbe7ca11afb4e6a5ae2f",
+      "adapted_sha256": "1e887a78002d49d472da7af6d1d3a9cb49e41f8e36d37ab6dfb7c7cdc1b0f2c5",
       "changes": [
+        "rotate calibrated classical highlights with the light rig and refine peak response from native samples",
         "share DrawingML camera and light-rig parsing without leaking foreign namespace elements",
         "namespace and dependency alignment",
         "test assertion scope",

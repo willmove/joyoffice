@@ -40,7 +40,7 @@ fn solid_bar_ext(priority: u32) -> String {
 }
 
 /// An x14 `cfvo`: unlike the 2006 one it has no `val` attribute, the value is an `xm:f` child.
-pub(super) fn x14_cfvo(v: &CfValueKind, formulas: FileFormulas) -> String {
+fn x14_cfvo(v: &CfValueKind, formulas: FileFormulas) -> String {
     let (ty, val) = match v {
         CfValueKind::Min => return "<x14:cfvo type=\"min\"/>".into(),
         CfValueKind::Max => return "<x14:cfvo type=\"max\"/>".into(),
@@ -50,6 +50,69 @@ pub(super) fn x14_cfvo(v: &CfValueKind, formulas: FileFormulas) -> String {
         CfValueKind::Formula(f) => ("formula", formulas.text(f)),
     };
     format!("<x14:cfvo type=\"{ty}\"><xm:f>{}</xm:f></x14:cfvo>", esc(&val))
+}
+
+fn bar_lengths(options: &DataBarOptions, legacy: bool) -> String {
+    if options.lengths.is_none() {
+        return String::new();
+    }
+    let [min, max] = options.length_bounds();
+    let [min, max] = if legacy && [min, max] == [0, 100] { [10, 90] } else { [min, max] };
+    format!(" minLength=\"{min}\" maxLength=\"{max}\"")
+}
+
+pub(super) fn x14_bar_xml(rule: &CfRule, formulas: FileFormulas) -> String {
+    let CfRule::DataBar { min, max, gradient, options, .. } = rule else { return String::new() };
+    let mut bar = format!("<x14:dataBar gradient=\"{}\"{}", u8::from(*gradient), bar_lengths(options, false));
+    if options.border.is_some() {
+        bar.push_str(" border=\"1\"");
+    }
+    if options.negative_fill.is_none() {
+        bar.push_str(" negativeBarColorSameAsPositive=\"1\"");
+    }
+    if options.negative_border.is_some() && options.border.is_some() {
+        bar.push_str(" negativeBarBorderColorSameAsPositive=\"0\"");
+    }
+    let dir = match options.direction {
+        DataBarDirection::Context => "",
+        DataBarDirection::LeftToRight => " direction=\"leftToRight\"",
+        DataBarDirection::RightToLeft => " direction=\"rightToLeft\"",
+    };
+    bar.push_str(dir);
+    let axis = match options.axis {
+        Some(DataBarAxis::Automatic) => " axisPosition=\"automatic\"",
+        Some(DataBarAxis::Middle) => " axisPosition=\"middle\"",
+        Some(DataBarAxis::None) => " axisPosition=\"none\"",
+        None => "",
+    };
+    bar.push_str(axis);
+    bar.push('>');
+    if options.automatic_min && *min == CfValueKind::Min {
+        bar.push_str("<x14:cfvo type=\"autoMin\"/>");
+    } else {
+        bar.push_str(&x14_cfvo(min, formulas));
+    }
+    if options.automatic_max && *max == CfValueKind::Max {
+        bar.push_str("<x14:cfvo type=\"autoMax\"/>");
+    } else {
+        bar.push_str(&x14_cfvo(max, formulas));
+    }
+    let axis_color = match options.axis {
+        Some(DataBarAxis::Automatic | DataBarAxis::Middle) => Some(options.axis_color.unwrap_or(Color::Rgb(0))),
+        _ => None,
+    };
+    for (tag, color) in [
+        ("borderColor", options.border),
+        ("negativeFillColor", options.negative_fill),
+        ("negativeBorderColor", options.negative_border.filter(|_| options.border.is_some())),
+        ("axisColor", axis_color),
+    ] {
+        if let Some(color) = color {
+            let _ = write!(bar, "<x14:{tag} {}/>", color_attrs(&color));
+        }
+    }
+    bar.push_str("</x14:dataBar>");
+    bar
 }
 
 pub(super) fn cf_rule_xml(cf: &CondFormat, priority: u32, formulas: FileFormulas, out: &mut Out) -> String {
@@ -147,13 +210,14 @@ pub(super) fn cf_rule_xml(cf: &CondFormat, priority: u32, formulas: FileFormulas
             b.push_str("</colorScale>");
             format!("<cfRule type=\"colorScale\" priority=\"{priority}\"{stop}>{b}</cfRule>")
         }
-        CfRule::DataBar { min, max, color, show_value, gradient } => format!(
-            "<cfRule type=\"dataBar\" priority=\"{priority}\"{stop}><dataBar{}>{}{}<color {}/></dataBar>{}</cfRule>",
+        CfRule::DataBar { min, max, color, show_value, gradient, options } => format!(
+            "<cfRule type=\"dataBar\" priority=\"{priority}\"{stop}><dataBar{}{}>{}{}<color {}/></dataBar>{}</cfRule>",
             if *show_value { "" } else { " showValue=\"0\"" },
+            bar_lengths(options, true),
             cfvo_xml(min, formulas),
             cfvo_xml(max, formulas),
             if *color == Color::Auto { "rgb=\"FF638EC6\"".to_string() } else { color_attrs(color) },
-            if *gradient { String::new() } else { solid_bar_ext(priority) }
+            if *gradient && options.is_default() { String::new() } else { solid_bar_ext(priority) }
         ),
         CfRule::IconSet { set, thresholds, reverse, show_value } => {
             let mut b = format!("<iconSet iconSet=\"{}\"", esc_attr(set));

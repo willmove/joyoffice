@@ -7,8 +7,9 @@ use joysheet_core::date::{serial_from_ymd, time_fraction};
 use joysheet_core::{CellError, CellRef, DateSystem, MAX_COLS, MAX_ROWS, RangeRef, Value};
 use joysheet_formula::Expr;
 use joysheet_model::{
-    AutoFilter, Cell, CfOperator, CfRule, CfValueKind, Comment, CondFormat, EditRange, ErrorStyle, FilterCriterion, Formula, NoteBox, NoteCorner,
-    Sheet, Sparkline, SparklineKind, Table, TableColumn, TotalsFn, Validation, ValidationKind, XmlColumnPr,
+    AutoFilter, Cell, CfOperator, CfRule, CfValueKind, Comment, CondFormat, DataBarAxis, DataBarDirection, DataBarOptions, EditRange, ErrorStyle,
+    FilterCriterion, Formula, NoteBox, NoteCorner, Sheet, Sparkline, SparklineKind, Table, TableColumn, TotalsFn, Validation, ValidationKind,
+    XmlColumnPr,
 };
 
 use crate::IoError;
@@ -25,7 +26,7 @@ mod rules;
 
 pub use parts::{read_autofilter, read_table};
 use parts::{read_comments, read_note_shapes, read_threaded};
-use rules::{read_cf, read_validation};
+use rules::{read_cf, read_data_bar_extension, read_validation};
 
 struct Shared {
     anchor: CellRef,
@@ -487,10 +488,8 @@ fn read_ext(cx: &mut Ctx<'_>, e: &El, sheet: &mut Sheet) {
                     for r in c.kids("conditionalFormatting").flat_map(|f| f.kids("cfRule")) {
                         let idx = r.attr("id").and_then(|id| cx.cf_ext_ids.iter().find(|(i, _)| i == id)).map(|(_, n)| *n);
                         match (idx.and_then(|n| sheet.cond_formats.get_mut(n)), r.child("dataBar")) {
-                            (Some(CondFormat { rule: CfRule::DataBar { gradient, .. }, .. }), Some(db)) => {
-                                *gradient = db.flag("gradient", true);
-                                // Only the fill style is modelled; borders, lengths, axis or negative colours are lost.
-                                skipped |= db.attrs.iter().any(|(k, _)| k != "gradient") || db.children.iter().any(|k| k.name != "cfvo");
+                            (Some(CondFormat { rule, .. }), Some(db)) if matches!(rule, CfRule::DataBar { .. }) => {
+                                read_data_bar_extension(cx, db, rule);
                             }
                             _ => skipped = true,
                         }

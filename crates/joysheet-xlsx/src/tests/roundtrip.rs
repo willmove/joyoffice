@@ -150,6 +150,7 @@ fn sample() -> Workbook {
             min: CfValueKind::Number(0.0),
             max: CfValueKind::Formula("$B$9".into()),
             color: Color::Rgb(0x638EC6),
+            options: Default::default(),
             gradient: true,
             show_value: false,
         },
@@ -1338,8 +1339,14 @@ fn solid_data_bar_survives_with_sparklines_and_gradient_neighbours() {
     let mut wb = Workbook::new();
     let s = wb.sheet_mut(0).unwrap();
     s.set_value(at("A1"), Value::Number(1.0));
-    let bar =
-        |gradient: bool, max: CfValueKind| CfRule::DataBar { min: CfValueKind::Min, max, color: Color::Rgb(0x638EC6), gradient, show_value: true };
+    let bar = |gradient: bool, max: CfValueKind| CfRule::DataBar {
+        min: CfValueKind::Min,
+        max,
+        color: Color::Rgb(0x638EC6),
+        gradient,
+        show_value: true,
+        options: Default::default(),
+    };
     let rules = [(true, "A1", CfValueKind::Max), (false, "B1", CfValueKind::Formula("$C$1".into())), (false, "D1:D3", CfValueKind::Number(9.0))];
     for (i, (gradient, range, max)) in rules.into_iter().enumerate() {
         s.cond_formats.push(CondFormat { ranges: vec![rr(range)], rule: bar(gradient, max), priority: i as u32 + 1, stop_if_true: false });
@@ -1356,6 +1363,37 @@ fn solid_data_bar_survives_with_sparklines_and_gradient_neighbours() {
     let b = &back.sheets[0];
     assert_eq!(b.cond_formats, wb.sheets[0].cond_formats);
     assert_eq!(b.sparklines.len(), 1);
+}
+
+#[test]
+fn extended_data_bar_keeps_native_axis_length_and_color_options() {
+    use joysheet_model::{DataBarAxis, DataBarDirection, DataBarOptions};
+
+    // Read the linked x14 options back after a standard write. Gradient bars
+    // also need a relationship to x14 when they use extended properties.
+    let options = DataBarOptions {
+        lengths: Some([17, 76]),
+        axis: Some(DataBarAxis::Middle),
+        axis_color: Some(Color::Rgb(0x102030)),
+        direction: DataBarDirection::RightToLeft,
+        border: Some(Color::Theme(4, 100)),
+        negative_fill: Some(Color::Rgb(0x672923)),
+        negative_border: Some(Color::Rgb(0x773438)),
+        automatic_min: true,
+        automatic_max: true,
+    };
+    let rule =
+        CfRule::DataBar { min: CfValueKind::Min, max: CfValueKind::Max, color: Color::Rgb(0x638EC6), gradient: true, show_value: false, options };
+    let mut wb = Workbook::new();
+    wb.sheet_mut(0).unwrap().cond_formats.push(CondFormat { ranges: vec![rr("A1:A10")], rule: rule.clone(), priority: 1, stop_if_true: false });
+    let bytes = write_xlsx(&wb).unwrap();
+    let (xml, _) = sheet1_xml(&bytes);
+    assert!(xml.contains(r#"axisPosition="middle""#), "{xml}");
+    assert!(xml.contains(r#"direction="rightToLeft""#), "{xml}");
+    assert!(xml.contains(r#"<x14:cfvo type="autoMin"/>"#), "{xml}");
+    let (actual, report) = read_xlsx(&bytes).unwrap();
+    assert!(report.warnings.is_empty(), "{:?}", report.warnings);
+    assert_eq!(actual.sheets[0].cond_formats[0].rule, rule);
 }
 
 #[test]
