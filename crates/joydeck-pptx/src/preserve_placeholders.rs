@@ -19,13 +19,11 @@ pub(super) fn master_paths(package: &opc::Package) -> Result<Vec<String>, PptxEr
     )
 }
 
-pub(super) fn rebind(
-    relationships: &mut El,
-    part: &str,
+pub(super) fn layout_path(
     package: &opc::Package,
     base: &Presentation,
     id: LayoutId,
-) -> Result<(), PptxError> {
+) -> Result<String, PptxError> {
     let mut seen = HashSet::new();
     for (master, path) in base.masters.iter().zip(master_paths(package)?) {
         let doc =
@@ -40,24 +38,35 @@ pub(super) fn rebind(
             .zip(candidates)
             .find(|(layout, _)| layout.id == id)
         {
-            let mut matching = relationships.elements_mut().filter(|edge| {
-                edge.is("Relationship")
-                    && edge
-                        .attr("Type")
-                        .is_some_and(|value| value.rsplit('/').next() == Some("slideLayout"))
-                    && edge.attr("TargetMode") != Some("External")
-            });
-            let edge = matching
-                .next()
-                .ok_or_else(|| error("layout relationship missing"))?;
-            if matching.next().is_some() {
-                return Err(error("ambiguous slide layout relationships"));
-            }
-            edge.set_attr("Target", &opc::relative(part, target));
-            return Ok(());
+            return Ok(target.to_owned());
         }
     }
     Err(error("layout has no source part; save .joydeck instead"))
+}
+
+pub(super) fn rebind(
+    relationships: &mut El,
+    part: &str,
+    package: &opc::Package,
+    base: &Presentation,
+    id: LayoutId,
+) -> Result<(), PptxError> {
+    let target = layout_path(package, base, id)?;
+    let mut matching = relationships.elements_mut().filter(|edge| {
+        edge.is("Relationship")
+            && edge
+                .attr("Type")
+                .is_some_and(|value| value.rsplit('/').next() == Some("slideLayout"))
+            && edge.attr("TargetMode") != Some("External")
+    });
+    let edge = matching
+        .next()
+        .ok_or_else(|| error("layout relationship missing"))?;
+    if matching.next().is_some() {
+        return Err(error("ambiguous slide layout relationships"));
+    }
+    edge.set_attr("Target", &opc::relative(part, &target));
+    Ok(())
 }
 
 fn nonvisual(shape: &El) -> Option<&El> {

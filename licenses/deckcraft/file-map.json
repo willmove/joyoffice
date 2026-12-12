@@ -2221,7 +2221,7 @@
       "source_path": "crates/pptx/src/write.rs",
       "source_sha256": "ca721cabd36b0853a69a1f2e69cf02211100fe1b4f499ced1c066a3321a92e65",
       "target_path": "crates/joydeck-pptx/src/write.rs",
-      "adapted_sha256": "48f203d4e5bf01285addb2127d2edbc6aa53fcc5e69272c8000804ec2a8154ac",
+      "adapted_sha256": "c0a300fe43693e1c820e5f0df78b3570a0edfbc8796951a26b99c6dc7bb586da",
       "changes": [
         "namespace and dependency alignment",
         "test assertion scope",
@@ -2687,7 +2687,7 @@
       "source_path": "crates/ui-egui/src/theme.rs",
       "source_sha256": "d8d6f55195ac5b0c22d49ec313b716fcfab6cb2c08b3c15445b1ed1fcbe97c6a",
       "target_path": "crates/joydeck-ui-gpui/src/chrome.rs",
-      "adapted_sha256": "82b51ac19bf224687b5c571fdabc0e8967d582e8fa9daebfd61563e109a4c82c",
+      "adapted_sha256": "f65078ddf9b34bac8b862a486fcf526745f56ab7a3aa389baf386edfbacd137a",
       "changes": [
         "R8: adapt typed media references / object ID and resource remapping / layout and theme tokens to pure engine or GPUI Kit; no egui dependency",
         "rustfmt; bounded transactions, errors and clipboard serialization; original MIT attribution retained",
@@ -2712,7 +2712,7 @@
       "source_path": "crates/ui-egui/src/ribbon.rs",
       "source_sha256": "036692f8a885af7b61dfcd7e065f371f46c7db67854c0df9d205c91f35d9049a",
       "target_path": "crates/joydeck-ui-gpui/src/chrome.rs",
-      "adapted_sha256": "82b51ac19bf224687b5c571fdabc0e8967d582e8fa9daebfd61563e109a4c82c",
+      "adapted_sha256": "f65078ddf9b34bac8b862a486fcf526745f56ab7a3aa389baf386edfbacd137a",
       "changes": [
         "R8: adapt typed media references / object ID and resource remapping / layout and theme tokens to pure engine or GPUI Kit; no egui dependency",
         "rustfmt; bounded transactions, errors and clipboard serialization; original MIT attribution retained",
@@ -2737,7 +2737,7 @@
       "source_path": "crates/ui-egui/src/widgets.rs",
       "source_sha256": "d62cc3cce0436f1118c6486f52c5d90175aeaa79751602a89dbf01aa8d233bf9",
       "target_path": "crates/joydeck-ui-gpui/src/chrome.rs",
-      "adapted_sha256": "82b51ac19bf224687b5c571fdabc0e8967d582e8fa9daebfd61563e109a4c82c",
+      "adapted_sha256": "f65078ddf9b34bac8b862a486fcf526745f56ab7a3aa389baf386edfbacd137a",
       "changes": [
         "R8: adapt typed media references / object ID and resource remapping / layout and theme tokens to pure engine or GPUI Kit; no egui dependency",
         "rustfmt; bounded transactions, errors and clipboard serialization; original MIT attribution retained",

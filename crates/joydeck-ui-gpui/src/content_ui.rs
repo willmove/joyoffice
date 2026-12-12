@@ -9,6 +9,14 @@ use joyoffice_ui::UiLocale;
 pub(super) enum Form {
     Background,
     MasterBackground,
+    MasterLayout(bool),
+    LayoutBackground,
+    AnimationTiming {
+        index: usize,
+        start: joydeck_model::anim::AnimStart,
+        trigger: Option<ShapeId>,
+        instant: bool,
+    },
     Accent,
     Fonts,
     Size,
@@ -26,6 +34,7 @@ impl Viewer {
     pub(super) fn content_inspector(&self, cx: &mut Context<Self>) -> AnyElement {
         let locale = self.locale;
         let p = self.palette();
+        let animations = self.ribbon == ribbon_tabs::RibbonTab::Animations;
         let mut panel = div()
             .id("content-inspector")
             .w(px(264.))
@@ -45,7 +54,11 @@ impl Viewer {
                 .flex()
                 .items_center()
                 .justify_between()
-                .child(div().text_lg().child(t(locale, "pane.title")))
+                .child(div().text_lg().child(if animations {
+                    t(locale, "anim.title")
+                } else {
+                    t(locale, "pane.title")
+                }))
                 .child(
                     Button::new("close-inspector")
                         .label("×")
@@ -56,6 +69,9 @@ impl Viewer {
                         })),
                 ),
         );
+        if animations {
+            return panel.child(self.animation_list(cx)).into_any_element();
+        }
         if let Some(e) = &self.editor {
             let pres = e.session.model();
             let slide = &pres.slides[self.page];
@@ -294,15 +310,66 @@ impl Viewer {
             .shapes
             .first()
             .and_then(|id| slide.shape(*id));
+        let background_hex = |bg: &Option<joydeck_model::Background>, fallback: &str| {
+            use joydeck_model::style::{ColorBase, Fill};
+            if let Some(joydeck_model::Background::Fill {
+                fill: Fill::Solid { color },
+            }) = bg
+                && let ColorBase::Rgb { rgb } = color.base
+                && color.mods.is_empty()
+            {
+                return rgb.hex();
+            }
+            fallback.to_owned()
+        };
         let preview_label = t(locale, "form.chart_data_preview");
         let (title, fields): (String, Vec<(&'static str, String)>) = match form {
             Form::Background => (
                 t(locale, "form.slide_bg").into(),
-                vec![(t(locale, "form.rgb_hex"), "F4F7FB".into())],
+                vec![(
+                    t(locale, "form.rgb_hex"),
+                    background_hex(&slide.background, "F4F7FB"),
+                )],
             ),
+            Form::MasterLayout(_) => {
+                let Some((m, l)) = pres.layout(slide.layout) else {
+                    return;
+                };
+                (
+                    t(locale, "master.title").into(),
+                    vec![
+                        (t(locale, "master.name"), m.name.clone()),
+                        (t(locale, "master.layout"), l.name.clone()),
+                    ],
+                )
+            }
+            Form::LayoutBackground => (
+                t(locale, "master.layout_color").into(),
+                vec![(
+                    t(locale, "form.rgb_hex"),
+                    pres.layout(slide.layout)
+                        .map(|(_, l)| background_hex(&l.background, "F4F7FB"))
+                        .unwrap_or_default(),
+                )],
+            ),
+            Form::AnimationTiming { index, instant, .. } => {
+                let Some(a) = slide.animations.get(index) else {
+                    return;
+                };
+                let mut fields = vec![(t(locale, "anim.delay_ms"), a.delay_ms.to_string())];
+                if !instant {
+                    fields.push((t(locale, "anim.duration_ms"), a.duration_ms.to_string()));
+                }
+                (t(locale, "anim.group.timing").into(), fields)
+            }
             Form::MasterBackground => (
                 t(locale, "form.master_bg").into(),
-                vec![(t(locale, "form.rgb_hex"), "E8EFF8".into())],
+                vec![(
+                    t(locale, "form.rgb_hex"),
+                    pres.master_for(slide)
+                        .map(|(m, _)| background_hex(&m.background, "E8EFF8"))
+                        .unwrap_or_default(),
+                )],
             ),
             Form::Accent => (
                 t(locale, "form.master_accent").into(),
@@ -997,6 +1064,38 @@ fn parse(locale: UiLocale, form: Form, v: &[String]) -> Result<Option<Command>, 
     };
     let action = match form {
         Form::Background => ContentAction::Background { rgb: rgb(0)? },
+        Form::MasterLayout(show_master_shapes) => {
+            if v.iter().any(|s| s.trim().is_empty()) {
+                return Err(t(locale, "master.err_name").into());
+            }
+            ContentAction::MasterLayout {
+                master_name: v[0].clone(),
+                layout_name: v[1].clone(),
+                show_master_shapes,
+            }
+        }
+        Form::LayoutBackground => ContentAction::LayoutBackground { rgb: Some(rgb(0)?) },
+        Form::AnimationTiming {
+            index,
+            start,
+            trigger,
+            instant,
+        } => {
+            let ms = |i: usize, min: u32| {
+                v[i].trim()
+                    .parse::<u32>()
+                    .ok()
+                    .filter(|v| (min..=600_000).contains(v))
+                    .ok_or_else(|| t(locale, "anim.err_time").to_owned())
+            };
+            ContentAction::AnimationTiming {
+                index,
+                start,
+                trigger,
+                delay_ms: ms(0, 0)?,
+                duration_ms: if instant { 0 } else { ms(1, 2)? },
+            }
+        }
         Form::MasterBackground => ContentAction::MasterBackground { rgb: rgb(0)? },
         Form::Accent => ContentAction::ThemeAccent {
             slot: v[0]

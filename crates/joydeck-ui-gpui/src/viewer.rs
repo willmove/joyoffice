@@ -53,6 +53,8 @@ actions!(
         PresentCurrent
     ]
 );
+#[path = "animation_ui.rs"]
+mod animation_ui;
 #[path = "basic_edit.rs"]
 mod basic_edit;
 use basic_edit::BasicEdit;

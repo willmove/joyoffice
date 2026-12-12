@@ -1,5 +1,6 @@
 //! Bounded R5 transactions on the existing model. Desktop and CLI share undo/recovery semantics.
 use super::*;
+use joydeck_model::anim::{ANIMATIONS, AnimStart, Animation};
 use serde::{Deserialize, Serialize};
 use std::{io::Cursor, result::Result};
 
@@ -29,6 +30,36 @@ pub enum ContentAction {
     },
     MasterBackground {
         rgb: u32,
+    },
+    MasterLayout {
+        master_name: String,
+        layout_name: String,
+        show_master_shapes: bool,
+    },
+    LayoutBackground {
+        rgb: Option<u32>,
+    },
+    InheritBackground,
+    ApplyPlaceholderGeometry {
+        to_master: bool,
+    },
+    ResetPlaceholderGeometry,
+    AddAnimation {
+        effect: String,
+    },
+    AnimationTiming {
+        index: usize,
+        start: AnimStart,
+        duration_ms: u32,
+        delay_ms: u32,
+        trigger: Option<ShapeId>,
+    },
+    MoveAnimation {
+        index: usize,
+        to: usize,
+    },
+    RemoveAnimation {
+        index: usize,
     },
     MasterVisibility {
         visible: bool,
@@ -183,8 +214,193 @@ pub fn apply(st: &mut EditorSnapshot, cmd: &Command) -> Option<Result<(), String
         _ => None,
     }
 }
+// PPTX places the main sequence first and groups interactive effects by trigger.
+fn append_effect(effects: &mut Vec<Animation>, effect: Animation) {
+    let at = if effect.trigger.is_none() {
+        effects.iter().position(|a| a.trigger.is_some())
+    } else {
+        effects
+            .iter()
+            .rposition(|a| a.trigger == effect.trigger)
+            .map(|i| i + 1)
+    };
+    effects.insert(at.unwrap_or(effects.len()), effect);
+}
+
+fn animate(st: &mut EditorSnapshot, action: &ContentAction) -> Result<(), String> {
+    let page = st.selection.page;
+    let slide = &st.model.slides[page];
+    let shape = match action {
+        ContentAction::AddAnimation { .. } => selected(st)?,
+        ContentAction::AnimationTiming { index, .. }
+        | ContentAction::RemoveAnimation { index }
+        | ContentAction::MoveAnimation { index, .. } => {
+            slide
+                .animations
+                .get(*index)
+                .ok_or("invalid effect index")?
+                .shape
+        }
+        _ => return Err("invalid animation command".into()),
+    };
+    if slide
+        .shapes
+        .iter()
+        .find(|s| s.id == shape)
+        .is_none_or(|s| s.locked)
+    {
+        return Err("animation requires an unlocked top-level object".into());
+    }
+    let s = Arc::make_mut(&mut Arc::make_mut(&mut st.model).slides[page]);
+    match action {
+        ContentAction::AddAnimation { effect } => {
+            if s.animations.len() >= 1024 {
+                return Err("too many effects on this slide".into());
+            }
+            let (option, subtype, amount) = match effect.as_str() {
+                "appear" | "fade" | "fadeOut" | "disappear" => ("", 0, None),
+                "fly" | "flyOut" => ("b", 4, None),
+                "blinds" => ("horz", 10, None),
+                "spin" => ("", 0, Some(360.0)),
+                "growShrink" => ("", 0, Some(1.5)),
+                _ => return Err("unsupported animation effect".into()),
+            };
+            let &(_, _, class, preset, duration_ms, _) = ANIMATIONS
+                .iter()
+                .find(|a| a.0 == effect)
+                .ok_or("missing animation preset")?;
+            append_effect(
+                &mut s.animations,
+                Animation {
+                    shape,
+                    class,
+                    effect: effect.clone(),
+                    duration_ms,
+                    amount,
+                    option: option.into(),
+                    preset_id: Some(preset),
+                    preset_subtype: Some(subtype),
+                    ..Default::default()
+                },
+            );
+        }
+        ContentAction::AnimationTiming {
+            index,
+            start,
+            duration_ms,
+            delay_ms,
+            trigger,
+        } => {
+            if trigger.is_some_and(|id| !s.shapes.iter().any(|sh| sh.id == id)) {
+                return Err("trigger must be an object on the current slide".into());
+            }
+            let a = &mut s.animations[*index];
+            let instant = matches!(a.effect.as_str(), "appear" | "disappear");
+            if *delay_ms > 600_000
+                || if instant {
+                    *duration_ms != 0
+                } else {
+                    !(2..=600_000).contains(duration_ms)
+                }
+            {
+                return Err("invalid animation duration or delay".into());
+            }
+            a.start = *start;
+            a.duration_ms = *duration_ms;
+            a.delay_ms = *delay_ms;
+            if a.trigger != *trigger {
+                let mut a = s.animations.remove(*index);
+                a.trigger = *trigger;
+                append_effect(&mut s.animations, a);
+            }
+        }
+        ContentAction::RemoveAnimation { index } => {
+            s.animations.remove(*index);
+        }
+        ContentAction::MoveAnimation { index, to } => {
+            let target = s.animations.get(*to).ok_or("invalid destination index")?;
+            if target.trigger != s.animations[*index].trigger {
+                return Err("reorder effects within the same trigger sequence".into());
+            }
+            let a = s.animations.remove(*index);
+            s.animations.insert(*to, a);
+        }
+        _ => return Err("invalid animation command".into()),
+    }
+    Ok(())
+}
+
+fn placeholder_geometry(st: &mut EditorSnapshot, promote: Option<bool>) -> Result<(), String> {
+    let id = selected(st)?;
+    let page = st.selection.page;
+    let slide = &st.model.slides[page];
+    let shape = slide
+        .shapes
+        .iter()
+        .find(|s| s.id == id)
+        .ok_or("select a slide placeholder")?;
+    let editable = |s: &Shape| !s.locked && s.ph.is_some() && matches!(s.kind, ShapeKind::Shape);
+    if !editable(shape) {
+        return Err("select an unlocked placeholder".into());
+    }
+    let xfrm = shape.xfrm.ok_or("move or resize the placeholder first")?;
+    let ctx = resolve::Ctx::for_slide(&st.model, slide).ok_or("missing placeholder context")?;
+    let (layout_shape, master_shape) = resolve::parents(&ctx, shape);
+    let layout_shape = layout_shape.ok_or("missing parent placeholder")?;
+    if promote.is_some() && !editable(layout_shape) {
+        return Err("layout placeholder is not editable".into());
+    }
+    let layout_shape = layout_shape.id;
+    let master_shape = master_shape.filter(|s| editable(s)).map(|s| s.id);
+    let master_id = ctx.master.id;
+    let layout_id = slide.layout;
+    let p = Arc::make_mut(&mut st.model);
+    if let Some(to_master) = promote {
+        let m = Arc::make_mut(
+            p.masters
+                .iter_mut()
+                .find(|m| m.id == master_id)
+                .ok_or("missing master")?,
+        );
+        let layout = m
+            .layouts
+            .iter_mut()
+            .find(|l| l.id == layout_id)
+            .ok_or("missing layout")?;
+        let parent = layout
+            .shapes
+            .iter_mut()
+            .find(|s| s.id == layout_shape)
+            .ok_or("missing layout placeholder")?;
+        if to_master {
+            let target = m
+                .shapes
+                .iter_mut()
+                .find(|s| Some(s.id) == master_shape)
+                .ok_or("no editable master placeholder")?;
+            target.xfrm = Some(xfrm);
+            parent.xfrm = None;
+        } else {
+            parent.xfrm = Some(xfrm);
+        }
+    }
+    Arc::make_mut(&mut p.slides[page])
+        .shape_mut(id)
+        .ok_or("placeholder missing")?
+        .xfrm = None;
+    Ok(())
+}
+
 fn edit(st: &mut EditorSnapshot, action: &ContentAction) -> Result<(), String> {
     match action {
+        ContentAction::ApplyPlaceholderGeometry { to_master } => {
+            return placeholder_geometry(st, Some(*to_master));
+        }
+        ContentAction::ResetPlaceholderGeometry => return placeholder_geometry(st, None),
+        ContentAction::AddAnimation { .. }
+        | ContentAction::AnimationTiming { .. }
+        | ContentAction::MoveAnimation { .. }
+        | ContentAction::RemoveAnimation { .. } => return animate(st, action),
         ContentAction::AlignObjects { edge } => return align_objects(st, *edge),
         ContentAction::DistributeObjects { axis } => return distribute_objects(st, *axis),
         ContentAction::GroupObjects => return group_objects(st),
@@ -214,6 +430,43 @@ fn edit(st: &mut EditorSnapshot, action: &ContentAction) -> Result<(), String> {
             Arc::make_mut(m).background = Some(Background::Fill {
                 fill: Fill::solid(color(*rgb)?),
             });
+        }
+        ContentAction::MasterLayout { .. } | ContentAction::LayoutBackground { .. } => {
+            let layout_id = p.slides[page].layout;
+            let m = Arc::make_mut(
+                p.masters
+                    .iter_mut()
+                    .find(|m| m.id == master)
+                    .ok_or("master missing")?,
+            );
+            let layout = m
+                .layouts
+                .iter_mut()
+                .find(|l| l.id == layout_id)
+                .ok_or("layout missing")?;
+            if let ContentAction::MasterLayout {
+                master_name,
+                layout_name,
+                show_master_shapes,
+            } = action
+            {
+                for name in [master_name, layout_name] {
+                    short(name)?;
+                    if name.chars().any(char::is_control) || name.trim().is_empty() {
+                        return Err("invalid master or layout name".into());
+                    }
+                }
+                m.name = master_name.trim().to_owned();
+                layout.name = layout_name.trim().to_owned();
+                layout.show_master_shapes = *show_master_shapes;
+            } else if let ContentAction::LayoutBackground { rgb } = action {
+                layout.background = rgb.map(color).transpose()?.map(|c| Background::Fill {
+                    fill: Fill::solid(c),
+                });
+            }
+        }
+        ContentAction::InheritBackground => {
+            Arc::make_mut(&mut p.slides[page]).background = None;
         }
         ContentAction::MasterVisibility { visible } => {
             Arc::make_mut(&mut p.slides[page]).show_master_shapes = *visible

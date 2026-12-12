@@ -6,6 +6,58 @@ use std::{
     hash::{BuildHasher, RandomState},
 };
 
+pub(super) fn patch_background(common: &mut El, generated: &El) -> Result<(), PptxError> {
+    let source = generated
+        .child("cSld")
+        .ok_or_else(|| error("generated common missing"))?;
+    if common
+        .child("bg")
+        .is_some_and(|bg| bg.find("extLst").is_some())
+    {
+        return Err(error("extended background requires .joydeck Save As"));
+    }
+    replace(common, "bg", None);
+    if let Some(bg) = source.child("bg") {
+        common.children.insert(0, Node::El(bg.clone()));
+    }
+    Ok(())
+}
+
+// Retain the original placeholder trees, including unknown text, style and extension data.
+fn patch_placeholders(
+    common: &mut El,
+    generated: &El,
+    before: &[Shape],
+    after: &[Shape],
+) -> Result<(), PptxError> {
+    let source = child_mut(common, "spTree").ok_or_else(|| error("placeholder tree missing"))?;
+    let updated = tree(generated).ok_or_else(|| error("generated placeholder tree missing"))?;
+    if before.len() != after.len() {
+        return Err(error("placeholder list changed"));
+    }
+    for (old, new) in before.iter().zip(after) {
+        if old == new {
+            continue;
+        }
+        if old.id != new.id || old.ph.is_none() || old.ph != new.ph {
+            return Err(error("unbound placeholder edit"));
+        }
+        let elem = source
+            .elements_mut()
+            .find(|el| node_id(el) == Some(old.id))
+            .ok_or_else(|| error("original placeholder missing"))?;
+        let new_elem = updated
+            .elements()
+            .find(|el| node_id(el) == Some(new.id))
+            .ok_or_else(|| error("generated placeholder missing"))?;
+        placeholders::edit(elem, new_elem, old, new)?;
+        if old.xfrm != new.xfrm && new.xfrm.is_some() {
+            patch_transform(elem, new_elem)?;
+        }
+    }
+    Ok(())
+}
+
 pub(super) fn globals(
     pkg: &opc::Package,
     generated: &opc::Package,
@@ -37,34 +89,68 @@ pub(super) fn globals(
         let part = masters
             .get(index)
             .ok_or_else(|| error("master binding missing"))?;
-        if old.background != new.background {
+        if old.background != new.background || old.name != new.name || old.shapes != new.shapes {
             let mut root = pkg
                 .xml(part)
                 .ok_or_else(|| error("master XML missing"))?
                 .root;
             namespaces(&mut root)?;
-            let generated_root = generated
-                .xml(&format!("ppt/slideMasters/slideMaster{}.xml", index + 1))
-                .ok_or_else(|| error("generated master missing"))?
-                .root;
-            let c = child_mut(&mut root, "cSld").ok_or_else(|| error("master common missing"))?;
-            replace(
-                c,
-                "bg",
-                generated_root
-                    .child("cSld")
-                    .and_then(|c| c.child("bg"))
-                    .cloned(),
-            );
-            if let Some(at) = c
-                .children
-                .iter()
-                .position(|n| matches!(n,Node::El(e) if e.is("bg")))
-            {
-                let bg = c.children.remove(at);
-                c.children.insert(0, bg);
+            let common =
+                child_mut(&mut root, "cSld").ok_or_else(|| error("master common missing"))?;
+            if old.name != new.name {
+                common.set_attr("name", &new.name);
+            }
+            if old.background != new.background || old.shapes != new.shapes {
+                let generated_root = generated
+                    .xml(&format!("ppt/slideMasters/slideMaster{}.xml", index + 1))
+                    .ok_or_else(|| error("generated master missing"))?
+                    .root;
+                if old.background != new.background {
+                    patch_background(common, &generated_root)?;
+                }
+                if old.shapes != new.shapes {
+                    patch_placeholders(common, &generated_root, &old.shapes, &new.shapes)?;
+                }
             }
             parts.insert(part.clone(), root.to_xml().into_bytes());
+        }
+        if old.layouts.len() != new.layouts.len() {
+            return Err(error("adding/removing layouts requires .joydeck Save As"));
+        }
+        for (before, after) in old.layouts.iter().zip(&new.layouts) {
+            if before == after {
+                continue;
+            }
+            let path = placeholders::layout_path(pkg, base, before.id)?;
+            let mut root = pkg
+                .xml(&path)
+                .ok_or_else(|| error("layout XML missing"))?
+                .root;
+            namespaces(&mut root)?;
+            if before.show_master_shapes != after.show_master_shapes {
+                root.set_attr(
+                    "showMasterSp",
+                    if after.show_master_shapes { "1" } else { "0" },
+                );
+            }
+            let common =
+                child_mut(&mut root, "cSld").ok_or_else(|| error("layout common missing"))?;
+            if before.name != after.name {
+                common.set_attr("name", &after.name);
+            }
+            if before.background != after.background || before.shapes != after.shapes {
+                let generated_path = placeholders::layout_path(generated, current, after.id)?;
+                let new_layout = generated
+                    .xml(&generated_path)
+                    .ok_or_else(|| error("generated layout missing"))?;
+                if before.background != after.background {
+                    patch_background(common, &new_layout.root)?;
+                }
+                if before.shapes != after.shapes {
+                    patch_placeholders(common, &new_layout.root, &before.shapes, &after.shapes)?;
+                }
+            }
+            parts.insert(path, root.to_xml().into_bytes());
         }
         if old.theme != new.theme {
             let theme = pkg

@@ -2450,6 +2450,153 @@ impl Viewer {
 
     // Keep ribbon construction in bounded frames on the Windows default stack.
     #[inline(never)]
+    fn master_tools(&self, cx: &mut Context<Self>) -> Div {
+        use joydeck_engine::ContentAction;
+        let locale = self.locale;
+        let Some((master, layout)) = self
+            .editor
+            .as_ref()
+            .and_then(|e| e.session.model().layout(self.current_slide()?.layout))
+        else {
+            return unavailable_row(
+                locale,
+                &[(
+                    "slide-master",
+                    I::PanelsTopLeft,
+                    t(locale, "view.slide_master"),
+                )],
+            );
+        };
+        let show = layout.show_master_shapes;
+        let mut tools = row();
+        for (id, label, icon, form) in [
+            (
+                "slide-master",
+                "view.slide_master",
+                I::PanelsTopLeft,
+                content_ui::Form::MasterLayout(show),
+            ),
+            (
+                "view-master-bg",
+                "design.master_background",
+                I::PaintBucket,
+                content_ui::Form::MasterBackground,
+            ),
+            (
+                "layout-bg",
+                "master.layout_bg",
+                I::LayoutGrid,
+                content_ui::Form::LayoutBackground,
+            ),
+        ] {
+            tools = tools.child(
+                tool(id, icon, t(locale, label), BLUE)
+                    .on_click(cx.listener(move |s, _, w, cx| s.content_form(form, w, cx))),
+            );
+        }
+        let mut options = col().gap(px(1.));
+        for (id, label, action, disabled) in [
+            (
+                "layout-visibility",
+                if show { "master.hide" } else { "master.show" },
+                ContentAction::MasterLayout {
+                    master_name: master.name.clone(),
+                    layout_name: layout.name.clone(),
+                    show_master_shapes: !show,
+                },
+                master.name.is_empty() || layout.name.is_empty(),
+            ),
+            (
+                "layout-inherit",
+                "master.inherit",
+                ContentAction::LayoutBackground { rgb: None },
+                layout.background.is_none(),
+            ),
+            (
+                "slide-inherit",
+                "master.slide_inherit",
+                ContentAction::InheritBackground,
+                self.current_slide().is_none_or(|s| s.background.is_none()),
+            ),
+        ] {
+            options = options.child(
+                small(id, I::PanelsTopLeft, t(locale, label))
+                    .disabled(disabled)
+                    .on_click(cx.listener(move |s, _, w, cx| {
+                        s.dispatch(
+                            Command::Content {
+                                action: action.clone(),
+                            },
+                            w,
+                            cx,
+                        );
+                    })),
+            );
+        }
+        // The active window owns its selection. Inspect it without cloning a master per frame.
+        let parents = self.editor.as_ref().and_then(|e| {
+            let [id] = e.session.selection().shapes.as_slice() else {
+                return None;
+            };
+            let slide = self.current_slide()?;
+            let shape = slide.shapes.iter().find(|s| {
+                s.id == *id
+                    && !s.locked
+                    && s.xfrm.is_some()
+                    && matches!(s.kind, joydeck_model::ShapeKind::Shape)
+            })?;
+            let ctx = joydeck_model::resolve::Ctx::for_slide(e.session.model(), slide)?;
+            let (l, m) = joydeck_model::resolve::parents(&ctx, shape);
+            Some((l?, m))
+        });
+        let editable = |s: &joydeck_model::Shape| {
+            !s.locked && matches!(s.kind, joydeck_model::ShapeKind::Shape)
+        };
+        let mut placeholders = col().gap(px(1.));
+        for (key, action, enabled) in [
+            (
+                "master.apply_layout",
+                ContentAction::ApplyPlaceholderGeometry { to_master: false },
+                parents.is_some_and(|(l, _)| editable(l)),
+            ),
+            (
+                "master.apply_master",
+                ContentAction::ApplyPlaceholderGeometry { to_master: true },
+                parents.is_some_and(|(l, m)| editable(l) && m.is_some_and(editable)),
+            ),
+            (
+                "master.reset_ph",
+                ContentAction::ResetPlaceholderGeometry,
+                parents.is_some(),
+            ),
+        ] {
+            let command = Command::Content { action };
+            placeholders = placeholders.child(
+                small(key, I::MoveDiagonal, t(locale, key))
+                    .disabled(!enabled)
+                    .on_click(cx.listener(move |s, _, w, cx| s.dispatch(command.clone(), w, cx))),
+            );
+        }
+        tools
+            .child(options)
+            .child(placeholders)
+            .child(unavailable_row(
+                locale,
+                &[
+                    (
+                        "handout-master",
+                        I::LayoutGrid,
+                        t(locale, "view.handout_master"),
+                    ),
+                    (
+                        "notes-master",
+                        I::NotebookText,
+                        t(locale, "view.notes_master"),
+                    ),
+                ],
+            ))
+    }
+
     fn ribbon_view(&self, cx: &mut Context<Self>) -> Div {
         let locale = self.locale;
         row()
@@ -2497,29 +2644,7 @@ impl Viewer {
                         t(locale, "view.reading"),
                     )),
             ))
-            .child(group(
-                t(locale, "view.group.master"),
-                unavailable_row(
-                    locale,
-                    &[
-                        (
-                            "slide-master",
-                            I::PanelsTopLeft,
-                            t(locale, "view.slide_master"),
-                        ),
-                        (
-                            "handout-master",
-                            I::LayoutGrid,
-                            t(locale, "view.handout_master"),
-                        ),
-                        (
-                            "notes-master",
-                            I::NotebookText,
-                            t(locale, "view.notes_master"),
-                        ),
-                    ],
-                ),
-            ))
+            .child(group(t(locale, "view.group.master"), self.master_tools(cx)))
             .child(group(
                 t(locale, "view.group.show"),
                 row()

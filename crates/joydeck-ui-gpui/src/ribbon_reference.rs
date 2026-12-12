@@ -77,20 +77,6 @@ fn effect_tile(
         )
 }
 
-fn effects(
-    locale: UiLocale,
-    p: joyoffice_ui::Palette,
-    items: &[(&'static str, I, &'static str)],
-    tint: u32,
-    current: &str,
-) -> Div {
-    gallery(p).children(
-        items.iter().map(|(id, icon, label)| {
-            effect_tile(locale, id, *icon, label, tint, *id == current, p)
-        }),
-    )
-}
-
 pub(super) fn ribbon_checks(locale: UiLocale, items: &[(&'static str, bool)]) -> Div {
     col()
         .gap(px(2.))
@@ -509,92 +495,6 @@ impl Viewer {
                         .disabled(disabled)
                         .on_click(cx.listener(|s, _, w, cx| s.apply_transition_all(w, cx))),
                     ),
-            ))
-    }
-
-    #[inline(never)]
-    pub(super) fn ribbon_animations(&self, _: &mut Context<Self>) -> Div {
-        let locale = self.locale;
-        let entrance = effects(
-            locale,
-            self.palette(),
-            &[
-                ("anim-appear", I::Star, t(locale, "anim.appear")),
-                ("anim-fly-in", I::ArrowUp, t(locale, "anim.fly_in")),
-                ("anim-blinds", I::TextAlignJustify, t(locale, "anim.blinds")),
-                ("anim-checker", I::Grid2x2, t(locale, "anim.checker")),
-                ("anim-dissolve", I::Sparkles, t(locale, "anim.dissolve_in")),
-            ],
-            0x73927b,
-            "",
-        );
-        let emphasis = effects(
-            locale,
-            self.palette(),
-            &[
-                ("anim-fill", I::PaintBucket, t(locale, "anim.fill_color")),
-                ("anim-scale", I::MoveDiagonal, t(locale, "anim.grow_shrink")),
-                ("anim-line-color", I::PenLine, t(locale, "anim.line_color")),
-                ("anim-spin", I::RotateCw, t(locale, "anim.spin")),
-                ("anim-opacity", I::Blend, t(locale, "anim.transparency")),
-            ],
-            0xa08a58,
-            "",
-        );
-        row()
-            .h(px(RIBBON_HEIGHT))
-            .child(group(
-                t(locale, "anim.group.preview"),
-                unavailable(
-                    locale,
-                    "animation-preview",
-                    I::MonitorPlay,
-                    t(locale, "trans.preview"),
-                ),
-            ))
-            .child(group(t(locale, "anim.group.entrance"), entrance))
-            .child(group(t(locale, "anim.group.emphasis"), emphasis))
-            .child(group(
-                t(locale, "anim.group.other"),
-                unavailable_row(
-                    locale,
-                    &[
-                        ("anim-exit", I::Star, t(locale, "anim.exit")),
-                        ("anim-path", I::Spline, t(locale, "anim.path")),
-                    ],
-                ),
-            ))
-            .child(group(
-                t(locale, "anim.group.advanced"),
-                unavailable_row(
-                    locale,
-                    &[
-                        (
-                            "anim-options",
-                            I::SlidersHorizontal,
-                            t(locale, "anim.options"),
-                        ),
-                        ("anim-pane", I::PanelRight, t(locale, "anim.pane")),
-                        ("anim-trigger", I::Zap, t(locale, "anim.trigger")),
-                        ("anim-painter", I::Paintbrush, t(locale, "anim.painter")),
-                    ],
-                ),
-            ))
-            .child(group(
-                t(locale, "anim.group.timing"),
-                col()
-                    .child(small_unavailable(
-                        locale,
-                        "anim-start",
-                        I::Play,
-                        t(locale, "anim.start"),
-                    ))
-                    .child(small_unavailable(
-                        locale,
-                        "anim-duration",
-                        I::Timer,
-                        t(locale, "anim.duration"),
-                    )),
             ))
     }
 

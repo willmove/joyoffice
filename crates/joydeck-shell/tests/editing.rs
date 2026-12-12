@@ -603,3 +603,367 @@ fn windows_atomic_replace_failure_preserves_existing_file_and_dirty_state() {
     assert_eq!(std::fs::read(source).unwrap(), PPTX);
     assert!(e.session.dirty());
 }
+
+fn deck_edit(e: &mut Editor, action: joydeck_engine::ContentAction) {
+    e.session.execute(Command::Content { action }).unwrap();
+}
+fn add_object(e: &mut Editor, x: f64) -> joydeck_model::ShapeId {
+    e.session
+        .execute(Command::InsertRect {
+            x,
+            y: 12.,
+            width: 100.,
+            height: 70.,
+        })
+        .unwrap();
+    e.session.selection().shapes[0]
+}
+fn save_and_open(e: &mut Editor, path: &std::path::Path) -> Editor {
+    let saved = e.save_job(path.to_owned()).unwrap().run().unwrap();
+    e.apply_saved(saved);
+    Editor::prepare_open(
+        path,
+        path.with_extension("recovery"),
+        &Cancellation::default(),
+    )
+    .unwrap()
+}
+
+#[test]
+fn master_layout_edits_inherit_across_pages_and_preserve_overrides() {
+    use joydeck_engine::ContentAction::*;
+    let root = work();
+    let path = root.join("母版.pptx");
+    let mut e = Editor::new(root.join("recovery")).unwrap();
+    e.session.execute(Command::NewSlide).unwrap();
+    deck_edit(&mut e, Background { rgb: 0xabcdef });
+    save_and_open(&mut e, &path);
+    let mut pkg = parts(&std::fs::read(&path).unwrap());
+    for (key, xml) in &mut pkg {
+        if key.starts_with("ppt/slideLayouts/slideLayout") && key.ends_with(".xml") {
+            *xml = String::from_utf8(xml.clone())
+                .unwrap()
+                .replace(
+                    "<p:cSld",
+                    r#"<p:cSld xmlns:vendor="urn:vendor" vendor:keep="yes""#,
+                )
+                .into_bytes();
+        }
+    }
+    std::fs::write(&path, zip(pkg)).unwrap();
+    e = Editor::prepare_open(&path, root.join("recovery"), &Cancellation::default()).unwrap();
+    deck_edit(
+        &mut e,
+        MasterLayout {
+            master_name: "品牌".into(),
+            layout_name: "正文".into(),
+            show_master_shapes: false,
+        },
+    );
+    deck_edit(&mut e, MasterBackground { rgb: 0x102030 });
+    deck_edit(
+        &mut e,
+        LayoutBackground {
+            rgb: Some(0x456789),
+        },
+    );
+    e.session.execute(Command::Undo).unwrap();
+    assert!(
+        e.session
+            .model()
+            .master_for(&e.session.model().slides[0])
+            .unwrap()
+            .1
+            .unwrap()
+            .background
+            .is_none()
+    );
+    e.session.execute(Command::Redo).unwrap();
+    let mut e = save_and_open(&mut e, &path);
+    let p = e.session.model();
+    for slide in &p.slides {
+        let (m, l) = p.master_for(slide).unwrap();
+        let l = l.unwrap();
+        assert_eq!((&*m.name, &*l.name), ("品牌", "正文"));
+        assert!(!l.show_master_shapes);
+        assert!(l.background.is_some() && m.background.is_some());
+        assert_ne!(l.background, m.background);
+    }
+    assert!(p.slides[0].background.is_none());
+    assert!(p.slides[1].background.is_some());
+    assert!(
+        parts(&std::fs::read(&path).unwrap())
+            .values()
+            .any(|xml| String::from_utf8_lossy(xml).contains("vendor:keep")
+                && String::from_utf8_lossy(xml).contains("正文"))
+    );
+    e.session.select(1, vec![]).unwrap();
+    deck_edit(&mut e, InheritBackground);
+    deck_edit(&mut e, LayoutBackground { rgb: None });
+    let e = save_and_open(&mut e, &path);
+    let p = e.session.model();
+    assert!(p.slides[1].background.is_none());
+    assert!(
+        p.master_for(&p.slides[1])
+            .unwrap()
+            .1
+            .unwrap()
+            .background
+            .is_none()
+    );
+    std::fs::remove_dir_all(root).unwrap();
+}
+
+#[test]
+fn animation_authoring_round_trips_order_timing_and_triggers() {
+    use joydeck_engine::ContentAction::*;
+    use joydeck_model::anim::AnimStart;
+    let root = work();
+    for ext in ["pptx", "joydeck"] {
+        let path = root.join(format!("动画.{ext}"));
+        let mut e = Editor::new(root.join("recovery")).unwrap();
+        add_object(&mut e, 15.);
+        add_object(&mut e, 185.);
+        let mut e = save_and_open(&mut e, &path);
+        let objects = &e.session.model().slides[0].shapes;
+        let trigger = objects[objects.len() - 2].id;
+        let target = objects[objects.len() - 1].id;
+        e.session.select(0, vec![target]).unwrap();
+        for effect in [
+            "fade",
+            "fly",
+            "spin",
+            "growShrink",
+            "fadeOut",
+            "blinds",
+            "flyOut",
+            "appear",
+            "disappear",
+        ] {
+            deck_edit(
+                &mut e,
+                AddAnimation {
+                    effect: effect.into(),
+                },
+            );
+        }
+        deck_edit(&mut e, MoveAnimation { index: 1, to: 0 });
+        deck_edit(
+            &mut e,
+            AnimationTiming {
+                index: 1,
+                start: AnimStart::AfterPrevious,
+                duration_ms: 1250,
+                delay_ms: 275,
+                trigger: None,
+            },
+        );
+        deck_edit(
+            &mut e,
+            AnimationTiming {
+                index: 2,
+                start: AnimStart::OnClick,
+                duration_ms: 800,
+                delay_ms: 100,
+                trigger: Some(trigger),
+            },
+        );
+        let revision = e.session.revision();
+        for action in [
+            AddAnimation {
+                effect: "not-real".into(),
+            },
+            MoveAnimation { index: 0, to: 8 },
+            RemoveAnimation { index: 99 },
+            AnimationTiming {
+                index: 0,
+                start: AnimStart::OnClick,
+                duration_ms: 0,
+                delay_ms: 0,
+                trigger: None,
+            },
+            AnimationTiming {
+                index: 0,
+                start: AnimStart::OnClick,
+                duration_ms: 500,
+                delay_ms: 0,
+                trigger: Some(joydeck_model::ShapeId(u32::MAX)),
+            },
+        ] {
+            assert!(e.session.execute(Command::Content { action }).is_err());
+        }
+        assert_eq!(revision, e.session.revision());
+        let mut e = save_and_open(&mut e, &path);
+        let s = &e.session.model().slides[0];
+        assert_eq!(s.animations.len(), 9);
+        assert_eq!(s.animations[0].effect, "fly");
+        assert_eq!(s.animations[1].start, AnimStart::AfterPrevious);
+        assert_eq!(
+            (s.animations[1].duration_ms, s.animations[1].delay_ms),
+            (1250, 275)
+        );
+        assert_eq!(
+            s.animations[8].trigger,
+            Some(s.shapes[s.shapes.len() - 2].id)
+        );
+        assert_eq!(s.animations[8].shape, s.shapes[s.shapes.len() - 1].id);
+        deck_edit(&mut e, RemoveAnimation { index: 1 });
+        e.session.execute(Command::Undo).unwrap();
+        assert_eq!(e.session.model().slides[0].animations.len(), 9);
+        e.session.execute(Command::Redo).unwrap();
+        deck_edit(
+            &mut e,
+            AnimationTiming {
+                index: 0,
+                start: AnimStart::WithPrevious,
+                duration_ms: 700,
+                delay_ms: 20,
+                trigger: None,
+            },
+        );
+        let mut e = save_and_open(&mut e, &path);
+        assert_eq!(
+            e.session.model().slides[0].animations[0].start,
+            AnimStart::WithPrevious
+        );
+        for _ in 0..8 {
+            deck_edit(&mut e, RemoveAnimation { index: 0 });
+        }
+        let e = save_and_open(&mut e, &path);
+        assert!(e.session.model().slides[0].animations.is_empty());
+    }
+    std::fs::remove_dir_all(root).unwrap();
+}
+
+#[test]
+fn animation_edit_refuses_to_flatten_unknown_source_timing() {
+    use joydeck_engine::ContentAction::*;
+    let root = work();
+    let path = root.join("foreign.pptx");
+    let mut e = Editor::new(root.join("recovery")).unwrap();
+    add_object(&mut e, 15.);
+    deck_edit(
+        &mut e,
+        AddAnimation {
+            effect: "fade".into(),
+        },
+    );
+    save_and_open(&mut e, &path);
+    let mut pkg = parts(&std::fs::read(&path).unwrap());
+    let xml = pkg.get_mut("ppt/slides/slide1.xml").unwrap();
+    *xml = String::from_utf8(xml.clone())
+        .unwrap()
+        .replace(
+            "</p:timing>",
+            r#"<p:extLst><p:ext uri="vendor"/></p:extLst></p:timing>"#,
+        )
+        .into_bytes();
+    let source = zip(pkg);
+    std::fs::write(&path, &source).unwrap();
+    let mut e =
+        Editor::prepare_open(&path, root.join("recovery"), &Cancellation::default()).unwrap();
+    deck_edit(&mut e, RemoveAnimation { index: 0 });
+    assert!(e.save_job(path.clone()).unwrap().run().is_err());
+    assert_eq!(std::fs::read(&path).unwrap(), source);
+    assert!(e.session.dirty());
+    let copy = save_and_open(&mut e, &root.join("copy.joydeck"));
+    assert!(copy.session.model().slides[0].animations.is_empty());
+    std::fs::remove_dir_all(root).unwrap();
+}
+
+#[test]
+fn saved_animation_preview_waits_for_the_right_object_click() {
+    use joydeck_engine::ContentAction::*;
+    use joydeck_model::anim::AnimStart;
+    let root = work();
+    let mut e = Editor::new(root.join("recovery")).unwrap();
+    let trigger = add_object(&mut e, 15.);
+    add_object(&mut e, 185.);
+    deck_edit(
+        &mut e,
+        AddAnimation {
+            effect: "fade".into(),
+        },
+    );
+    deck_edit(
+        &mut e,
+        AnimationTiming {
+            index: 0,
+            start: AnimStart::OnClick,
+            duration_ms: 800,
+            delay_ms: 100,
+            trigger: Some(trigger),
+        },
+    );
+    let e = save_and_open(&mut e, &root.join("play.pptx"));
+    let mut player =
+        joydeck_shell::show::Player::new(Arc::new(e.session.model().clone()), Some(0), None)
+            .unwrap();
+    assert!(!player.state.trigger_playing());
+    player.click(45., 35.).unwrap();
+    assert!(player.state.trigger_playing());
+    player.advance(0.45).unwrap();
+    assert!(player.state.trigger_playing());
+    player.advance(0.6).unwrap();
+    assert!(!player.state.trigger_playing());
+    assert_eq!(player.state.slide, 0);
+    std::fs::remove_dir_all(root).unwrap();
+}
+
+#[test]
+fn placeholder_geometry_updates_inherited_slides_but_leaves_local_overrides() {
+    use joydeck_engine::ContentAction::*;
+    use joydeck_model::resolve;
+    let root = work();
+    let path = root.join("placeholders.pptx");
+    let mut e = Editor::new(root.join("recovery")).unwrap();
+    e.session.execute(Command::DuplicateSlide).unwrap();
+    e.session.execute(Command::DuplicateSlide).unwrap();
+    let mut e = save_and_open(&mut e, &path);
+    let x = |e: &Editor, page: usize| {
+        let p = e.session.model();
+        let slide = &p.slides[page];
+        let ctx = resolve::Ctx::for_slide(p, slide).unwrap();
+        resolve::xfrm(&ctx, &slide.shapes[0]).x
+    };
+    let shift = |e: &mut Editor, page: usize, dx: f64| {
+        let id = e.session.model().slides[page].shapes[0].id;
+        e.session.select(page, vec![id]).unwrap();
+        e.session
+            .execute(Command::Transform {
+                dx,
+                dy: 8.,
+                dw: 6.,
+                dh: 5.,
+                rotation: 0.,
+            })
+            .unwrap();
+    };
+    let start = x(&e, 0);
+    shift(&mut e, 2, 52.);
+    shift(&mut e, 0, 20.);
+    deck_edit(&mut e, ApplyPlaceholderGeometry { to_master: false });
+    assert_eq!(x(&e, 1), start + 20.);
+    e.session.execute(Command::Undo).unwrap();
+    assert_eq!(x(&e, 1), start);
+    e.session.execute(Command::Redo).unwrap();
+    let mut e = save_and_open(&mut e, &path);
+    assert!((x(&e, 1) - start - 20.).abs() < 0.001);
+    assert!((x(&e, 2) - start - 52.).abs() < 0.001);
+    shift(&mut e, 0, 12.);
+    deck_edit(&mut e, ApplyPlaceholderGeometry { to_master: true });
+    let mut e = save_and_open(&mut e, &path);
+    assert!((x(&e, 1) - start - 32.).abs() < 0.001);
+    assert!((x(&e, 2) - start - 52.).abs() < 0.001);
+    let s = &e.session.model().slides[0];
+    let ctx = resolve::Ctx::for_slide(e.session.model(), s).unwrap();
+    let (layout, master) = resolve::parents(&ctx, &s.shapes[0]);
+    assert!(layout.unwrap().xfrm.is_none());
+    assert!(master.unwrap().xfrm.is_some());
+    let id = e.session.model().slides[2].shapes[0].id;
+    e.session.select(2, vec![id]).unwrap();
+    deck_edit(&mut e, ResetPlaceholderGeometry);
+    let e = save_and_open(&mut e, &path);
+    assert_eq!(x(&e, 2), x(&e, 1));
+    std::fs::remove_dir_all(root).unwrap();
+}

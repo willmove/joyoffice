@@ -843,6 +843,21 @@ pub(super) fn assemble(p: &Presentation, main_ct: &str) -> Result<PackageOut, Pp
     Ok(x.pkg)
 }
 
+/// Reconstruct the subset of timing XML that we can replace losslessly.
+pub(super) fn canonical_timing(s: &Slide) -> Result<Option<crate::xml::El>, crate::PptxError> {
+    if s.animations.is_empty() {
+        return Ok(None);
+    }
+    let mut w = W::frag();
+    timing::timing(
+        &mut w,
+        &s.animations,
+        &s.shapes,
+        &shapes::IdMap::build(&s.shapes),
+    );
+    Ok(Some(crate::xml::parse(&w.finish())?.root))
+}
+
 fn slide_xml(x: &mut Exp, o: &mut Out, s: &Slide, comment_rel: Option<&str>) -> Vec<u8> {
     let mut w = W::new();
     root_open(

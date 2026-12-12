@@ -500,6 +500,16 @@ fn validate_content(
         return Err("prepared output masters mismatch".into());
     }
     for (a, b) in expected.masters.iter().zip(&actual.masters) {
+        if a.name != b.name
+            || a.layouts.len() != b.layouts.len()
+            || a.layouts.iter().zip(&b.layouts).any(|(l, r)| {
+                l.name != r.name
+                    || l.show_master_shapes != r.show_master_shapes
+                    || l.background != r.background
+            })
+        {
+            return Err("prepared output master/layout properties mismatch".into());
+        }
         if a.theme.colors.colors != b.theme.colors.colors
             || a.theme.fonts.major.latin != b.theme.fonts.major.latin
             || a.theme.fonts.minor.latin != b.theme.fonts.minor.latin

@@ -708,22 +708,7 @@ pub fn export_preserving(
             tree(&generated_root).ok_or_else(|| error("missing generated shape tree"))?;
         if slide.background != source_slide.background {
             let common = child_mut(root, "cSld").ok_or_else(|| error("missing slide cSld"))?;
-            replace(
-                common,
-                "bg",
-                generated_root
-                    .child("cSld")
-                    .and_then(|e| e.child("bg"))
-                    .cloned(),
-            );
-            if let Some(at) = common
-                .children
-                .iter()
-                .position(|n| matches!(n,Node::El(e) if e.is("bg")))
-            {
-                let bg = common.children.remove(at);
-                common.children.insert(0, bg);
-            }
+            content::patch_background(common, &generated_root)?;
         }
         if slide.show_master_shapes != source_slide.show_master_shapes {
             set(
@@ -731,6 +716,30 @@ pub fn export_preserving(
                 "showMasterSp",
                 if slide.show_master_shapes { "1" } else { "0" }.into(),
             );
+        }
+        if !existing || slide.animations != source_slide.animations {
+            // Do not flatten imported effects, media or extensions that our model cannot represent.
+            if existing
+                && (root.children_named("timing").count() > 1
+                    || root.find("timing") != root.child("timing")
+                    || root.child("timing")
+                        != crate::write::canonical_timing(source_slide)?.as_ref())
+            {
+                return Err(error("complex source timing requires .joydeck Save As"));
+            }
+            replace(root, "timing", None);
+            if !slide.animations.is_empty() {
+                // The drawing loop below binds generated and final cNvPr ids to shape.id.
+                let timing = generated_root
+                    .child("timing")
+                    .ok_or_else(|| error("generated timing missing"))?;
+                let at = root
+                    .children
+                    .iter()
+                    .position(|n| matches!(n, Node::El(e) if e.is("extLst")))
+                    .unwrap_or(root.children.len());
+                root.children.insert(at, Node::El(timing.clone()));
+            }
         }
         if slide.transition != source_slide.transition {
             let new_sound = slide.transition.as_ref().and_then(|t| t.sound);
