@@ -807,7 +807,7 @@ pub(crate) fn layout_pass(
     }
     evict_unused(ctx.cache);
     let mut lay = DocLayout {
-        index: index_lines(&pages),
+        index: index_lines(&pages).into(),
         pages,
         ms: 0.0,
         text_boxes: 0,

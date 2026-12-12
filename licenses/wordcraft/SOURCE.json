@@ -658,7 +658,8 @@
       "source": "crates/layout/src/flow.rs",
       "target": "crates/joyword-layout/src/flow.rs",
       "source_sha256": "820a55348724504b7a4e32fd256064aa3e28d10e56e7e49a85c60b6615d329d8",
-      "changes": "JoyWord package/module naming; host-pinned dependencies and API adapters (HarfRust/Skrifa, ZIP 9, dual digest/HMAC, stock Krilla); deterministic revision property order under GPUI JSON feature union; production no-panic lint retained. Source tests retained; test-only fixture helpers allow assertions. See evidence/R2/README.md."
+      "changes": "JoyWord package/module naming; host-pinned dependencies and API adapters (HarfRust/Skrifa, ZIP 9, dual digest/HMAC, stock Krilla); deterministic revision property order under GPUI JSON feature union; production no-panic lint retained. Source tests retained; test-only fixture helpers allow assertions. See evidence/R2/README.md. JoyOffice shares page body items and the line index across incremental layout snapshots.",
+      "adapted_sha256": "9c0736cd3ff8fc42e33863bf08ca94cf4dd2facf3633cb0f9e3d0bbbecd7b03d"
     },
     {
       "source": "crates/layout/src/headers.rs",
@@ -671,7 +672,8 @@
       "source": "crates/layout/src/hit.rs",
       "target": "crates/joyword-layout/src/hit.rs",
       "source_sha256": "bbad8695a8d389dc15e37fa38a861c217e195c803f783330d0c659ae61eb2503",
-      "changes": "JoyWord package/module naming; host-pinned dependencies and API adapters (HarfRust/Skrifa, ZIP 9, dual digest/HMAC, stock Krilla); deterministic revision property order under GPUI JSON feature union; production no-panic lint retained. Source tests retained; test-only fixture helpers allow assertions. See evidence/R2/README.md."
+      "changes": "JoyWord package/module naming; host-pinned dependencies and API adapters (HarfRust/Skrifa, ZIP 9, dual digest/HMAC, stock Krilla); deterministic revision property order under GPUI JSON feature union; production no-panic lint retained. Source tests retained; test-only fixture helpers allow assertions. See evidence/R2/README.md. JoyOffice shares page body items and the line index across incremental layout snapshots.",
+      "adapted_sha256": "bca7e4b5e98673b1b798c9093141b16c576017d945410196542472faf8623d2a"
     },
     {
       "source": "crates/layout/src/kinsoku.rs",
@@ -683,8 +685,8 @@
       "source": "crates/layout/src/lib.rs",
       "target": "crates/joyword-layout/src/lib.rs",
       "source_sha256": "6cd7d6a483226590845e9955c9b7d1dacfcca5e22e7d3de7579e591e4b281926",
-      "changes": "JoyWord package/module naming; host-pinned dependencies and API adapters (HarfRust/Skrifa, ZIP 9, dual digest/HMAC, stock Krilla); deterministic revision property order under GPUI JSON feature union; production no-panic lint retained. Source tests retained; test-only fixture helpers allow assertions. See evidence/R2/README.md. JoyOffice resolves original endnote destinations and numbering for both full pagination and a bounded section edit.",
-      "adapted_sha256": "5e851e4421ad48fb8572bcf10d2b76198e341f58123810e923d270d4eb805299"
+      "changes": "JoyWord package/module naming; host-pinned dependencies and API adapters (HarfRust/Skrifa, ZIP 9, dual digest/HMAC, stock Krilla); deterministic revision property order under GPUI JSON feature union; production no-panic lint retained. Source tests retained; test-only fixture helpers allow assertions. See evidence/R2/README.md. JoyOffice resolves original endnote destinations and numbering for both full pagination and a bounded section edit. JoyOffice shares page body items and the line index across incremental layout snapshots.",
+      "adapted_sha256": "8fb8be6aa16913b05672597b688c908a857d7674d633d01f6c9ee2f853d1ff03"
     },
     {
       "source": "crates/layout/src/math.rs",
@@ -709,7 +711,8 @@
       "source": "crates/layout/src/page.rs",
       "target": "crates/joyword-layout/src/page.rs",
       "source_sha256": "d6a1752b611669d50be54b98c57dbae57df7d4ea237d7989d30ec8a716976e00",
-      "changes": "JoyWord package/module naming; host-pinned dependencies and API adapters (HarfRust/Skrifa, ZIP 9, dual digest/HMAC, stock Krilla); deterministic revision property order under GPUI JSON feature union; production no-panic lint retained. Source tests retained; test-only fixture helpers allow assertions. See evidence/R2/README.md."
+      "changes": "JoyWord package/module naming; host-pinned dependencies and API adapters (HarfRust/Skrifa, ZIP 9, dual digest/HMAC, stock Krilla); deterministic revision property order under GPUI JSON feature union; production no-panic lint retained. Source tests retained; test-only fixture helpers allow assertions. See evidence/R2/README.md. JoyOffice shares page body items and the line index across incremental layout snapshots.",
+      "adapted_sha256": "f4b1fc14d8eba6eec46f90628296db3283cd04ba092fc833e393b443ac90ceb1"
     },
     {
       "source": "crates/layout/src/para.rs",
@@ -722,8 +725,8 @@
       "source": "crates/layout/src/pass.rs",
       "target": "crates/joyword-layout/src/pass.rs",
       "source_sha256": "a548d8440a73d4d7ca5750fda6396059d1fa8948cadf99583ff32bb4b841c8c7",
-      "changes": "JoyWord package/module naming; host-pinned dependencies and API adapters (HarfRust/Skrifa, ZIP 9, dual digest/HMAC, stock Krilla); deterministic revision property order under GPUI JSON feature union; production no-panic lint retained. Source tests retained; test-only fixture helpers allow assertions. See evidence/R2/README.md. Share the paragraph location index with section-local pagination. JoyOffice resolves original endnote destinations and numbering for both full pagination and a bounded section edit.",
-      "adapted_sha256": "20b4eb6e85fb5fe79d1f34df92860575f355f22559c3b5ce6405d814a3fe6b20"
+      "changes": "JoyWord package/module naming; host-pinned dependencies and API adapters (HarfRust/Skrifa, ZIP 9, dual digest/HMAC, stock Krilla); deterministic revision property order under GPUI JSON feature union; production no-panic lint retained. Source tests retained; test-only fixture helpers allow assertions. See evidence/R2/README.md. Share the paragraph location index with section-local pagination. JoyOffice resolves original endnote destinations and numbering for both full pagination and a bounded section edit. JoyOffice shares page body items and the line index across incremental layout snapshots.",
+      "adapted_sha256": "ef0e0f408a17e2e09db66fa1cdfc53fc013084a33787b062f5637473f65aed9b"
     },
     {
       "source": "crates/layout/src/placed.rs",
@@ -810,7 +813,8 @@
       "source": "crates/layout/src/display/page.rs",
       "target": "crates/joyword-layout/src/display/page.rs",
       "source_sha256": "b32a8a904808f27fe1c91856b1f938b2344e6c94d710b032cabb6061b40755d3",
-      "changes": "JoyWord package/module naming; host-pinned dependencies and API adapters (HarfRust/Skrifa, ZIP 9, dual digest/HMAC, stock Krilla); deterministic revision property order under GPUI JSON feature union; production no-panic lint retained. Source tests retained; test-only fixture helpers allow assertions. See evidence/R2/README.md."
+      "changes": "JoyWord package/module naming; host-pinned dependencies and API adapters (HarfRust/Skrifa, ZIP 9, dual digest/HMAC, stock Krilla); deterministic revision property order under GPUI JSON feature union; production no-panic lint retained. Source tests retained; test-only fixture helpers allow assertions. See evidence/R2/README.md. JoyOffice shares page body items and the line index across incremental layout snapshots.",
+      "adapted_sha256": "e6583bff9e98aeb458d8eb3a36641720a5dae8a3f2c7c63aaac028bd658031bc"
     },
     {
       "source": "crates/layout/src/display/paint.rs",
@@ -963,7 +967,8 @@
       "source": "crates/layout/src/tests/linear.rs",
       "target": "crates/joyword-layout/src/tests/linear.rs",
       "source_sha256": "15dc9ca4aa84ee1751f5140c6bb9e445456bed54b057405741490fb6bfab39e1",
-      "changes": "JoyWord package/module naming; host-pinned dependencies and API adapters (HarfRust/Skrifa, ZIP 9, dual digest/HMAC, stock Krilla); deterministic revision property order under GPUI JSON feature union; production no-panic lint retained. Source tests retained; test-only fixture helpers allow assertions. See evidence/R2/README.md."
+      "changes": "JoyWord package/module naming; host-pinned dependencies and API adapters (HarfRust/Skrifa, ZIP 9, dual digest/HMAC, stock Krilla); deterministic revision property order under GPUI JSON feature union; production no-panic lint retained. Source tests retained; test-only fixture helpers allow assertions. See evidence/R2/README.md. JoyOffice shares page body items and the line index across incremental layout snapshots.",
+      "adapted_sha256": "c355fc15697bb1b1d8502b84436ad02227c3d96edaea73c8865bee11e414e6f4"
     },
     {
       "source": "crates/layout/src/tests/nbsp.rs",

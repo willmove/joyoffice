@@ -794,7 +794,7 @@ fn drawn_alone(
         h: page.h,
         section: page.section,
         number: page.number,
-        items,
+        items: items.into(),
         body: page.body,
         ..Default::default()
     };

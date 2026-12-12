@@ -929,7 +929,7 @@ impl Previous {
             field_layouts,
         });
         Some(DocLayout {
-            index: index_lines(&pages),
+            index: index_lines(&pages).into(),
             pages,
             ms: 0.0,
             text_boxes: current.text_boxes,

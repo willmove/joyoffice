@@ -1,4 +1,4 @@
-"""Measure JoyWord's 1,000-page DOCX CLI open, edit, save, reopen, and render on macOS."""
+"""Measure JoyWord's 1,000-page DOCX CLI open, edit, save, reopen, and render. Peak RSS is macOS-only."""
 
 import argparse
 import hashlib
@@ -48,13 +48,18 @@ def make_fixture(path):
 
 def timed(cli, *args):
     start = time.perf_counter()
+    command = [cli, *args]
+    if sys.platform == "darwin":
+        command = ["/usr/bin/time", "-l", *command]
     proc = subprocess.run(
-        ["/usr/bin/time", "-l", cli, *args],
+        command,
         capture_output=True, encoding="utf-8", timeout=120,
     )
     wall_ms = (time.perf_counter() - start) * 1000
     if proc.returncode:
         raise RuntimeError(f"{args[0]} failed ({proc.returncode}): {proc.stderr}")
+    if sys.platform != "darwin":
+        return json.loads(proc.stdout), {"wallMs": round(wall_ms, 3)}
     rss = re.search(r"^\s*(\d+)\s+maximum resident set size", proc.stderr, re.M)
     if rss is None:
         raise RuntimeError("macOS time did not report maximum resident set size")
@@ -92,8 +97,9 @@ def verify(cli, work, attempts):
         raise RuntimeError("Source DOCX changed")
     summary = {}
     for phase in ("open", "editSave", "reopen", "renderLastPage"):
-        summary[phase] = dict(medianWallMs=statistics.median(s[phase]["wallMs"] for s in samples),
-                              peakRssBytes=max(s[phase]["maxRssBytes"] for s in samples))
+        summary[phase] = dict(medianWallMs=statistics.median(s[phase]["wallMs"] for s in samples))
+        if sys.platform == "darwin":
+            summary[phase]["peakRssBytes"] = max(s[phase]["maxRssBytes"] for s in samples)
     summary["medianOpenLayoutMs"] = statistics.median(s["openLayoutMs"] for s in samples)
     summary["medianLastEditLayoutMs"] = statistics.median(s["finalEditLayoutMs"] for s in samples)
     return dict(fixtureSha256=source_hash, binarySha256=sha256(cli), pages=PAGE_COUNT,
@@ -106,8 +112,8 @@ def main():
     parser.add_argument("evidence", type=Path)
     parser.add_argument("--runs", default=5, type=int)
     args = parser.parse_args()
-    if sys.platform != "darwin" or not 1 <= args.runs <= 20:
-        parser.error("requires macOS and 1 to 20 runs")
+    if not 1 <= args.runs <= 20:
+        parser.error("requires 1 to 20 runs")
     with tempfile.TemporaryDirectory(prefix="joyword-long-doc-") as work:
         report = verify(args.cli.resolve(strict=True), Path(work), args.runs)
     with args.evidence.open("x", encoding="utf-8") as evidence:

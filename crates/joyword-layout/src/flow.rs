@@ -100,7 +100,8 @@ pub(crate) fn place_para(
 
 /// Remove the list label from a mark's lines; optionally keep its other drawing items.
 fn strip_mark(page: &mut Page, drawn: usize, keep_others: bool) {
-    let tail = page.items.split_off(drawn.min(page.items.len()));
+    let start = drawn.min(page.items.len());
+    let tail = page.items.split_off(start);
     page.items
         .extend(tail.into_iter().filter_map(|item| match item {
             Placed::Lines {
@@ -974,7 +975,8 @@ fn add_items(pb: &mut PageBuilder, behind: Vec<Placed>, items: Vec<Placed>) {
     let n_behind = behind.len();
     if let Some(pg) = pb.pages.last_mut() {
         for (i, it) in behind.into_iter().enumerate() {
-            pg.items.insert(i.min(pg.items.len()), it);
+            let at = i.min(pg.items.len());
+            pg.items.insert(at, it);
         }
         pg.items.extend(items);
     }
@@ -1146,7 +1148,8 @@ pub(crate) fn place_outline_para(
     items.extend(outline::symbol_items(&pl, x, y, level, children, collapsed));
     if let Some(pg) = pb.page() {
         for (i, it) in behind.into_iter().enumerate() {
-            pg.items.insert(i.min(pg.items.len()), it);
+            let at = i.min(pg.items.len());
+            pg.items.insert(at, it);
         }
         pg.items.extend(items);
     }

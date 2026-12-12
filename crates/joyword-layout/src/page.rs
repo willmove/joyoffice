@@ -417,7 +417,7 @@ impl PageBuilder<'_> {
             numbered_lines_before: self.line_no,
             body,
             first_block,
-            items: decor,
+            items: decor.into(),
             ..Default::default()
         });
         self.behind.push(0);

@@ -790,7 +790,8 @@ impl Previous {
             return None;
         }
         let mut next = current.as_ref().clone();
-        next.index.retain(|(story, path), _| {
+        let positions = Arc::make_mut(&mut next.index);
+        positions.retain(|(story, path), _| {
             *story != StoryRef::Body
                 || path
                     .0
@@ -820,7 +821,7 @@ impl Previous {
                 if !indexed {
                     continue;
                 }
-                next.index
+                positions
                     .entry((StoryRef::Body, path.clone()))
                     .or_default()
                     .push((absolute, index));
@@ -1057,6 +1058,10 @@ mod tests {
             let next = layout_shared(&doc, &mut cache, &opts);
             let full = layout(&doc, &mut LayoutCache::new(), &opts);
             assert_eq!(next.changed_page_from(&previous), Some(block / 2));
+            assert!(Arc::ptr_eq(&previous.index, &next.index));
+            for (page, (old, new)) in previous.pages.iter().zip(&next.pages).enumerate() {
+                assert_eq!(old.items.as_ptr() == new.items.as_ptr(), page != block / 2);
+            }
             assert_eq!(next.index, full.index);
             assert_eq!(format!("{:?}", next.pages), format!("{:?}", full.pages));
             assert!(Arc::ptr_eq(
@@ -1114,6 +1119,12 @@ mod tests {
                 .changed_pages_from(&previous)
                 .ok_or("expected local chapter reflow")?;
             assert!(pages.len() >= 2 && pages.len() < 16);
+            // Reflow must own its index, while the untouched prefix still shares its lines.
+            assert!(!Arc::ptr_eq(&previous.index, &next.index));
+            assert_eq!(
+                previous.pages[0].items.as_ptr(),
+                next.pages[0].items.as_ptr()
+            );
             let full = layout(&doc, &mut LayoutCache::new(), &opts);
             assert_eq!(next.index, full.index);
             for (a, b) in next.pages.iter().zip(&full.pages) {

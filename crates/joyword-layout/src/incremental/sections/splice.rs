@@ -172,7 +172,8 @@ impl Previous {
                     .iter()
                     .filter(|((story, _), _)| matches!(story, StoryRef::Part(_)))
                     .map(|(key, value)| (key.clone(), value.clone()))
-                    .collect(),
+                    .collect::<std::collections::HashMap<_, _>>()
+                    .into(),
                 pages,
                 text_boxes: current.text_boxes,
                 ..Default::default()

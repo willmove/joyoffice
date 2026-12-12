@@ -57,6 +57,8 @@ pub mod hyphenation;
 mod incremental;
 mod notes;
 mod page;
+mod page_items;
+pub use page_items::PageItems;
 mod page_refs;
 mod pass;
 mod placed;
@@ -318,7 +320,7 @@ pub struct Page {
     pub section: usize,
     /// Page number as displayed (after section restarts).
     pub number: u32,
-    pub items: Vec<Placed>,
+    pub items: PageItems,
     /// Header / footer items (drawn dimmed while editing the body).
     pub header: Vec<Placed>,
     pub footer: Vec<Placed>,
@@ -347,7 +349,8 @@ pub struct Page {
 pub struct DocLayout {
     pub pages: Vec<Page>,
     /// Index: (story, paragraph path) → (page, item index) of each placed piece, in order.
-    pub index: HashMap<(StoryRef, Path), Vec<(usize, usize)>>,
+    /// Edits preserving geometry share this index. Detach before changing entries.
+    pub index: Arc<HashMap<(StoryRef, Path), Vec<(usize, usize)>>>,
     /// Layout time, milliseconds.
     pub ms: f64,
     /// Text box stories laid out (each time a box's text was).
