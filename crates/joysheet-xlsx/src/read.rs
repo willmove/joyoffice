@@ -116,11 +116,11 @@ pub fn read_xlsx(bytes: &[u8]) -> Result<(Workbook, ReadReport), IoError> {
     };
     let root_rels = cx.pkg.rels("")?;
     let wb_part = find_rel(&root_rels, "officeDocument").map(|r| r.target.clone()).unwrap_or_else(|| "xl/workbook.xml".into());
-    let wb_xml = match cx.pkg.read_xml(&wb_part)? {
+    let wb_bytes = match cx.pkg.read(&wb_part)? {
         Some(x) => x,
         None => {
             if cx.pkg.has("xl/workbook.xml") && wb_part != "xl/workbook.xml" {
-                cx.pkg.read_xml("xl/workbook.xml")?.ok_or_else(|| IoError::Format("no workbook part".into()))?
+                cx.pkg.read("xl/workbook.xml")?.ok_or_else(|| IoError::Format("no workbook part".into()))?
             } else if cx.pkg.has("content.xml") {
                 return Err(IoError::Format("this is an OpenDocument file, not XLSX".into()));
             } else {
@@ -128,6 +128,9 @@ pub fn read_xlsx(bytes: &[u8]) -> Result<(Workbook, ReadReport), IoError> {
             }
         }
     };
+    let wb_xml = xml::parse(&wb_bytes)?;
+    let wb_extensions = crate::passthrough::extensions::collect(&wb_bytes, true, wb_xml.child("extLst").is_some());
+    drop(wb_bytes);
     if wb_xml.name != "workbook" {
         return Err(IoError::Format(format!("unexpected root element <{}> in workbook part", wb_xml.name)));
     }
@@ -272,7 +275,8 @@ pub fn read_xlsx(bytes: &[u8]) -> Result<(Workbook, ReadReport), IoError> {
             continue;
         }
         let name = unique_name(&wb, &name, i);
-        let mut sheet = match crate::sheet_read::read_sheet(&mut cx, &rel.target, &name) {
+        let mut extensions = Ok(Vec::new());
+        let mut sheet = match crate::sheet_read::read_sheet(&mut cx, &rel.target, &name, &mut extensions) {
             Ok(s) => s,
             Err(IoError::TooLarge(m)) => return Err(IoError::TooLarge(m)),
             Err(e) => {
@@ -288,6 +292,7 @@ pub fn read_xlsx(bytes: &[u8]) -> Result<(Workbook, ReadReport), IoError> {
         crate::timeline::read_sheet(&mut cx, &rel.target, &mut sheet)?;
         let owned_ole = crate::drawing_objects::owned_ole_ids(&sheet);
         sheet.preserved = kept.sheet(&mut cx, &rel.target, &name, &owned_ole);
+        kept.attach_extensions(&mut cx, &rel.target, &mut sheet.preserved, extensions)?;
         crate::drawing_objects::consume_owned_ole(&mut sheet);
         sheet.file_id = se.attr_u32("sheetId").unwrap_or(0);
         sheet.visibility = match se.attr("state") {
@@ -398,6 +403,7 @@ pub fn read_xlsx(bytes: &[u8]) -> Result<(Workbook, ReadReport), IoError> {
     }
     crate::timeline::read_workbook(&mut cx, &wb_rels, &mut wb)?;
     wb.preserved = kept.workbook(&mut cx, &wb_part, &wb_xml, &file_to_model);
+    kept.attach_extensions(&mut cx, &wb_part, &mut wb.preserved, wb_extensions)?;
     // Calls of LAMBDA names are spelled like the names (the parser upper-cases them).
     wb.apply_name_call_case();
     wb.styles = cx.styles;

@@ -1,5 +1,9 @@
 # Joysheet 实施状态
 
+2026-12-12 Windows x64，0.4.0。保存原件时在临时文件发布前复核规范路径与打开时的 SHA-256，发布后读回核对。外部修改、删除及无法核验时拒绝覆盖并保持编辑，允许另存。两个独立 CLI／MCP 会话分别编辑 A1、B1，后写冲突被拒绝，磁盘散列保持，副本可读回。相同文件的点路径复用会话。此检查不提供对不合作进程在最终核验和替换之间写入的系统级排他保证。
+
+按 ECMA-376 Part 1 SpreadsheetML 的 workbook、worksheet 及 extLst／ext 结构，保留两类根元素的带前缀属性及未建模的直接扩展项，沿用关系重映射和输入预算。无法重绑的扩展报告警告并阻止 XLSX 发布。核验两代保存、继承命名空间、CDATA、空扩展、缺失关系、主动删除或修改载荷的检查器反例。独立解包验证改动 B1 后两处扩展仍在。范围不含任意嵌套 XML 或其它 OOXML 部件的通用无损承诺。产品检查含格式、严格 Clippy 和 1,541 项通过、1 项既有忽略。
+
 2026-11-27 UOS Desktop 25 Professional x86_64：源码 `d68bb22b` 的 Debug automation 桌面／CLI 构建、fmt、严格 Clippy 和 **1,534 项测试**通过，另有 1 项忽略。13 组窗口冒烟、搜狗中文选词／取消／历史／保存重开，以及原生另存取消、过时结果拒绝和新进程读回通过。未重新运行 Excel 实时重算或设备打印，完整平台与 M8 条件继续开放。[本轮证据与范围](../joyoffice/validation/20261127-uos-native-refactor/README.md)
 
 2026-11-24：工作区与内部精确版本约束统一为 0.3.0；拉齐三产品全六平台发布包格式（Windows EXE/ZIP、macOS DMG/ZIP、Linux DEB/TAR.GZ/ZIP），修复 Linux DEB 依赖（移除 `libssl3t64` 与 `libc6 >= 2.39`）与 xz 压缩，Linux x86_64/ARM64 切换至 glibc 2.28 基线以兼容 UOS 20/25（含 ARM64）。[发布规则与平台扩展](../joyoffice/RELEASE-PLATFORMS.md)

@@ -42,6 +42,7 @@ use crate::read::Ctx;
 use crate::write::{NS_REL, Out, Rels, XML_DECL};
 use crate::xml::{self, esc_attr};
 
+pub(crate) mod extensions;
 mod read;
 mod rebase;
 mod write;

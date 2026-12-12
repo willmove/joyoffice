@@ -19,6 +19,10 @@ impl<'a> SheetKept<'a> {
         SheetKept { p: Some(p), names, ids }
     }
 
+    pub fn extensions(&self) -> Result<String, IoError> {
+        self.p.map_or_else(|| Ok(String::new()), |p| extensions::emit(p, &self.ids))
+    }
+
     fn vml(&self) -> Option<&'a PreservedPart> {
         self.p?.vml.as_ref()
     }

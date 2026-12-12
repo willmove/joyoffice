@@ -448,3 +448,66 @@ fn json_schema_keys() {
     );
     assert_eq!(keys(&v["functions"][0]), set(&["name", "checked", "mismatched", "primary"]));
 }
+
+fn with_extensions(extension: &str) -> Vec<u8> {
+    let source = plain();
+    let mut src = zip::ZipArchive::new(Cursor::new(source)).unwrap();
+    let mut out = zip::ZipWriter::new(Cursor::new(Vec::new()));
+    for i in 0..src.len() {
+        let mut f = src.by_index(i).unwrap();
+        let name = f.name().unwrap().into_owned();
+        let mut body = String::new();
+        f.read_to_string(&mut body).unwrap();
+        for root in ["workbook", "worksheet"] {
+            let end = format!("</{root}>");
+            if body.contains(&end) {
+                body = body.replace(&format!("<{root} "), &format!("<{root} xmlns:vendor=\"urn:vendor\" vendor:info=\"a&amp;b\" "));
+                body = body.replace(&end, &format!("{extension}{end}"));
+            }
+        }
+        out.start_file(name, zip::write::SimpleFileOptions::default()).unwrap();
+        out.write_all(body.as_bytes()).unwrap();
+    }
+    out.finish().unwrap().into_inner()
+}
+
+#[test]
+fn missing_extension_relationship_cannot_publish_an_incomplete_workbook() {
+    let source = with_extensions(r#"<extLst><ext uri="urn:probe"><vendor:tag r:id="missing"/></ext></extLst>"#);
+    let (wb, report) = joysheet_xlsx::read_xlsx(&source).unwrap();
+    assert!(report.warnings.iter().any(|w| w.contains("missing extension relationship")));
+    assert!(joysheet_xlsx::write_xlsx(&wb).is_err());
+    assert!(!check_bytes("probe.xlsx", &source, &Options::default()).is_clean());
+}
+
+#[test]
+fn round_trip_keeps_unknown_extensions_and_detects_a_missing_payload() {
+    let bytes = with_extensions(
+        r#"<extLst xmlns:custom="urn:custom"><ext uri="urn:probe"><vendor:tag custom:value="keep"><![CDATA[<raw>]]></vendor:tag></ext><ext uri="urn:empty"/></extLst>"#,
+    );
+    let (mut wb, warnings) = joysheet_xlsx::read_xlsx(&bytes).unwrap();
+    assert!(warnings.warnings.is_empty(), "{warnings:?}");
+    let mut saved = bytes.clone();
+    for _ in 0..2 {
+        let (current, _) = joysheet_xlsx::read_xlsx(&saved).unwrap();
+        saved = joysheet_xlsx::write_xlsx(&current).unwrap();
+        let mut zip = zip::ZipArchive::new(Cursor::new(&saved)).unwrap();
+        for part in ["xl/workbook.xml", "xl/worksheets/sheet1.xml"] {
+            let mut text = String::new();
+            zip.by_name(part).unwrap().read_to_string(&mut text).unwrap();
+            assert_eq!(text.matches("urn:probe").count(), 1, "{text}");
+            assert_eq!(text.matches("urn:empty").count(), 1);
+            assert!(text.contains("vendor:info=\"a&amp;b\"") && text.contains("xmlns:custom=\"urn:custom\""));
+            assert!(text.contains("custom:value=\"keep\"><![CDATA[<raw>]]>"));
+        }
+    }
+    assert!(package_of(&bytes).is_empty(), "{:?}", package_of(&bytes));
+    let modified = Arc::make_mut(wb.preserved.as_mut().unwrap());
+    for e in &mut modified.elements {
+        e.xml = e.xml.replace("value=\"keep\"", "value=\"lost\"");
+    }
+    assert!(round_trip(&wb, &bytes, &Options::default()).differing().contains(&"package"));
+    wb.preserved = None;
+    let lost = round_trip(&wb, &bytes, &Options::default());
+    assert!(lost.differing().contains(&"package"), "{lost:?}");
+}

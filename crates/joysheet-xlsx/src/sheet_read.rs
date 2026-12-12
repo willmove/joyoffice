@@ -92,7 +92,12 @@ const MAX_DYNAMIC_CHECKS: u64 = 16_000_000;
 /// rule copies its element's whole range list, so rules × ranges must stay bounded.
 const MAX_COND_CELLS: u64 = 4_000_000;
 
-pub fn read_sheet(cx: &mut Ctx<'_>, part: &str, name: &str) -> Result<Sheet, IoError> {
+pub fn read_sheet(
+    cx: &mut Ctx<'_>,
+    part: &str,
+    name: &str,
+    extensions: &mut Result<Vec<joysheet_model::PreservedXml>, IoError>,
+) -> Result<Sheet, IoError> {
     let bytes = cx.pkg.read(part)?.ok_or_else(|| IoError::Format(format!("missing part {part}")))?;
     let rels = cx.pkg.rels(part)?;
     let mut sheet = Sheet::new(name);
@@ -115,6 +120,7 @@ pub fn read_sheet(cx: &mut Ctx<'_>, part: &str, name: &str) -> Result<Sheet, IoE
     if st.dropped > 0 {
         cx.warn(format!("sheet \"{name}\": {} cells or rows outside the 1,048,576 × 16,384 grid were dropped", st.dropped));
     }
+    *extensions = crate::passthrough::extensions::collect(&bytes, false, root.child("extLst").is_some());
     drop(bytes);
 
     let mut fit_to_page = false;

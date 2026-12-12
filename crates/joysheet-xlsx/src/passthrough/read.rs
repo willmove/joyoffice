@@ -179,6 +179,57 @@ impl KeptReader {
         Ok(())
     }
 
+    pub(crate) fn attach_extensions(
+        &mut self,
+        cx: &mut Ctx<'_>,
+        part: &str,
+        owner: &mut Option<Arc<Preserved>>,
+        fragments: Result<Vec<PreservedXml>, IoError>,
+    ) -> Result<(), IoError> {
+        let mut add = |fragments: Vec<PreservedXml>| -> Result<(), IoError> {
+            if fragments.is_empty() {
+                return Ok(());
+            }
+            let p = Arc::make_mut(owner.get_or_insert_with(Arc::default));
+            let mut used = HashSet::new();
+            for mut fragment in fragments {
+                self.budget = self.budget.checked_sub(fragment.xml.len()).ok_or_else(|| IoError::TooLarge("extension preservation budget".into()))?;
+                if fragment.slot == "opaqueExt" {
+                    let mut linked = false;
+                    map_rel_ids(&fragment.xml, &mut |id| {
+                        used.insert(id.to_owned());
+                        linked = true;
+                        Some(id.to_owned())
+                    })
+                    .ok_or_else(|| IoError::Xml("unreadable extension".into()))?;
+                    if linked {
+                        fragment.slot = "linkedExt".into();
+                    }
+                }
+                p.elements.push(fragment);
+            }
+            if !used.is_empty() {
+                let mut seen = p.parts.iter().map(|p| normalize(&p.name)).collect();
+                let roots = raw_rels(cx, part).map_err(IoError::Format)?.into_iter().filter(|r| used.remove(&r.id)).collect::<Vec<_>>();
+                if !used.is_empty() {
+                    return Err(IoError::Format("missing extension relationship".into()));
+                }
+                self.keep(cx, p, &roots, &mut seen).map_err(IoError::Format)?;
+            }
+            Ok(())
+        };
+        match fragments.and_then(&mut add) {
+            Ok(()) => Ok(()),
+            Err(e @ IoError::TooLarge(_)) => Err(e),
+            Err(err) => {
+                let reason = format!("{part}: XLSX save blocked to preserve an unsupported XML extension ({err})");
+                cx.warn(reason.clone());
+                Arc::make_mut(owner.get_or_insert_with(Arc::default)).elements.push(PreservedXml { slot: "blockedExt".into(), xml: reason });
+                Ok(())
+            }
+        }
+    }
+
     /// Package-root and workbook-level content.
     pub fn workbook(&mut self, cx: &mut Ctx<'_>, wb_part: &str, wb_xml: &xml::El, file_to_model: &[Option<usize>]) -> Option<Arc<Preserved>> {
         if !self.on {

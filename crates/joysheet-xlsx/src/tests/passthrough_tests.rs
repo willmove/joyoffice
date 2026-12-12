@@ -957,7 +957,10 @@ fn file_version_and_calc_features_survive_a_save() {
         assert_eq!(root.children.first().map(|e| e.name.as_str()), Some("fileVersion"), "{text}");
         assert_eq!(root.children.last().map(|e| e.name.as_str()), Some("extLst"), "{text}");
         assert!(text.contains(r#"<fileVersion appName="xl" lastEdited="7" lowestEdited="7" rupBuild="11008"/>"#), "{text}");
-        assert!(text.contains(&format!("<extLst>{calc_features}</extLst>")), "{text}");
+        assert!(text.contains(calc_features), "{text}");
+        assert_eq!(root.kids("extLst").count(), 1);
+        assert_eq!(root.child("extLst").unwrap().kids("ext").count(), 2);
+        assert_eq!(text.matches("chartTrackingRefBase=\"1\"").count(), 1);
     }
 
     // A workbook that had neither gets a <fileVersion> naming GridCraft (#1699), kept on the next

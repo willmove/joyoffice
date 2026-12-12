@@ -265,14 +265,14 @@ pub fn write_xlsx_named(wb: &Workbook, kind: XlsxKind, book_name: Option<&str>) 
 
     let mut wb_rels = Rels::default();
     // Kept content first: the chart sheets among the worksheets need their relationship ids.
-    let kept = crate::passthrough::write_workbook(wb, &mut wb_rels, &mut out);
+    let kept = crate::passthrough::write_workbook(wb, &mut wb_rels, &mut out)?;
     let mut pivots = crate::pivot::PivotWriter::default();
     let mut sheets_xml = String::new();
     let mut sheet_ids = Vec::new();
     let mut ids = crate::passthrough::SheetIds::new(wb, &kept);
     for (i, sheet) in wb.sheets.iter().enumerate() {
         sheets_xml.push_str(&kept.sheet_entries(i, false, &mut ids));
-        let (xml, mut rels) = crate::sheet_write::write_sheet(wb, i, i == active, &mut out);
+        let (xml, mut rels) = crate::sheet_write::write_sheet(wb, i, i == active, &mut out)?;
         pivots.add_sheet(wb, i, &mut out, &mut rels);
         let name = format!("xl/worksheets/sheet{}.xml", i + 1);
         out.part(&name, Some(CT_WORKSHEET), xml.into_bytes());
@@ -358,7 +358,8 @@ pub fn write_xlsx_named(wb: &Workbook, kind: XlsxKind, book_name: Option<&str>) 
         }
     }
 
-    let mut w = format!("{XML_DECL}<workbook xmlns=\"{NS_MAIN}\" xmlns:r=\"{NS_REL}\">");
+    let attributes = crate::passthrough::workbook_elements(wb, "rootAttributes");
+    let mut w = format!("{XML_DECL}<workbook xmlns=\"{NS_MAIN}\" xmlns:r=\"{NS_REL}\"{attributes}>");
     // A workbook read from a file keeps its <fileVersion> as it was: Excel trusts the saved values
     // only when appName is "xl" (#799). One without names GridCraft (#1699), and Excel recalculates it.
     let file_version = crate::passthrough::workbook_elements(wb, "fileVersion");
@@ -409,8 +410,9 @@ pub fn write_xlsx_named(wb: &Workbook, kind: XlsxKind, book_name: Option<&str>) 
     w.push_str("/>");
     w.push_str(&pivots.workbook_xml(&mut wb_rels));
     let exts = format!(
-        "{}{}",
+        "{}{}{}",
         crate::passthrough::workbook_elements(wb, "ext"),
+        kept.extensions,
         crate::timeline::write_workbook(wb, &pivots, &sheet_ids, &mut out, &mut wb_rels)?
     );
     if !exts.is_empty() {

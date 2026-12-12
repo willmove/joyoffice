@@ -28,13 +28,13 @@ fn sqref(ranges: &[RangeRef]) -> String {
     ranges.iter().map(|r| r.a1()).collect::<Vec<_>>().join(" ")
 }
 
-pub fn write_sheet(wb: &Workbook, si: usize, selected: bool, out: &mut Out) -> (String, Rels) {
+pub fn write_sheet(wb: &Workbook, si: usize, selected: bool, out: &mut Out) -> Result<(String, Rels), crate::IoError> {
     let mut rels = Rels::default();
     let mut ole_objects = String::new();
     let mut ole_vml = String::new();
     let mut ole_images = Vec::new();
     let mut ole_count = 0u32;
-    let Some(sheet) = wb.sheet(si) else { return (String::new(), rels) };
+    let Some(sheet) = wb.sheet(si) else { return Ok((String::new(), rels)) };
     let formulas = FileFormulas::on_sheet(wb, si);
     let nstyles = wb.styles.len() as u32;
     let sid = |s: joysheet_model::StyleId| if s.0 < nstyles { s.0 } else { 0 };
@@ -98,7 +98,8 @@ pub fn write_sheet(wb: &Workbook, si: usize, selected: bool, out: &mut Out) -> (
         }
     }
 
-    let mut s = format!("{XML_DECL}<worksheet xmlns=\"{NS_MAIN}\" xmlns:r=\"{NS_REL}\">");
+    let attributes = crate::passthrough::extensions::payload(sheet.preserved.as_deref(), "rootAttributes");
+    let mut s = format!("{XML_DECL}<worksheet xmlns=\"{NS_MAIN}\" xmlns:r=\"{NS_REL}\"{attributes}>");
     // sheetPr
     let fit = sheet.print.fit_to.is_some();
     let summary = !sheet.summary_below || !sheet.summary_right;
@@ -382,7 +383,9 @@ pub fn write_sheet(wb: &Workbook, si: usize, selected: bool, out: &mut Out) -> (
         .filter(|(_, cf)| !cf.ranges.is_empty() && matches!(cf.rule, CfRule::DataBar { gradient: false, .. }))
         .map(|(i, cf)| (cf, prio.get(i).copied().unwrap_or(1)))
         .collect();
-    if !solid_bars.is_empty() || !sheet.sparklines.is_empty() || !timeline_ext.is_empty() {
+    let extensions = kept.extensions()?;
+    let has_extensions = !solid_bars.is_empty() || !sheet.sparklines.is_empty() || !timeline_ext.is_empty() || !extensions.is_empty();
+    if has_extensions {
         s.push_str("<extLst>");
     }
     if !solid_bars.is_empty() {
@@ -420,12 +423,13 @@ pub fn write_sheet(wb: &Workbook, si: usize, selected: bool, out: &mut Out) -> (
         }
         s.push_str("</x14:sparklineGroups></ext>");
     }
-    if !solid_bars.is_empty() || !sheet.sparklines.is_empty() || !timeline_ext.is_empty() {
+    if has_extensions {
+        s.push_str(&extensions);
         s.push_str(&timeline_ext);
         s.push_str("</extLst>");
     }
     s.push_str("</worksheet>");
-    (s, rels)
+    Ok((s, rels))
 }
 
 fn write_cell(

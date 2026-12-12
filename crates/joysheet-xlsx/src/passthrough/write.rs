@@ -216,6 +216,7 @@ impl SheetIds {
 /// The workbook's kept content as written.
 #[derive(Default)]
 pub struct WorkbookKept {
+    pub extensions: String,
     /// Workbook XML elements that go right after `<sheets>` (`<externalReferences>`).
     pub elements: String,
     sheets: Vec<KeptSheet>,
@@ -335,8 +336,8 @@ fn chart_sheet_usable(wb: &Workbook, p: &Preserved, s: &PreservedSheet) -> bool 
 
 /// Writes the workbook's kept parts and relationships. Chart sheets that can't be written back
 /// (see [`chart_sheet_usable`]) are left out with the parts only they reach.
-pub fn write_workbook(wb: &Workbook, wb_rels: &mut Rels, out: &mut Out) -> WorkbookKept {
-    let Some(p) = wb.preserved.as_deref() else { return WorkbookKept::default() };
+pub fn write_workbook(wb: &Workbook, wb_rels: &mut Rels, out: &mut Out) -> Result<WorkbookKept, IoError> {
+    let Some(p) = wb.preserved.as_deref() else { return Ok(WorkbookKept::default()) };
     let (live, dropped): (Vec<&PreservedSheet>, Vec<&PreservedSheet>) = p.sheets.iter().partition(|s| chart_sheet_usable(wb, p, s));
     let root_of = |s: &PreservedSheet| p.rels.iter().find(|r| r.id == s.rel_id);
     let dropped_ids: HashSet<&str> = dropped.iter().map(|s| s.rel_id.as_str()).collect();
@@ -357,7 +358,8 @@ pub fn write_workbook(wb: &Workbook, wb_rels: &mut Rels, out: &mut Out) -> Workb
             out.kept.root.push((r.rel_type.clone(), target, r.external));
         }
     }
-    WorkbookKept {
+    Ok(WorkbookKept {
+        extensions: extensions::emit(p, &ids)?,
         elements: p.elements.iter().filter(|e| e.slot == "externalReferences").filter_map(|e| remap(&e.xml, &ids)).collect(),
         sheets: live
             .iter()
@@ -371,7 +373,7 @@ pub fn write_workbook(wb: &Workbook, wb_rels: &mut Rels, out: &mut Out) -> Workb
                 })
             })
             .collect(),
-    }
+    })
 }
 
 /// The workbook's kept elements of `slot` that refer to no part (`fileVersion`, `ext`).

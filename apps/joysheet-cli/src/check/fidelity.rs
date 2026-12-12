@@ -23,6 +23,18 @@ pub fn round_trip(wb: &Workbook, source: &[u8], opts: &Options) -> RoundTrip {
             }
         }
     }
+    if source.starts_with(b"PK") {
+        match (joysheet_xlsx::extension_inventory(source), joysheet_xlsx::extension_inventory(&bytes)) {
+            (Ok(before), Ok(after)) => {
+                for (key, count) in before {
+                    if after.get(&key).copied().unwrap_or_default() < count {
+                        package.push(|| format!("{}: lost or changed XML extension {}", key.0, key.1));
+                    }
+                }
+            }
+            (Err(e), _) | (_, Err(e)) => package.push(|| format!("cannot compare XML extensions: {e}")),
+        }
+    }
     let back = match joysheet_engine::io::open_bytes("roundtrip.xlsx", &bytes) {
         Ok((b, _)) => b,
         Err(e) => return RoundTrip { error: Some(format!("reading the written file failed: {e}")), categories: vec![package.done()] },
