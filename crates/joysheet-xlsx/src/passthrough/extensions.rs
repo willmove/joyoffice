@@ -4,6 +4,8 @@ use super::*;
 use sha2::{Digest, Sha256};
 use std::collections::BTreeMap;
 
+pub(crate) const X14_CONDITIONAL_FORMAT_URI: &str = "{78C0D931-6437-407d-A8EE-F0AAD7539E65}";
+
 type Declarations = BTreeMap<String, String>;
 
 fn invalid(e: impl std::fmt::Display) -> IoError {
@@ -41,6 +43,8 @@ fn managed(uri: &str, workbook: bool) -> bool {
         &[CALC_FEATURES_URI, "{D0CA8CA8-9F24-4464-BF8E-62219DCF47F9}"]
     } else {
         &[
+            X14_CONDITIONAL_FORMAT_URI,
+            // Earlier JoySheet builds wrote this URI for the same x14 data.
             "{78C0D931-6437-407d-A8A1-0F90B4350D7D}",
             "{05C60535-1F16-4fd2-B633-F4F36F0B64E0}",
             "{7E03D99C-DC04-49d9-9315-930204A7B6E9}",

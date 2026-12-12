@@ -1,4 +1,6 @@
 use super::*;
+use quick_xml::name::ResolveResult;
+use quick_xml::{NsReader, XmlVersion};
 
 /// A part's relationships with full type URIs. `Ok(vec![])` when it has none; an error when the
 /// rels part is damaged or too large (its part then can't be kept faithfully).
@@ -794,9 +796,8 @@ pub(super) fn merge_vml(kept: &str, ours: &str) -> String {
 /// namespace) of an XML fragment through `map`. `None` when the fragment is damaged or `map` has
 /// no id for one of them.
 pub fn map_rel_ids(x: &str, map: &mut dyn FnMut(&str) -> Option<String>) -> Option<String> {
-    let mut reader = Reader::from_str(x);
+    let mut reader = NsReader::from_str(x);
     let mut writer = Writer::new(Vec::with_capacity(x.len()));
-    let mut prefixes: HashSet<Vec<u8>> = HashSet::new();
     let mut depth = 0usize;
     loop {
         match reader.read_event().ok()? {
@@ -806,11 +807,11 @@ pub fn map_rel_ids(x: &str, map: &mut dyn FnMut(&str) -> Option<String>) -> Opti
                 if depth > MAX_FRAGMENT_DEPTH {
                     return None;
                 }
-                let e = map_start(&e, &mut prefixes, map)?;
+                let e = map_start(&e, &mut reader, map)?;
                 writer.write_event(Event::Start(e)).ok()?;
             }
             Event::Empty(e) => {
-                let e = map_start(&e, &mut prefixes, map)?;
+                let e = map_start(&e, &mut reader, map)?;
                 writer.write_event(Event::Empty(e)).ok()?;
             }
             Event::End(e) => {
@@ -823,28 +824,39 @@ pub fn map_rel_ids(x: &str, map: &mut dyn FnMut(&str) -> Option<String>) -> Opti
     String::from_utf8(writer.into_inner()).ok()
 }
 
-fn map_start(e: &BytesStart<'_>, prefixes: &mut HashSet<Vec<u8>>, map: &mut dyn FnMut(&str) -> Option<String>) -> Option<BytesStart<'static>> {
-    for a in e.attributes().with_checks(false) {
-        let a = a.ok()?;
-        if let Some(p) = a.key.as_ref().strip_prefix(b"xmlns:")
-            && (a.value.as_ref() == NS_REL.as_bytes() || a.value.as_ref() == NS_REL_STRICT.as_bytes())
-        {
-            prefixes.insert(p.to_vec());
-        }
-    }
+fn map_start(e: &BytesStart<'_>, reader: &mut NsReader<&[u8]>, map: &mut dyn FnMut(&str) -> Option<String>) -> Option<BytesStart<'static>> {
     let name = String::from_utf8(e.name().as_ref().to_vec()).ok()?;
     let mut out = BytesStart::new(name);
     for a in e.attributes().with_checks(false) {
         let a = a.ok()?;
         let key = a.key.as_ref();
-        let is_rel = !key.starts_with(b"xmlns") && a.key.prefix().is_some_and(|p| prefixes.contains(p.as_ref()));
-        if is_rel {
-            let old = std::str::from_utf8(&a.value).ok()?;
-            let new = map(old)?;
+        let (namespace, _) = reader.resolver_mut().resolve_attribute(a.key);
+        if matches!(namespace, ResolveResult::Bound(ns) if ns.as_ref() == NS_REL.as_bytes() || ns.as_ref() == NS_REL_STRICT.as_bytes()) {
+            let old = a.normalized_value(XmlVersion::Implicit1_0).ok()?;
+            let new = map(&old)?;
             out.push_attribute(Attribute { key: QName(key), value: Cow::Owned(esc_attr(&new).into_bytes()) });
         } else {
             out.push_attribute(Attribute { key: QName(key), value: a.value.clone() });
         }
     }
     Some(out)
+}
+
+#[cfg(test)]
+mod relationship_tests {
+    use super::*;
+
+    #[test]
+    fn relationship_attributes_follow_local_namespace_scopes() {
+        let xml = format!(
+            r#"<ext xmlns:p="{NS_REL}"><vendor xmlns:p="urn:vendor" p:id="local"><child p:embed="inside"/></vendor><child p:id="one&amp;two"/><child xmlns:q="{NS_REL_STRICT}" q:id="strict"/><child xmlns:q="urn:vendor" q:id="unchanged"/><child p:id="one&amp;two"/></ext>"#
+        );
+        let actual = map_rel_ids(&xml, &mut |id| match id {
+            "one&two" => Some("new&local".to_owned()),
+            "strict" => Some("new-strict".to_owned()),
+            _ => None,
+        });
+        let expected = xml.replace("one&amp;two", "new&amp;local").replace("q:id=\"strict\"", "q:id=\"new-strict\"");
+        assert_eq!(actual.as_deref(), Some(expected.as_str()));
+    }
 }

@@ -21,6 +21,7 @@ use crate::xml::{encode_xstring, esc, esc_attr, num};
 mod parts;
 mod rules;
 
+use crate::passthrough::extensions::X14_CONDITIONAL_FORMAT_URI;
 use parts::{autofilter_xml, comments_xml, protected_ranges_xml, table_columns, table_name, table_xml, thread_ids, threaded_xml, vml_xml};
 use rules::{cf_rule_xml, solid_bar_id, validation_xml, x14_cfvo};
 
@@ -389,10 +390,7 @@ pub fn write_sheet(wb: &Workbook, si: usize, selected: bool, out: &mut Out) -> R
         s.push_str("<extLst>");
     }
     if !solid_bars.is_empty() {
-        let _ = write!(
-            s,
-            "<ext uri=\"{{78C0D931-6437-407d-A8A1-0F90B4350D7D}}\" xmlns:x14=\"{X14_NS}\" xmlns:xm=\"{XM_NS}\"><x14:conditionalFormattings>"
-        );
+        let _ = write!(s, "<ext uri=\"{X14_CONDITIONAL_FORMAT_URI}\" xmlns:x14=\"{X14_NS}\" xmlns:xm=\"{XM_NS}\"><x14:conditionalFormattings>");
         for (cf, p) in &solid_bars {
             if let CfRule::DataBar { min, max, .. } = &cf.rule {
                 let (id, lo, hi) = (solid_bar_id(*p), x14_cfvo(min, formulas), x14_cfvo(max, formulas));

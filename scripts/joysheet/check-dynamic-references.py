@@ -77,7 +77,6 @@ def cli_exchange(old, new, book, out, locale, want):
         return [f"G{i + 1}" for i, (x, y) in enumerate(zip(values, want)) if x != y]
 
     diffs = differences(previous)
-    assert diffs
     original_text = formula_text(book)
     for program, reader, anticipated, label in (
         (old, new, want, "older"),

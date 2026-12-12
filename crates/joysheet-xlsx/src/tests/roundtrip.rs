@@ -1349,6 +1349,8 @@ fn solid_data_bar_survives_with_sparklines_and_gradient_neighbours() {
     // x14 cfvo values are `xm:f` children; a `val` attribute there is not valid x14.
     let (xml, _) = sheet1_xml(&bytes);
     assert!(xml.contains("<x14:cfvo type=\"num\"><xm:f>9</xm:f></x14:cfvo>"), "{xml}");
+    assert!(xml.contains(r#"<ext uri="{78C0D931-6437-407d-A8EE-F0AAD7539E65}""#), "{xml}");
+    assert!(!xml.contains("A8A1-0F90B4350D7D"), "{xml}");
     let (back, rep) = read_xlsx(&bytes).unwrap();
     assert!(rep.warnings.is_empty(), "{:?}", rep.warnings);
     let b = &back.sheets[0];
