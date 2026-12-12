@@ -86,7 +86,7 @@ impl Calc {
         for (si, sheet) in wb.sheets.iter().enumerate() {
             for (c, cell) in sheet.cells.formulas() {
                 if let Some(f) = &cell.formula
-                    && let Some(e) = f.expr()
+                    && let Some(e) = f.expr_arc()
                 {
                     self.graph.insert((si, c), self.node(wb, (si, c), &e));
                     if cell.value == Value::Error(CellError::Circ) {
@@ -164,8 +164,8 @@ impl Calc {
         let dependency_profile = crate::profile::scope(crate::profile::Phase::Dependency);
         let mut cleared: Vec<(usize, RangeRef)> = Vec::new();
         for &k in changed {
-            let formula = wb.sheet(k.0).and_then(|s| s.cell(k.1)).and_then(|c| c.formula.clone());
-            match formula.and_then(|f| f.expr()) {
+            let formula = wb.sheet(k.0).and_then(|s| s.cell(k.1)).and_then(|c| c.formula.as_ref());
+            match formula.and_then(|f| f.expr_arc()) {
                 Some(e) => {
                     self.graph.insert(k, self.node(wb, k, &e));
                 }
@@ -266,8 +266,27 @@ impl Calc {
         }
     }
 
-    fn dirty_closure(&self, seeds: &[Key]) -> Vec<Key> {
-        self.closure(seeds, &self.graph.dynamic)
+    fn dirty_closure(&mut self, seeds: &[Key]) -> Vec<Key> {
+        // Repeated edits to one input often reach the same large, static subgraph.
+        // Spill/blocker seeds and runtime references keep the general traversal.
+        let [source] = seeds else { return self.closure(seeds, &self.graph.dynamic) };
+        if !self.graph.observers.is_empty() || self.graph.nodes.contains_key(source) {
+            return self.closure(seeds, &self.graph.dynamic);
+        }
+        if let Some((input, schedule)) = &self.graph.schedule
+            && input == source
+        {
+            let _profile = crate::profile::scope(crate::profile::Phase::Dependency);
+            return schedule.to_vec();
+        }
+        let mut dirty = self.closure(seeds, &self.graph.dynamic);
+        // At most 2 MiB of cell keys on a 64-bit host.
+        if (512..=131_072).contains(&dirty.len()) {
+            let _profile = crate::profile::scope(crate::profile::Phase::Dependency);
+            dirty.sort_unstable();
+            self.graph.schedule = Some((*source, std::sync::Arc::from(dirty.as_slice())));
+        }
+        dirty
     }
 
     fn closure(&self, seeds: &[Key], extra: &HashSet<Key>) -> Vec<Key> {
@@ -307,29 +326,53 @@ impl Calc {
             }
             let preparation_profile = crate::profile::scope(crate::profile::Phase::Preparation);
             // Row-major order is a good topological guess; on-demand evaluation fixes the rest.
-            dirty.sort_by_key(|(s, c)| (*s, c.row, c.col));
+            if !dirty.is_sorted() {
+                dirty.sort_unstable();
+            }
             let mut exprs: HashMap<Key, std::sync::Arc<Expr>> = HashMap::with_capacity_and_hasher(dirty.len(), Default::default());
-            #[cfg(feature = "scalar-pilot")]
-            let mut literals = HashMap::default();
+            // Pass ownership of the precomputed values to the general evaluator. Never
+            // write them to the workbook before all dependent expressions have run.
+            let mut ready = HashMap::default();
+            ready.reserve(dirty.len());
             #[cfg(feature = "scalar-pilot")]
             let batch_literals =
                 self.scalar_batches && dirty.len() >= 512 && !wb.calc.iterative && wb.sheets.iter().all(|sheet| sheet.spill_ranges.is_empty());
-            for k in &dirty {
-                if let Some(formula) = wb.sheet(k.0).and_then(|s| s.cell(k.1)).and_then(|c| c.formula.as_ref())
-                    && let Some(expr) = formula.expr_arc()
+            let mut prepare = |k: Key, formula: &joysheet_model::Formula| {
+                // Numeric constants cannot change during this single-writer pass or be
+                // overwritten by a new spill. Aggregate and dependent formulas below
+                // read the resulting values from the same PassHost as other precedents.
+                #[cfg(feature = "scalar-pilot")]
+                if batch_literals
+                    && formula.array.is_none()
+                    && let Some(expr) = formula.expr.as_deref()
+                    && let Some(value) = scalar_pilot::evaluate(wb, k.0, expr)
                 {
-                    // Numeric constants cannot change during this single-writer pass or be
-                    // overwritten by a new spill. Aggregate and dependent formulas below
-                    // read the resulting values from the same PassHost as other precedents.
-                    #[cfg(feature = "scalar-pilot")]
-                    if batch_literals
-                        && formula.array.is_none()
-                        && let Some(value) = scalar_pilot::evaluate(wb, k.0, &expr)
-                    {
-                        literals.insert(*k, value);
-                        continue;
+                    ready.insert(k, value);
+                    return;
+                }
+                if let Some(expr) = formula.expr_arc() {
+                    exprs.insert(k, expr);
+                }
+            };
+            // A filled-down column already appears in storage order. Walk its row bands
+            // once instead of searching the sparse tree from the root for every key.
+            for run in dirty.chunk_by(|a, b| a.0 == b.0 && a.1.col == b.1.col && a.1.row.checked_add(1) == Some(b.1.row)) {
+                let Some(&(si, start)) = run.first() else { continue };
+                let Some(sheet) = wb.sheet(si) else { continue };
+                if run.len() >= 16
+                    && let Some(&(_, end)) = run.last()
+                {
+                    for (at, cell) in sheet.cells.iter_formulas(RangeRef::new(start, end)) {
+                        if let Some(formula) = &cell.formula {
+                            prepare((si, at), formula);
+                        }
                     }
-                    exprs.insert(*k, expr);
+                } else {
+                    for &key in run {
+                        if let Some(formula) = sheet.cell(key.1).and_then(|c| c.formula.as_ref()) {
+                            prepare(key, formula);
+                        }
+                    }
                 }
             }
             drop(preparation_profile);
@@ -338,18 +381,12 @@ impl Calc {
             let tp = prof_now();
             let evaluation_profile = crate::profile::scope(crate::profile::Phase::Evaluation);
             let (mut results, spills, cycles, observed) = {
-                let mut host = PassHost::new(wb, &exprs, &mut rng, now);
+                let mut host = PassHost::with_results(wb, &exprs, &mut rng, now, ready);
                 host.iterate = wb.calc.iterative;
                 if self.reference_dependencies && !host.iterate && !self.graph.observers.is_empty() {
                     host.trace = Some(&self.graph.observers);
                 }
-                #[cfg(feature = "scalar-pilot")]
-                if !literals.is_empty() {
-                    host.results = literals;
-                }
-                for k in &dirty {
-                    host.calculate(*k);
-                }
+                host.calculate_dirty(&dirty);
                 if host.iterate && !host.members.is_empty() {
                     let passes = host.iterate_loops(&dirty, wb.calc.max_iterations, wb.calc.max_change);
                     if std::env::var_os("GRIDCRAFT_PROFILE").is_some() {

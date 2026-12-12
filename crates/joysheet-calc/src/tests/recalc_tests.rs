@@ -500,3 +500,66 @@ fn edited_formula_and_duplicate_spill_seeds_recalculate_the_reachable_cells() {
     assert_eq!(sheet.value(cell("E1")), Value::Number(17030.0));
     assert_eq!(sheet.value(cell("F1")), Value::Number(7.0));
 }
+
+#[test]
+fn repeated_input_schedule_tracks_graph_edits_and_never_reuses_values() -> Result<(), Box<dyn std::error::Error>> {
+    let mut wb = Workbook::new();
+    let input = CellRef::new(0, 0);
+    let sh = wb.sheet_mut(0).ok_or("sheet")?;
+    sh.set_value(input, Value::Number(1.));
+    for row in 0..600 {
+        let mut formula = Formula::new(&format!("=$A$1+{row}"));
+        if row % 67 == 0 {
+            // Some workbooks are loaded from JSON without cached expression trees.
+            formula.expr = None;
+        }
+        sh.set_cell(CellRef::new(row, 1), Cell::formula(formula));
+    }
+    sh.set_cell(CellRef::new(0, 3), Cell::formula(Formula::new("=SUM(B1:B600)")));
+    let mut calc = Calc::new();
+    calc.recalc_all(&mut wb);
+    let compare = |book: &Workbook| {
+        let mut reference = book.clone();
+        let mut full = Calc::new();
+        #[cfg(feature = "scalar-pilot")]
+        {
+            full.scalar_batches = false;
+        }
+        full.recalc_all(&mut reference);
+        assert_eq!(book, &reference);
+    };
+    for value in [Value::Number(2.), Value::Number(-1.), Value::text("4"), Value::Number(11.)] {
+        let cached = calc.graph.schedule.clone();
+        wb.sheet_mut(0).ok_or("sheet")?.set_value(input, value);
+        calc.cells_changed(&mut wb, &[(0, input)]);
+        assert_eq!(calc.last_recalc_cells, 601);
+        let (key, order) = calc.graph.schedule.as_ref().ok_or("missing cached order")?;
+        assert_eq!(*key, (0, input));
+        assert!(order.is_sorted());
+        if let Some((_, previous)) = cached {
+            assert!(std::sync::Arc::ptr_eq(order, &previous));
+        }
+        compare(&wb);
+    }
+    let at = CellRef::new(63, 1);
+    // Remove, add and redirect an edge across a storage band boundary.
+    for (cell, count) in
+        [(Cell::value(Value::Number(8.)), 600), (Cell::formula(Formula::new("=A1*2")), 601), (Cell::formula(Formula::new("=C1+3")), 600)]
+    {
+        wb.sheet_mut(0).ok_or("sheet")?.set_cell(at, cell);
+        calc.cells_changed(&mut wb, &[(0, at)]);
+        assert!(calc.graph.schedule.is_none());
+        wb.sheet_mut(0).ok_or("sheet")?.set_value(input, Value::Number(count as f64));
+        calc.cells_changed(&mut wb, &[(0, input)]);
+        assert_eq!(calc.last_recalc_cells, count);
+        compare(&wb);
+    }
+    let indirect = CellRef::new(0, 4);
+    wb.sheet_mut(0).ok_or("sheet")?.set_cell(indirect, Cell::formula(Formula::new("=INDIRECT(\"B1\")")));
+    calc.cells_changed(&mut wb, &[(0, indirect)]);
+    wb.sheet_mut(0).ok_or("sheet")?.set_value(input, Value::Number(43.));
+    calc.cells_changed(&mut wb, &[(0, input)]);
+    assert!(calc.graph.schedule.is_none());
+    compare(&wb);
+    Ok(())
+}

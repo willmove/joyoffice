@@ -169,6 +169,9 @@ impl<T: Copy + Ord> Intervals<T> {
 #[derive(Clone, Debug, Default)]
 pub struct Graph {
     pub(super) nodes: HashMap<Key, Node>,
+    /// One bounded row-major dependency closure, shared with snapshots. Values and
+    /// expressions are never cached here. Edge updates, including observed reads, invalidate it.
+    pub(super) schedule: Option<(Key, std::sync::Arc<[Key]>)>,
     /// single cell → dependents
     cell_deps: HashMap<Key, HashSet<Key>>,
     /// (sheet, col) → row intervals of the ranges (up to `WIDE` columns) that cover the column
@@ -228,6 +231,7 @@ impl Graph {
     }
 
     pub(super) fn insert(&mut self, k: Key, node: Node) {
+        self.schedule = None;
         self.remove(k);
         let (cells, cols, wide) = Self::entries(node.areas.iter().chain(node.observed.iter().flatten()));
         for c in cells {
@@ -256,6 +260,7 @@ impl Graph {
 
     pub(super) fn remove(&mut self, k: Key) -> Option<Node> {
         let old = self.nodes.remove(&k)?;
+        self.schedule = None;
         let (cells, cols, wide) = Self::entries(old.areas.iter().chain(old.observed.iter().flatten()));
         for c in cells {
             if let Some(v) = self.cell_deps.get_mut(&c) {

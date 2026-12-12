@@ -71,10 +71,20 @@ pub(super) struct PassHost<'a> {
 
 impl<'a> PassHost<'a> {
     pub(super) fn new(wb: &'a Workbook, exprs: &'a HashMap<Key, std::sync::Arc<Expr>>, rng: &'a mut u64, now: f64) -> Self {
+        Self::with_results(wb, exprs, rng, now, HashMap::with_capacity_and_hasher(exprs.len(), Default::default()))
+    }
+
+    pub(super) fn with_results(
+        wb: &'a Workbook,
+        exprs: &'a HashMap<Key, std::sync::Arc<Expr>>,
+        rng: &'a mut u64,
+        now: f64,
+        results: HashMap<Key, Value>,
+    ) -> Self {
         PassHost {
             wb,
             exprs,
-            results: HashMap::with_capacity_and_hasher(exprs.len(), Default::default()),
+            results,
             trace: None,
             observed: HashMap::default(),
             pending: exprs.keys().copied().collect(),
@@ -149,6 +159,16 @@ impl PassHost<'_> {
                 !self.spills.keys().any(|k| k.0 == sheet) && !sh.spill.range(range.start..=range.end).any(|(c, _)| range.contains(*c))
             })
     }
+    /// On-demand reads and the numeric batch may already have resolved the rest.
+    pub(super) fn calculate_dirty(&mut self, dirty: &[Key]) {
+        for &key in dirty {
+            if self.pending.is_empty() {
+                break;
+            }
+            self.calculate(key);
+        }
+    }
+
     /// Calculates `k` (and the formulas it reads) with bounded stack: when [`Self::compute`] would
     /// go deeper than [`MAX_NESTED`], it suspends what is in progress, the formula it needed is
     /// calculated from here, then the suspended ones again (reading the results kept so far).
@@ -552,10 +572,16 @@ impl Host for PassHost<'_> {
         // Formula cells first, in row-major order like `range_values`: reading one calculates it
         // and the pass remembers the value, so the walk below gets the same value again without
         // this method holding any.
+        // An aggregate over already-computed cells needs just one sparse walk. Iterating
+        // a hash table costs O(capacity), so only inspect a small pending table. The
+        // iterative path must still propagate taint, even when the visitor stops early.
+        let ready = !self.iterate && self.pending.capacity() <= 64 && !self.pending.iter().any(|&(si, c)| si == sheet && range.contains(c));
         let mut formulas = false;
-        for (c, _) in sh.cells.iter_formulas(range) {
-            formulas = true;
-            let _ = self.cell_value(sheet, c);
+        if !ready {
+            for (c, _) in sh.cells.iter_formulas(range) {
+                formulas = true;
+                let _ = self.cell_value(sheet, c);
+            }
         }
         // Spilled values sit between the stored cells (and the formulas just calculated may have
         // produced some): leave such blocks to `range_values`.
@@ -563,9 +589,18 @@ impl Host for PassHost<'_> {
             return false;
         }
         for (c, cell) in sh.cells.iter_range(range) {
-            let go = if cell.formula.is_some() { f(&self.cell_value(sheet, c)) } else { f(&cell.value) };
+            let go = if cell.formula.is_none() {
+                f(&cell.value)
+            } else if ready {
+                formulas = true;
+                f(self.results.get(&(sheet, c)).unwrap_or(&cell.value))
+            } else {
+                f(&self.cell_value(sheet, c))
+            };
             if !go {
-                break;
+                // An unvisited suffix may contain formulas. Never memoize a partial walk.
+                self.last_constant_read = None;
+                return true;
             }
         }
         self.last_constant_read = if !formulas && !self.iterate { Some((sheet, range)) } else { None };
