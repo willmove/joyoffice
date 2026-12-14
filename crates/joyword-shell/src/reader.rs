@@ -80,6 +80,11 @@ pub fn check_cancel(cancel: &AtomicBool) -> Result<(), String> {
     }
 }
 pub fn guarded<T>(operation: impl FnOnce() -> Result<T, String>) -> Result<T, String> {
+    guarded_result(operation)
+}
+pub(crate) fn guarded_result<T, E: From<String>>(
+    operation: impl FnOnce() -> Result<T, E>,
+) -> Result<T, E> {
     std::panic::catch_unwind(std::panic::AssertUnwindSafe(operation)).map_err(|_| {
         "Document processing failed internally; the previous document is retained".to_string()
     })?

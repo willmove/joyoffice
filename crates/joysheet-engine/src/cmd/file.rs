@@ -187,7 +187,8 @@ fn save(s: &mut Session, p: &Json) -> Result<Json> {
     crate::io::write_checked(&path, &bytes, d.source_stamp.as_ref().filter(|_| original))?;
     if original || matches!(kind, Some(crate::io::FileKind::Xlsx | crate::io::FileKind::Json)) {
         let published = crate::io::SourceStamp::capture(&path, &bytes);
-        published.verify(&path)?;
+        // After publication a read-back failure is not a blocked overwrite.
+        published.verify(&path).map_err(|e| EngineError::Other(e.to_string()))?;
         d.source_stamp = Some(published);
     }
     // Only a full-fidelity format clears the dirty flag and becomes the document's file.

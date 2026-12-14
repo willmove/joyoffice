@@ -832,7 +832,12 @@ impl Desktop {
                             {
                                 continue;
                             }
-                            self.alert(error);
+                            if let Some(target) = completion.save_conflict {
+                                self.alert(joyoffice_ui::save_conflict_status(self.locale()));
+                                self.show_save_conflict(target, window, cx);
+                            } else {
+                                self.alert(error);
+                            }
                         }
                         Ok(value) => {
                             if let Some(trace) = trace_request {
@@ -1161,20 +1166,45 @@ impl Desktop {
     pub fn pick_save(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         self.pick_save_for(false, window, cx);
     }
+    fn show_save_conflict(&self, target: SaveTarget, window: &mut Window, cx: &mut Context<Self>) {
+        use gpui_kit::component::WindowExt;
+        if !self.view().is_some_and(|v| v.window == target.window && v.doc == target.doc) || window.has_active_dialog(cx) {
+            return;
+        }
+        let view = cx.weak_entity();
+        joyoffice_ui::open_save_conflict_dialog(window, cx, self.locale(), move |window, cx| {
+            let _ = view.update(cx, |this, cx| {
+                if this.view().is_some_and(|v| v.window == target.window && v.doc == target.doc) {
+                    this.pick_save_as(this.confirm_close, true, window, cx);
+                }
+            });
+        });
+    }
     pub(crate) fn pick_save_for(&mut self, close: bool, window: &mut Window, cx: &mut Context<Self>) {
+        self.pick_save_as(close, false, window, cx);
+    }
+    fn pick_save_as(&mut self, close: bool, copy: bool, window: &mut Window, cx: &mut Context<Self>) {
         if self.save_as_pending || self.close_saving {
             return;
         }
         let Some(view) = self.view().filter(|v| self.window_id.is_none_or(|id| v.window == id)) else { return };
         let target = SaveTarget::from(view);
         let directory = view.path.as_deref().and_then(|p| std::path::Path::new(p).parent()).map(std::path::Path::to_owned);
-        let name = if view.title.to_ascii_lowercase().ends_with(".xlsx") { view.title.clone() } else { format!("{}.xlsx", view.title) };
+        let name = if copy {
+            let stem = view.path.as_deref().and_then(|p| std::path::Path::new(p).file_stem()).and_then(|s| s.to_str()).unwrap_or(&view.title);
+            format!("{stem}-{}.xlsx", self.label("副本", "copy"))
+        } else if view.title.to_ascii_lowercase().ends_with(".xlsx") {
+            view.title.clone()
+        } else {
+            format!("{}.xlsx", view.title)
+        };
+        let locale = self.locale();
         self.save_as_pending = true;
         self.close_saving = close;
         self.error = false;
         cx.notify();
         cx.spawn_in(window, async move |this, cx| {
-            let path = joysheet_platform::pick_save_in(&name, directory.as_deref()).await;
+            let path = joysheet_platform::pick_save_in_for_locale(&name, directory.as_deref(), locale).await;
             let _ = this.update_in(cx, |this, window, cx| {
                 if let Some(path) = path {
                     this.submit_target_save(target, Some(&path), close, cx);

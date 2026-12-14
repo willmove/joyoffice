@@ -3,10 +3,7 @@ use super::*;
 use gpui_kit::component::{button::ButtonVariants, input::InputEvent};
 use joydeck_engine::{Command, TextTarget};
 
-#[cfg(all(test, target_os = "macos"))]
-fn save_as_name(source: Option<&std::path::Path>) -> String {
-    save_as_name_for(source, joyoffice_ui::UiLocale::ZhCn)
-}
+const DEFAULT_EXTENSION: &str = "pptx";
 
 fn save_as_name_for(source: Option<&std::path::Path>, locale: joyoffice_ui::UiLocale) -> String {
     let name = source
@@ -18,10 +15,10 @@ fn save_as_name_for(source: Option<&std::path::Path>, locale: joyoffice_ui::UiLo
         .unwrap_or_else(|| crate::l10n::t(locale, "app.default_save_stem").into());
     if cfg!(target_os = "macos") {
         // AppKit can keep an extension from the suggestion outside the editable stem.
-        // The selected path gets the native default after the panel returns.
+        // Apply the default extension after the panel returns.
         name.replace('.', "．")
     } else {
-        format!("{name}.joydeck")
+        format!("{name}.{DEFAULT_EXTENSION}")
     }
 }
 
@@ -496,7 +493,14 @@ impl Viewer {
             .and_then(|p| p.parent())
             .unwrap_or_else(|| std::path::Path::new("."));
         let name = save_as_name_for(self.source.as_deref(), self.locale);
-        let rx = cx.prompt_for_new_path(base, Some(&name));
+        let rx = joyoffice_ui::prompt_for_document_path(
+            w,
+            cx,
+            base,
+            &name,
+            (self.t("app.save_pptx"), DEFAULT_EXTENSION),
+            &[(self.t("app.save_joydeck"), "joydeck")],
+        );
         let window = w.window_handle();
         let generation = self.generation;
         let read_request = self.read_request;
@@ -517,12 +521,9 @@ impl Viewer {
                         return;
                     }
                     match result {
-                        Ok(Ok(Some(mut path)))
+                        Ok(Some(path))
                             if s.editor.as_ref().map(|e| e.session.revision()) == revision =>
                         {
-                            if path.extension().is_none() {
-                                path.set_extension("joydeck");
-                            }
                             s.save_input.update(cx, |i, cx| {
                                 i.set_value(path.to_string_lossy().to_string(), w, cx)
                             });
@@ -530,9 +531,9 @@ impl Viewer {
                             s.backstage = false;
                             return;
                         }
-                        Ok(Ok(Some(_))) => s.message = s.t("save.doc_changed_resave").into(),
-                        Ok(Ok(None)) => {}
-                        _ => s.message = s.t("save.dialog_open_failed").into(),
+                        Ok(Some(_)) => s.message = s.t("save.doc_changed_resave").into(),
+                        Ok(None) => {}
+                        Err(_) => s.message = s.t("save.dialog_open_failed").into(),
                     }
                     s.close_after_save = false;
                     s.pending_replace = None;
@@ -543,16 +544,36 @@ impl Viewer {
     }
 }
 
-#[cfg(all(test, target_os = "macos"))]
+#[cfg(test)]
 mod tests {
-    use super::save_as_name;
+    use super::{DEFAULT_EXTENSION, save_as_name_for};
+    use joyoffice_ui::UiLocale;
     use std::path::Path;
 
     #[test]
-    fn macos_save_as_suggestions_have_no_extension() {
-        for source in [None, Some(Path::new("季度总结.v2.pptx"))] {
-            let suggestion = save_as_name(source);
-            assert!(Path::new(&suggestion).extension().is_none());
+    fn new_and_copy_suggestions_default_to_powerpoint() {
+        assert_eq!(DEFAULT_EXTENSION, "pptx");
+        for (source, locale, stem) in [
+            (None, UiLocale::ZhCn, "演示文稿"),
+            (None, UiLocale::En, "Presentation"),
+            (
+                Some(Path::new("季度总结.v2.pptx")),
+                UiLocale::ZhCn,
+                "季度总结.v2 - 副本",
+            ),
+            (
+                Some(Path::new("Report.joydeck")),
+                UiLocale::En,
+                "Report - Copy",
+            ),
+        ] {
+            let suggestion = save_as_name_for(source, locale);
+            if cfg!(target_os = "macos") {
+                assert_eq!(suggestion, stem.replace('.', "．"));
+                assert!(Path::new(&suggestion).extension().is_none());
+            } else {
+                assert_eq!(suggestion, format!("{stem}.pptx"));
+            }
         }
     }
 }

@@ -196,6 +196,9 @@ impl Reader {
     pub fn source_path(&self) -> Option<&Path> {
         self.source.as_ref().map(SourceStamp::path)
     }
+    pub fn source_stamp(&self) -> Option<&SourceStamp> {
+        self.source.as_ref()
+    }
     pub fn select_positions(&mut self, a: Pos, b: Pos) -> Result<(), String> {
         self.cancel_composition();
         self.session.close_typing();
@@ -444,6 +447,33 @@ pub struct SaveReceipt {
     version: u64,
     stamp: SourceStamp,
 }
+#[derive(Debug)]
+pub enum SaveError {
+    Conflict(String),
+    Other(String),
+}
+impl From<storage::SaveOriginalError> for SaveError {
+    fn from(error: storage::SaveOriginalError) -> Self {
+        if error.conflict().is_some() {
+            Self::Conflict(error.to_string())
+        } else {
+            Self::Other(error.to_string())
+        }
+    }
+}
+impl From<String> for SaveError {
+    fn from(message: String) -> Self {
+        Self::Other(message)
+    }
+}
+impl std::fmt::Display for SaveError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::Conflict(message) | Self::Other(message) => f.write_str(message),
+        }
+    }
+}
+impl std::error::Error for SaveError {}
 impl SaveJob {
     /// Only after an explicit caller decision about the listed metadata limitations.
     pub fn confirm_original(mut self) -> Self {
@@ -451,7 +481,10 @@ impl SaveJob {
         self
     }
     pub fn run(self) -> Result<SaveReceipt, String> {
-        guarded(|| {
+        self.run_checked().map_err(|error| error.to_string())
+    }
+    pub fn run_checked(self) -> Result<SaveReceipt, SaveError> {
+        crate::reader::guarded_result(|| {
             let origin = self.source.as_ref().map(|s| Arc::from(s.bytes()));
             let plan = if let Some(bytes) = self.recovered_package {
                 ExportPlan::from_recovered_package(&bytes, self.version)?
@@ -463,23 +496,24 @@ impl SaveJob {
             } else {
                 storage::save_original_with_choice(
                     &plan,
-                    self.source.as_ref().ok_or("Original file is unavailable")?,
+                    self.source
+                        .as_ref()
+                        .ok_or_else(|| "Original file is unavailable".to_string())?,
                     None,
                     if self.confirmed {
                         storage::OriginalChoice::Confirm
                     } else {
                         storage::OriginalChoice::Decline
                     },
-                )
-                .map_err(|e| e.to_string())?;
+                )?;
             }
             let stamp = storage::open_source(&self.destination, &Default::default())
                 .map_err(|e| e.to_string())?
                 .into_stamp();
             if stamp.bytes() != plan.bytes() {
-                return Err(
+                return Err(SaveError::Other(
                     "Saved file changed before read-back; current edits remain unsaved".into(),
-                );
+                ));
             }
             Ok(SaveReceipt {
                 document: self.document,
@@ -568,7 +602,13 @@ mod tests {
         assert!(r.body_text().ends_with("AB"));
         let original = std::fs::read(&path).unwrap();
         std::fs::write(&path, b"external changed").unwrap();
-        assert!(r.save_job(path.clone(), false).unwrap().run().is_err());
+        assert!(matches!(
+            r.save_job(path.clone(), false)
+                .unwrap()
+                .confirm_original()
+                .run_checked(),
+            Err(SaveError::Conflict(_))
+        ));
         assert_eq!(std::fs::read(&path).unwrap(), b"external changed");
         assert!(r.is_dirty());
         std::fs::write(&path, original).unwrap();

@@ -37,7 +37,7 @@ fn stale_writer_keeps_changes_and_can_save_a_copy() {
     first.execute("file.save", json!({})).unwrap();
     let newer = std::fs::read(&path).unwrap();
     for (cmd, params) in [("file.save", json!({})), ("file.saveAs", json!({"path":alias}))] {
-        assert!(second.execute(cmd, params).is_err());
+        assert!(matches!(second.execute(cmd, params), Err(crate::EngineError::SaveConflict(_))));
         assert_eq!(std::fs::read(&path).unwrap(), newer);
         assert!(second.doc().unwrap().is_dirty());
         assert_eq!(v(&second, "B1"), Value::Number(2.0));

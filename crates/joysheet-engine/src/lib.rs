@@ -55,6 +55,8 @@ pub enum EngineError {
     #[error("no workbook open")]
     NoDocument,
     #[error("{0}")]
+    SaveConflict(String),
+    #[error("{0}")]
     Other(String),
     #[error("internal error in `{0}` (the workbook was kept as it was): {1}")]
     Internal(String, String),

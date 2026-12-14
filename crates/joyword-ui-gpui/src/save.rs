@@ -1,6 +1,7 @@
 //! Save/close continuation wiring follows JoyOffice's version-bound asynchronous jobs.
 use super::*;
 use gpui::base::FocusTrapElement as _;
+use joyword_shell::editing::SaveError;
 use std::path::PathBuf;
 
 // No paths or document text are written to the opt-in diagnostic stream.
@@ -12,13 +13,13 @@ fn trace_save(stage: &str) {
 
 fn run_desktop_save(
     job: joyword_shell::editing::SaveJob,
-) -> Result<joyword_shell::editing::SaveReceipt, String> {
+) -> Result<joyword_shell::editing::SaveReceipt, SaveError> {
     // Saving verifies the result with the same nested DOCX reader used by open.
     // macOS executor workers have too little stack for that reader in debug builds.
     std::thread::Builder::new()
         .name("joyword-desktop-save".into())
         .stack_size(8 * 1024 * 1024)
-        .spawn(move || job.run())
+        .spawn(move || job.run_checked())
         .map_err(|error| format!("Cannot start desktop document save: {error}"))?
         .join()
         .map_err(|_| "Desktop document save worker failed".to_string())?
@@ -139,9 +140,9 @@ impl JoyWord {
                     && !v.saving
                 {
                     if v.replace_confirm.is_some() {
-                        v.confirm_original(cx);
+                        v.confirm_original(window, cx);
                     } else {
-                        v.save_document(false, cx);
+                        v.save_document(false, window, cx);
                     }
                 }
                 cx.stop_propagation();
@@ -206,7 +207,12 @@ impl JoyWord {
             self.apply_document_change(change, cx);
         }
     }
-    pub(super) fn save_document(&mut self, save_as: bool, cx: &mut Context<Self>) {
+    pub(super) fn save_document(
+        &mut self,
+        save_as: bool,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
         if self.saving || self.canvas.loading {
             return;
         }
@@ -230,7 +236,7 @@ impl JoyWord {
             return;
         }
         if !save_as && let Some(path) = reader.source_path() {
-            self.start_save(path.to_path_buf(), false, false, cx);
+            self.start_save(path.to_path_buf(), false, false, window, cx);
             return;
         }
         let document = reader.engine().document_id();
@@ -253,11 +259,22 @@ impl JoyWord {
         };
         self.saving = true;
         trace_save("picker-requested");
-        let receiver = cx.prompt_for_new_path(&directory, Some(&suggestion));
+        let receiver = joyoffice_ui::prompt_for_document_path(
+            window,
+            cx,
+            &directory,
+            &suggestion,
+            (
+                self.shell
+                    .tr("Word 文档 (*.docx)", "Word Document (*.docx)"),
+                "docx",
+            ),
+            &[],
+        );
         // Keep this operation alive independently of file-open and export dialogs.
-        cx.spawn(async move |view, cx| {
+        cx.spawn_in(window, async move |view, cx| {
             let choice = receiver.await;
-            let _ = view.update(cx, |v, cx| {
+            let _ = view.update_in(cx, |v, window, cx| {
                 v.saving = false;
                 cx.notify();
                 if v.canvas
@@ -269,12 +286,12 @@ impl JoyWord {
                     return;
                 }
                 match choice {
-                    Ok(Ok(Some(path))) => {
+                    Ok(Some(path)) => {
                         trace_save("picker-selected");
-                        v.start_save(path, true, false, cx);
+                        v.start_save(path, true, false, window, cx);
                     }
-                    Ok(Ok(None)) => trace_save("picker-cancelled"),
-                    _ => {
+                    Ok(None) => trace_save("picker-cancelled"),
+                    Err(_) => {
                         trace_save("picker-failed");
                         v.shell.notice = Some(
                             v.shell
@@ -291,7 +308,7 @@ impl JoyWord {
         .detach();
         cx.notify();
     }
-    pub(super) fn confirm_original(&mut self, cx: &mut Context<Self>) {
+    pub(super) fn confirm_original(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let Some(token) = self.replace_confirm.take() else {
             return;
         };
@@ -299,7 +316,7 @@ impl JoyWord {
             && (r.engine().document_id(), r.engine().rev()) == token
             && let Some(path) = r.source_path()
         {
-            self.start_save(path.to_path_buf(), false, true, cx);
+            self.start_save(path.to_path_buf(), false, true, window, cx);
             return;
         }
         self.shell.notice = Some("Document changed; request Save again".into());
@@ -310,29 +327,45 @@ impl JoyWord {
         path: PathBuf,
         new_file: bool,
         confirmed: bool,
+        window: &mut Window,
         cx: &mut Context<Self>,
     ) {
         let Some(reader) = &self.canvas.reader else {
             return;
         };
         let document = reader.engine().document_id();
-        if !new_file && !confirmed {
-            let cap = joyword_shell::storage::original_replacement_capabilities();
-            use joyword_shell::storage::MetadataCapability::Preservable;
-            if [
-                cap.ownership,
-                cap.acl,
-                cap.extended_attributes,
-                cap.creation_time,
-                cap.provenance_marks,
-            ]
-            .iter()
-            .any(|c| *c != Preservable)
-            {
-                self.replace_confirm = Some((document, reader.engine().rev()));
-                cx.notify();
-                return;
-            }
+        let revision = reader.engine().rev();
+        // Check the original before offering to replace it. A confirmed save still
+        // rechecks the stamp at publication, including changes made during the prompt.
+        if !new_file
+            && !confirmed
+            && let Some(stamp) = reader.source_stamp().cloned()
+        {
+            self.saving = true;
+            self.replace_confirm = None;
+            let check = cx
+                .background_executor()
+                .spawn(async move { joyword_shell::storage::check_source(&stamp) });
+            self.save_task = Some(cx.spawn_in(window, async move |view, cx| {
+                let result = check.await;
+                let _ = view.update_in(cx, |v, window, cx| {
+                    v.saving = false;
+                    cx.notify();
+                    if v.canvas
+                        .reader
+                        .as_ref()
+                        .is_none_or(|r| r.engine().document_id() != document)
+                    {
+                        return;
+                    }
+                    match result {
+                        Ok(()) => v.replace_confirm = Some((document, revision)),
+                        Err(e) => v.save_failed(e.into(), document, window, cx),
+                    }
+                });
+            }));
+            cx.notify();
+            return;
         }
         let job = match reader.save_job(path, new_file) {
             Ok(job) => job,
@@ -359,14 +392,14 @@ impl JoyWord {
         let work = cx
             .background_executor()
             .spawn(async move { run_desktop_save(job) });
-        self.save_task = Some(cx.spawn(async move |view, cx| {
+        self.save_task = Some(cx.spawn_in(window, async move |view, cx| {
             let result = work.await;
             trace_save(if result.is_ok() {
                 "readback-verified"
             } else {
                 "write-failed"
             });
-            let _ = view.update(cx, |v, cx| {
+            let _ = view.update_in(cx, |v, window, cx| {
                 v.saving = false;
                 if let Some(reader) = v
                     .canvas
@@ -405,19 +438,49 @@ impl JoyWord {
                                 }
                             }
                         }
-                        Err(error) => {
-                            v.shell.notice = Some(format!(
-                                "{} {error}",
-                                v.shell
-                                    .tr("保存失败，修改仍保留。", "Save failed; changes retained.")
-                            ))
-                        }
+                        Err(error) => v.save_failed(error, document, window, cx),
                     }
                 }
                 cx.notify();
             });
         }));
         cx.notify();
+    }
+    fn save_failed(
+        &mut self,
+        error: SaveError,
+        document: u64,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        if matches!(error, SaveError::Conflict(_)) {
+            // Stop any pending close/open so Cancel returns directly to the draft.
+            self.execute("file.keep", window, cx);
+            self.shell.notice = Some(joyoffice_ui::save_conflict_status(self.shell.locale).into());
+            let view = cx.weak_entity();
+            joyoffice_ui::open_save_conflict_dialog(
+                window,
+                cx,
+                self.shell.locale,
+                move |window, cx| {
+                    let _ = view.update(cx, |v, cx| {
+                        if v.canvas
+                            .reader
+                            .as_ref()
+                            .is_some_and(|r| r.engine().document_id() == document)
+                        {
+                            v.save_document(true, window, cx);
+                        }
+                    });
+                },
+            );
+            return;
+        }
+        self.shell.notice = Some(format!(
+            "{} {error}",
+            self.shell
+                .tr("保存失败，修改仍保留。", "Save failed; changes retained.")
+        ));
     }
 }
 
@@ -439,22 +502,22 @@ mod tests {
     fn save_as_owns_one_picker_and_can_retry_after_cancel(cx: &mut TestAppContext) {
         cx.update(gpui_kit::init);
         let (view, cx) = cx.add_window_view(JoyWord::new);
-        view.update(cx, |v, cx| {
+        view.update_in(cx, |v, window, cx| {
             let mut reader = Reader::blank(&AtomicBool::new(false)).unwrap();
             reader.replace_text(None, "中文草稿").unwrap();
             v.canvas.reader = Some(reader);
-            v.save_document(true, cx);
-            v.save_document(true, cx);
+            v.save_document(true, window, cx);
+            v.save_document(true, window, cx);
             assert!(v.saving);
         });
         assert!(cx.did_prompt_for_new_path());
         cx.simulate_new_path_selection(|_| None);
         cx.run_until_parked();
         assert!(!cx.did_prompt_for_new_path());
-        view.update(cx, |v, cx| {
+        view.update_in(cx, |v, window, cx| {
             assert!(!v.saving);
             assert!(v.canvas.reader.as_ref().unwrap().is_dirty());
-            v.save_document(true, cx);
+            v.save_document(true, window, cx);
         });
         let suffix = std::time::SystemTime::now()
             .duration_since(std::time::UNIX_EPOCH)
@@ -478,6 +541,65 @@ mod tests {
             let reader = v.canvas.reader.as_ref().unwrap();
             assert!(!v.saving && reader.is_dirty());
             assert_eq!(reader.body_text(), "另一个文档");
+        });
+    }
+
+    #[gpui::test]
+    fn save_conflict_offers_a_copy_and_cancel_keeps_the_draft(cx: &mut TestAppContext) {
+        use gpui::component::WindowExt;
+        cx.update(gpui_kit::init);
+        let mut editor = None;
+        let (_, cx) = cx.add_window_view(|window, cx| {
+            let view = cx.new(|cx| JoyWord::new(window, cx));
+            editor = Some(view.clone());
+            gpui::base::Root::new(view, window, cx)
+        });
+        let view = editor.unwrap();
+        let output = OutputDirectory(
+            std::env::temp_dir().join(format!("joyword-conflict-{}", std::process::id())),
+        );
+        std::fs::create_dir(&output.0).unwrap();
+        let path = output.0.join("原件.docx");
+        let copy = output.0.join("副本.docx");
+        let cancel = AtomicBool::new(false);
+        let mut reader = Reader::blank(&cancel).unwrap();
+        reader.replace_text(None, "Original").unwrap();
+        reader.apply_save(run_desktop_save(reader.save_job(path.clone(), true).unwrap()).unwrap());
+        reader.replace_text(None, " local edits").unwrap();
+        let expected = reader.body_text();
+        std::fs::write(&path, b"external edits").unwrap();
+        view.update_in(cx, |v, window, cx| {
+            let id = reader.engine().document_id();
+            v.canvas.reader = Some(reader);
+            v.install_input(id, cx);
+            v.execute("file.save", window, cx);
+        });
+        cx.run_until_parked();
+        cx.update(|w, cx| {
+            assert!(w.has_active_dialog(cx));
+            w.draw(cx).clear(cx);
+        });
+        assert!(cx.debug_bounds("save-conflict-message").is_some());
+        cx.simulate_keystrokes("escape");
+        cx.run_until_parked();
+        cx.update(|w, cx| assert!(!w.has_active_dialog(cx)));
+        assert!(!cx.did_prompt_for_new_path());
+        view.update_in(cx, |v, window, cx| {
+            assert!(v.canvas.reader.as_ref().unwrap().is_dirty());
+            assert!(v.replace_confirm.is_none());
+            v.save_document(false, window, cx);
+        });
+        cx.run_until_parked();
+        cx.update(|w, cx| w.draw(cx).clear(cx));
+        cx.simulate_keystrokes("enter");
+        cx.run_until_parked();
+        assert!(cx.did_prompt_for_new_path());
+        cx.simulate_new_path_selection(|_| Some(copy.with_extension("")));
+        cx.run_until_parked();
+        assert_eq!(std::fs::read(path).unwrap(), b"external edits");
+        assert_eq!(Reader::open(&copy, &cancel).unwrap().body_text(), expected);
+        view.read_with(cx, |v, _| {
+            assert!(!v.canvas.reader.as_ref().unwrap().is_dirty())
         });
     }
 
@@ -599,11 +721,11 @@ mod tests {
         let original = std::fs::read(&path).unwrap();
         reader.replace_text(None, " and unsaved changes").unwrap();
         let expected = reader.body_text();
-        view.update(cx, |v, cx| {
+        view.update_in(cx, |v, window, cx| {
             v.canvas.reader = Some(reader);
             v.begin_document_change(DocumentChange::Close, cx);
             // A Save As collision must leave the pending close and edits intact.
-            v.start_save(path.clone(), true, false, cx);
+            v.start_save(path.clone(), true, false, window, cx);
         });
         cx.update(|w, cx| {
             view.update(cx, |v, cx| {
@@ -629,6 +751,7 @@ mod tests {
         assert!(cx.debug_bounds("save-changes-status").is_some());
         let save = cx.debug_bounds("confirm-save").unwrap();
         cx.simulate_click(save.center(), Modifiers::default());
+        cx.run_until_parked();
         cx.update(|w, cx| w.draw(cx).clear(cx));
         if view.read_with(cx, |v, _| v.replace_confirm.is_some()) {
             // The existing original-file confirmation remains reachable in the modal.

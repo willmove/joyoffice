@@ -246,7 +246,7 @@ impl SaveJob {
             self.expected.clone(),
         )
     }
-    pub fn run(&self) -> Result<Saved, String> {
+    fn prepared_bytes(&self) -> Result<Vec<u8>, String> {
         if let Some(expected) = &self.expected
             && native::sniff(&self.template)
             && let Some(original) =
@@ -464,7 +464,14 @@ impl SaveJob {
                 }
             }
         }
-        let fingerprint = storage::save(&self.destination, &bytes, self.expected.clone())?;
+        Ok(bytes)
+    }
+    pub fn run(&self) -> Result<Saved, String> {
+        self.run_checked().map_err(|e| e.message().to_owned())
+    }
+    pub fn run_checked(&self) -> Result<Saved, storage::SaveError> {
+        let bytes = self.prepared_bytes()?;
+        let fingerprint = storage::save_checked(&self.destination, &bytes, self.expected.clone())?;
         let warning = self.recovery.clean(self.revision).err();
         let warning = match storage::remember_file(&self.recovery.root, &self.destination) {
             Ok(()) => warning,

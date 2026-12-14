@@ -196,7 +196,9 @@ fn failed_save_preserves_document_and_existing_files() {
     let engine = EngineClient::start().unwrap();
     run(&engine, "file.new", json!({}));
     run(&engine, "cell.set", json!({"input":"中文未保存"}));
-    assert!(engine.execute("file.save", json!({"path":path})).unwrap().result.is_err());
+    let failed = engine.execute("file.save", json!({"path":path})).unwrap();
+    assert!(failed.result.is_err());
+    assert_eq!(failed.save_conflict, None);
     assert_eq!(std::fs::read(&temporary).unwrap(), b"occupied");
     assert!(!path.exists());
     assert!(engine.latest().active().unwrap().dirty);
@@ -204,6 +206,15 @@ fn failed_save_preserves_document_and_existing_files() {
     std::fs::remove_file(temporary).unwrap();
     run(&engine, "file.save", json!({"path":path}));
     assert!(!engine.latest().active().unwrap().dirty);
+    run(&engine, "cell.set", json!({"input":"本地草稿"}));
+    let target = SaveTarget::from(engine.latest().active().unwrap());
+    run(&engine, "file.new", json!({}));
+    std::fs::write(&path, b"external edits").unwrap();
+    let failed = engine.save_target(target, None).unwrap().wait(Duration::from_secs(5)).unwrap();
+    assert!(failed.result.is_err());
+    assert_eq!(failed.save_conflict, Some(target));
+    assert!(failed.snapshot.window(target.window).unwrap().dirty);
+    assert_eq!(std::fs::read(&path).unwrap(), b"external edits");
     std::fs::remove_file(path).unwrap();
     std::fs::remove_dir(dir).unwrap();
 }

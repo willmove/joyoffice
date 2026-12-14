@@ -279,7 +279,7 @@ impl JoyWord {
             }
             "file.confirm_original" => {
                 window.focus(&self.focus, cx);
-                self.confirm_original(cx);
+                self.confirm_original(window, cx);
                 return;
             }
             "file.cancel_replace" => {
@@ -289,11 +289,11 @@ impl JoyWord {
                 return;
             }
             "file.save" => {
-                self.save_document(false, cx);
+                self.save_document(false, window, cx);
                 return;
             }
             "file.save_as" => {
-                self.save_document(true, cx);
+                self.save_document(true, window, cx);
                 return;
             }
             "file.new" => {
@@ -787,10 +787,10 @@ impl Render for JoyWord {
                 }))
                 .on_action(cx.listener(|this, _: &OpenDocument, _, cx| this.pick_open(cx)))
                 .on_action(
-                    cx.listener(|this, _: &SaveDocument, _, cx| this.save_document(false, cx)),
+                    cx.listener(|this, _: &SaveDocument, w, cx| this.save_document(false, w, cx)),
                 )
                 .on_action(
-                    cx.listener(|this, _: &SaveAsDocument, _, cx| this.save_document(true, cx)),
+                    cx.listener(|this, _: &SaveAsDocument, w, cx| this.save_document(true, w, cx)),
                 )
                 .on_action(cx.listener(|this, _: &Undo, window, cx| {
                     this.engine_command("edit.undo", &serde_json::json!({}), window, cx)

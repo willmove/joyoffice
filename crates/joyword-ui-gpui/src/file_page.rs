@@ -519,7 +519,7 @@ impl JoyWord {
                 SidebarAction::Back => v.return_to_document(w, cx),
                 SidebarAction::Section(section) => v.select_file_section(section, cx),
                 SidebarAction::Save | SidebarAction::SaveAs => {
-                    v.save_document(action == SidebarAction::SaveAs, cx);
+                    v.save_document(action == SidebarAction::SaveAs, w, cx);
                 }
                 SidebarAction::Close => {
                     w.focus(&v.focus, cx);

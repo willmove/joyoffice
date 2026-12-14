@@ -135,22 +135,27 @@ pub fn run(options: LaunchOptions) -> Result<(), String> {
             .result?;
         None
     };
-    eprintln!("Joysheet: engine initialized");
+    let diagnostics = options.diagnostics;
+    let log_startup = move |message: &str| {
+        if diagnostics {
+            eprintln!("Joysheet: {message}");
+        }
+    };
+    log_startup("engine initialized");
     let server = options.control.map(|port| joysheet_app::control::ControlServer::start(port, engine.clone())).transpose()?;
     let recovery_service = std::sync::Arc::new(joysheet_app::recovery::RecoveryService::start(joysheet_platform::config_dir().join("recovery"))?);
     let recovery_entries = recovery_service.list()?;
-    let diagnostics = options.diagnostics;
     let (opens, open_requests) = std::sync::mpsc::channel();
     let application = gpui_kit::application().with_assets(gpui_kit::assets::AllAssets);
     application.on_open_urls(move |urls| {
         let _ = opens.send(urls);
     });
     application.run(move |cx| {
-        eprintln!("Joysheet: initializing GPUI components");
+        log_startup("initializing GPUI components");
         gpui_kit::init(cx);
         install_worksheet_keys(cx);
         install_text_measurements(&engine, cx);
-        eprintln!("Joysheet: opening desktop window");
+        log_startup("opening desktop window");
         let preferences = joysheet_platform::Preferences::load();
         cx.set_global(recovery::RecoveryRuntime {
             service: recovery_service,
@@ -187,9 +192,10 @@ pub fn run(options: LaunchOptions) -> Result<(), String> {
         if let Err(error) = desktop::open(engine, id, cx) {
             eprintln!("Joysheet: {error}");
             cx.quit();
+            return;
         }
         cx.activate(true);
-        eprintln!("Joysheet: desktop window initialized");
+        log_startup("desktop window initialized");
     });
     Ok(())
 }

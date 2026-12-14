@@ -84,6 +84,7 @@ impl AppSnapshot {
 pub struct Completion {
     pub request: u64,
     pub result: Result<Value, String>,
+    pub save_conflict: Option<SaveTarget>,
     pub requests: Vec<UiRequest>,
     pub snapshot: Arc<AppSnapshot>,
     pub timing: profiling::CommandTiming,
@@ -160,10 +161,11 @@ impl EngineClient {
                     session.script_control = request.control.clone();
                     let execute_started = Instant::now();
                     joysheet_engine::calc::profile::start();
+                    let mut save_conflict = None;
                     let result = if request.control.as_ref().is_some_and(|c| c.cancelled.load(Ordering::Acquire)) {
                         Err("script cancelled before execution".into())
                     } else {
-                        execute_request(&mut session, &request)
+                        execute_request(&mut session, &request, &mut save_conflict)
                     };
                     let execute_ms = execute_started.elapsed().as_secs_f64() * 1000.;
                     let calculation = profiling::calculation(joysheet_engine::calc::profile::finish());
@@ -191,7 +193,15 @@ impl EngineClient {
                         publish_ms: publish_started.elapsed().as_secs_f64() * 1000.,
                     };
                     worker_profile.record(request.id, &request.command, sequence, timing.clone());
-                    let _ = request.reply.send(Completion { request: request.id, result, requests, snapshot, timing, ready_at: Instant::now() });
+                    let _ = request.reply.send(Completion {
+                        request: request.id,
+                        result,
+                        save_conflict,
+                        requests,
+                        snapshot,
+                        timing,
+                        ready_at: Instant::now(),
+                    });
                     // Reply and latest are visible before any UI subscriber wakes.
                     worker_notifications.publish();
                 }
@@ -386,14 +396,14 @@ impl EngineClient {
         Ok(true)
     }
 }
-fn execute_request(s: &mut Session, r: &Request) -> Result<Value, String> {
+fn execute_request(s: &mut Session, r: &Request, save_conflict: &mut Option<SaveTarget>) -> Result<Value, String> {
     let target = match (r.target.window, r.target.doc) {
         (Some(w), None) => Target::Window(w),
         (None, Some(d)) => Target::Doc(d),
         (None, None) => Target::Active,
         _ => return Err("specify either window or doc".into()),
     };
-    let run = |s: &mut Session| {
+    let mut run = |s: &mut Session| {
         if r.command == "__joysheet.nativeActivate" {
             if r.params.get("previousActive").and_then(Value::as_u64) != s.active_window() {
                 return Ok(json!({"ignored":true}));
@@ -540,7 +550,15 @@ fn execute_request(s: &mut Session, r: &Request) -> Result<Value, String> {
             }
             return s.execute("cell.set", r.params.clone()).map_err(|e| e.to_string());
         }
-        s.execute(&r.command, r.params.clone()).map_err(|e| e.to_string())
+        s.execute(&r.command, r.params.clone()).map_err(|e| {
+            // Capture the failing workbook before with_target restores the active window.
+            if matches!(e, joysheet_engine::EngineError::SaveConflict(_))
+                && let (Some(window), Some(doc)) = (s.active_window(), s.active())
+            {
+                *save_conflict = Some(SaveTarget { window, doc: doc.uid, revision: doc.revision });
+            }
+            e.to_string()
+        })
     };
     if target == Target::Active { run(s) } else { s.with_target(target, run).map_err(|e| e.to_string())? }
 }

@@ -1151,13 +1151,17 @@ mod tests {
         ] {
             let mut editor = template_editor(name, root.join("recovery")).unwrap();
             assert!(editor.session.dirty());
-            assert_eq!(editor.session.model().slides.len(), 3);
-            for (slide, title) in editor.session.model().slides.iter().zip(titles) {
-                assert!(
-                    slide.shapes.iter().any(|shape| {
+            let pptx = root.join(format!("{name}.pptx"));
+            editor.save_job(pptx.clone()).unwrap().run().unwrap();
+            let presentation =
+                joydeck_shell::editor::Editor::open(&pptx, root.join("recovery")).unwrap();
+            for document in [&editor, &presentation] {
+                assert_eq!(document.session.model().slides.len(), 3);
+                for (slide, title) in document.session.model().slides.iter().zip(titles) {
+                    assert!(slide.shapes.iter().any(|shape| {
                         shape.text.as_ref().is_some_and(|text| text.text() == title)
-                    })
-                );
+                    }));
+                }
             }
             let path = root.join(format!("{name}.joydeck"));
             let saved = editor.save_job(path.clone()).unwrap().run().unwrap();

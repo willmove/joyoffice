@@ -225,16 +225,20 @@ fn save_captures_revision_and_later_edits_stay_dirty() {
 }
 #[test]
 fn external_changes_and_existing_save_as_targets_are_not_overwritten() {
+    use joydeck_shell::storage::SaveError;
     let root = work();
     let e = editor(&root);
     let path = e.source.clone().unwrap();
     let job = e.save_job(path.clone()).unwrap();
     std::fs::write(&path, b"external change").unwrap();
-    assert!(job.run().is_err());
+    assert!(matches!(job.run_checked(), Err(SaveError::Conflict(_))));
     assert_eq!(std::fs::read(&path).unwrap(), b"external change");
     let dest = root.join("existing.pptx");
     std::fs::write(&dest, b"retain me").unwrap();
-    assert!(e.save_job(dest.clone()).unwrap().run().is_err());
+    assert!(matches!(
+        e.save_job(dest.clone()).unwrap().run_checked(),
+        Err(SaveError::Other(_))
+    ));
     assert_eq!(std::fs::read(dest).unwrap(), b"retain me");
 }
 #[test]

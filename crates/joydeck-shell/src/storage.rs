@@ -212,14 +212,41 @@ impl Fingerprint {
         }
     }
 }
+#[derive(Debug)]
+pub enum SaveError {
+    Conflict(&'static str),
+    Other(String),
+}
+impl SaveError {
+    pub fn message(&self) -> &str {
+        match self {
+            Self::Conflict(message) => message,
+            Self::Other(message) => message,
+        }
+    }
+}
+impl From<String> for SaveError {
+    fn from(message: String) -> Self {
+        Self::Other(message)
+    }
+}
 pub fn save(path: &Path, deck: &Deck, expected: Option<Fingerprint>) -> Result<Fingerprint> {
+    save_checked(path, deck, expected).map_err(|e| e.message().to_owned())
+}
+pub(crate) fn save_checked(
+    path: &Path,
+    deck: &Deck,
+    expected: Option<Fingerprint>,
+) -> std::result::Result<Fingerprint, SaveError> {
     if deck.len() as u64 > MAX_FILE {
-        return Err("文件超过写入预算".into());
+        return Err(SaveError::Other("文件超过写入预算".into()));
     }
     if let Some(e) = &expected
         && fingerprint(path).as_ref() != Ok(e)
     {
-        return Err("文件已被外部修改或删除，请重新打开或另存".into());
+        return Err(SaveError::Conflict(
+            "文件已被外部修改或删除，请重新打开或另存",
+        ));
     }
     let temp = path.with_file_name(format!(
         ".prepare-{}-{}-{}.joydeck",
@@ -245,10 +272,10 @@ pub fn save(path: &Path, deck: &Deck, expected: Option<Fingerprint>) -> Result<F
         // this process. Encoding and writing private staging can overlap.
         let _publication = SAVE_PUBLICATION
             .lock()
-            .map_err(|_| "save publication lock unavailable")?;
+            .map_err(|_| "save publication lock unavailable".to_string())?;
         if let Some(e) = expected {
-            if fingerprint(path)? != e {
-                return Err("提交前检测到外部修改，请另存".into());
+            if fingerprint(path).as_ref() != Ok(&e) {
+                return Err(SaveError::Conflict("提交前检测到外部修改，请另存"));
             }
             crate::platform::replace_file(&temp, path)?;
         } else {

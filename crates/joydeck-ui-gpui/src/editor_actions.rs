@@ -315,17 +315,17 @@ impl Viewer {
         let generation = self.generation;
         self.saving = true;
         self.message = self.t("save.bg_saving").into();
-        self.save_task = Some(cx.spawn(async move |view, cx| {
+        self.save_task = Some(cx.spawn_in(w, async move |view, cx| {
             let result = cx
                 .background_executor()
                 .spawn(async move {
-                    job.run().map(|saved| {
+                    job.run_checked().map(|saved| {
                         let identity = joydeck_shell::editor::canonical_source(&saved.path);
                         (saved, identity)
                     })
                 })
                 .await;
-            let _ = view.update(cx, |s, cx| {
+            let _ = view.update_in(cx, |s, w, cx| {
                 if s.generation != generation {
                     return;
                 }
@@ -392,9 +392,26 @@ impl Viewer {
                         if let Some(editor) = &mut s.editor {
                             editor.finish_save(None, cx);
                         }
-                        s.message = s.tf("save.failed", &[("error", &e)]);
                         s.close_after_save = false;
                         s.pending_replace = None;
+                        if matches!(e, joydeck_shell::storage::SaveError::Conflict(_)) {
+                            s.message = joyoffice_ui::save_conflict_status(s.locale).into();
+                            let view = cx.weak_entity();
+                            joyoffice_ui::open_save_conflict_dialog(
+                                w,
+                                cx,
+                                s.locale,
+                                move |w, cx| {
+                                    let _ = view.update(cx, |s, cx| {
+                                        if s.generation == generation {
+                                            s.save_as(&SaveAs, w, cx);
+                                        }
+                                    });
+                                },
+                            );
+                        } else {
+                            s.message = s.tf("save.failed", &[("error", e.message())]);
+                        }
                     }
                 }
                 cx.notify();

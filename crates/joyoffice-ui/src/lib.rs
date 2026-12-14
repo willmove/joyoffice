@@ -19,7 +19,11 @@ pub use language::{
 mod ribbon;
 pub use ribbon::{ribbon_group, ribbon_group_footer};
 mod save_changes;
-pub use save_changes::{save_changes_backdrop, save_changes_panel};
+pub use save_changes::{
+    open_save_conflict_dialog, save_changes_backdrop, save_changes_panel, save_conflict_status,
+};
+mod save_dialog;
+pub use save_dialog::prompt_for_document_path;
 mod branding;
 pub use branding::{product_logo, product_window_options};
 #[cfg(all(target_os = "linux", target_arch = "x86_64"))]

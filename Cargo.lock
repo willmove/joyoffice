@@ -4138,6 +4138,7 @@ dependencies = [
  "image",
  "joyoffice-l10n",
  "joyoffice-theme",
+ "rfd",
 ]
 
 [[package]]

@@ -12,5 +12,8 @@ joyoffice-l10n.workspace = true
 gpui-kit.workspace = true
 image = { workspace = true, features = ["ico"] }
 
+[target.'cfg(windows)'.dependencies]
+rfd.workspace = true
+
 [lints]
 workspace = true

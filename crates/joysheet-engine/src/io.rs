@@ -666,15 +666,18 @@ impl SourceStamp {
     pub(crate) fn verify(&self, path: &str) -> Result<()> {
         use std::io::Read;
         let conflict = || {
-            EngineError::Other(format!(
+            EngineError::SaveConflict(format!(
                 "{path}: 文件已更改、删除或无法核对，请另存副本。 File changed, missing or unverifiable. Save a copy instead."
             ))
         };
-        if !self.matches(path) {
+        let io_error = |e: std::io::Error| {
+            if e.kind() == std::io::ErrorKind::NotFound { conflict() } else { EngineError::Other(format!("{path}: {e}")) }
+        };
+        if std::fs::canonicalize(path).map_err(io_error)? != self.target {
             return Err(conflict());
         }
-        let file = std::fs::File::open(path).map_err(|_| conflict())?;
-        let metadata = file.metadata().map_err(|_| conflict())?;
+        let file = std::fs::File::open(path).map_err(io_error)?;
+        let metadata = file.metadata().map_err(io_error)?;
         if !metadata.is_file() || metadata.len() > MAX_READ_BYTES {
             return Err(conflict());
         }
@@ -682,7 +685,7 @@ impl SourceStamp {
         let mut hash = Sha256::new();
         let mut buf = [0; 16384];
         loop {
-            let n = input.read(&mut buf).map_err(|_| conflict())?;
+            let n = input.read(&mut buf).map_err(io_error)?;
             if n == 0 {
                 break;
             }

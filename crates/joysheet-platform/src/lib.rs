@@ -149,6 +149,10 @@ pub async fn pick_save(name: &str) -> Option<PathBuf> {
     pick_save_in(name, None).await
 }
 pub async fn pick_save_in(name: &str, directory: Option<&std::path::Path>) -> Option<PathBuf> {
+    pick_save_in_for_locale(name, directory, joyoffice_l10n::UiLocale::En).await
+}
+pub async fn pick_save_in_for_locale(name: &str, directory: Option<&std::path::Path>, locale: joyoffice_l10n::UiLocale) -> Option<PathBuf> {
+    let workbook = if locale.is_zh_cn() { "Excel 工作簿 (*.xlsx)" } else { "Excel Workbook (*.xlsx)" };
     let dialog = rfd::AsyncFileDialog::new();
     let dialog = match directory {
         Some(directory) => dialog.set_directory(directory),
@@ -157,7 +161,7 @@ pub async fn pick_save_in(name: &str, directory: Option<&std::path::Path>) -> Op
     dialog
         .set_title("Joysheet — 另存为 / Save as")
         .set_file_name(name)
-        .add_filter("Excel workbook", &["xlsx"])
+        .add_filter(workbook, &["xlsx"])
         .add_filter("CSV", &["csv"])
         .add_filter("PDF", &["pdf"])
         .save_file()
