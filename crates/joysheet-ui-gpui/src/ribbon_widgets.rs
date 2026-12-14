@@ -99,8 +99,7 @@ impl Desktop {
             }
             "@about" => {
                 let title = self.label("关于 JoySheet", "About JoySheet");
-                let version = format!("{} {}", self.label("版本", "Version"), env!("CARGO_PKG_VERSION"));
-                w.open_dialog(cx, move |dialog, _, _| dialog.title(title.clone()).child(version.clone()));
+                w.open_dialog(cx, move |dialog, _, cx| dialog.title(title.clone()).child(joyoffice_ui::update_section(cx)));
             }
             cmd if cmd.starts_with("@functions:") => {
                 self.function_category = Some(cmd.trim_start_matches("@functions:").into());

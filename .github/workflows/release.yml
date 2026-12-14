@@ -23,6 +23,11 @@ on:
         description: From main, create the product tag after verifying all packages
         type: boolean
         default: false
+      extra_linux:
+        description: Additional native Linux builders configured for this repository (main only)
+        type: choice
+        options: [none, loongarch64, riscv64gc, powerpc64le, all]
+        default: none
 
 permissions:
   contents: write
@@ -39,6 +44,7 @@ jobs:
       product: ${{ steps.version.outputs.product }}
       version: ${{ steps.version.outputs.version }}
       tag: ${{ steps.version.outputs.tag }}
+      linux_builders: ${{ steps.linux.outputs.builders }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
       - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97
@@ -67,14 +73,23 @@ jobs:
           git fetch --no-tags origin "refs/tags/$RELEASE_TAG"
           test "$(git rev-parse 'FETCH_HEAD^{commit}')" = "$(git rev-parse HEAD)"
       - name: Verify release notes and tag creation scope
+        id: linux
         env:
           RELEASE_TAG: ${{ steps.version.outputs.tag }}
           CREATE_TAG: ${{ inputs.create_tag }}
+          EXTRA_LINUX: ${{ inputs.extra_linux || 'none' }}
         shell: bash
         run: |
-          if [ "$CREATE_TAG" = true ]; then
+          if [ "$CREATE_TAG" = true ] || [ "$EXTRA_LINUX" != none ]; then
             test "$GITHUB_REF" = refs/heads/main
           fi
+          python - >> "$GITHUB_OUTPUT" <<'PY'
+          import json, os, sys
+          sys.path.insert(0, "scripts")
+          from verify_release_assets import MATRIX, release_matrix
+          extra = release_matrix(os.environ["EXTRA_LINUX"])[len(MATRIX):]
+          print("builders=" + json.dumps([arch for _, arch in extra]))
+          PY
           test -s "docs/releases/$RELEASE_TAG.md"
   package:
     name: Package ${{ needs.resolve.outputs.product }} (${{ matrix.platform }} ${{ matrix.arch }})
@@ -125,6 +140,9 @@ jobs:
       - name: Windows installer compiler
         if: runner.os == 'Windows'
         run: choco install nsis --version=3.11 -y --no-progress
+      - name: Upgrade a running isolated Windows installation
+        if: runner.os == 'Windows'
+        run: cargo test --locked -p joyoffice-update upgrade_running_setup -- --ignored
       - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830
         with:
           path: |
@@ -195,6 +213,15 @@ jobs:
           python scripts/package_windows.py --product "$RELEASE_PRODUCT" --version "$RELEASE_VERSION" --arch "$RELEASE_ARCH" --archive "dist/$RELEASE_PRODUCT/$base.zip" --output "dist/$RELEASE_PRODUCT/$base-setup.exe"
       - name: Verify and checksum the installer
         run: python scripts/verify_release_assets.py "dist/${{ needs.resolve.outputs.product }}" "${{ needs.resolve.outputs.product }}" "${{ needs.resolve.outputs.version }}" --prepare-installer "${{ matrix.platform }}" "${{ matrix.arch }}"
+      - name: Build and compare the native RPM with the verified Linux payload
+        if: runner.os == 'Linux'
+        env:
+          RELEASE_PRODUCT: ${{ needs.resolve.outputs.product }}
+          RELEASE_VERSION: ${{ needs.resolve.outputs.version }}
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y rpm
+          python scripts/package_rpm.py "dist/$RELEASE_PRODUCT" "$RELEASE_PRODUCT" "$RELEASE_VERSION" "${{ matrix.arch }}"
       - name: Test Windows installation, installed CLI and safe uninstall
         if: runner.os == 'Windows'
         shell: pwsh
@@ -210,6 +237,8 @@ jobs:
         with:
           name: release-${{ needs.resolve.outputs.product }}-${{ matrix.platform }}-${{ matrix.arch }}
           path: |
+            dist/${{ needs.resolve.outputs.product }}/${{ needs.resolve.outputs.product }}-${{ needs.resolve.outputs.version }}-${{ matrix.platform }}-${{ matrix.arch }}*.rpm
+            dist/${{ needs.resolve.outputs.product }}/${{ needs.resolve.outputs.product }}-${{ needs.resolve.outputs.version }}-${{ matrix.platform }}-${{ matrix.arch }}*.rpm.sha256
             dist/${{ needs.resolve.outputs.product }}/${{ needs.resolve.outputs.product }}-${{ needs.resolve.outputs.version }}-${{ matrix.platform }}-${{ matrix.arch }}.zip
             dist/${{ needs.resolve.outputs.product }}/${{ needs.resolve.outputs.product }}-${{ needs.resolve.outputs.version }}-${{ matrix.platform }}-${{ matrix.arch }}.zip.sha256
             dist/${{ needs.resolve.outputs.product }}/${{ needs.resolve.outputs.product }}-${{ needs.resolve.outputs.version }}-${{ matrix.platform }}-${{ matrix.arch }}.tar.gz
@@ -231,9 +260,54 @@ jobs:
             dist/${{ needs.resolve.outputs.product }}/${{ needs.resolve.outputs.product }}-${{ needs.resolve.outputs.version }}-${{ matrix.platform }}-${{ matrix.arch }}-release.deb
             dist/${{ needs.resolve.outputs.product }}/${{ needs.resolve.outputs.product }}-${{ needs.resolve.outputs.version }}-${{ matrix.platform }}-${{ matrix.arch }}-release.deb.sha256
           if-no-files-found: error
+  extra-linux:
+    name: Native Linux package (${{ matrix.arch }})
+    needs: resolve
+    if: github.event_name == 'workflow_dispatch' && inputs.extra_linux && inputs.extra_linux != 'none'
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        arch: ${{ fromJSON(needs.resolve.outputs.linux_builders) }}
+    runs-on: [self-hosted, linux, "joyoffice-${{ matrix.arch }}"]
+    timeout-minutes: 240
+    env:
+      RELEASE_PRODUCT: ${{ needs.resolve.outputs.product }}
+      RELEASE_VERSION: ${{ needs.resolve.outputs.version }}
+      RELEASE_ARCH: ${{ matrix.arch }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Verify native target and package both binaries
+        shell: bash
+        run: |
+          rustc -vV | grep -Fx "host: $RELEASE_ARCH-unknown-linux-gnu"
+          cargo fetch --locked
+          cargo test --locked -p joyoffice-update
+          args=()
+          if [ "$RELEASE_PRODUCT" = joydeck ]; then args+=(--release-layout); fi
+          cargo xtask package "$RELEASE_PRODUCT" --release "${args[@]}"
+          python3 scripts/verify_release_assets.py "dist/$RELEASE_PRODUCT" "$RELEASE_PRODUCT" "$RELEASE_VERSION" --prepare-installer linux "$RELEASE_ARCH"
+          python3 scripts/package_rpm.py "dist/$RELEASE_PRODUCT" "$RELEASE_PRODUCT" "$RELEASE_VERSION" "$RELEASE_ARCH"
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: release-${{ env.RELEASE_PRODUCT }}-linux-${{ matrix.arch }}
+          path: |
+            dist/${{ env.RELEASE_PRODUCT }}/*-linux-${{ matrix.arch }}*.zip*
+            dist/${{ env.RELEASE_PRODUCT }}/*-linux-${{ matrix.arch }}*.tar.gz*
+            dist/${{ env.RELEASE_PRODUCT }}/*-linux-${{ matrix.arch }}*.deb*
+            dist/${{ env.RELEASE_PRODUCT }}/*-linux-${{ matrix.arch }}*.rpm*
+            !dist/${{ env.RELEASE_PRODUCT }}/*-source.zip*
+            !dist/${{ env.RELEASE_PRODUCT }}/*-appdir.tar.gz*
+          if-no-files-found: error
   publish:
     name: Verify and publish selected product
-    needs: [resolve, package]
+    needs: [resolve, package, extra-linux]
+    if: >-
+      !cancelled() && needs.resolve.result == 'success' && needs.package.result == 'success' &&
+      (needs.extra-linux.result == 'success' || (needs.extra-linux.result == 'skipped' && (inputs.extra_linux || 'none') == 'none'))
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
@@ -249,7 +323,8 @@ jobs:
         env:
           RELEASE_PRODUCT: ${{ needs.resolve.outputs.product }}
           RELEASE_VERSION: ${{ needs.resolve.outputs.version }}
-        run: python scripts/verify_release_assets.py dist "$RELEASE_PRODUCT" "$RELEASE_VERSION"
+          EXTRA_LINUX: ${{ inputs.extra_linux || 'none' }}
+        run: python scripts/verify_release_assets.py dist "$RELEASE_PRODUCT" "$RELEASE_VERSION" --extra-linux "$EXTRA_LINUX"
       - name: Create or verify the release tag for this commit
         if: github.event_name == 'workflow_dispatch' && inputs.create_tag
         env:

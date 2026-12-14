@@ -858,6 +858,13 @@ pub fn run(arguments: impl Iterator<Item = String>) -> Result<(), String> {
             gpui_kit::init(cx);
             apply_theme(theme, None, cx);
             joyoffice_ui::apply_locale(locale, cx);
+            if !sample_workspace {
+                joyoffice_ui::start_updates(
+                    joyoffice_ui::Brand::Deck,
+                    Some(joydeck_shell::editor::recovery_root()),
+                    cx,
+                );
+            }
             viewer::bind(cx);
             #[cfg(target_os = "macos")]
             if !sample_workspace {

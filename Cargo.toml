@@ -29,6 +29,7 @@ members = [
     "crates/joyoffice-metafile",
     "crates/joyoffice-opc",
     "crates/joyoffice-ui",
+    "crates/joyoffice-update",
     "crates/joyoffice-theme",
     "crates/joyoffice-l10n",
     "crates/joyword-agent",
@@ -163,6 +164,7 @@ getrandom = "=0.3.4"
 # Kit 0.9.1 pins gpui-pre 0.3.12 (zed@d2a4fb6ded7c470be25d1541281da3882495b65b).
 gpui-kit = "=0.9.1"
 joyoffice-ui = { path = "crates/joyoffice-ui" }
+joyoffice-update = { path = "crates/joyoffice-update" }
 joyoffice-theme = { path = "crates/joyoffice-theme" }
 joyoffice-l10n = { path = "crates/joyoffice-l10n" }
 # Kit does not expose runtime_shaders. Keep this exact platform dependency to

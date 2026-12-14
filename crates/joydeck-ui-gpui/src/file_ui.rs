@@ -979,6 +979,7 @@ impl Viewer {
                     .font_weight(FontWeight::SEMIBOLD)
                     .child(self.t("file.nav.options")),
             )
+            .child(joyoffice_ui::update_section(cx))
             .child(joyoffice_ui::language_options_section(
                 self.locale,
                 p,

@@ -29,7 +29,7 @@ def binary(platform, arch, *, glibc_versions=()):
     header = bytearray(128)
     if platform == 'linux':
         header[:6] = b'\x7fELF\x02\x01'
-        struct.pack_into('<H', header, 18, {'x86_64': 62, 'aarch64': 183}[arch])
+        struct.pack_into('<H', header, 18, {'x86_64': 62, 'aarch64': 183, 'loongarch64': 258, 'riscv64gc': 243, 'powerpc64le': 21}[arch])
     elif platform == 'macos':
         header[:4] = b'\xcf\xfa\xed\xfe'
         struct.pack_into('<I', header, 4, {'x86_64': 0x01000007, 'aarch64': 0x0100000c}[arch])
@@ -43,7 +43,7 @@ def binary(platform, arch, *, glibc_versions=()):
 
 def elf_with_glibc(arch, versions):
     """Build a minimal valid 64-bit ELF with SHT_GNU_verneed entries for ABI testing."""
-    machine = {'x86_64': 62, 'aarch64': 183}[arch]
+    machine = {'x86_64': 62, 'aarch64': 183, 'loongarch64': 258, 'riscv64gc': 243, 'powerpc64le': 21}[arch]
     strtab = bytearray(b'\0libc.so.6\0')
     offsets = []
     for name in versions:
@@ -117,10 +117,13 @@ def package(directory, product, version, platform, arch, *,
     files[root + 'assets/brand/' + logo] = svg
     if platform == 'macos':
         contents = root + f'{assets.MAC_APPS[product]}.app/Contents/'
+        files[contents + 'Resources/BUILD-INFO.json'] = files[root + 'BUILD-INFO.json']
         icon = f'{product}.icns'
         files[contents + 'Info.plist'] = plistlib.dumps({'CFBundleIconFile': icon})
         files[contents + 'Resources/' + icon] = (assets.BRAND / icon).read_bytes()
     elif platform == 'linux':
+        if product == 'joysheet':
+            files[root + 'Joysheet.AppDir/usr/share/doc/joysheet/BUILD-INFO.json'] = files[root + 'BUILD-INFO.json']
         installer = Path(assets.__file__).with_name('install_linux_desktop.py').read_bytes()
         files[root + 'install-desktop.py'] = b'old installer' if wrong_desktop_installer else installer
         prefixes = ('Joysheet.AppDir/usr/', 'debian/usr/') if product == 'joysheet' else ('',)
@@ -145,18 +148,20 @@ class ReleaseAssets(unittest.TestCase):
         for platform, arch in assets.MATRIX:
             kwargs = override if (platform, arch) == ('linux', 'x86_64') else {}
             package(self.directory, product, '0.3.0', platform, arch, **kwargs)
-            name = assets.installer_filename(product, '0.3.0', platform, arch)
-            installer = self.directory / name
-            installer.write_bytes(b'installer fixture')
-            (self.directory / (name + '.sha256')).write_text(
-                f'{assets.digest_file(installer)}  {name}\n', encoding='ascii')
+            for name in assets.platform_files(product, '0.3.0', platform, arch):
+                if name.endswith(('.zip', '.tar.gz')):
+                    continue
+                installer = self.directory / name
+                installer.write_bytes(b'installer fixture')
+                (self.directory / (name + '.sha256')).write_text(
+                    f'{assets.digest_file(installer)}  {name}\n', encoding='ascii')
 
     def test_all_products_accept_complete_aligned_platform_matrices(self):
         for product in ('joyword', 'joydeck', 'joysheet'):
             with self.subTest(product=product), tempfile.TemporaryDirectory() as tmp:
                 self.directory = Path(tmp)
                 self.matrix(product)
-                self.assertEqual(len(assets.expected_files(product, '0.3.0')), 28)
+                self.assertEqual(len(assets.expected_files(product, '0.3.0')), 32)
                 assets.verify_assets(self.directory, product, '0.3.0')
 
     def test_all_products_require_macos_dmg_linux_deb_and_both_linux_archives(self):
@@ -164,6 +169,7 @@ class ReleaseAssets(unittest.TestCase):
             for target_name in (
                 assets.installer_filename(product, '0.3.0', 'macos', 'aarch64'),
                 assets.installer_filename(product, '0.3.0', 'linux', 'aarch64'),
+                assets.archive_stem(product, '0.3.0', 'linux', 'x86_64') + '.rpm',
                 assets.installer_filename(product, '0.3.0', 'windows', 'aarch64'),
                 assets.portable_filenames(product, '0.3.0', 'linux', 'x86_64')[1],
             ):
@@ -174,6 +180,14 @@ class ReleaseAssets(unittest.TestCase):
                     with self.assertRaisesRegex(ValueError, 'asset set differs'):
                         assets.verify_assets(self.directory, product, '0.3.0')
 
+    def test_rejects_artifacts_too_large_for_in_app_updates(self):
+        from unittest.mock import patch
+        self.matrix('joyword')
+        for limit in ('MAX_UPDATE_BYTES', 'MAX_UPDATE_ENTRIES', 'MAX_UNPACKED_BYTES'):
+            with self.subTest(limit=limit), patch.object(assets, limit, 1):
+                with self.assertRaisesRegex(ValueError, 'app updater'):
+                    assets.verify_assets(self.directory, 'joyword', '0.3.0')
+
     def test_rejects_missing_cli(self):
         self.matrix('joyword', missing_cli=True)
         with self.assertRaisesRegex(ValueError, 'missing file joyword-cli'):
@@ -183,6 +197,23 @@ class ReleaseAssets(unittest.TestCase):
         self.matrix('joydeck', wrong_arch=True)
         with self.assertRaisesRegex(ValueError, 'invalid linux x86_64 executable'):
             assets.verify_assets(self.directory, 'joydeck', '0.3.0')
+
+    def test_extended_native_linux_contracts(self):
+        self.assertEqual(assets.release_matrix('none'), assets.MATRIX)
+        self.assertEqual(len(assets.expected_files('joyword', '0.5.0', assets.release_matrix('all'))), 56)
+        self.matrix('joyword')
+        with self.assertRaisesRegex(ValueError, 'asset set differs'):
+            assets.verify_assets(self.directory, 'joyword', '0.3.0', assets.release_matrix('loongarch64'))
+        for product in ('joyword', 'joydeck', 'joysheet'):
+            for arch, deb_arch in (('loongarch64', 'loong64'), ('riscv64gc', 'riscv64'), ('powerpc64le', 'ppc64el')):
+                with self.subTest(product=product, arch=arch):
+                    self.assertIn(f'Architecture: {deb_arch}\n', installers.deb_control(product, '0.5.0', arch))
+                    self.assertEqual(assets.TARGETS['linux', arch], arch + '-unknown-linux-gnu')
+                    package(self.directory, product, '0.5.0', 'linux', arch, glibc_versions=('GLIBC_2.41',))
+                    for name in assets.portable_filenames(product, '0.5.0', 'linux', arch):
+                        assets.verify_archive(self.directory / name, product, '0.5.0', 'linux', arch)
+                    with self.assertRaisesRegex(ValueError, 'invalid linux'):
+                        assets.executable_header(io.BytesIO(binary('linux', 'aarch64')), 'linux', arch)
 
     def test_rejects_glibc_newer_than_uos_baseline_and_accepts_2_28(self):
         self.matrix('joyword', glibc_versions=('GLIBC_2.17', 'GLIBC_2.28'))
@@ -238,10 +269,14 @@ class ReleaseAssets(unittest.TestCase):
                     cli.chmod(0o755)
                     lic = root / 'LICENSE'
                     lic.write_text('MIT', encoding='utf-8')
+                    info = root / 'BUILD-INFO.json'
+                    info.write_text(json.dumps({'version': '0.3.0', 'target': assets.TARGETS['linux', arch],
+                                               'sourceSnapshotVerified': True, 'profile': 'release',
+                                               'packageRoots': [product, product + '-cli']}), encoding='utf-8')
                     deb = root / assets.installer_filename(product, '0.3.0', 'linux', arch)
                     installers.build_linux_deb(
                         product, '0.3.0', arch, deb,
-                        binary=app, cli_binary=cli, doc_entries=[('LICENSE', lic)],
+                        binary=app, cli_binary=cli, doc_entries=[('LICENSE', lic), ('BUILD-INFO.json', info)],
                     )
                     assets.verify_deb(deb, product, '0.3.0', arch)
 

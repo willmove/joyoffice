@@ -87,6 +87,7 @@ impl Desktop {
                 cx.notify();
             })));
         panel = panel
+            .child(joyoffice_ui::update_section(cx))
             .child(div().font_weight(FontWeight::SEMIBOLD).child(self.label("界面主题", "Application theme")))
             .child(
                 div()

@@ -15,6 +15,10 @@ import sys
 import tarfile
 import zipfile
 
+if str(Path(__file__).resolve().parent) not in sys.path:
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+from package_installers import DEB_ARCH, ELF_MACHINE, GLIBC_MINOR
+
 
 TARGETS = {('linux', 'x86_64'): 'x86_64-unknown-linux-gnu',
            ('linux', 'aarch64'): 'aarch64-unknown-linux-gnu',
@@ -23,9 +27,15 @@ TARGETS = {('linux', 'x86_64'): 'x86_64-unknown-linux-gnu',
            ('windows', 'x86_64'): 'x86_64-pc-windows-msvc',
            ('windows', 'aarch64'): 'aarch64-pc-windows-msvc'}
 MATRIX = tuple(TARGETS)
+EXTRA_LINUX = ('loongarch64', 'riscv64gc', 'powerpc64le')
+TARGETS.update({('linux', arch): f'{arch}-unknown-linux-gnu' for arch in EXTRA_LINUX})
 BRAND = Path(__file__).resolve().parents[1] / 'assets/brand'
 MAC_APPS = {'joyword': 'JoyWord', 'joydeck': 'JoyDeck', 'joysheet': 'Joysheet'}
 MAX_LINUX_GLIBC = (2, 28, 0)
+# Keep every published upgrade within joyoffice-update's download and ZIP budgets.
+MAX_UPDATE_BYTES = 512 * 1024 * 1024
+MAX_UPDATE_ENTRIES = 32768
+MAX_UNPACKED_BYTES = 2 * 1024 * 1024 * 1024
 GLIBC_VERSION_RE = re.compile(r'^GLIBC_(\d+)\.(\d+)(?:\.(\d+))?$')
 
 
@@ -55,18 +65,35 @@ def installer_filename(product, version, platform, arch):
     return f'{stem}{suffix}'
 
 
-def expected_files(product, version):
+def platform_files(product, version, platform, arch):
+    assets = [*portable_filenames(product, version, platform, arch),
+              installer_filename(product, version, platform, arch)]
+    if platform == 'linux':
+        assets.append(archive_stem(product, version, platform, arch) + '.rpm')
+    return assets
+
+
+def release_matrix(extra_linux):
+    if extra_linux == 'none':
+        return MATRIX
+    if extra_linux == 'all':
+        return MATRIX + tuple(('linux', arch) for arch in EXTRA_LINUX)
+    if extra_linux not in EXTRA_LINUX:
+        raise ValueError('Unknown additional Linux architecture')
+    return MATRIX + (('linux', extra_linux),)
+
+
+def expected_files(product, version, matrix=MATRIX):
     assets = []
-    for pair in MATRIX:
-        assets.extend(portable_filenames(product, version, *pair))
-        assets.append(installer_filename(product, version, *pair))
+    for pair in matrix:
+        assets.extend(platform_files(product, version, *pair))
     return set(assets + [name + '.sha256' for name in assets])
 
 
 def executable_header(stream, platform, arch):
     header = stream.read(64)
     if platform == 'linux':
-        machine = {'x86_64': 62, 'aarch64': 183}[arch]
+        machine = ELF_MACHINE[arch]
         valid = (len(header) >= 20 and header[:6] == b'\x7fELF\x02\x01'
                  and struct.unpack_from('<H', header, 18)[0] == machine)
     elif platform == 'macos':
@@ -142,7 +169,8 @@ def check_linux_glibc_versions(data, label, max_version=MAX_LINUX_GLIBC):
         parsed = (int(match[1]), int(match[2]), int(match[3] or 0))
         if parsed > max_version:
             limit = f'GLIBC_{max_version[0]}.{max_version[1]}'
-            raise ValueError(f'{label}: requires {name}, exceeding UOS baseline {limit}')
+            baseline = 'UOS' if max_version == MAX_LINUX_GLIBC else 'native Linux'
+            raise ValueError(f'{label}: requires {name}, exceeding {baseline} baseline {limit}')
 
 
 def validate_members(members, is_zip, root, platform):
@@ -188,11 +216,26 @@ def validate_members(members, is_zip, root, platform):
             raise ValueError('Archive file used as parent directory: ' + repr(name))
 
 
+def build_info(stream, product, version, platform, arch, label):
+    data = stream.read(65537)
+    if len(data) > 65536:
+        raise ValueError(f'{label}: oversized build metadata')
+    info = json.loads(data)
+    roots = info.get('packageRoots', [])
+    if (info.get('version') != version or info.get('target') != TARGETS[platform, arch]
+            or info.get('profile') != 'release' or info.get('sourceSnapshotVerified') is not True
+            or len(roots) != 2 or set(roots) != {product, product + '-cli'}):
+        raise ValueError(f'{label}: inconsistent build metadata')
+
+
 def verify_archive(path, product, version, platform, arch):
     is_zip = path.name.endswith('.zip')
     archive = zipfile.ZipFile(path) if is_zip else tarfile.open(path, 'r:gz')
     with archive:
         members = archive.infolist() if is_zip else archive.getmembers()
+        if is_zip and (len(members) > MAX_UPDATE_ENTRIES
+                       or sum(item.file_size for item in members) > MAX_UNPACKED_BYTES):
+            raise ValueError(f'{path.name}: exceeds the app updater ZIP budget')
         names = [item.filename if is_zip else item.name for item in members]
         if len(names) != len(set(names)):
             raise ValueError(f'{path.name}: duplicate archive entries')
@@ -210,12 +253,14 @@ def verify_archive(path, product, version, platform, arch):
                 raise ValueError(f'{path.name}: unable to read {name}')
             return stream
 
-        with read_file(root + 'BUILD-INFO.json') as stream:
-            info = json.load(stream)
-        if (info.get('version') != version or info.get('target') != TARGETS[platform, arch]
-                or info.get('profile') != 'release' or not info.get('sourceSnapshotVerified')
-                or set(info.get('packageRoots', [])) != {product, product + '-cli'}):
-            raise ValueError(f'{path.name}: inconsistent build metadata')
+        metadata = [root + 'BUILD-INFO.json']
+        if platform == 'macos':
+            metadata.append(root + MAC_APPS[product] + '.app/Contents/Resources/BUILD-INFO.json')
+        if platform == 'linux' and product == 'joysheet':
+            metadata.append(root + 'Joysheet.AppDir/usr/share/doc/joysheet/BUILD-INFO.json')
+        for name in metadata:
+            with read_file(name) as stream:
+                build_info(stream, product, version, platform, arch, path.name)
         extension = '.exe' if platform == 'windows' else ''
         if product == 'joyword' and platform == 'macos':
             executables = ['JoyWord.app/Contents/MacOS/joyword',
@@ -233,7 +278,7 @@ def verify_archive(path, product, version, platform, arch):
                 if platform == 'linux':
                     payload = stream.read()
                     executable_header(io.BytesIO(payload), platform, arch)
-                    check_linux_glibc_versions(payload, f'{path.name}:{name}')
+                    check_linux_glibc_versions(payload, f'{path.name}:{name}', (2, GLIBC_MINOR[arch], 0))
                 else:
                     executable_header(stream, platform, arch)
             if platform != 'windows':
@@ -295,12 +340,13 @@ def verify_deb(path, product, version, arch):
         if ':' in line and not line[0].isspace():
             key, value = line.split(':', 1)
             fields[key.strip()] = value.strip()
-    deb_arch = {'x86_64': 'amd64', 'aarch64': 'arm64'}[arch]
+    deb_arch = DEB_ARCH[arch]
     if (fields.get('Package') != product or fields.get('Version') != version
             or fields.get('Architecture') != deb_arch):
         raise ValueError(f'{path.name}: inconsistent Debian package metadata')
     depends = fields.get('Depends', '')
-    if 'libssl3t64' in depends or 'libc6 (>= 2.39)' in depends or 'libc6 (>= 2.28)' not in depends:
+    if ('libssl3t64' in depends or 'libc6 (>= 2.39)' in depends
+            or f'libc6 (>= 2.{GLIBC_MINOR[arch]})' not in depends):
         raise ValueError(f'{path.name}: Debian Depends incompatible with UOS 20/25: {depends}')
     raw_tar = subprocess.check_output(['dpkg-deb', '--fsys-tarfile', str(path)])
     logo = f'{product}.svg'
@@ -314,8 +360,11 @@ def verify_deb(path, product, version, arch):
                     raise ValueError(f'{path.name}: non-executable binary {name}')
                 payload = archive.extractfile(item).read()
                 executable_header(io.BytesIO(payload), 'linux', arch)
-                check_linux_glibc_versions(payload, f'{path.name}:{name}')
+                check_linux_glibc_versions(payload, f'{path.name}:{name}', (2, GLIBC_MINOR[arch], 0))
                 seen.add(name)
+            elif name == f'usr/share/doc/{product}/BUILD-INFO.json':
+                build_info(archive.extractfile(item), product, version, 'linux', arch, path.name)
+                seen.add('metadata')
             elif name == f'usr/share/icons/hicolor/scalable/apps/{logo}':
                 if archive.extractfile(item).read() != expected_svg:
                     raise ValueError(f'{path.name}: incorrect product icon {name}')
@@ -330,7 +379,7 @@ def verify_deb(path, product, version, arch):
                 if not required.issubset(lines):
                     raise ValueError(f'{path.name}: incorrect desktop launcher {name}')
                 seen.add('desktop')
-    missing = {f'usr/bin/{product}', f'usr/bin/{product}-cli', 'icon', 'desktop'} - seen
+    missing = {f'usr/bin/{product}', f'usr/bin/{product}-cli', 'icon', 'desktop', 'metadata'} - seen
     if missing:
         raise ValueError(f'{path.name}: missing Debian payload entries: {sorted(missing)}')
 
@@ -354,8 +403,8 @@ def prepare_installer(directory, product, version, platform, arch):
         f'{digest_file(path)}  {path.name}\n', encoding='ascii')
 
 
-def verify_assets(directory, product, version):
-    expected = expected_files(product, version)
+def verify_assets(directory, product, version, matrix=MATRIX):
+    expected = expected_files(product, version, matrix)
     actual = {p.name for p in directory.iterdir() if p.is_file()}
     if actual != expected:
         raise ValueError(f'asset set differs: missing={sorted(expected - actual)}, unexpected={sorted(actual - expected)}')
@@ -363,12 +412,17 @@ def verify_assets(directory, product, version):
         if name.endswith('.sha256'):
             continue
         path = directory / name
+        if name.endswith(('.zip', '-setup.exe', '.deb', '.rpm')) and not 0 < path.stat().st_size <= MAX_UPDATE_BYTES:
+            raise ValueError(f'{name}: exceeds the app updater download budget or is empty')
         digest = digest_file(path)
-        sidecar = (directory / (path.name + '.sha256')).read_text(encoding='ascii').split()
+        checksum = directory / (path.name + '.sha256')
+        if checksum.stat().st_size > 512:
+            raise ValueError(f'{name}: exceeds the app updater checksum budget')
+        sidecar = checksum.read_text(encoding='ascii').split()
         if sidecar != [digest, path.name]:
             raise ValueError(f'{path.name}: SHA-256 sidecar does not match')
         print(f'Verified checksum for {path.name}: {digest}')
-    for platform, arch in MATRIX:
+    for platform, arch in matrix:
         for name in portable_filenames(product, version, platform, arch):
             path = directory / name
             verify_archive(path, product, version, platform, arch)
@@ -381,14 +435,15 @@ def main():
     parser.add_argument('product', choices=['joyword', 'joydeck', 'joysheet'])
     parser.add_argument('version')
     parser.add_argument('--prepare-installer', nargs=2, metavar=('PLATFORM', 'ARCH'))
+    parser.add_argument('--extra-linux', choices=('none', *EXTRA_LINUX, 'all'), default='none')
     args = parser.parse_args()
     if args.prepare_installer:
         pair = tuple(args.prepare_installer)
-        if pair not in MATRIX:
+        if pair not in TARGETS:
             parser.error('Installer preparation requires a supported platform/architecture')
         prepare_installer(args.directory, args.product, args.version, *pair)
     else:
-        verify_assets(args.directory, args.product, args.version)
+        verify_assets(args.directory, args.product, args.version, release_matrix(args.extra_linux))
 
 
 if __name__ == '__main__':

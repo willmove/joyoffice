@@ -18,10 +18,15 @@ if _SCRIPTS_DIR not in sys.path:
     sys.path.insert(0, _SCRIPTS_DIR)
 from product_icons import linux_launcher
 
-DEB_ARCH = {"x86_64": "amd64", "aarch64": "arm64"}
+DEB_ARCH = {"x86_64": "amd64", "aarch64": "arm64", "loongarch64": "loong64",
+            "riscv64gc": "riscv64", "powerpc64le": "ppc64el"}
+RPM_ARCH = {"x86_64": "x86_64", "aarch64": "aarch64", "loongarch64": "loongarch64",
+            "riscv64gc": "riscv64", "powerpc64le": "ppc64le"}
+ELF_MACHINE = {"x86_64": 62, "aarch64": 183, "loongarch64": 258, "riscv64gc": 243, "powerpc64le": 21}
+# New native builds have their own ABI budget, independent of the UOS 20 baseline.
+GLIBC_MINOR = {"x86_64": 28, "aarch64": 28, "loongarch64": 41, "riscv64gc": 41, "powerpc64le": 41}
 
 LINUX_DEB_DEPENDS = (
-    "libc6 (>= 2.28)",
     "libgcc-s1 | libgcc1",
     "libxcb1",
     "libxkbcommon0",
@@ -86,7 +91,7 @@ def deb_control(product: str, version: str, arch: str) -> str:
         "Section: editors",
         "Priority: optional",
         "Homepage: https://github.com/willmove/joyoffice",
-        f"Depends: {', '.join(LINUX_DEB_DEPENDS)}",
+        f"Depends: libc6 (>= 2.{GLIBC_MINOR[arch]}), {', '.join(LINUX_DEB_DEPENDS)}",
     ]
     if meta["recommends"]:
         lines.append(f"Recommends: {', '.join(meta['recommends'])}")

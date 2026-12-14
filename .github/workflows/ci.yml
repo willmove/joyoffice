@@ -32,6 +32,7 @@ jobs:
         if: runner.os == 'Linux'
         run: |
           sudo apt-get update
+          sudo apt-get install -y rpm
           sudo apt-get install -y clang cmake pkg-config libfontconfig1-dev libfreetype6-dev libxkbcommon-dev libxkbcommon-x11-dev libwayland-dev libxcb1-dev libxcb-shape0-dev libxcb-xfixes0-dev libxcb-randr0-dev libxcb-xinput-dev libxcb-xkb-dev libx11-xcb-dev libvulkan-dev libssl-dev libasound2-dev
       - name: macOS Metal toolchain (required for distribution builds)
         if: runner.os == 'macOS'
@@ -65,23 +66,37 @@ jobs:
   # user mode (T005). This proves code generation and the glibc/new-world
   # LoongArch ABI only; it is not a run on a domestic CPU or distribution.
   cross-linux:
-    name: headless tests (${{ matrix.target }}, QEMU)
+    name: desktop check and headless tests (${{ matrix.target }}, QEMU)
     runs-on: ubuntu-24.04
-    timeout-minutes: 40
+    timeout-minutes: 75
     strategy:
       fail-fast: false
       matrix:
         include:
           - target: aarch64-unknown-linux-gnu
-            packages: gcc-aarch64-linux-gnu libc6-dev-arm64-cross
+            packages: g++-aarch64-linux-gnu libc6-dev-arm64-cross
+            cxx: aarch64-linux-gnu-g++
             linker: aarch64-linux-gnu-gcc
             runner: qemu-aarch64 -L /usr/aarch64-linux-gnu
             sysroot: /usr/aarch64-linux-gnu
           - target: loongarch64-unknown-linux-gnu
-            packages: gcc-14-loongarch64-linux-gnu libc6-dev-loong64-cross
+            packages: g++-14-loongarch64-linux-gnu libc6-dev-loong64-cross
+            cxx: loongarch64-linux-gnu-g++-14
             linker: loongarch64-linux-gnu-gcc-14
             runner: qemu-loongarch64 -L /usr/loongarch64-linux-gnu
             sysroot: /usr/loongarch64-linux-gnu
+          - target: riscv64gc-unknown-linux-gnu
+            packages: g++-riscv64-linux-gnu libc6-dev-riscv64-cross
+            cxx: riscv64-linux-gnu-g++
+            linker: riscv64-linux-gnu-gcc
+            runner: qemu-riscv64 -L /usr/riscv64-linux-gnu
+            sysroot: /usr/riscv64-linux-gnu
+          - target: powerpc64le-unknown-linux-gnu
+            packages: g++-powerpc64le-linux-gnu libc6-dev-ppc64el-cross
+            cxx: powerpc64le-linux-gnu-g++
+            linker: powerpc64le-linux-gnu-gcc
+            runner: qemu-ppc64le -L /usr/powerpc64le-linux-gnu
+            sysroot: /usr/powerpc64le-linux-gnu
     env:
       CARGO_TERM_COLOR: always
       # Keep hostile-input timing guards meaningful under user-mode emulation.
@@ -96,18 +111,22 @@ jobs:
           sudo apt-get install -y qemu-user ${{ matrix.packages }}
       - name: Fixed Rust toolchain with target
         run: rustup toolchain install 1.98.1 --profile minimal --target ${{ matrix.target }}
-      - name: Headless tests under QEMU
+      - name: Check the desktop dependency graph and run headless tests under QEMU
         run: |
           prefix="CARGO_TARGET_$(echo '${{ matrix.target }}' | tr 'a-z-' 'A-Z_')"
           export "${prefix}_LINKER=${{ matrix.linker }}"
           export "${prefix}_RUNNER=${{ matrix.runner }}"
           export "CC_$(echo '${{ matrix.target }}' | tr '-' '_')=${{ matrix.linker }}"
+          export "CXX_$(echo '${{ matrix.target }}' | tr '-' '_')=${{ matrix.cxx }}"
           # The JPEG encoder panics with LSX under QEMU 8.2.2. Use scalar code for this test run.
           if [[ '${{ matrix.target }}' == loongarch64-unknown-linux-gnu ]]; then
             export "${prefix}_RUSTFLAGS=-C target-feature=-lsx"
           fi
           # CLI integration tests spawn target binaries through binfmt, outside Cargo's runner.
           export QEMU_LD_PREFIX="${{ matrix.sysroot }}"
+          RUST_FONTCONFIG_DLOPEN=1 cargo check --locked --target ${{ matrix.target }} -p joyword -p joydeck -p joysheet
+          cargo test --locked --target ${{ matrix.target }} -p joyoffice-update -- --skip tests::update_running_executable
+          cargo build --locked --target ${{ matrix.target }} -p joydeck-cli -p joysheet-cli
           cargo xtask test joyword --headless --target ${{ matrix.target }}
 
   document-export:

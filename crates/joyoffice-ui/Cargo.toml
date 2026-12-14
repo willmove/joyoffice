@@ -7,6 +7,7 @@ license.workspace = true
 publish = false
 
 [dependencies]
+joyoffice-update.workspace = true
 joyoffice-theme.workspace = true
 joyoffice-l10n.workspace = true
 gpui-kit.workspace = true

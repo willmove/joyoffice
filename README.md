@@ -29,6 +29,8 @@ JoyWord, JoySheet and JoyDeck **v0.3.0** are available below with an aligned pac
 
 Publisher signing and macOS notarization are pending. Each product’s release page lists SHA-256 checksums, runtime requirements, and known limits.
 
+The development branch adds [in-app updates and additional Linux targets](docs/joyoffice/RELEASE-PLATFORMS.md). Install a release that includes the updater once, then choose manual checks, checks at launch (default), or automatic installation in each app’s settings. Save your work and reopen the app to use an installed update.
+
 ## Products and current capabilities
 
 | Product | Source app / CLI version | Primary files | Current development baseline |
@@ -250,6 +252,8 @@ JoyOffice 是使用 **Rust 和 GPUI Kit** 构建的桌面 Office 套件。**JoyW
 - **Linux** 三个产品的 x64 与 ARM64 包均在 **glibc 2.28**（Debian 10 Buster）基线上构建，提供 xz 压缩的 DEB 安装包（`sudo apt install ./文件名.deb`，兼容 **统信 UOS 20/25**、Debian 10–13 与 Ubuntu 20.04–24.04）以及 TAR.GZ 和 ZIP 便携包。
 
 发行者签名与 macOS 公证仍待完成。各产品发布页提供 SHA-256 校验文件、运行要求及兼容范围。
+
+开发分支新增[应用内更新与 Linux 扩展架构](docs/joyoffice/RELEASE-PLATFORMS.md)。首次需手动安装含更新器的正式版，之后可在各产品的选项或设置中选择手动检查、启动时检查（默认）或自动安装。安装后请保存文档并重新打开应用。
 
 ## 产品与当前能力
 

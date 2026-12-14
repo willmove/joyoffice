@@ -1078,6 +1078,11 @@ pub fn run() {
         .with_assets(gpui_kit::assets::AllAssets)
         .run(move |cx: &mut App| {
             gpui_kit::init(cx);
+            joyoffice_ui::start_updates(
+                joyoffice_ui::Brand::Word,
+                joyword_shell::prefs::default_config_dir(),
+                cx,
+            );
             bind_document_keys(cx);
 
             cx.bind_keys([

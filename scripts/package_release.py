@@ -25,7 +25,7 @@ import tarfile
 import tempfile
 import zipfile
 from pathlib import Path
-from package_installers import build_linux_deb, build_macos_dmg
+from package_installers import DEB_ARCH, build_linux_deb, build_macos_dmg
 from product_icons import bundle_icon, copy_logo, copy_linux_installer, linux_launcher
 
 README = """JoyWord {version} ({platform}-{arch}) - unsigned package
@@ -61,7 +61,7 @@ def parse_args():
     parser.add_argument("--version", required=True,
                         help="release version without the v prefix")
     parser.add_argument("--platform", required=True, choices=["macos", "windows", "linux"])
-    parser.add_argument("--arch", required=True, choices=["x86_64", "aarch64"])
+    parser.add_argument("--arch", required=True, choices=tuple(DEB_ARCH))
     parser.add_argument("--out", required=True, type=Path, help="output directory (dist/)")
     return parser.parse_args()
 
@@ -133,6 +133,8 @@ def app_bundle(binary: Path, version: str, staging: Path) -> Path:
 
 def main() -> int:
     args = parse_args()
+    if args.platform != "linux" and args.arch not in ("x86_64", "aarch64"):
+        sys.exit("This architecture requires Linux")
     binary = args.binary
     if not binary.is_file():
         sys.exit(f"binary not found: {binary} (run cargo build -p joyword --release --locked)")

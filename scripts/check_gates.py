@@ -75,7 +75,8 @@ LAYERS = {
     'joydeck-ui-gpui': {'joydeck-engine', 'joydeck-fonts', 'joydeck-geom', 'joydeck-model', 'joydeck-render', 'joydeck-shell', 'joydeck-text', 'joyoffice-ui'},
     "joyoffice-xtask": set(),
     "joyoffice-opc": set(),
-    "joyoffice-ui": {"joyoffice-theme", "joyoffice-l10n"},
+    "joyoffice-ui": {"joyoffice-theme", "joyoffice-l10n", "joyoffice-update"},
+    "joyoffice-update": set(),
     "joyoffice-theme": set(),
     "joyoffice-l10n": set(),
     "joyoffice-fonts": set(),
@@ -130,6 +131,10 @@ DEV_LAYERS = {
 # Word's file operations live in the adapters and bounded document, recovery,
 # font and proofing services below. New paths require an explicit review.
 FS_ALLOW = {
+    "crates/joyoffice-update/src/install.rs",  # local package ownership, staging and native installers
+    "crates/joyoffice-update/src/portable.rs",  # bounded archive staging and rollback
+    "crates/joyoffice-update/src/preferences.rs",  # per-product update policy
+    "crates/joyoffice-update/src/releases.rs",  # verified download into a private temporary directory
     "crates/joyoffice-opc/src/zip.rs",
     "crates/joyoffice-opc/src/package.rs",
     "crates/joyoffice-fonts/src/lib.rs",

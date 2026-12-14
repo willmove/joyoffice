@@ -4138,7 +4138,21 @@ dependencies = [
  "image",
  "joyoffice-l10n",
  "joyoffice-theme",
+ "joyoffice-update",
  "rfd",
+]
+
+[[package]]
+name = "joyoffice-update"
+version = "0.5.0"
+dependencies = [
+ "flate2",
+ "serde",
+ "serde_json",
+ "sha2 0.10.9",
+ "tempfile",
+ "ureq",
+ "zip",
 ]
 
 [[package]]

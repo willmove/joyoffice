@@ -4,8 +4,8 @@
     "source_path": "crates/joyoffice-ui/Cargo.toml",
     "target_path": "crates/joyoffice-ui/Cargo.toml",
     "source_sha256": "567500515b66356c40ea3e65f11f160093b88f78edf1a834ae138e7047a52da9",
-    "local_changes": "CRLF normalized to LF; inherit the unified JoyOffice workspace version; 2026-11-11: shared application theme catalog, persistent preset selection and palette projection; preserve document colors and original source identity; 2026-12-14: reuse the pinned rfd dependency on Windows for native save format filters",
-    "adapted_sha256": "7ff31a6f4885bf82a000698e327f1bebb60d5d05eb5342adc2a2b9c299879ce7",
+    "local_changes": "CRLF normalized to LF; inherit the unified JoyOffice workspace version; 2026-11-11: shared application theme catalog, persistent preset selection and palette projection; preserve document colors and original source identity; 2026-12-14: reuse the pinned rfd dependency on Windows for native save format filters; 2026-12-14: connect shared desktop update settings and notifications",
+    "adapted_sha256": "626a7b3ff20616e022859b2573a2bc01577cac7abd4378520e7e8a41d7a8681d",
     "desktop_product_icons": "2026-11-18: embedded native product icons/logos for every product window; portable desktop registration and complete shared artwork source fingerprints; original attribution retained.",
     "l10n": "2026-11-26: shared joyoffice-l10n locale architecture and JoyDeck bilingual UI localization"
   },
@@ -14,8 +14,8 @@
     "source_path": "crates/joyoffice-ui/src/lib.rs",
     "target_path": "crates/joyoffice-ui/src/lib.rs",
     "source_sha256": "08e23515fe8a44ea93dda33be7d47554c6c6fc4240f35f2fb27b6339fcd7c5cc",
-    "local_changes": "CRLF normalized to LF; 2026-11-11: shared application theme catalog, persistent preset selection and palette projection; preserve document colors and original source identity; 2026-11-18: export the shared Word and Sheet save changes dialog; 2026-11-18: Linux software graphics fallback bootstrap; 2026-11-24: share the Windows path display conversion used by Word and Deck; 2026-12-14: export the shared save conflict dialog for Word, Sheet and Deck; 2026-12-14: export the native document save dialog with a default extension",
-    "adapted_sha256": "bdccc22ae008e1a58532beb7306a299b99351120156a9f8697426474c4469d9a",
+    "local_changes": "CRLF normalized to LF; 2026-11-11: shared application theme catalog, persistent preset selection and palette projection; preserve document colors and original source identity; 2026-11-18: export the shared Word and Sheet save changes dialog; 2026-11-18: Linux software graphics fallback bootstrap; 2026-11-24: share the Windows path display conversion used by Word and Deck; 2026-12-14: export the shared save conflict dialog for Word, Sheet and Deck; 2026-12-14: export the native document save dialog with a default extension; 2026-12-14: connect shared desktop update settings and notifications",
+    "adapted_sha256": "173f5a4f4f64c647867a86c16247ddd7cc9d3369449aba3a87ba74c00871c449",
     "desktop_product_icons": "2026-11-18: embedded native product icons/logos for every product window; portable desktop registration and complete shared artwork source fingerprints; original attribution retained.",
     "roadmap_refactor": "Expose accessible ribbon groups and launcher footers for all three desktops.",
     "l10n": "2026-11-26: shared joyoffice-l10n locale architecture and JoyDeck bilingual UI localization"

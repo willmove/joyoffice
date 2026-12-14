@@ -317,7 +317,7 @@ impl JoyWord {
                     .flex()
                     .flex_col()
                     .gap_2()
-                    .child(concat!("JoyWord ", env!("CARGO_PKG_VERSION")))
+                    .child(joyoffice_ui::update_section(cx))
                     .child(
                         div()
                             .text_color(rgb(p.muted))
@@ -897,6 +897,7 @@ impl JoyWord {
             .flex_col()
             .gap_2()
             .max_w(px(352.0))
+            .child(joyoffice_ui::update_section(cx))
             .child(
                 div()
                     .font_weight(gpui::FontWeight::SEMIBOLD)

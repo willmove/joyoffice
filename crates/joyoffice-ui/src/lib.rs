@@ -9,6 +9,8 @@ use std::path::Path;
 
 pub use joyoffice_l10n::{Catalog, CatalogSet, L10nIssue, Plural, UiLocale};
 pub use joyoffice_theme::{Brand, Palette, ThemePreset};
+mod updates;
+pub use updates::{start_updates, update_section};
 mod appearance;
 pub use appearance::{AppliedTheme, apply_theme, theme_preview, theme_preview_for};
 mod language;
