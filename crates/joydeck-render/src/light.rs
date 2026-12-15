@@ -638,16 +638,19 @@ mod tests {
         let face = |raw: &str| Lighting::from_raw(raw).smooth_face(color, raw);
         assert_eq!(face(&fixed), face(&identity));
         assert_ne!(face(&fixed), face(&rotated));
-        let response = Lighting::bevel_response(&rotated).unwrap();
-        let light = Lighting::from_raw(&rotated);
-        assert_eq!(
-            response.shade(&light, color, [0.0, 0.0, 1.0]),
-            face(&rotated)
-        );
-        assert_ne!(
-            response.shade(&light, color, [0.6, 0.0, 0.8]),
-            face(&rotated)
-        );
+        let response = Lighting::bevel_response(&rotated);
+        assert!(response.is_some());
+        if let Some(response) = response {
+            let light = Lighting::from_raw(&rotated);
+            assert_eq!(
+                response.shade(&light, color, [0.0, 0.0, 1.0]),
+                face(&rotated)
+            );
+            assert_ne!(
+                response.shade(&light, color, [0.6, 0.0, 0.8]),
+                face(&rotated)
+            );
+        }
     }
 
     #[test]

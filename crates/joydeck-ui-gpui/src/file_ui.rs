@@ -1153,15 +1153,26 @@ mod tests {
             let mut editor = template_editor(name, root.join("recovery")).unwrap();
             assert!(editor.session.dirty());
             let pptx = root.join(format!("{name}.pptx"));
-            editor.save_job(pptx.clone()).unwrap().run().unwrap();
-            let presentation =
-                joydeck_shell::editor::Editor::open(&pptx, root.join("recovery")).unwrap();
-            for document in [&editor, &presentation] {
-                assert_eq!(document.session.model().slides.len(), 3);
-                for (slide, title) in document.session.model().slides.iter().zip(titles) {
-                    assert!(slide.shapes.iter().any(|shape| {
-                        shape.text.as_ref().is_some_and(|text| text.text() == title)
-                    }));
+            let saved_pptx = editor.save_job(pptx.clone()).and_then(|job| job.run());
+            assert!(
+                saved_pptx.is_ok(),
+                "saving template {name} as pptx failed: {:?}",
+                saved_pptx.err()
+            );
+            let reopened_pptx = joydeck_shell::editor::Editor::open(&pptx, root.join("recovery"));
+            assert!(
+                reopened_pptx.is_ok(),
+                "reopening template {name} pptx failed: {:?}",
+                reopened_pptx.err()
+            );
+            if let Ok(presentation) = reopened_pptx {
+                for document in [&editor, &presentation] {
+                    assert_eq!(document.session.model().slides.len(), 3);
+                    for (slide, title) in document.session.model().slides.iter().zip(titles) {
+                        assert!(slide.shapes.iter().any(|shape| {
+                            shape.text.as_ref().is_some_and(|text| text.text() == title)
+                        }));
+                    }
                 }
             }
             let path = root.join(format!("{name}.joydeck"));

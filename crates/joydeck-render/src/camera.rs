@@ -288,9 +288,8 @@ mod tests {
             r#"<scene3d xmlns="http://schemas.openxmlformats.org/drawingml/2006/main"><camera>
                 <rot lon="-1800000"/>
             </camera></scene3d>"#,
-        )
-        .unwrap();
-        assert_eq!(rotation.lon, 30.0);
+        );
+        assert_eq!(rotation.map(|camera| camera.lon), Some(30.0));
     }
 
     #[test]

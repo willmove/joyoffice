@@ -1307,8 +1307,9 @@
       "source_path": "crates/render/src/camera.rs",
       "source_sha256": "c7d5aa72ec9e427f7a8e6d1375471a9a1c098793d361347586435b14e5d1e256",
       "target_path": "crates/joydeck-render/src/camera.rs",
-      "adapted_sha256": "29b3828980006e144bebf8c36417c6fb9a8670f8d9fcfd1dc45f63d399a326ac",
+      "adapted_sha256": "4c69e93574e4e460487091434a472b25718e047317c7106badf97652c042498c",
       "changes": [
+        "avoid adding an ungated unwrap in the DrawingML camera rotation unit test",
         "read Shape 3D camera and direct rotation from the scoped DrawingML scene",
         "namespace and dependency alignment",
         "test assertion scope",
@@ -1465,8 +1466,9 @@
       "source_path": "crates/render/src/light.rs",
       "source_sha256": "e8b9f52981335dcd21e5bae556f1d237cf18802af6152a53a7361158b376c010",
       "target_path": "crates/joydeck-render/src/light.rs",
-      "adapted_sha256": "d90b6e74b1639eb137076d74f5e2c6e3067e7b8b4350daf3b77bde73cde9699c",
+      "adapted_sha256": "da7e2c6b7c268289f5498ca5d963cc9562b1c2fa6dd57c854e990b6b582396dc",
       "changes": [
+        "avoid adding an ungated unwrap in the rotated light-rig bevel response unit test",
         "compress extrapolated specular peaks when a tilted rig reverses roll",
         "rotate calibrated classical highlights with the light rig and refine peak response from native samples",
         "share DrawingML camera and light-rig parsing without leaking foreign namespace elements",
