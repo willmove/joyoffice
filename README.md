@@ -6,9 +6,9 @@
 
 JoyOffice is a desktop office suite built with **Rust and GPUI Kit**. Its applications, **JoyWord**, **JoySheet**, and **JoyDeck**, share the suite version with the first-party workspace libraries and tools. Each product includes a native desktop app and a headless CLI.
 
-This overview reflects the repository as of **2026-11-24**.
+This overview reflects the repository as of **2026-12-15**.
 
-**2026-11-23 UOS follow-up:** the current refactor checkout passed Word 4,211, Deck 1,041 and Sheet 1,524 product tests, plus targeted native desktop and file roundtrip checks. Twelve pending UOS batch records are updated; complete feature/UI parity and platform qualification remain open. [Progress, evidence and limits](docs/joyoffice/validation/20261123-uos-refactor/README.md).
+**2026-12-15 UOS Desktop 25 Professional (`x86_64`) `0.5.0` verification (`24df66ea` + gate fix `097f0669`):** passed `scripts/check_gates.py`, `scripts/tests` (215 passed, 3 skipped), CI-aligned strict Clippy (`--exclude joyword --exclude 'joyword-*' --all-targets` and `--lib --bins`), the three product checks (Word 4,250, Sheet 1,570, Deck 1,154), workspace tests (6,876 passed, 3 ignored), `joyoffice-update` (12 passed), X11/DDE Sogou IME, native Save As, `v0.5.0` save-conflict copy, Deck default `.pptx` save, Vulkan RADV (`AMD Radeon 890M`) transition checks, and local `tar.gz`/`zip`/`deb` Release packaging + out-of-repo live GitHub check. `rpm`/UOS 20/Wayland/other architectures and complete UI/platform parity remain open. [Validation report](docs/joyoffice/validation/20261215-v050-uos/README.md).
 
 ## Download and install
 
@@ -201,9 +201,9 @@ Starting with **v0.2.0**, products publish as normal GitHub releases with no Pre
 | --- | --- |
 | Windows | Development-package and native editing checks exist for all three products. Full system IME, screen-reader, high-DPI/multi-monitor, printer/device, and installer acceptance remain scenario-specific. |
 | macOS ARM64 | Release apps have been built and relocated, with file-open and editing/save/reopen evidence. Deck has additional system input and text/table checks. Signing/notarization and the remaining native matrix are open. |
-| Linux and other architectures | Headless and selected desktop results are recorded separately; Sheet includes UOS 25 X11 basic GUI coverage. Current Deck Wayland/X11 desktop qualification and the complete cross-platform matrix remain open. CI/QEMU results are distinct from hardware acceptance. |
+| Linux and other architectures | `0.5.0` (`24df66ea`) adds UOS Desktop 25 Professional (`x86_64`, X11/DDE, `AMD Radeon 890M`) real-machine verification across headless/CLI, Sogou IME, native Save As, save-conflict copy, update policy/startup checks, Vulkan transition windows, and `.tar.gz`/`.zip`/`.deb` packaging; UOS 20 (`glibc 2.28`), Wayland, `rpm`, `pkexec dpkg` upgrade, ARM64/LoongArch/RISC-V/PowerPC64LE/Kylin hardware, and complete desktop UI parity remain open. CI/QEMU results are distinct from hardware acceptance. |
 
-Representative records: [macOS three-product validation](docs/joyoffice/validation/20261104-macos/README.md), [native dialogs and Word/WPS round trips](docs/joyoffice/validation/20261105-macos-desktop/README.md), [recent editing/export checks](docs/joyoffice/validation/20261106-p2/README.md), and [remaining work and Linux CLI rollback](docs/joyoffice/validation/20261106-remaining-work/README.md). UOS/Kylin and other domestic-platform hardware follow-up is recorded when available and does not block ongoing development; untested hardware stays explicitly unverified.
+Representative records: [2026-12-15 UOS 25 v0.5.0 validation](docs/joyoffice/validation/20261215-v050-uos/README.md), [macOS three-product validation](docs/joyoffice/validation/20261104-macos/README.md), [native dialogs and Word/WPS round trips](docs/joyoffice/validation/20261105-macos-desktop/README.md), [recent editing/export checks](docs/joyoffice/validation/20261106-p2/README.md), and [remaining work and Linux CLI rollback](docs/joyoffice/validation/20261106-remaining-work/README.md). UOS/Kylin and other domestic-platform hardware follow-up is recorded when available and does not block ongoing development; untested hardware stays explicitly unverified.
 
 Current priorities are Word legacy-data/format compatibility and native distribution, Deck daily-editing/UI parity and complex-content/automation compatibility, and Sheet broader interoperability, native interaction, and performance qualification. Historical Word M0–M9 and Deck M0–M14 results describe their earlier implementations and do not automatically qualify the current ones.
 
@@ -230,9 +230,9 @@ The root project is licensed under [MIT](LICENSE). Imported code and assets reta
 
 JoyOffice 是使用 **Rust 和 GPUI Kit** 构建的桌面 Office 套件。**JoyWord**、**JoySheet**、**JoyDeck** 与仓库内第一方库和工具共用套件版本。每款产品都提供原生桌面应用和无界面 CLI。
 
-本文概况截至 **2026-11-24**。
+本文概况截至 **2026-12-15**。
 
-**2026-11-23 UOS 补验：** 当前重构源码通过 Word 4,211、Deck 1,041、Sheet 1,524 项产品测试及限定原生桌面、文件往返验证，12 批 UOS 待验记录已更新；完整功能／界面对齐与平台资格仍开放。[进展分析、实机证据与边界](docs/joyoffice/validation/20261123-uos-refactor/README.md)。
+**2026-12-15 UOS Desktop 25 Professional（`x86_64`）`0.5.0` 实机验证（`24df66ea` + 门禁修复 `097f0669`）：** `scripts/check_gates.py`、`scripts/tests`（215 通过、3 跳过）、CI 口径严格 Clippy（`--exclude joyword --exclude 'joyword-*' --all-targets` 与 `--lib --bins`）、三产品工程检查（Word 4,250、Sheet 1,570、Deck 1,154）、全工作区测试（6,876 通过、3 忽略）、`joyoffice-update`（12 通过）、X11/DDE 搜狗中文输入、原生另存、`v0.5.0` 保存冲突另存副本、Deck 默认 `.pptx` 保存、Vulkan RADV（`AMD Radeon 890M`）转场对比及本地 `.tar.gz`/`.zip`/`.deb` 打包与仓库外启动 GitHub 联网检查均通过。`rpm`、UOS 20、Wayland、其余架构与完整界面／平台资格仍开放。[实机验证报告](docs/joyoffice/validation/20261215-v050-uos/README.md)。
 
 ## 下载与安装
 
@@ -424,9 +424,9 @@ cargo xtask package joydeck --release
 | --- | --- |
 | Windows | 三款产品均有开发包与原生编辑检查。完整系统输入法、读屏、高 DPI／多显示器、打印设备及安装验收仍按具体场景推进。 |
 | macOS ARM64 | 已构建并移位运行 Release 应用，有文件打开、编辑、保存重开的证据。Deck 另有系统输入和文字／表格检查。签名／公证与其余原生矩阵仍开放。 |
-| Linux 与其他架构 | 无界面和部分桌面结果分别记录；Sheet 包含 UOS 25 X11 基础 GUI 覆盖。当前 Deck 的 Wayland／X11 桌面资格化和完整跨平台矩阵仍开放。CI／QEMU 结果与硬件验收分开记录。 |
+| Linux 与其他架构 | `0.5.0`（`24df66ea`）新增 UOS Desktop 25 Professional（`x86_64`、X11/DDE、`AMD Radeon 890M`）实机验证，覆盖无界面／CLI、搜狗中文输入、原生另存、保存冲突副本、更新策略与启动联网检查、Vulkan 转场实窗及 `.tar.gz`/`.zip`/`.deb` 打包；UOS 20（`glibc 2.28`）、Wayland、`rpm`、`pkexec dpkg` 升级、ARM64／LoongArch／RISC-V／PowerPC64LE／麒麟硬件与完整桌面 UI 对齐仍开放。CI／QEMU 结果与硬件验收分开记录。 |
 
-代表性记录：[macOS 三产品验证](docs/joyoffice/validation/20261104-macos/README.md)、[原生对话框与 Word／WPS 往返](docs/joyoffice/validation/20261105-macos-desktop/README.md)、[近期编辑／导出检查](docs/joyoffice/validation/20261106-p2/README.md)、[剩余工作与 Linux CLI 回退](docs/joyoffice/validation/20261106-remaining-work/README.md)。UOS／麒麟等信创真机在条件具备时补验，不阻塞持续开发；未实测硬件明确保留为未验证。
+代表性记录：[2026-12-15 UOS 25 v0.5.0 实机验证](docs/joyoffice/validation/20261215-v050-uos/README.md)、[macOS 三产品验证](docs/joyoffice/validation/20261104-macos/README.md)、[原生对话框与 Word／WPS 往返](docs/joyoffice/validation/20261105-macos-desktop/README.md)、[近期编辑／导出检查](docs/joyoffice/validation/20261106-p2/README.md)、[剩余工作与 Linux CLI 回退](docs/joyoffice/validation/20261106-remaining-work/README.md)。UOS／麒麟等信创真机在条件具备时补验，不阻塞持续开发；未实测硬件明确保留为未验证。
 
 当前重点是 Word 的旧数据／格式兼容与原生分发，Deck 的日常编辑／UI 对齐及复杂内容／自动化兼容，以及 Sheet 更广的互操作、原生交互和性能验收。旧 Word M0–M9、旧 Deck M0–M14 结果描述替换前实现，不能直接作为当前实现的验收结论。
 

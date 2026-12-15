@@ -1,5 +1,7 @@
 # 功能迁移与待办矩阵
 
+2026-12-15 UOS 25 x86_64（`0.5.0` / `24df66ea` + `097f0669`）：`cargo xtask check joysheet --validation`（**1,570 通过 / 0 失败 / 1 忽略**、`fmt` 与 `--all-targets` 严格 Clippy）、`scripts/check_gates.py`、CI 口径联合 Clippy、`joysheet-cli eval` 与 `M8` 无界面冒烟通过；X11/DDE 13 项原生冒烟、搜狗服务端预编辑中文提交（候选框未见于裁剪截图）、DDE 原生另存与过时路径拒绝、保存冲突另存副本、`updates.conf = manual` 持久化以及 Release 打包与仓库外启动 GitHub 联网检查通过。本机缺少 `xclip`/`wl-paste`/`rpmbuild`，UOS 20、Wayland、Excel 实时重算、设备打印与完整 Linux/M8 条件不关闭。[本轮证据](../joyoffice/validation/20261215-v050-uos/README.md)
+
 2026-11-23 UOS 25 x86_64：源码 `22036e02` 的产品检查 **1,524 通过、1 项既有忽略、0 失败**，fmt、严格 Clippy 与 Debug automation 桌面／CLI 构建通过。四个公式族的八份规范工作簿、604 个公式缓存对照及原生编辑／撤销／重做／保存／新进程重开通过；窗格、显示、尺寸、打印和保护／超链接共 39 份三格式导入、156 组两版读写组合通过。13 组原生冒烟、默认搜狗中文模式和文件页原生另存的过时结果拒绝通过。未在本机运行 Excel 实时重算或设备打印；完整 Linux／M8 条件不关闭。[本轮证据](../joyoffice/validation/20261123-uos-refactor/README.md)
 
 2026-11-17 UOS 25 x86_64：当前构建的 X11 原生 13 组回归通过，覆盖多行编辑、格式、历史、剪贴板和 XLSX 保存重开；产品 check 1,439 项通过、1 项既有忽略。真实搜狗／Fcitx5 输入 `zhongwen` 时无组合态并提交为 `zhongwen1`，系统 IME 仍未通过。首轮前台焦点失败与最终通过报告分别保留，不把合成组合态或 Unicode 输入记作真实 IME 验收。[三产品记录](../joyoffice/validation/20261117-uos-desktop/README.md)。完整 M0–M8 状态不变。

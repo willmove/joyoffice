@@ -1,5 +1,7 @@
 # JoyWord R8 验证
 
+2026-12-15 UOS 25 x86_64（`0.5.0` / `24df66ea` + `097f0669`）：`cargo xtask check joyword` **4,250 通过 / 0 失败 / 2 忽略**，`fmt`、`--lib --bins` 严格 Clippy、无界面闭包与 Debug/Release 构建通过；`scripts/check_gates.py`、`scripts/tests`（215 通过 / 3 跳过）与 CI 口径非 Word `--all-targets` Clippy 均通过；`verify-r8.py`（未启用 `--independent-pdf`）、`pdftotext` 与 `r8_render_goldens`（`Source Sans 3`）通过。X11/DDE 实窗下搜狗中文输入、DDE 原生另存、外部改写保存冲突副本、`updates.conf` 持久化与 Release 仓库外启动联网检查通过。旧功能、正式打印、完整平台与发行升级验证仍开放。[本轮证据](../../joyoffice/validation/20261215-v050-uos/README.md)
+
 2026-11-23 UOS 25 x86_64：源码 `22036e02` 的产品检查 **4,211 通过、2 项既有忽略、0 失败**，fmt、严格 Clippy 与 Debug 桌面／CLI 构建通过。分节边界／绘图重锚 14 步与完整分页对照、69 页两版 PDF 像素及 DOCX 读回、原生插入／撤销／重做均通过；校对 485、规则 12、语言包存储 22 项及实际安装／替换／卸载和固定发行荷兰语包通过。六应用依赖闭包无 `craft-*`；默认搜狗中文模式的选词、取消、历史及保存重开通过。旧功能、正式打印、完整平台与发行矩阵保持开放。[本轮证据](../../joyoffice/validation/20261123-uos-refactor/README.md)
 
 2026-11-09 Windows x64 的 v0.1.2 崩溃恢复、旧 CLI 差分、原生 PDF/A-2b、Agent 本地提案和便携回退见 [P0 实机记录](../../joyoffice/validation/20261109-v012/README.md#p0)。

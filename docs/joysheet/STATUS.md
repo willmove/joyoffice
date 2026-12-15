@@ -1,5 +1,7 @@
 # Joysheet 实施状态
 
+**2026-12-15 · UOS 25 x86_64 实机验证（`0.5.0` / `24df66ea`）**　`cargo xtask check joysheet --validation` 全部通过（`fmt`、`--all-targets` 严格 Clippy、**1,570 通过 / 0 失败 / 1 忽略**）；`joysheet-cli eval` 与 `M8` 无界面冒烟通过。X11/DDE 实窗下 13 项原生冒烟（`scaleFactor: 1.25`）、搜狗服务端预编辑提交 `"中文"` 至 `A1`（窗口裁剪截图未见候选框）、DDE 原生另存与过期结果拒绝、`v0.5.0` 保存冲突副本（`A1=123`、`B1=246`、`C1=777`）、`updates.conf = manual` 持久化，以及 Release `.tar.gz`/`.zip`/`.deb` 与仓库外启动联网检查均通过；缺 `xclip`/`wl-paste`、`rpm` 与真实设备打印条件仍待补验。[实机记录](../joyoffice/validation/20261215-v050-uos/README.md)
+
 **2026-12-12 · Windows x64 公式重算**　单个常量输入影响 512 至 131,072 个公式且没有运行时引用观察者时，复用一份按行排列的依赖清单。最多保留约 2 MiB 的坐标，依赖变更即失效，每次均重新求值。连续列按行块读入，数值批处理与通用求值共用本轮结果。范围内公式均已就绪且无溢出重叠时，非迭代聚合可省去一次扫描。
 
 同机 Release 对照以 `aa7060e6` 为 A，本次实现为 B。运行 `cargo run --locked --release -p joysheet-calc --example recalc_fanout -- 100000 2 20`，以 ABBA 顺序启动进程，每个版本共 40 个计时样本。修改 A1 后逐行核对 B 列、D1 合计与重算数量。仅计 `cells_changed`，不计启动、工作簿构造、初始全量计算、结果核对或界面。另以参数 `100000 0 1` 重复 ABBA 五轮，每进程只测首次编辑。[样本与配置](evidence/windows-recalc-20261212.json)

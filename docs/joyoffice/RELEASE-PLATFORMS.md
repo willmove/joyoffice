@@ -30,6 +30,7 @@ JoyWord 和 JoyDeck 从“文件 → 选项”进入，JoySheet 从“设置”�
 
 ### 本轮验证范围
 
+- **2026-12-15 UOS Desktop 25 Professional x86_64 实机验证（`0.5.0` / `24df66ea`）**：`joyoffice-update` 通过 12 项单元测试（含 `tests::update_running_executable`）。三产品隔离桌面实窗均将 `updates.conf` 持久化为 `manual`；生成的 `.tar.gz` / `.zip` / `.deb`（`dpkg-deb -I` 确认为 `xz` 压缩、`Depends: libc6 (>= 2.28)...`）在解压至含中文及空格的仓库外路径运行时，默认策略 `Policy::Notify` 在启动后实时查询 GitHub Releases 并在选项／设置界面显示 `"已是最新版本"`，隔离 `XDG_DATA_HOME` 桌面条目安装与 CLI 均通过。注意本机在 UOS 25（`glibc 2.38`）编出的 Release ELF 携带最高 `GLIBC_2.35` 符号需求，面向 UOS 20（`glibc 2.28`）的发行包仍需 Debian 10 Buster CI 构建；本机缺少 `rpmbuild`/`rpm`，且尚未发布高于 `0.5.0` 的标签，RPM 构建与 `pkexec dpkg` 真实提权升级未验证。[完整实机记录](validation/20261215-v050-uos/README.md)
 - Windows x64 通过三产品工程检查和隔离 NSIS 运行中升级测试。JoySheet 实窗使用模拟包信息，验证 GitHub 联网检查与模式保存。
 - Ubuntu 24.04 x86_64 WSL 通过 12 项更新器测试和 38 项打包与发布测试，包含用测试 ELF 生成 DEB、构建 RPM 并回读文件摘要与权限。
 - ARM64、LoongArch64、RISC-V 64 GC、PowerPC64LE 分别在 QEMU 下通过 11 项更新器测试，跳过需再次启动目标二进制的运行中替换测试。LoongArch64 默认向量指令构建在 QEMU 8.2 下重测出现段错误，按仓库 CI 的 `-C target-feature=-lsx` 配置连续通过四轮。ARM64 测试的本地 Zig 链接器不支持 `--fix-cortex-a53-843419`，该选项只在临时测试构建中省略。

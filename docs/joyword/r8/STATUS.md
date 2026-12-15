@@ -1,5 +1,7 @@
 # JoyWord 宿主任务状态
 
+2026-12-15 UOS Desktop 25 Professional x86_64（`0.5.0` / `24df66ea`）：`cargo xtask check joyword`（`fmt` 与 `--lib --bins` 严格 Clippy、**4,250 通过 / 0 失败 / 2 忽略**）及 `r8_render_goldens`（144 DPI PNG/PDF，`Source Sans 3`）通过；`verify-r8.py`（未加 `--independent-pdf`，因缺 `qpdf`）与 `pdftotext` 通过。X11/DDE 实窗下搜狗中文选词／取消／保存重开、DDE 原生另存与过时结果拒绝、`v0.5.0` 外部改写保存冲突副本、`updates.conf = manual` 持久化，以及 Release `.tar.gz`/`.zip`/`.deb` 打包与仓库外启动 GitHub 联网检查均通过。复杂分页、物理打印、RPM、`pkexec dpkg` 升级、Wayland 与其余硬件平台仍保持开放。[本轮实机证据](../../joyoffice/validation/20261215-v050-uos/README.md)
+
 2026-11-27 UOS Desktop 25 Professional x86_64：源码 `d68bb22b` 的 Debug 桌面／CLI 构建、fmt、严格 Clippy 和 **4,222 项测试**通过，另有 2 项忽略。搜狗中文选词／取消／历史／保存重开通过；DDE 原生另存取消、不支持扩展名拒绝、有效 DOCX 副本独立读回及原件散列保持通过。复杂分页、打印和完整平台条件仍按各任务验收。[本轮证据与范围](../../joyoffice/validation/20261127-uos-native-refactor/README.md)
 
 2026-11-26：DOCX 分节只在行号间隔为正时启用行号。PDF、打印和整页图片以实际分页解析未锁定的数字 PAGEREF，编辑会话保留存储结果。跨页单段的绘图放置仅遍历本段片所在行，首个段片处理整段浮动锚点。按 ECMA-376 §17.6.8、Microsoft Word 字段输出说明及上游案例在现有模型与分页路径上实现。[行号说明](https://learn.microsoft.com/en-us/openspecs/office_standards/ms-oe376/7b579d67-5dd6-4e60-b176-31b8157addd0) · [打印字段说明](https://support.microsoft.com/en-us/word/some-fields-are-updated-while-other-fields-are-not) · [行号案例](https://github.com/storytold/wordcraft/pull/6231) · [页码案例](https://github.com/storytold/wordcraft/pull/5129) · [长段落案例](https://github.com/storytold/wordcraft/pull/6759)

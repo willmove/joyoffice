@@ -1,5 +1,10 @@
 # JoyDeck 当前状态
 
+## 2026-12-15 UOS Desktop 25 x86_64 实机验证（0.5.0 / 24df66ea + 097f0669）
+
+- **工程检查、门禁与 CLI**：提交 `097f0669` 消除 `camera.rs`、`light.rs`、`file_ui.rs` 中 4 处新增测试 `.unwrap()` 并更新 `licenses/deckcraft/file-map.json` 后，`scripts/check_gates.py`、`scripts/tests`（215 通过 / 3 跳过）与 `cargo xtask check joydeck --validation` 全部通过（源码 `254` 现行 / `39` 退役、依赖与文档检查、`fmt`、`--all-targets` 严格 Clippy、**1,154 通过 / 0 失败**）；`verify-r1.py`（28 项）、`verify-r2.py`（20 条命令与强杀恢复）及 `joydeck-cli media-inspect` 通过。因宿主缺少 `PIL` 与 `python-pptx`，跳过 `verify-r6-r7.py`。
+- **Vulkan GPU 与实窗交互**：`AMD Radeon 890M Graphics (RADV GFX1150)` 下 `transition_pixels` 离屏 `64x36` 与 `193x109` 对比（各 925 帧，`maxDiff=1`、`pixelsOver1=0`）及 X11 放映实窗 `cube/l`、`orbit/u` 棱镜读回（3,864 采样 `outlyingSamples=0`）通过；搜狗中文选词与候选框显示、DDE 原生另存与过期结果拒绝、外部改写保存冲突副本默认补全 `.pptx`（`deck-conflict-copy.pptx`，5 页）、`updates.conf = manual` 持久化，以及 Release 打包与仓库外启动联网检查通过。[完整实机记录](../joyoffice/validation/20261215-v050-uos/README.md)
+
 ## 2026-12-14 默认保存为 PPTX
 
 新建演示文稿首次保存、另存为和冲突后另存副本时，默认使用 PowerPoint 演示文稿（`.pptx`）。仍可指定 `.joydeck` 保留原生格式。直接保存已打开的文件时沿用原格式。
