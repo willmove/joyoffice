@@ -276,7 +276,7 @@ def checked_refusals(cli, source, out):
     return reasons
 
 
-def desktop_word(binary, source, out):
+def desktop_word(binary, source, out, capture=None):
     working = out / "Word 共享曲线.docx"
     shutil.copyfile(source, working)
     key, number = secrets.token_hex(32), port()
@@ -310,6 +310,8 @@ def desktop_word(binary, source, out):
             assert reply["ok"] and inspect()["text"] == (
                 text if action == "edit.undo" else "Checked " + text
             )
+        if capture:
+            capture(proc, out / "edited.png")
         send = word_keys(proc)
         for keypress in ("new", "enter", "enter"):
             send(keypress)
@@ -321,10 +323,12 @@ def desktop_word(binary, source, out):
         wait(written, "Word commits edited copy", proc)
     with app(binary, launch, out, config, "word-reopened.log") as proc:
         assert wait(inspect, "Word reopens curves", proc)["text"] == "Checked " + text
+        if capture:
+            capture(proc, out / "reopened.png")
     return working
 
 
-def desktop_deck(binary, source, out):
+def desktop_deck(binary, source, out, capture=None):
     saved = out / "Deck 共享曲线.pptx"
     config = {
         "JOYDECK_CONFIG_DIR": str(out / "deck-profile"),
@@ -363,11 +367,15 @@ def desktop_deck(binary, source, out):
         for action, expected in (("undo", before), ("redo", after)):
             client.edit({"command": {"command": action}})
             assert obj(client)["transform"] == expected
+        if capture:
+            capture(proc, out / "edited.png")
         client.request("document.save", params={"path": str(saved)}, **client.guard())
     with app(binary, launch(saved), out, config, "deck-reopened.log") as proc:
         client = DeckControl(proc)
         reopened = wait(lambda: obj(client), "Deck reopens curves", proc)["transform"]
         assert all(abs(after[k] - reopened[k]) < 0.001 for k in ("x", "y", "w", "h"))
+        if capture:
+            capture(proc, out / "reopened.png")
     return saved
 
 

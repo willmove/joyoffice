@@ -37,6 +37,18 @@ pub fn prepare_desktop_graphics() -> Result<(), String> {
     Ok(())
 }
 
+/// Call from the launch callback if the first window could not be opened.
+/// Linux starts calloop *after* this callback and clears earlier stop requests.
+pub fn quit_after_startup_failure(cx: &gpui_kit::App) {
+    #[cfg(target_os = "linux")]
+    cx.spawn(async |cx| {
+        cx.update(|cx| cx.quit());
+    })
+    .detach();
+    #[cfg(not(target_os = "linux"))]
+    cx.quit();
+}
+
 /// Human-readable label for an existing path. Use the original path for I/O.
 pub fn display_path(path: &Path) -> String {
     let display = path.to_string_lossy();

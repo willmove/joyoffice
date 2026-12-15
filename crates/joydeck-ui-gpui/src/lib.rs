@@ -943,7 +943,7 @@ pub fn run(arguments: impl Iterator<Item = String>) -> Result<(), String> {
                 }
                 Err(error) => {
                     *startup_failure.borrow_mut() = Some(error.to_string());
-                    cx.quit();
+                    joyoffice_ui::quit_after_startup_failure(cx);
                 }
             }
         });
