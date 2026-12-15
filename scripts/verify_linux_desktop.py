@@ -20,7 +20,7 @@ from zipfile import ZipFile
 
 from native_pilot_support import ROOT, SheetControl, app, digest, port
 from verify_shared_geometry import compare_xml, desktop_deck, desktop_word, fixture
-from x11_capture import backend, capture_window
+from x11_capture import activate_window, backend, capture_window
 
 PRODUCTS = ("joyword", "joysheet", "joydeck")
 
@@ -82,6 +82,12 @@ def check_no_display(binary, out):
         raise RuntimeError(f"Unexpected no-display exit {result.returncode}, see no-display.log")
 
 
+def sheet_ready(view):
+    # A stationary worksheet may only submit one paint before its first input.
+    return (view["window"] is not None and view["grid"]["height"] > 100
+            and view["perf"]["frame"] >= 1 and view["perf"]["paintedCells"] > 0)
+
+
 def sheet(binary, out, capture):
     target = out / "中文 报表.xlsx"
     profile = out / "profile"
@@ -92,7 +98,8 @@ def sheet(binary, out, capture):
     unset = ("JOYSHEET_CONTROL_TOKEN", "GRIDCRAFT_CONTROL_TOKEN")
 
     def ready(process):
-        ctrl.wait(lambda v: v["grid"]["height"] > 100 and v["perf"]["frame"] > 1, "Sheet frame", process)
+        activate_window(process)
+        ctrl.wait(sheet_ready, "painted Sheet grid", process)
 
     def cells(expected):
         assert ctrl.call("cell.get", cell="A1").get("value") == "中文报表"
@@ -112,6 +119,7 @@ def sheet(binary, out, capture):
             ctrl.call("ui.key", key=key, ctrl=True)
             ctrl.call("ui.awaitIdle")
             cells(value)
+        ctrl.wait(lambda v: v["perf"]["frame"] > 1, "Sheet repaint after editing", proc)
         capture(proc, out / "edited.png")
         ctrl.call("app.save", path=str(target))
     with ZipFile(target) as package:

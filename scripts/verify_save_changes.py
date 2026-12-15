@@ -25,12 +25,12 @@ def word_keys(process):
             mac_keys(process.pid, [codes[name]])
             time.sleep(.2)
     else:
-        window = wait(lambda: run("xdotool", "search", "--onlyvisible", "--pid", str(process.pid)).splitlines()[0],
-                      "Word window", process)
-        run("xdotool", "windowactivate", "--sync", window)
+        from x11_capture import activate_window, check_owner
+        window = activate_window(process)
         codes = {"new": "ctrl+n", "cancel": "Escape", "tab": "Tab", "backtab": "shift+Tab", "enter": "Return"}
 
         def key(name):
+            check_owner(process, window)
             if run("xdotool", "getactivewindow") != window:
                 raise RuntimeError("Word no longer has keyboard focus")
             run("xdotool", "key", "--clearmodifiers", codes[name])

@@ -3,21 +3,9 @@
   "baseline": "b66b719b1d894df9cac84084005003d81c6d7e7b",
   "platform": "Ubuntu 24.04.5 x86_64",
   "rootLockSha256": "e4789f5d05eaad75e462deff05f5c39ff3b9e6572fb672c7b9937d10111bcb1e",
-  "lockedDesktopBuildVerified": false,
+  "lockedDesktopBuildVerified": true,
   "desktopWindowVerified": false,
   "physicalGpuVerified": false,
-  "x11Retest": {
-    "command": "python3 scripts/verify_linux_desktop.py",
-    "status": "blocked",
-    "exitCode": 1,
-    "display": ":1",
-    "xdpyinfo": "unable to open display \":1\".",
-    "localControlBind": "EPERM",
-    "hostExecution": "rejected by session approval policy",
-    "products": {},
-    "runnerUnitTestsPassed": 6,
-    "actualWindowCaptures": 0
-  },
   "linuxGraphicsSourceSha256": "a8b49eccae285b215b36c20aadbfd9693ca6a152e79189ace844eb1be0ea8bc7",
   "offlineSubset": {
     "members": [
@@ -218,6 +206,103 @@
       "重算 结果.xlsx": "92c1122365fa4b819132fcf9aea3261585f5b426dd1dab1c27e4123a71f1f7f4",
       "已编辑.pptx": "740fbe4274547cd3e0b52cbfe26d37056cadd603ca0038e825ae76a4ac78b4ca",
       "崩溃 恢复.joydeck": "aa7d0fe371719bb94dbee86031af9881b1d0acc0603ccf2ededf8a7d130de522"
+    }
+  },
+  "initialSandboxPreflight": {
+    "command": "python3 scripts/verify_linux_desktop.py",
+    "status": "blocked",
+    "exitCode": 1,
+    "display": ":1",
+    "xdpyinfo": "unable to open display \":1\".",
+    "localControlBind": "EPERM",
+    "hostExecution": "rejected by session approval policy",
+    "products": {},
+    "runnerUnitTestsPassed": 6,
+    "actualWindowCaptures": 0
+  },
+  "x11Retest": {
+    "version": "0.5.0",
+    "status": "failed",
+    "display": ":1",
+    "preflight": {
+      "capture": "scrot",
+      "pillow": "10.2.0"
+    },
+    "batch": "20261215-173225-fid5bt8y",
+    "actualWindowCaptures": 0,
+    "products": {
+      "joyword": {
+        "build": "cargo build -p joyword -p joyword-cli --locked --message-format=json-render-diagnostics",
+        "binarySha256": "3e8ca0f7fb0cef7f687b323fb4f8f5cb85a3aebb605bf38ca10150ef4356e5e8",
+        "noDisplay": "passed",
+        "window": "failed",
+        "failedAt": "visible X11 window lookup before edited.png",
+        "observed": {
+          "editUndoRedo": "passed",
+          "lookupTimeoutSeconds": 10
+        }
+      },
+      "joysheet": {
+        "build": "cargo build -p joysheet -p joysheet-cli --locked --features joysheet/automation --message-format=json-render-diagnostics",
+        "binarySha256": "2265b56d8d6b1fef5e75fece531b5d86e53de9df067a4d6a165b64ac2c9e5d1c",
+        "noDisplay": "passed",
+        "window": "failed",
+        "failedAt": "wait for a second frame before input",
+        "observed": {
+          "frame": 1,
+          "paintedCells": 682,
+          "grid": [
+            1426,
+            632
+          ]
+        }
+      },
+      "joydeck": {
+        "build": "cargo build -p joydeck -p joydeck-cli --locked --features joydeck/validation --message-format=json-render-diagnostics",
+        "binarySha256": "180cb3ff4a3df1b8951fcc2e76e6968b7a861f6c44d7dc90884c0bdfbdd28ba3",
+        "noDisplay": "passed",
+        "window": "failed",
+        "failedAt": "visible X11 window lookup before edited.png",
+        "observed": {
+          "editUndoRedo": "passed",
+          "lookupTimeoutSeconds": 10
+        }
+      }
+    }
+  },
+  "afterHostRun": {
+    "startupCases": [
+      "no display",
+      "local X11 denied"
+    ],
+    "exitCode": 1,
+    "passed": 6,
+    "runnerUnitTestsPassed": 8,
+    "fixedRunnerWindowVerified": false,
+    "lockedDesktopRegression": {
+      "packages": [
+        "joyoffice-ui",
+        "joyword-ui-gpui",
+        "joysheet-ui-gpui",
+        "joydeck-ui-gpui",
+        "joyword",
+        "joysheet",
+        "joydeck"
+      ],
+      "features": [
+        "joysheet/automation",
+        "joydeck/validation"
+      ],
+      "targets": [
+        "lib",
+        "bins"
+      ],
+      "clippyDenyWarnings": "passed",
+      "tests": {
+        "passed": 96,
+        "failed": 0,
+        "ignored": 0
+      }
     }
   }
 }
