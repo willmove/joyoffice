@@ -1,3 +1,6 @@
+use std::ffi::OsStr;
+use std::os::linux::net::SocketAddrExt;
+use std::os::unix::net::{SocketAddr, UnixStream};
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
@@ -8,10 +11,14 @@ const DISABLE: &str = "JOYOFFICE_DISABLE_SOFTWARE_GPU";
 /// Add the user-installed Vulkan software runtime on hosts without a render node.
 /// Hardware drivers stay ahead of lavapipe, and an explicit driver selection is preserved.
 pub fn prepare_desktop_graphics() -> Result<(), String> {
+    check_display(
+        std::env::var_os("DISPLAY").as_deref(),
+        std::env::var_os("WAYLAND_DISPLAY").as_deref(),
+        |address| UnixStream::connect_addr(address).map(drop),
+    )?;
     if env_flag(BOOTSTRAPPED)
         || env_flag(DISABLE)
         || std::env::var_os(FORCE).is_some_and(|value| value == "0")
-        || (std::env::var_os("DISPLAY").is_none() && std::env::var_os("WAYLAND_DISPLAY").is_none())
     {
         return Ok(());
     }
@@ -32,6 +39,44 @@ pub fn prepare_desktop_graphics() -> Result<(), String> {
     };
     eprintln!("JoyOffice: no render node found; enabling the Vulkan software fallback");
     runtime.exec()
+}
+
+// GPUI panics if its initial X11 connection fails. Check only the standard
+// local transport here. X authentication, forwarded displays and Wayland
+// (which GPUI prefers over X11) stay with the platform backend.
+fn check_display(
+    display: Option<&OsStr>,
+    wayland: Option<&OsStr>,
+    mut connect: impl FnMut(&SocketAddr) -> std::io::Result<()>,
+) -> Result<(), String> {
+    if wayland.is_some_and(|name| !name.is_empty()) {
+        return Ok(());
+    }
+    let Some(display) = display.filter(|name| !name.is_empty()) else {
+        return Err("No graphical session. Start from a desktop with DISPLAY or WAYLAND_DISPLAY, or use the CLI.".into());
+    };
+    let display = display.to_str().ok_or("DISPLAY is not valid UTF-8")?;
+    let Some(local) = display.strip_prefix(':') else {
+        return Ok(());
+    };
+    let (number, screen) = local.split_once('.').unwrap_or((local, "0"));
+    let parse = |part: &str| {
+        part.parse::<u32>()
+            .ok()
+            .filter(|_| part.bytes().all(|b| b.is_ascii_digit()))
+            .ok_or_else(|| format!("Invalid local X11 DISPLAY {display:?}"))
+    };
+    let number = parse(number)?;
+    parse(screen)?;
+    // Both Linux abstract and filesystem sockets are valid. Do not assume
+    // that a visible socket file means this process can connect to it.
+    let path = format!("/tmp/.X11-unix/X{number}");
+    SocketAddr::from_abstract_name(&path)
+        .and_then(|address| connect(&address))
+        .or_else(|_| SocketAddr::from_pathname(&path).and_then(|address| connect(&address)))
+        .map_err(|error| {
+            format!("Cannot connect to local X11 display {display:?}: {error}. Check desktop session access or use the CLI.")
+        })
 }
 
 fn env_flag(name: &str) -> bool {
@@ -166,6 +211,76 @@ fn icd_files(software: &Path) -> Vec<PathBuf> {
 
 #[cfg(test)]
 mod tests {
+    use super::{SocketAddrExt, check_display};
+    use std::ffi::OsStr;
+    use std::io::ErrorKind;
+
+    #[test]
+    fn missing_or_empty_display_is_an_error() {
+        for display in [None, Some(OsStr::new(""))] {
+            let result = check_display(display, Some(OsStr::new("")), |_| Ok(()));
+            assert!(result.is_err_and(|error| error.contains("WAYLAND_DISPLAY")));
+        }
+    }
+
+    #[test]
+    fn invalid_display_names_are_rejected_before_connecting() {
+        use std::os::unix::ffi::OsStrExt;
+        for display in [":", ":+1", ":1.", ":1.bad", ":1.2.3", ":1/other"] {
+            assert!(check_display(Some(OsStr::new(display)), None, |_| Ok(())).is_err());
+        }
+        assert!(check_display(Some(OsStr::from_bytes(b":\xff")), None, |_| Ok(())).is_err());
+    }
+
+    #[test]
+    fn wayland_and_forwarded_displays_do_not_probe_local_x11() {
+        for (display, wayland) in [
+            (Some(":1"), Some("wayland-0")),
+            (None, Some("wayland-0")),
+            (Some("localhost:10.0"), None),
+        ] {
+            let mut probed = false;
+            let result = check_display(display.map(OsStr::new), wayland.map(OsStr::new), |_| {
+                probed = true;
+                Err(ErrorKind::PermissionDenied.into())
+            });
+            assert!(result.is_ok() && !probed);
+        }
+    }
+
+    #[test]
+    fn local_x11_accepts_either_socket_and_ignores_screen_number() {
+        for abstract_available in [true, false] {
+            let mut attempts = 0;
+            let result = check_display(Some(OsStr::new(":12.1")), None, |address| {
+                attempts += 1;
+                if let Some(name) = address.as_abstract_name() {
+                    assert_eq!(name, b"/tmp/.X11-unix/X12");
+                    if !abstract_available {
+                        return Err(ErrorKind::ConnectionRefused.into());
+                    }
+                } else {
+                    assert_eq!(
+                        address.as_pathname(),
+                        Some(std::path::Path::new("/tmp/.X11-unix/X12"))
+                    );
+                }
+                Ok(())
+            });
+            assert!(result.is_ok());
+            assert_eq!(attempts, if abstract_available { 1 } else { 2 });
+        }
+    }
+
+    #[test]
+    fn denied_local_x11_reports_display_and_os_error() {
+        let result = check_display(Some(OsStr::new(":1")), None, |_| {
+            Err(ErrorKind::PermissionDenied.into())
+        });
+        assert!(result.is_err_and(|message| message.contains(":1")
+            && message.contains(&ErrorKind::PermissionDenied.to_string())));
+    }
+
     #[test]
     fn render_nodes_are_distinct_from_card_devices() {
         assert!(super::is_render_node("renderD128"));

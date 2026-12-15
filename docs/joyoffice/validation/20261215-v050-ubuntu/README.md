@@ -1,0 +1,84 @@
+# Ubuntu 24.04 x86_64 本机验证与桌面启动修复
+
+2026-12-15，JoyOffice 0.5.0，基线 `b66b719b1d894df9cac84084005003d81c6d7e7b`。Ubuntu 24.04.5 LTS 云主机，Linux 6.8.0-90-generic，Rust / Cargo 1.98.1，Python 3.12.3。
+
+**本轮通过了部分源码、三款 CLI 诊断构建和软件 Vulkan 验证。当前桌面没有完成实窗验收。** 三款桌面应用共用的图形预检已在本机单独复测。新桌面二进制、实际键鼠和输入法、原生保存对话框、放映与硬件图形加速均待复验。[同日 UOS 25 记录](../20261215-v050-uos/README.md)来自另一台设备。
+
+## 现场问题与修复
+
+| 现象 | 定位与改动 | 本机复测 |
+| --- | --- | --- |
+| `DISPLAY=:1` 有值，仍无法启动 | `xdpyinfo` 失败。X11 的文件系统和抽象套接字均返回 `EPERM`。旧的图形准备函数返回成功，随后 GPUI 在首次连接失败时触发 panic。Linux x86_64 入口现在会检查显示变量和本地 `:N[.screen]`，两种套接字任一可用即可继续。 | 同一环境的独立预检探针从返回成功变为报告 `Cannot connect to local X11 display ":1": Operation not permitted` 并以 1 退出。清空显示变量也得到明确错误。未改变系统或会话权限。 |
+| 已收到首窗创建错误，进程可能仍不退出 | GPUI Linux 先调用启动回调再进入 calloop。后者在 `run` 开始时清除已有停止标记。三产品改用共享函数在前台任务中发出退出请求。JoyWord 和 JoySheet 同时向启动器返回错误，JoyWord 图形准备失败也返回非零退出码。 | calloop 0.14.5 小程序中，提前停止需第 5 次分发的看门狗介入，延后停止在第 1 次分发退出。另用本机已有的 GPUI Kit 0.8.1 做无窗口对照，直接退出超过 4 秒超时，使用新函数可退出并读回错误。锁定的 0.9.1 及三款应用整体仍待验。 |
+
+启动失败基线使用本机已安装的 JoyWord、JoySheet 0.2.0 及 11 月 2 日旧 JoyDeck Debug 产物，三者均以 101 退出。仅用这些旧程序复现环境问题。当前实现见[共享图形预检](../../../../crates/joyoffice-ui/src/linux_graphics.rs)、[共享退出处理](../../../../crates/joyoffice-ui/src/lib.rs)和 [GPUI Linux 事件循环](../../../../third-party/gpui-pre-linux/src/linux/platform.rs)。
+
+本地 X11 预检会建立并立即关闭一次探测连接，无法保证后续授权或窗口初始化成功。非空 `WAYLAND_DISPLAY` 优先，远程或转发的 X11 地址交由后端处理。验证了这些分支的选择逻辑，没有连接真实 Wayland 或远程 X11。
+
+## 构建条件与自动检查
+
+根工作区保留原始 Cargo.toml、Cargo.lock 与全部版本约束。67 个包的无依赖元数据均为 0.5.0。当前会话无法解析 `index.crates.io`，跨平台锁文件的 898 个 registry 归档中，本机缓存能校验 715 个。三个产品的 `cargo xtask build`、`cargo xtask check` 和桌面测试、Clippy 在离线解析 `defmt 1.2.0` 时停止。还缺 GPUI Kit 0.9.1、GPUI Pre 0.3.12 等，不能据此确认完整工作区通过。
+
+| 运行范围 | 结果 |
+| --- | --- |
+| 根仓库 | `cargo fmt --all -- --check`、`scripts/check_docs.py`、`scripts/check_gates.py`、JoyDeck 导入指纹和重构文档检查通过。 |
+| Python | `scripts/tests` 221 通过、3 跳过，涉及两项替换前基线及原生 RPM 工具。另有 `tools/xtask` 20 项、Deck 15 项、Sheet 10 项通过。 |
+| 共享 Linux 图形准备模块 | 使用 rustc 直接编译原文件，8 项通过。独立 `clippy-driver -D warnings` 通过。 |
+| 临时工作区中 36 个无界面模块 | 3,158 通过、0 失败、2 忽略。Word 1,771、Sheet 493、Deck 857、共享库 37。生产目标严格 Clippy 通过。忽略项为指定楷体字体和 Release 耗时测试。 |
+
+36 个模块使用基线的 Rust 源码。临时清单只选取本机可构建的成员，移除未使用的 wasm32 专用 js-sys 声明，重新解析离线依赖。对照根 Cargo.lock，Linux 测试和转场示例实际依赖树的第三方版本与校验值均匹配。成员列表和转场统计见[本机结果摘要](results.json)。
+
+初跑时 JoyWord 长 TRY 词缀测试耗时 10.052 秒，超过 10 秒门槛，单独复跑 8.53 秒。另一构建同时复用输出目录时，`joyword-render` 文档测试报 E0463。停止并发编译后，以 `cargo test --offline --locked --workspace --no-fail-fast -- --test-threads=4` 在子集中复跑，两个问题均未再出现，未调整阈值或跳过失败用例。
+
+## 诊断构建的文件往返
+
+为验证文件操作，另建临时工作区，保留三款 CLI 和引擎源码，排除不参与此次编译的跨平台与 PDF 测试依赖。实际依赖与仓库锁定版本有两处差异，zip 为 9.0.0（锁定 9.0.5），xattr 为 1.6.1（锁定 1.7.0）。这些产物只用于本机诊断，未安装、未发布。下列结果不计入正式构建验收。
+
+- **JoyWord**　`scripts/joyword/verify-r8.py` 通过。向 DOCX 插入中英文，在新进程和 OOXML 中读回，确认保留表格与图片，拒绝损坏文档和覆盖已有输出。合并、格式交换、PNG、PDF、PDF/A-2b 和 EPUB 用例通过。用 pdftotext 读回两份 PDF 的预期文字，目视核对正文页的中英文、色块和表格。缺少 qpdf，未做该工具的结构校验。
+- **JoySheet**　M8 引擎冒烟通过。中文空格路径下，A1 从 23 改为 7，B1 的 `=A1*2` 从 46 更新为 14。两份 XLSX 独立 XML 检查、CLI 重开与 PDF 文本提取符合预期，原件散列未变。以本机 0.2.0 CLI 为对照，`check-version-rollback.py`、`check-workbook-view.py`、`verify-business-workbooks.py` 通过，覆盖 7 份仓库 XLSX 样本、35 个公式预期和 6 份 XLS/XLSB/XLSX 视图样本。
+- **JoyDeck**　`verify-r1.py`、`verify-r2.py`、`verify-r3.py`、`verify-r4-r5.py`、`verify-r6-r7.py` 分别通过 28、20、20、23、33 次 CLI 检查，另核对 73 个 MCP 响应。使用 python-pptx 1.0.2、Pillow 13.0.0 和 ZIP/XML 读回，覆盖编辑与撤销重做、强杀恢复、未知 XML 保留、图表与嵌入工作簿。pdfinfo 读到幻灯片、备注各 3 页，三页一张的讲义共 1 页，已目视检查。缺少 ffmpeg / ffprobe，仅验证媒体工具缺失时的报错。
+- **补充测试**　三款 CLI 与更新库的 Rust 测试合计 51 项通过（不重复计算更新器嵌套子进程），未执行在线安装或提权升级。
+
+## 软件 Vulkan
+
+无 `/dev/dri`，通过 Mesa llvmpipe（LLVM 20.1.2，256 bits，适配器类型 Cpu）运行 `joydeck-render` 的 `transition_pixels`，与 CPU 实现逐像素比较。此处使用前述 36 个模块的隔离构建。
+
+| 尺寸 | 帧数 | 最大通道差 | 差值大于 1 的像素 | 起止帧最大差 | 缺源检查数 / 最大差 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 64 × 36 | 925 | 1 | 0 | 0 | 48 / 0 |
+| 193 × 109 | 925 | 1 | 0 | 0 | 48 / 1 |
+
+## X11 实窗复测
+
+**本次复测停在显示预检，三个产品都没有创建新版窗口。** 主机为 GNOME X11 会话，当前执行环境对 `DISPLAY=:1` 的 `xdpyinfo` 查询失败，本地控制端口也无法绑定。申请在沙箱外执行 `xdpyinfo` 时，自动权限审核因本次会话关闭沙箱外执行审批而拒绝请求。没有改变显示授权或系统设置。验收脚本退出码为 1，报告为 `blocked`，产品结果为空。另行调用三条产品构建路径，离线环境均停在锁定依赖解析。详见[本机结果摘要](results.json)。
+
+在已登录的 Ubuntu x86_64 X11 图形终端，用普通用户从仓库根目录运行以下命令。需要 Python 3.11+、Pillow、xdpyinfo、xdotool、支持 `-w` 的 scrot 或 ImageMagick import，以及可获取锁定依赖的 Cargo 环境。出现 `Window checks` 后请暂时不要操作键鼠，脚本会激活测试窗口并向 Word 发送快捷键。
+
+```sh
+python3 scripts/verify_linux_desktop.py
+```
+
+[实窗验收脚本](../../../../scripts/verify_linux_desktop.py)通过产品构建命令执行锁定构建。Sheet 启用 automation，Deck 启用 validation。每个产品只使用本轮 Cargo 返回的桌面可执行文件，运行前复核 SHA-256。先在独立子进程清空显示变量，检查错误说明、退出码 1 和 10 秒超时，再以隔离配置和测试文件启动真实窗口。两个阶段分别记录，某款应用失败后仍尝试其余产品。
+
+| 产品 | 实窗脚本检查范围 | 本轮仅用诊断 CLI 核对的样例 |
+| --- | --- | --- |
+| JoyWord | 插入文字、撤销重做、Ctrl+N 触发保存及替换确认、重开 DOCX | 读回 `Checked Original` 和 64 段弧线，保留扩展标记 |
+| JoySheet | GPUI 合成点击和文字输入、重算、撤销重做、保存与重开 XLSX | A1 为“中文报表”，B1 为 7，C1 公式为 `B1*2`，缓存值为 14 |
+| JoyDeck | 图形移动与缩放、撤销重做、另存并重开 PPTX | 位置增加 5、3，尺寸增加 17、9，保留 64 段弧线和扩展标记 |
+
+本机缺少 ImageMagick import，原 JoySheet 原生脚本无法用现有 scrot 截图。现已接入[共享窗口截图](../../../../scripts/x11_capture.py)，按测试进程 PID 选择可见窗口，核对归属与焦点，支持 scrot 指定窗口。新增 6 项自动化测试覆盖产物选择、预检阻断、分阶段失败、无显示诊断、截图后端和窗口归属。真实窗口截图仍待验证。
+
+每次运行在 `target/linux-desktop/<批次>/` 写入 `report.json`。各产品目录保留构建与运行日志、输出文档、编辑后和新进程重开后的窗口截图。通过标准包括文件内容读回、两次可解码且非纯色的窗口截图，以及无显示启动行为。截屏与应用控制接口不能证明物理键鼠、系统输入法、原生文件选择器、放映、正常退出流程或硬件 GPU 已通过验收。需另行核对画面和这些项目。
+
+## 工程复测入口
+
+从仓库根目录可独立运行 Linux x86_64 图形准备模块的测试。完整复验需要补齐锁定依赖，并在允许连接显示服务器的桌面会话中运行。
+
+```sh
+mkdir -p target
+rustc --edition 2024 -F unsafe_code --test crates/joyoffice-ui/src/linux_graphics.rs -o target/linux-graphics-tests
+target/linux-graphics-tests
+cargo xtask check joyword
+cargo xtask check joysheet --validation
+cargo xtask check joydeck --validation
+```

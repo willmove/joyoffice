@@ -1,5 +1,9 @@
 # JoyDeck 当前状态
 
+## 2026-12-15 Ubuntu 24.04 x86_64 本机验证（0.5.0 / b66b719b）
+
+离线子集通过 857 项。Mesa llvmpipe 软件 Vulkan 与 CPU 对比两档共 1,850 帧，起止帧完全一致。诊断 CLI 完成 R1–R7 脚本，含强杀恢复、原件保护与独立读回。首窗失败时改为进入 Linux 事件循环后退出。诊断 CLI 另行验证共享曲线变换与保存。锁定依赖不全，实窗复测停在 X11 预检，编辑窗口、硬件 GPU 和放映待验，JD-802、JD-906 状态不变。[验证记录](../joyoffice/validation/20261215-v050-ubuntu/README.md)
+
 ## 2026-12-15 UOS Desktop 25 x86_64 实机验证（0.5.0 / 24df66ea + 097f0669）
 
 - **工程检查、门禁与 CLI**：提交 `097f0669` 消除 `camera.rs`、`light.rs`、`file_ui.rs` 中 4 处新增测试 `.unwrap()` 并更新 `licenses/deckcraft/file-map.json` 后，`scripts/check_gates.py`、`scripts/tests`（215 通过 / 3 跳过）与 `cargo xtask check joydeck --validation` 全部通过（源码 `254` 现行 / `39` 退役、依赖与文档检查、`fmt`、`--all-targets` 严格 Clippy、**1,154 通过 / 0 失败**）；`verify-r1.py`（28 项）、`verify-r2.py`（20 条命令与强杀恢复）及 `joydeck-cli media-inspect` 通过。因宿主缺少 `PIL` 与 `python-pptx`，跳过 `verify-r6-r7.py`。

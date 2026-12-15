@@ -1,5 +1,7 @@
 # JoyWord 宿主任务状态
 
+2026-12-15 Ubuntu 24.04 x86_64（`b66b719b` 基线）：JoyWord 桌面入口改为向进程回传图形准备和首窗创建错误。离线子集通过 1,771 项，忽略 1 项指定字体测试。R8 诊断 CLI 完成中文编辑、DOCX 重开、表格与媒体保留、PDF 和 EPUB 检查。诊断 CLI 另行确认编辑后保留共享曲线。锁定依赖不全，实窗复测停在 X11 预检，保存确认与重开窗口待验。[验证范围和复测方法](../../joyoffice/validation/20261215-v050-ubuntu/README.md)
+
 2026-12-15 UOS Desktop 25 Professional x86_64（`0.5.0` / `24df66ea`）：`cargo xtask check joyword`（`fmt` 与 `--lib --bins` 严格 Clippy、**4,250 通过 / 0 失败 / 2 忽略**）及 `r8_render_goldens`（144 DPI PNG/PDF，`Source Sans 3`）通过；`verify-r8.py`（未加 `--independent-pdf`，因缺 `qpdf`）与 `pdftotext` 通过。X11/DDE 实窗下搜狗中文选词／取消／保存重开、DDE 原生另存与过时结果拒绝、`v0.5.0` 外部改写保存冲突副本、`updates.conf = manual` 持久化，以及 Release `.tar.gz`/`.zip`/`.deb` 打包与仓库外启动 GitHub 联网检查均通过。复杂分页、物理打印、RPM、`pkexec dpkg` 升级、Wayland 与其余硬件平台仍保持开放。[本轮实机证据](../../joyoffice/validation/20261215-v050-uos/README.md)
 
 2026-11-27 UOS Desktop 25 Professional x86_64：源码 `d68bb22b` 的 Debug 桌面／CLI 构建、fmt、严格 Clippy 和 **4,222 项测试**通过，另有 2 项忽略。搜狗中文选词／取消／历史／保存重开通过；DDE 原生另存取消、不支持扩展名拒绝、有效 DOCX 副本独立读回及原件散列保持通过。复杂分页、打印和完整平台条件仍按各任务验收。[本轮证据与范围](../../joyoffice/validation/20261127-uos-native-refactor/README.md)

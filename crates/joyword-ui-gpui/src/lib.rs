@@ -1048,10 +1048,15 @@ fn bind_document_keys(cx: &mut App) {
 }
 
 pub fn run() {
-    if let Err(error) = joyoffice_ui::prepare_desktop_graphics() {
-        eprintln!("JoyWord graphics setup: {error}");
-        return;
+    if let Err(error) = try_run() {
+        eprintln!("JoyWord: {error}");
     }
+}
+
+pub fn try_run() -> Result<(), String> {
+    joyoffice_ui::prepare_desktop_graphics()?;
+    let failure = std::rc::Rc::new(std::cell::Cell::new(None));
+    let startup_failure = failure.clone();
     #[cfg(not(target_arch = "wasm32"))]
     joyword_shell::authoring::configure_language_packs(true);
     let application = gpui_kit::application();
@@ -1229,11 +1234,13 @@ pub fn run() {
                 },
             );
             if let Err(error) = result {
-                eprintln!("JoyWord could not open a window: {error}");
-                cx.quit();
+                startup_failure.set(Some(format!("could not open a window: {error}")));
+                joyoffice_ui::quit_after_startup_failure(cx);
+                return;
             }
             cx.activate(true);
         });
+    failure.take().map_or(Ok(()), Err)
 }
 
 #[cfg(target_os = "macos")]

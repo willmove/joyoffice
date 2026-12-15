@@ -14,8 +14,8 @@
     "source_path": "crates/joyoffice-ui/src/lib.rs",
     "target_path": "crates/joyoffice-ui/src/lib.rs",
     "source_sha256": "08e23515fe8a44ea93dda33be7d47554c6c6fc4240f35f2fb27b6339fcd7c5cc",
-    "local_changes": "CRLF normalized to LF; 2026-11-11: shared application theme catalog, persistent preset selection and palette projection; preserve document colors and original source identity; 2026-11-18: export the shared Word and Sheet save changes dialog; 2026-11-18: Linux software graphics fallback bootstrap; 2026-11-24: share the Windows path display conversion used by Word and Deck; 2026-12-14: export the shared save conflict dialog for Word, Sheet and Deck; 2026-12-14: export the native document save dialog with a default extension; 2026-12-14: connect shared desktop update settings and notifications",
-    "adapted_sha256": "173f5a4f4f64c647867a86c16247ddd7cc9d3369449aba3a87ba74c00871c449",
+    "local_changes": "CRLF normalized to LF; 2026-11-11: shared application theme catalog, persistent preset selection and palette projection; preserve document colors and original source identity; 2026-11-18: export the shared Word and Sheet save changes dialog; 2026-11-18: Linux software graphics fallback bootstrap; 2026-11-24: share the Windows path display conversion used by Word and Deck; 2026-12-14: export the shared save conflict dialog for Word, Sheet and Deck; 2026-12-14: export the native document save dialog with a default extension; 2026-12-14: connect shared desktop update settings and notifications. 2026-12-15: defer Linux shutdown after initial window creation fails.",
+    "adapted_sha256": "f9e6a376c51b8a16d2ab7b0513f57211b37e9680f998f4eb01a1aacbd210b94c",
     "desktop_product_icons": "2026-11-18: embedded native product icons/logos for every product window; portable desktop registration and complete shared artwork source fingerprints; original attribution retained.",
     "roadmap_refactor": "Expose accessible ribbon groups and launcher footers for all three desktops.",
     "l10n": "2026-11-26: shared joyoffice-l10n locale architecture and JoyDeck bilingual UI localization"

@@ -1,0 +1,223 @@
+{
+  "date": "2026-12-15",
+  "baseline": "b66b719b1d894df9cac84084005003d81c6d7e7b",
+  "platform": "Ubuntu 24.04.5 x86_64",
+  "rootLockSha256": "e4789f5d05eaad75e462deff05f5c39ff3b9e6572fb672c7b9937d10111bcb1e",
+  "lockedDesktopBuildVerified": false,
+  "desktopWindowVerified": false,
+  "physicalGpuVerified": false,
+  "x11Retest": {
+    "command": "python3 scripts/verify_linux_desktop.py",
+    "status": "blocked",
+    "exitCode": 1,
+    "display": ":1",
+    "xdpyinfo": "unable to open display \":1\".",
+    "localControlBind": "EPERM",
+    "hostExecution": "rejected by session approval policy",
+    "products": {},
+    "runnerUnitTestsPassed": 6,
+    "actualWindowCaptures": 0
+  },
+  "linuxGraphicsSourceSha256": "a8b49eccae285b215b36c20aadbfd9693ca6a152e79189ace844eb1be0ea8bc7",
+  "offlineSubset": {
+    "members": [
+      "joyoffice-cfb",
+      "joyoffice-drawingml",
+      "joyoffice-omml",
+      "joyoffice-fonts",
+      "joyoffice-metafile",
+      "joyoffice-opc",
+      "joyoffice-theme",
+      "joyoffice-l10n",
+      "joysheet-core",
+      "joysheet-functions",
+      "joysheet-formula",
+      "joysheet-numfmt",
+      "joysheet-model",
+      "joysheet-calc",
+      "joysheet-chart",
+      "joysheet-pdf",
+      "joydeck-model",
+      "joydeck-engine",
+      "joydeck-color",
+      "joydeck-geom",
+      "joydeck-anim",
+      "joydeck-fonts",
+      "joydeck-text",
+      "joydeck-metafile",
+      "joydeck-render",
+      "joydeck-pdf",
+      "joyword-geom",
+      "joyword-model",
+      "joyword-fonts",
+      "joyword-proof",
+      "joyword-proof-rules",
+      "joyword-metafile",
+      "joyword-layout",
+      "joyword-render",
+      "joyword-doc",
+      "joyword-control-key"
+    ],
+    "results": {
+      "joydeck": {
+        "passed": 857,
+        "failed": 0,
+        "ignored": 0
+      },
+      "joyoffice": {
+        "passed": 37,
+        "failed": 0,
+        "ignored": 0
+      },
+      "joysheet": {
+        "passed": 493,
+        "failed": 0,
+        "ignored": 1
+      },
+      "joyword": {
+        "passed": 1771,
+        "failed": 0,
+        "ignored": 1
+      }
+    }
+  },
+  "softwareVulkan": [
+    {
+      "adapter": "llvmpipe (LLVM 20.1.2, 256 bits)",
+      "backend": "Vulkan",
+      "cpuManifestSha256": "04c43864d6760bbed4555acc00d5a869ccb7affd73fcdf4be1d2cb0e4af5ab0a",
+      "missingSources": {
+        "frames": 48,
+        "maximumChannelDifference": 0
+      },
+      "size": [
+        64,
+        36
+      ],
+      "type": "Cpu",
+      "frameCount": 925,
+      "maxChannelDifference": 1,
+      "pixelsOver1": 0,
+      "endpointsMaxDifference": 0
+    },
+    {
+      "adapter": "llvmpipe (LLVM 20.1.2, 256 bits)",
+      "backend": "Vulkan",
+      "cpuManifestSha256": "a615c2f1ac5bf0b69f6d781660dc80964087ea79b4c32db7a2017e5ba11e6fab",
+      "missingSources": {
+        "frames": 48,
+        "maximumChannelDifference": 1
+      },
+      "size": [
+        193,
+        109
+      ],
+      "type": "Cpu",
+      "frameCount": 925,
+      "maxChannelDifference": 1,
+      "pixelsOver1": 0,
+      "endpointsMaxDifference": 0
+    }
+  ],
+  "diagnosticCLI": {
+    "lockDifferences": {
+      "zip": "9.0.0",
+      "xattr": "1.6.1"
+    },
+    "binarySha256": {
+      "joysheet-cli": "c475b76c9fe5e4d51b76ba96904f35cbe44c608d4a094c78b91dba5fd72be7d8",
+      "joyword-cli": "6ff99451fe6a058b0b77b700cac0b6c3893b5f29da2f1ce973c54ad2455ba739",
+      "joydeck-cli": "cf61a620bf21b002a07f90e7c3352c99dc2b364cf41c91fc79a4c58fbd060f73"
+    },
+    "wordR8": [
+      {
+        "checks": [
+          "inspect",
+          "text",
+          "unicode edit",
+          "reopen",
+          "OOXML",
+          "no-clobber",
+          "invalid DOCX",
+          "render",
+          "PDF"
+        ],
+        "input_sha256": "8e55503dbfd2de7e209ca3494d678919e48f52780e51ba06f8456a944b2aac7f",
+        "pages": 1,
+        "independent_pdf": false
+      },
+      {
+        "legacy_checks": [
+          "merge preview and batch",
+          "exchange loss gate",
+          "explicit face and missing glyph",
+          "deterministic PDF/A-2b",
+          "no-clobber"
+        ]
+      },
+      {
+        "epub_checks": [
+          "review and no-clobber",
+          "determinism",
+          "text and images",
+          "navigation and ZIP",
+          "revisions, unknown body and invalid metadata"
+        ]
+      },
+      {
+        "page_setup": [
+          {
+            "width": 720.0,
+            "height": 540.0
+          }
+        ],
+        "zoom_percent": 175,
+        "columns": 2
+      }
+    ],
+    "sheet": {
+      "previousBinarySha256": "33bf818bf94542e52aaa597af11352616ef9b92b082578cf09c27b50c6664b5b",
+      "formulasCompared": 35,
+      "candidateCopiesReopened": 7,
+      "views": [
+        "chart.xls",
+        "chart.xlsb",
+        "chart.xlsx",
+        "details.xls",
+        "details.xlsb",
+        "details.xlsx"
+      ],
+      "businessSamples": 7,
+      "derivedFormulaCells": 31,
+      "m8Engine": [
+        "unicode",
+        "formula",
+        "recalc",
+        "undo",
+        "redo",
+        "format",
+        "xlsx-save-close-reopen"
+      ]
+    },
+    "deck": {
+      "cliInvocations": {
+        "r1": 28,
+        "r2": 20,
+        "r3": 20,
+        "r4-r5": 23,
+        "r6-r7": 33
+      },
+      "mcpResponses": 73,
+      "mediaBackendVerified": false
+    },
+    "outputSha256": {
+      "R8 文档.docx": "ff1bbf56c1d66b54686ad625983ff348f5d5efe850148eadaf751b4f7383c98e",
+      "document.pdf": "4c00670511bdac5808fc6b655ee5de4f41d0db90288ee608aba46709499e6391",
+      "book.epub": "6abf5512580111f7f681481efb9b26393f36edcc5b93d514702b8f9da146b061",
+      "中文 表格.xlsx": "3943d3d50bac58c7960f2376847f1506607c7d2c13527b65dd6f11fdd84d342b",
+      "重算 结果.xlsx": "92c1122365fa4b819132fcf9aea3261585f5b426dd1dab1c27e4123a71f1f7f4",
+      "已编辑.pptx": "740fbe4274547cd3e0b52cbfe26d37056cadd603ca0038e825ae76a4ac78b4ca",
+      "崩溃 恢复.joydeck": "aa7d0fe371719bb94dbee86031af9881b1d0acc0603ccf2ededf8a7d130de522"
+    }
+  }
+}

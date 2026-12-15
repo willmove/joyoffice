@@ -150,6 +150,8 @@ pub fn run(options: LaunchOptions) -> Result<(), String> {
     application.on_open_urls(move |urls| {
         let _ = opens.send(urls);
     });
+    let failure = std::rc::Rc::new(std::cell::Cell::new(None));
+    let startup_failure = failure.clone();
     application.run(move |cx| {
         log_startup("initializing GPUI components");
         gpui_kit::init(cx);
@@ -191,14 +193,14 @@ pub fn run(options: LaunchOptions) -> Result<(), String> {
         cx.set_global(control::ControlRuntime { _server: server, queue, diagnostics });
         let id = engine.latest().active_window;
         if let Err(error) = desktop::open(engine, id, cx) {
-            eprintln!("Joysheet: {error}");
-            cx.quit();
+            startup_failure.set(Some(error));
+            joyoffice_ui::quit_after_startup_failure(cx);
             return;
         }
         cx.activate(true);
         log_startup("desktop window initialized");
     });
-    Ok(())
+    failure.take().map_or(Ok(()), Err)
 }
 
 fn install_text_measurements(engine: &EngineClient, cx: &App) {

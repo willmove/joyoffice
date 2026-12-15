@@ -10,7 +10,6 @@ import json
 import os
 from pathlib import Path
 import platform
-import shutil
 import socket
 import subprocess
 import time
@@ -102,21 +101,13 @@ def run(binary, output):
                 elif platform.system() == "Linux" and os.environ.get("DISPLAY"):
                     # Linux GPUI has no render_to_image implementation. Capture
                     # the actual X11 window instead; never label it GPU readback.
-                    xdotool, image_import = shutil.which("xdotool"), shutil.which("import")
-                    if not xdotool or not image_import:
-                        raise RuntimeError("X11 screenshots require xdotool and ImageMagick import in PATH")
-                    windows = subprocess.check_output([xdotool, "search", "--onlyvisible", "--pid", str(process.pid)], text=True).split()
-                    if not windows:
-                        raise RuntimeError("No visible test-process window")
-                    active = subprocess.check_output([xdotool, "getactivewindow"], text=True).strip()
-                    if len(windows) == 1:
-                        active = windows[0]
-                    elif active not in windows:
-                        raise RuntimeError("The multi-window test process lost foreground focus")
-                    subprocess.run([xdotool, "windowactivate", "--sync", active], check=True, timeout=10)
-                    time.sleep(.2)
-                    subprocess.run([image_import, "-window", active, str(path)], check=True, timeout=15)
-                    result = {"source": "X11 window pixels via ImageMagick", "window": active}
+                    import sys
+                    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+                    try:
+                        from x11_capture import capture_window
+                    finally:
+                        sys.path.pop(0)
+                    result = capture_window(process, path)
                 else:
                     raise RuntimeError("No supported native window capture backend")
                 if not path.is_file() or path.read_bytes()[:8] != b"\x89PNG\r\n\x1a\n":
