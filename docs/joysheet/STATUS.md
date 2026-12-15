@@ -1,6 +1,6 @@
 # Joysheet 实施状态
 
-**2026-12-15 · Ubuntu 24.04 x86_64**　首窗创建错误回传启动器。离线子集通过 493 项，忽略 1 项耗时测试。诊断构建通过 M8 引擎冒烟、7 份 XLSX 跨版本回读和 6 份 XLS/XLSB/XLSX 工作表视图检查。原生测试增加 scrot 指定窗口截图支持。实窗复测停在 X11 预检，锁定构建和实际截图待验，M8 原生状态不变。[验证记录](../joyoffice/validation/20261215-v050-ubuntu/README.md)
+**2026-12-15 · Ubuntu 24.04 x86_64**　首窗创建错误回传启动器。离线子集通过 493 项，忽略 1 项耗时测试。诊断构建通过 M8 引擎冒烟、7 份 XLSX 跨版本回读和 6 份 XLS/XLSB/XLSX 工作表视图检查。原生测试增加 scrot 指定窗口截图支持。锁定构建及启动错误检查通过。桌面首帧已绘制 682 个单元格，脚本在输入前等待第二帧超时。已调整等待顺序，实窗待复验，M8 原生状态不变。[验证记录](../joyoffice/validation/20261215-v050-ubuntu/README.md)
 
 **2026-12-15 · UOS 25 x86_64 实机验证（`0.5.0` / `24df66ea`）**　`cargo xtask check joysheet --validation` 全部通过（`fmt`、`--all-targets` 严格 Clippy、**1,570 通过 / 0 失败 / 1 忽略**）；`joysheet-cli eval` 与 `M8` 无界面冒烟通过。X11/DDE 实窗下 13 项原生冒烟（`scaleFactor: 1.25`）、搜狗服务端预编辑提交 `"中文"` 至 `A1`（窗口裁剪截图未见候选框）、DDE 原生另存与过期结果拒绝、`v0.5.0` 保存冲突副本（`A1=123`、`B1=246`、`C1=777`）、`updates.conf = manual` 持久化，以及 Release `.tar.gz`/`.zip`/`.deb` 与仓库外启动联网检查均通过；缺 `xclip`/`wl-paste`、`rpm` 与真实设备打印条件仍待补验。[实机记录](../joyoffice/validation/20261215-v050-uos/README.md)
 

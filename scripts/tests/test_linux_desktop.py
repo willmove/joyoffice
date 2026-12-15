@@ -81,6 +81,22 @@ class LinuxDesktopTests(unittest.TestCase):
                         desktop.check_no_display("app", self.root)
                 self.assertFalse({"DISPLAY", "WAYLAND_DISPLAY", "WAYLAND_SOCKET"} & run.call_args.kwargs["env"].keys())
 
+    def test_first_painted_sheet_is_ready_before_a_second_frame(self):
+        view = {"window": 1, "grid": {"height": 632}, "perf": {"frame": 1, "paintedCells": 682}}
+        self.assertTrue(desktop.sheet_ready(view))
+        for perf in ({"frame": 0, "paintedCells": 682}, {"frame": 1, "paintedCells": 0}):
+            self.assertFalse(desktop.sheet_ready(dict(view, perf=perf)))
+
+    def test_activate_managed_window_when_visible_search_is_empty(self):
+        process = Mock(pid=81)
+        process.poll.return_value = None
+        listing = "0x00000029 0 810 host Other\n0x0000002a 0 81 host Book1"
+        replies = [subprocess.CalledProcessError(1, "search"), listing, "81", "", "81", "42"]
+        with patch.object(x11.shutil, "which", return_value="wmctrl"), patch.object(x11.time, "sleep"), \
+                patch.object(subprocess, "check_output", side_effect=replies) as run:
+            self.assertEqual(x11.activate_window(process), "42")
+        self.assertEqual(run.call_args_list[3].args[0], ["xdotool", "windowactivate", "--sync", "42"])
+
     def test_scrot_is_window_only_and_png_is_required(self):
         path = self.root / "image.png"
         process = Mock(pid=81)
