@@ -117,7 +117,7 @@ function Invoke-M8Workflow {
                 if($info.version -ne $manifest.version -or !$info.sourceSnapshotVerified -or @($info.packageRoots).Count -ne 2 -or $info.packageRoots -notcontains 'joysheet' -or $info.packageRoots -notcontains 'joysheet-cli'){throw 'Invalid product build roots or source snapshot'}
                 if(!$licenses.Count -or @($licenses|Where-Object {$_.name -match '^joy(word|deck)(-|$)' -or !@($_.texts).Count}).Count){throw 'License graph includes a foreign product or lacks required texts'}
             }elseif($manifest.stage -notin @('M8-preview','M8-preview2','M8-preview3','M8-preview4','M8-preview5','M8-preview6') -or !(Test-Path -LiteralPath (Join-Path $binaryRoot 'licenses/inventory.json'))){throw 'Distribution manifest or license inventory is missing'}
-            if((Get-Item -LiteralPath $app).VersionInfo.ProductName -ne 'Joysheet'){throw 'App version resources are missing'}
+            if((Get-Item -LiteralPath $app).VersionInfo.ProductName -cne 'JoySheet'){throw 'Incorrect JoySheet product name in version resources'}
             $checks.Add('M8.4 extracted Release package starts natively with version resources and dependency license inventory')
         }else{$checks.Add('M8.4 source-build gate; extracted-package and installer checks recorded separately')}
         $null=Send-Control 'ui.screenshot' @{path=(Join-Path $artifacts 'M8-preview.png')}

@@ -208,8 +208,7 @@ jobs:
           RELEASE_VERSION: ${{ needs.resolve.outputs.version }}
           RELEASE_ARCH: ${{ matrix.arch }}
         run: |
-          base="$RELEASE_PRODUCT-$RELEASE_VERSION-windows-$RELEASE_ARCH"
-          if [ "$RELEASE_PRODUCT" = joydeck ]; then base="$base-release"; fi
+          base="$RELEASE_PRODUCT-$RELEASE_VERSION-windows-$RELEASE_ARCH-release"
           python scripts/package_windows.py --product "$RELEASE_PRODUCT" --version "$RELEASE_VERSION" --arch "$RELEASE_ARCH" --archive "dist/$RELEASE_PRODUCT/$base.zip" --output "dist/$RELEASE_PRODUCT/$base-setup.exe"
       - name: Verify and checksum the installer
         run: python scripts/verify_release_assets.py "dist/${{ needs.resolve.outputs.product }}" "${{ needs.resolve.outputs.product }}" "${{ needs.resolve.outputs.version }}" --prepare-installer "${{ matrix.platform }}" "${{ matrix.arch }}"
@@ -230,25 +229,12 @@ jobs:
           RELEASE_VERSION: ${{ needs.resolve.outputs.version }}
           RELEASE_ARCH: ${{ matrix.arch }}
         run: |
-          $base = "$env:RELEASE_PRODUCT-$env:RELEASE_VERSION-windows-$env:RELEASE_ARCH"
-          if ($env:RELEASE_PRODUCT -ne 'joyword') { $base += '-release' }
+          $base = "$env:RELEASE_PRODUCT-$env:RELEASE_VERSION-windows-$env:RELEASE_ARCH-release"
           ./scripts/windows/installer-smoke.ps1 -Product $env:RELEASE_PRODUCT -Installer "dist/$env:RELEASE_PRODUCT/$base-setup.exe" -Archive "dist/$env:RELEASE_PRODUCT/$base.zip"
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
         with:
           name: release-${{ needs.resolve.outputs.product }}-${{ matrix.platform }}-${{ matrix.arch }}
           path: |
-            dist/${{ needs.resolve.outputs.product }}/${{ needs.resolve.outputs.product }}-${{ needs.resolve.outputs.version }}-${{ matrix.platform }}-${{ matrix.arch }}*.rpm
-            dist/${{ needs.resolve.outputs.product }}/${{ needs.resolve.outputs.product }}-${{ needs.resolve.outputs.version }}-${{ matrix.platform }}-${{ matrix.arch }}*.rpm.sha256
-            dist/${{ needs.resolve.outputs.product }}/${{ needs.resolve.outputs.product }}-${{ needs.resolve.outputs.version }}-${{ matrix.platform }}-${{ matrix.arch }}.zip
-            dist/${{ needs.resolve.outputs.product }}/${{ needs.resolve.outputs.product }}-${{ needs.resolve.outputs.version }}-${{ matrix.platform }}-${{ matrix.arch }}.zip.sha256
-            dist/${{ needs.resolve.outputs.product }}/${{ needs.resolve.outputs.product }}-${{ needs.resolve.outputs.version }}-${{ matrix.platform }}-${{ matrix.arch }}.tar.gz
-            dist/${{ needs.resolve.outputs.product }}/${{ needs.resolve.outputs.product }}-${{ needs.resolve.outputs.version }}-${{ matrix.platform }}-${{ matrix.arch }}.tar.gz.sha256
-            dist/${{ needs.resolve.outputs.product }}/${{ needs.resolve.outputs.product }}-${{ needs.resolve.outputs.version }}-${{ matrix.platform }}-${{ matrix.arch }}.dmg
-            dist/${{ needs.resolve.outputs.product }}/${{ needs.resolve.outputs.product }}-${{ needs.resolve.outputs.version }}-${{ matrix.platform }}-${{ matrix.arch }}.dmg.sha256
-            dist/${{ needs.resolve.outputs.product }}/${{ needs.resolve.outputs.product }}-${{ needs.resolve.outputs.version }}-${{ matrix.platform }}-${{ matrix.arch }}.deb
-            dist/${{ needs.resolve.outputs.product }}/${{ needs.resolve.outputs.product }}-${{ needs.resolve.outputs.version }}-${{ matrix.platform }}-${{ matrix.arch }}.deb.sha256
-            dist/${{ needs.resolve.outputs.product }}/${{ needs.resolve.outputs.product }}-${{ needs.resolve.outputs.version }}-${{ matrix.platform }}-${{ matrix.arch }}-setup.exe
-            dist/${{ needs.resolve.outputs.product }}/${{ needs.resolve.outputs.product }}-${{ needs.resolve.outputs.version }}-${{ matrix.platform }}-${{ matrix.arch }}-setup.exe.sha256
             dist/${{ needs.resolve.outputs.product }}/${{ needs.resolve.outputs.product }}-${{ needs.resolve.outputs.version }}-${{ matrix.platform }}-${{ matrix.arch }}-release.zip
             dist/${{ needs.resolve.outputs.product }}/${{ needs.resolve.outputs.product }}-${{ needs.resolve.outputs.version }}-${{ matrix.platform }}-${{ matrix.arch }}-release.zip.sha256
             dist/${{ needs.resolve.outputs.product }}/${{ needs.resolve.outputs.product }}-${{ needs.resolve.outputs.version }}-${{ matrix.platform }}-${{ matrix.arch }}-release.tar.gz
@@ -259,6 +245,8 @@ jobs:
             dist/${{ needs.resolve.outputs.product }}/${{ needs.resolve.outputs.product }}-${{ needs.resolve.outputs.version }}-${{ matrix.platform }}-${{ matrix.arch }}-release.dmg.sha256
             dist/${{ needs.resolve.outputs.product }}/${{ needs.resolve.outputs.product }}-${{ needs.resolve.outputs.version }}-${{ matrix.platform }}-${{ matrix.arch }}-release.deb
             dist/${{ needs.resolve.outputs.product }}/${{ needs.resolve.outputs.product }}-${{ needs.resolve.outputs.version }}-${{ matrix.platform }}-${{ matrix.arch }}-release.deb.sha256
+            dist/${{ needs.resolve.outputs.product }}/${{ needs.resolve.outputs.product }}-${{ needs.resolve.outputs.version }}-${{ matrix.platform }}-${{ matrix.arch }}-release.rpm
+            dist/${{ needs.resolve.outputs.product }}/${{ needs.resolve.outputs.product }}-${{ needs.resolve.outputs.version }}-${{ matrix.platform }}-${{ matrix.arch }}-release.rpm.sha256
           if-no-files-found: error
   extra-linux:
     name: Native Linux package (${{ matrix.arch }})
@@ -295,12 +283,10 @@ jobs:
         with:
           name: release-${{ env.RELEASE_PRODUCT }}-linux-${{ matrix.arch }}
           path: |
-            dist/${{ env.RELEASE_PRODUCT }}/*-linux-${{ matrix.arch }}*.zip*
-            dist/${{ env.RELEASE_PRODUCT }}/*-linux-${{ matrix.arch }}*.tar.gz*
-            dist/${{ env.RELEASE_PRODUCT }}/*-linux-${{ matrix.arch }}*.deb*
-            dist/${{ env.RELEASE_PRODUCT }}/*-linux-${{ matrix.arch }}*.rpm*
-            !dist/${{ env.RELEASE_PRODUCT }}/*-source.zip*
-            !dist/${{ env.RELEASE_PRODUCT }}/*-appdir.tar.gz*
+            dist/${{ env.RELEASE_PRODUCT }}/${{ env.RELEASE_PRODUCT }}-${{ env.RELEASE_VERSION }}-linux-${{ matrix.arch }}-release.zip*
+            dist/${{ env.RELEASE_PRODUCT }}/${{ env.RELEASE_PRODUCT }}-${{ env.RELEASE_VERSION }}-linux-${{ matrix.arch }}-release.tar.gz*
+            dist/${{ env.RELEASE_PRODUCT }}/${{ env.RELEASE_PRODUCT }}-${{ env.RELEASE_VERSION }}-linux-${{ matrix.arch }}-release.deb*
+            dist/${{ env.RELEASE_PRODUCT }}/${{ env.RELEASE_PRODUCT }}-${{ env.RELEASE_VERSION }}-linux-${{ matrix.arch }}-release.rpm*
           if-no-files-found: error
   publish:
     name: Verify and publish selected product

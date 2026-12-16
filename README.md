@@ -29,7 +29,7 @@ JoyWord, JoySheet, and JoyDeck share version **v0.5.0** across all six platform 
 
 Publisher signing and macOS notarization are pending. Every package has a matching `.sha256` file on its product’s release page.
 
-Install v0.5.0 manually to enable [in-app updates](docs/joyoffice/RELEASE-PLATFORMS.md) for future versions. Choose manual checks, checks at launch (default), or automatic installation in each app’s settings. After an update installs, save your work and reopen the app.
+Version 0.5.0 introduces [in-app updates](docs/joyoffice/RELEASE-PLATFORMS.md). JoyWord v0.5.0 users will need to install the first update manually because the new packages include `-release` in the filename. JoySheet and JoyDeck already use this naming scheme. Choose manual checks, checks at launch (default), or automatic installation in each app’s settings. After an update installs, save your work and reopen the app.
 
 ## Products and current capabilities
 
@@ -254,7 +254,7 @@ JoyWord、JoySheet 和 JoyDeck 在六组系统与架构上统一发布 **v0.5.0*
 
 发行者签名与 macOS 公证仍待完成。各产品发布页为每个软件包提供对应的 `.sha256` 校验文件。
 
-手动安装 v0.5.0 后，即可通过[应用内更新](docs/joyoffice/RELEASE-PLATFORMS.md)获取后续版本。在选项或设置中可选择手动检查、启动时检查（默认）或自动安装。更新安装完成后，请保存文档并重新打开应用。
+v0.5.0 引入[应用内更新](docs/joyoffice/RELEASE-PLATFORMS.md)。JoyWord 后续发布包的文件名将统一带上 `-release`，v0.5.0 用户首次升级时需手动下载安装一次。JoySheet 和 JoyDeck 已使用该命名规则，不受影响。在选项或设置中可选择手动检查、启动时检查（默认）或自动安装。更新安装完成后，请保存文档并重新打开应用。
 
 ## 产品与当前能力
 

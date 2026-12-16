@@ -5,7 +5,7 @@ use gpui::{
     ContentMask, Corners, DevicePixels, ObjectFit, Pixels, RenderImage, Size, Task, canvas, point,
 };
 use joyword_render::requests::RasterRequestGate;
-use joyword_shell::reader::{MAX_CACHE_PIXELS, MAX_PAGE_PIXELS, RasterScene, Reader, WELCOME};
+use joyword_shell::reader::{MAX_CACHE_PIXELS, MAX_PAGE_PIXELS, RasterScene, Reader};
 use std::{
     collections::BTreeMap,
     path::PathBuf,
@@ -18,7 +18,6 @@ use std::{
 pub(super) enum OpenSource {
     File(PathBuf),
     LegacyRecovery(PathBuf),
-    Welcome,
     Blank,
     Template { name: String, bytes: &'static [u8] },
 }
@@ -307,13 +306,6 @@ impl JoyWord {
         self.shell.notice = None;
         let from_legacy = matches!(&source, OpenSource::LegacyRecovery(_));
         let new_page = self.shell.new_page_preset();
-        let welcome = match self.shell.locale {
-            joyword_shell::l10n::Locale::ZhCn => ("JoyWord 欢迎.docx", WELCOME),
-            joyword_shell::l10n::Locale::En => (
-                "Welcome to JoyWord.docx",
-                include_bytes!("../../../assets/samples/welcome-en.docx") as &'static [u8],
-            ),
-        };
         let work = cx.background_executor().spawn(async move {
             // Platform executor threads can have a smaller stack than the nested DOCX
             // importer and layout require, particularly in debug builds.
@@ -323,7 +315,6 @@ impl JoyWord {
                 .spawn(move || match source {
                     OpenSource::File(path) => Reader::open(&path, &cancel),
                     OpenSource::LegacyRecovery(path) => Reader::recover_legacy(&path, &cancel),
-                    OpenSource::Welcome => Reader::from_bytes(welcome.0, welcome.1, &cancel),
                     OpenSource::Blank => Reader::blank_with_preset(new_page, &cancel),
                     OpenSource::Template { name, bytes } => {
                         Reader::from_bytes(&name, bytes, &cancel)

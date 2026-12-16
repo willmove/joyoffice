@@ -8,7 +8,7 @@ after `cargo build -p joyword --release --locked`:
         --binary target/release/joyword \
         --version 0.1.3 --platform macos --arch aarch64 --out dist
 
-The archive name is the updater-facing contract: joyword-<version>-<platform>-<arch>.
+The archive name is the updater-facing contract: joyword-<version>-<platform>-<arch>-<profile>.
 Existing archives are refused rather than overwritten, matching the CLI convention.
 """
 import argparse
@@ -25,7 +25,7 @@ import tarfile
 import tempfile
 import zipfile
 from pathlib import Path
-from package_installers import DEB_ARCH, build_linux_deb, build_macos_dmg
+from package_installers import DEB_ARCH, archive_stem, build_linux_deb, build_macos_dmg
 from product_icons import bundle_icon, copy_logo, copy_linux_installer, linux_launcher
 
 README = """JoyWord {version} ({platform}-{arch}) - unsigned package
@@ -139,7 +139,7 @@ def main() -> int:
     if not binary.is_file():
         sys.exit(f"binary not found: {binary} (run cargo build -p joyword --release --locked)")
     extension = {"macos": "zip", "windows": "zip", "linux": "tar.gz"}[args.platform]
-    stem = f"joyword-{args.version}-{args.platform}-{args.arch}"
+    stem = archive_stem("joyword", args.version, args.platform, args.arch, args.profile)
     asset = args.out / f"{stem}.{extension}"
     extra_outputs = []
     if args.platform == "linux":

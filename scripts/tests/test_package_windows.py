@@ -57,13 +57,27 @@ class WindowsInstaller(unittest.TestCase):
 
     def test_archive_requires_original_checksum_before_compilation(self):
         package(self.directory, 'joyword', '0.1.4', 'windows', 'x86_64')
-        archive = self.directory / 'joyword-0.1.4-windows-x86_64.zip'
+        archive = self.directory / 'joyword-0.1.4-windows-x86_64-release.zip'
         archive.with_name(archive.name + '.sha256').write_text('0' * 64 + '  ' + archive.name)
         with patch.object(installer, 'compile_payload') as compile_mock:
             with self.assertRaisesRegex(ValueError, 'SHA-256 sidecar'):
                 installer.package_archive(archive, 'joyword', '0.1.4', 'x86_64',
                                           self.directory / 'setup.exe', Path('makensis.exe'))
             compile_mock.assert_not_called()
+
+    def test_historical_word_zip_remains_usable_for_supplemental_installers(self):
+        package(self.directory, 'joyword', '0.5.0', 'windows', 'x86_64')
+        archive = self.directory / 'joyword-0.5.0-windows-x86_64.zip'
+        (self.directory / 'joyword-0.5.0-windows-x86_64-release.zip').rename(archive)
+        archive.with_name(archive.name + '.sha256').write_text(
+            f'{installer.digest_file(archive)}  {archive.name}\n', encoding='ascii')
+        with patch.object(installer, 'compile_payload') as compile_mock:
+            installer.package_archive(archive, 'joyword', '0.5.0', 'x86_64',
+                                      self.directory / 'setup.exe', Path('makensis.exe'))
+            compile_mock.assert_called_once()
+            with self.assertRaisesRegex(ValueError, 'Archive filename'):
+                installer.package_archive(archive, 'joyword', '0.5.0', 'aarch64',
+                                          self.directory / 'setup.exe', Path('makensis.exe'))
 
     def test_existing_installer_cannot_be_overwritten(self):
         self.payload()

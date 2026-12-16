@@ -17,8 +17,7 @@ ROOT = Path(__file__).resolve().parents[1]
 PRODUCTS = {
     'joyword': ('JoyWord', 'JoyWord.Document', 'Word document', ('.docx',), 'LICENSE'),
     'joydeck': ('JoyDeck', 'JoyDeck.Presentation', 'Presentation', ('.pptx', '.joydeck'), 'LICENSE'),
-    # Keep the existing Sheet installation/registry identity for upgrades.
-    'joysheet': ('Joysheet', 'Joysheet.Workbook', 'Workbook', ('.xlsx', '.csv', '.ods'), 'LICENSE-MIT'),
+    'joysheet': ('JoySheet', 'JoySheet.Workbook', 'Workbook', ('.xlsx', '.csv', '.ods'), 'LICENSE-MIT'),
 }
 TARGETS = {'x86_64-pc-windows-msvc': 'x86_64', 'aarch64-pc-windows-msvc': 'aarch64'}
 
@@ -172,7 +171,9 @@ def info_target(arch):
 
 
 def package_archive(archive, product, version, arch, output, compiler):
-    if archive.name != filename(product, version, 'windows', arch):
+    # Supplemental installers can also use the original, pre-suffix JoyWord ZIP.
+    legacy_word = product == 'joyword' and archive.name == f'joyword-{version}-windows-{arch}.zip'
+    if not legacy_word and archive.name != filename(product, version, 'windows', arch):
         raise ValueError('Archive filename differs from selected product/version/architecture')
     checksum = digest_file(archive)
     if archive.with_name(archive.name + '.sha256').read_text(encoding='ascii').split() != [checksum, archive.name]:

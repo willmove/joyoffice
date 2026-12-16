@@ -63,6 +63,11 @@ PRODUCT_META = {
 }
 
 
+def archive_stem(product, version, platform, arch, profile="release"):
+    """Base name shared by portable packages, installers and their checksums."""
+    return f"{product}-{version}-{platform}-{arch}-{profile}"
+
+
 def sha256_file(path: Path) -> str:
     digest = hashlib.sha256()
     with path.open("rb") as handle:

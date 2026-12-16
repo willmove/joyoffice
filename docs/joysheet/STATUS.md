@@ -1,4 +1,4 @@
-# Joysheet 实施状态
+# JoySheet 实施状态
 
 **2026-12-16 · Ubuntu 24.04 x86_64**　X11 实窗复测通过。`verify_linux_desktop.py` 批次 `20261216-100905-36idyc3j` 完成 A1/B1 输入、C1 公式重算（`B1*2 = 14`）、撤销重做、编辑后与重开后 1440×900 `scrot` 窗口截图、保存与新进程重开，CLI `cat --formulas` 与 `check` 读回一致。同一二进制运行 `smoke-native.py`（`target/joysheet-native/20261216-ubuntu-x11`）13 项原生检查与 5 张窗口截图全部通过。物理键鼠、系统输入法、原生文件选择器、硬件 GPU 与完整 M8 原生状态仍开放。[验证记录](../joyoffice/validation/20261215-v050-ubuntu/README.md)
 

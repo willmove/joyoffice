@@ -21,7 +21,7 @@ pub fn defaults(id: &str) -> Option<Value> {
             );
         }
         "file.printPreview" | "file.print" => return Some(json!({"sheets":"active","fitToPage":false})),
-        "file.exportPdf" => return Some(json!({"path":"Joysheet.pdf","sheets":"active","fitToPage":false})),
+        "file.exportPdf" => return Some(json!({"path":"JoySheet.pdf","sheets":"active","fitToPage":false})),
         "object.move" => return Some(json!({"at":"D2","dx":0,"dy":0,"width":180,"height":80})),
         "object.setAnchorMode" => return Some(json!({"mode":"moveOnly"})),
         "shape.setText" => return Some(json!({"text":"文本框"})),

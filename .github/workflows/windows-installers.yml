@@ -41,14 +41,19 @@ jobs:
           VERSION: ${{ inputs.version }}
         run: |
           if ($env:VERSION -notmatch '^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$') { throw 'Invalid release version' }
-          $base = "$env:PRODUCT-$env:VERSION-windows-$env:ARCH"
-          if ($env:PRODUCT -ne 'joyword') { $base += '-release' }
           $tag = "$env:PRODUCT-v$env:VERSION"
+          $release = gh api "repos/$env:GITHUB_REPOSITORY/releases/tags/$tag" | ConvertFrom-Json
+          if ($LASTEXITCODE -ne 0 -or $release.draft) { throw 'Public release is required' }
+          $stem = "$env:PRODUCT-$env:VERSION-windows-$env:ARCH"
+          $base = "$stem-release"
+          # Historical JoyWord releases published the ZIP without a profile.
+          if ($env:PRODUCT -eq 'joyword' -and $release.assets.name -cnotcontains "$base.zip") { $base = $stem }
+          foreach ($name in @("$base.zip", "$base.zip.sha256")) {
+            if ($release.assets.name -cnotcontains $name) { throw "Missing public asset: $name" }
+          }
           New-Item -ItemType Directory -Path payload, installers | Out-Null
           gh release download $tag --repo $env:GITHUB_REPOSITORY --pattern "$base.zip" --pattern "$base.zip.sha256" --dir payload
           if ($LASTEXITCODE -ne 0) { throw 'Public payload download failed' }
-          $release = gh api "repos/$env:GITHUB_REPOSITORY/releases/tags/$tag" | ConvertFrom-Json
-          if ($LASTEXITCODE -ne 0 -or $release.draft) { throw 'Public release is required' }
           foreach ($file in Get-ChildItem payload -File) {
             $asset = @($release.assets | Where-Object name -eq $file.Name)
             $digest = 'sha256:' + (Get-FileHash -LiteralPath $file.FullName -Algorithm SHA256).Hash.ToLowerInvariant()

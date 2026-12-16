@@ -9,7 +9,7 @@ pub fn defaults(id: &str) -> Option<Value> {
         "automate.recordActions" => json!({"stop":true,"name":"录制动作"}),
         "automate.runScript" | "automate.deleteScript" => json!({"name":"录制动作"}),
         "automate.trustScripts" => json!({"trusted":false}),
-        "review.newComment" | "review.newNote" | "review.replyComment" => json!({"cell":"A1","text":"","author":"Joysheet"}),
+        "review.newComment" | "review.newNote" | "review.replyComment" => json!({"cell":"A1","text":"","author":"JoySheet"}),
         "review.resolveComment" => json!({"cell":"A1","resolved":true}),
         "review.deleteComment" | "review.showNote" => json!({"cell":"A1"}),
         "review.protectSheet" => json!({"password":"","formatCells":false,"formatColumns":false,"formatRows":false,"sort":false,"autofilter":false}),

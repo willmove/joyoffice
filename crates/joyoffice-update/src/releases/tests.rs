@@ -28,7 +28,7 @@ fn word() -> Installation {
     }
 }
 
-const ZIP: &str = "joyword-10.0.0-windows-x86_64.zip";
+const ZIP: &str = "joyword-10.0.0-windows-x86_64-release.zip";
 
 #[test]
 fn numeric_product_tags_only_and_never_downgrade() {
@@ -94,8 +94,7 @@ fn release_matrix_routes_each_product_and_channel() {
                     ..word()
                 };
                 let id = product.id();
-                let suffix = if id == "joyword" { "" } else { "-release" };
-                let name = format!("{id}-10.0.0-{os}-{arch}{suffix}{extension}");
+                let name = format!("{id}-10.0.0-{os}-{arch}-release{extension}");
                 let entries = [release(&format!("{id}-v10.0.0"), &name)];
                 assert_eq!(select(here, &entries).unwrap().unwrap().package.name, name);
             }

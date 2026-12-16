@@ -1,4 +1,4 @@
-//! Safe native services and Joysheet-specific settings storage.
+//! Safe native services and JoySheet-specific settings storage.
 #![forbid(unsafe_code)]
 #![deny(clippy::unwrap_used, clippy::expect_used, clippy::panic, clippy::unimplemented, clippy::todo, clippy::unreachable)]
 use serde::{Deserialize, Serialize};
@@ -139,7 +139,7 @@ impl Preferences {
 }
 pub async fn pick_open() -> Option<PathBuf> {
     rfd::AsyncFileDialog::new()
-        .set_title("Joysheet — 打开工作簿 / Open workbook")
+        .set_title("JoySheet — 打开工作簿 / Open workbook")
         .add_filter("Workbooks", &["xlsx", "xlsm", "xls", "xlsb", "ods", "csv", "tsv", "json"])
         .pick_file()
         .await
@@ -159,7 +159,7 @@ pub async fn pick_save_in_for_locale(name: &str, directory: Option<&std::path::P
         None => dialog,
     };
     dialog
-        .set_title("Joysheet — 另存为 / Save as")
+        .set_title("JoySheet — 另存为 / Save as")
         .set_file_name(name)
         .add_filter(workbook, &["xlsx"])
         .add_filter("CSV", &["csv"])

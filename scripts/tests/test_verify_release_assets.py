@@ -156,6 +156,17 @@ class ReleaseAssets(unittest.TestCase):
                 (self.directory / (name + '.sha256')).write_text(
                     f'{assets.digest_file(installer)}  {name}\n', encoding='ascii')
 
+    def test_release_filenames_and_checksums_use_one_profile_for_all_products(self):
+        for product in ('joyword', 'joydeck', 'joysheet'):
+            expected = set()
+            for platform, arch in assets.release_matrix('all'):
+                stem = f'{product}-1.2.3-{platform}-{arch}-release'
+                extensions = {'windows': ('.zip', '-setup.exe'), 'macos': ('.zip', '.dmg'),
+                              'linux': ('.zip', '.tar.gz', '.deb', '.rpm')}
+                for extension in extensions[platform]:
+                    expected.update((stem + extension, stem + extension + '.sha256'))
+            self.assertEqual(assets.expected_files(product, '1.2.3', assets.release_matrix('all')), expected)
+
     def test_all_products_accept_complete_aligned_platform_matrices(self):
         for product in ('joyword', 'joydeck', 'joysheet'):
             with self.subTest(product=product), tempfile.TemporaryDirectory() as tmp:

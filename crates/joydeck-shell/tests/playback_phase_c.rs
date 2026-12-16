@@ -344,14 +344,28 @@ fn embedded_video_inspect_play_seek_and_composite() {
         .control(json!({"command": "seek", "seconds": 1.0}))
         .unwrap();
     assert!(st_seek["seconds"].as_f64().unwrap_or(0.0) >= 0.9);
-    let frame_after_seek = player
-        .frame()
-        .unwrap()
-        .expect("expected decoded frame after seek");
-    assert_ne!(
-        frame_at_start.bgra, frame_after_seek.bgra,
-        "expected seek to update decoded video frame"
-    );
+    // WPF can report the new position before it updates the paused video texture.
+    // Read subsequent frames without issuing another seek or resuming playback.
+    let deadline = std::time::Instant::now() + Duration::from_secs(3);
+    loop {
+        let current = player.frame().unwrap();
+        if let Some(frame) = &current
+            && frame.seconds >= 0.9
+            && frame.bgra != frame_at_start.bgra
+        {
+            assert_eq!(
+                (frame.width, frame.height),
+                (frame_at_start.width, frame_at_start.height)
+            );
+            break;
+        }
+        assert!(
+            std::time::Instant::now() < deadline,
+            "expected new pixels after seek to 1s, last frame time: {:?}",
+            current.map(|frame| frame.seconds)
+        );
+        std::thread::sleep(Duration::from_millis(50));
+    }
     drop(player);
 
     // Corrupt embedded bytes must fail cleanly rather than hanging or panicking.

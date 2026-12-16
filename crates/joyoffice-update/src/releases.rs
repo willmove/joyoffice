@@ -198,7 +198,6 @@ fn select(installation: Installation, releases: &[Release]) -> io::Result<Option
         return Ok(None);
     };
     let target = installation.target;
-    let suffix = if product == "joyword" { "" } else { "-release" };
     let extension = match installation.channel {
         Channel::Setup => "-setup.exe",
         Channel::Deb => ".deb",
@@ -206,7 +205,7 @@ fn select(installation: Installation, releases: &[Release]) -> io::Result<Option
         Channel::Portable | Channel::Bundle | Channel::AppDir => ".zip",
     };
     let name = format!(
-        "{product}-{tag}-{}-{}{suffix}{extension}",
+        "{product}-{tag}-{}-{}-release{extension}",
         target.os, target.arch
     );
     let asset = |name: &str, limit| {

@@ -66,7 +66,7 @@ impl Desktop {
         let mut panel = div()
             .id("settings-panel")
             .role(Role::Dialog)
-            .aria_label("Joysheet settings")
+            .aria_label("JoySheet settings")
             .absolute()
             .right_0()
             .top(px(54.))

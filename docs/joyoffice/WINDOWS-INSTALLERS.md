@@ -1,8 +1,8 @@
 # 三产品 Windows 安装器
 
-JoyWord、JoyDeck、JoySheet 均提供 Windows x64 和 ARM64 的用户级 Setup EXE，便携 ZIP 继续保留。NSIS 3.11 共用实现位于 `scripts/package_windows.py` 和 `scripts/windows/joyoffice.nsi`；Sheet 保留原有安装目录与注册表身份，由 `scripts/joysheet/package-windows.ps1` 收集 app-local CRT 后调用共用实现。
+JoyWord、JoyDeck、JoySheet 均提供 Windows x64 和 ARM64 的用户级 Setup EXE，便携 ZIP 继续保留。NSIS 3.11 共用实现位于 `scripts/package_windows.py` 和 `scripts/windows/joyoffice.nsi`。Sheet 由 `scripts/joysheet/package-windows.ps1` 收集 app-local CRT 后调用共用实现。
 
-安装器默认写入 `%LOCALAPPDATA%/Programs/JoyWord`、`JoyDeck` 或 `Joysheet`，提供开始菜单和系统卸载入口。可选“打开方式”只登记本产品的 ProgID，不切换默认应用。卸载仅删除载荷清单中的文件和属于当前安装路径的注册项，保留额外文件、用户设置和恢复目录。ARM64 安装器拒绝在 x64 Windows 安装。
+安装器默认写入 `%LOCALAPPDATA%/Programs/JoyWord`、`JoyDeck` 或 `JoySheet`，提供开始菜单和系统卸载入口。在已登记的同一目录升级 JoySheet 时，安装器会尝试将旧目录名 `Joysheet` 和开始菜单快捷方式的大小写改为 `JoySheet`，保留自定义目录及用户数据。可选“打开方式”只登记本产品的 ProgID，不切换默认应用。卸载仅删除载荷清单中的文件和属于当前安装路径的注册项，保留额外文件、用户设置和恢复目录。ARM64 安装器拒绝在 x64 Windows 安装。
 
 ## 构建与验证
 
@@ -10,7 +10,7 @@ JoyWord、JoyDeck、JoySheet 均提供 Windows x64 和 ARM64 的用户级 Setup 
 
 对已有发布补充安装器时使用 `Windows installer validation` 工作流（`.github/workflows/windows-installers.yml`）。输入现有版本，下载 GitHub 公开 ZIP 与 sidecar，先核对 GitHub 资产摘要，再验证归档路径、版本、架构及源码快照标记。它在三个产品的 x64/ARM64 原生 runner 上生成并测试安装器，上传工作流资产，**不会改动产品标签或公开 Release**。协调者在全部通过后追加缺失的 EXE/sidecar，禁止覆盖已有公开资产；更新发布说明并核对原资产 ID/摘要保持原值。
 
-本机构建示例（NSIS 精确为 3.11，或设置 `JOYOFFICE_NSIS`）：
+本机构建示例使用历史 v0.1.4 的原始 ZIP 文件名。新发布包采用[统一命名](RELEASE-PLATFORMS.md)，Windows 下分别以 `-release.zip` 和 `-release-setup.exe` 结尾。NSIS 版本固定为 3.11，可通过 `JOYOFFICE_NSIS` 指定。
 
 ```powershell
 python scripts/package_windows.py --product joyword --version 0.1.4 --arch x86_64 --archive dist/joyword/joyword-0.1.4-windows-x86_64.zip --output dist/joyword/joyword-0.1.4-windows-x86_64-setup.exe
