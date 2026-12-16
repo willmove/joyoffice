@@ -2,7 +2,7 @@
 
 2026-12-15，JoyOffice 0.5.0，基线 `b66b719b1d894df9cac84084005003d81c6d7e7b`。Ubuntu 24.04.5 LTS 云主机，Linux 6.8.0-90-generic，Rust / Cargo 1.98.1，Python 3.12.3。
 
-**三款 0.5.0 桌面应用均已用锁定依赖构建，6 项启动错误检查通过。X11 实窗验收未通过。** 本机桌面批次在窗口查找或帧等待时超时，未取得截图。修订后的自动化流程待实窗复测。[同日 UOS 25 记录](../20261215-v050-uos/README.md)来自另一台设备。
+**三款 0.5.0 桌面应用均已用锁定依赖构建，6 项启动错误检查通过。2026-12-16 在 `4b1867a2` 上复测 X11 实窗验收通过**：三款应用均取得编辑后与重开后的真实窗口截图，完成保存与新进程重开读回；JoySheet 原生冒烟 13 项亦通过。2026-12-15 批次曾在窗口查找或帧等待时超时，历史记录保留在下文。[同日 UOS 25 记录](../20261215-v050-uos/README.md)来自另一台设备。
 
 ## 现场问题与修复
 
@@ -78,6 +78,20 @@ python3 scripts/verify_linux_desktop.py
 本机缺少 ImageMagick import，原 JoySheet 原生脚本无法用现有 scrot 截图。现已接入[共享窗口截图](../../../../scripts/x11_capture.py)，按测试进程 PID 选择可见窗口，核对归属与焦点，支持 scrot 指定窗口。新增 8 项自动化测试覆盖产物选择、预检阻断、分阶段失败、无显示诊断、截图后端和窗口归属。真实窗口截图仍待验证。
 
 每次运行在 `target/linux-desktop/<批次>/` 写入 `report.json`。各产品目录保留构建与运行日志、输出文档、编辑后和新进程重开后的窗口截图。通过标准包括文件内容读回、两次可解码且非纯色的窗口截图，以及无显示启动行为。截屏与应用控制接口不能证明物理键鼠、系统输入法、原生文件选择器、放映、正常退出流程或硬件 GPU 已通过验收。需另行核对画面和这些项目。
+
+### 2026-12-16 实窗复测结果
+
+在已解锁的 GNOME X11 会话（`DISPLAY=:1`，`scaleFactor: 1.0`，普通用户，Pillow 10.2.0、scrot 1.10、xdotool、wmctrl）执行 `python3 scripts/verify_linux_desktop.py`，批次 `20261216-100905-36idyc3j`（`target/linux-desktop/20261216-100905-36idyc3j/report.json`），总状态 `passed`。本机无 `/dev/dri`，日志仅有预期的 `libEGL warning: DRI3 error: Could not get DRI3 device` 软件渲染回退提示，无 panic 或错误。运行结束后无残留应用进程。
+
+| 产品 | 桌面二进制 SHA-256（前 12 位） | 实窗截图（scrot `-w`）与目视核对 | 保存与重开读回 |
+| --- | --- | --- | --- |
+| JoyWord | `3e8ca0f7fb0c` | `edited.png`（1440×900，标题含 `*` 脏标记）与 `reopened.png`（1440×900，脏标记消除），正文均显示 `Checked Original` 与 64 个蓝色曲线图形 | Ctrl+N 保存确认对话框经真实按键完成；`joyword-cli inspect --session` 读回 `Checked Original\n`，指纹 `01a926818173…` 与报告一致；原 `source.docx` 未改动 |
+| JoySheet | `2265b56d8d6b` | `edited.png` 与 `reopened.png`（均 1440×900），A1 为 `中文报表`、B1 为 `7`、C1 重算为 `14`，重开标题为 `中文 报表.xlsx` | 独立 XML 确认 C1 公式 `B1*2`、缓存值 `14`；`joysheet-cli cat --formulas` 与 `check --json`（退出码 0，1 个公式匹配、0 不匹配）通过 |
+| JoyDeck | `180cb3ff4a3d` | `edited.png` 与 `reopened.png`（均 1100×740），3 页缩略图与备注 `Original independent speaker notes / 备注 1` 正常显示，首图 64 段曲线移动缩放后位置正确 | `joydeck-cli inspect` 读回 3 页；首个图形几何由 `(47.244, 31.496, 409.449, 271.654)` pt 变为 `(52.244, 34.496, 426.449, 280.654)` pt，即 `(+5, +3, +17, +9)`；原 `source.pptx` 未改动 |
+
+另以同一 JoySheet 二进制运行 `python3 scripts/joysheet/smoke-native.py --binary target/debug/joysheet --output target/joysheet-native/20261216-ubuntu-x11`，13 项检查全部通过，5 张窗口截图（含 `中文 空格.xlsx` 125% 缩放与冻结首行、多行 LF/CRLF 保存重开）经目视核对正常。
+
+以上覆盖真实 X11 窗口像素、合成编辑输入、Word 保存确认快捷键、保存与新进程重开。物理键鼠、系统中文输入法、原生文件选择器、正常退出流程、硬件 GPU 与放映验收仍保持开放，JD-802、JD-906 与 Sheet M8 完整原生状态不变。
 
 ## 工程复测入口
 

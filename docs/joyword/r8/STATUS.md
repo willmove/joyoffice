@@ -1,5 +1,7 @@
 # JoyWord 宿主任务状态
 
+2026-12-16 Ubuntu 24.04 x86_64（`4b1867a2`）：X11 实窗复测通过。批次 `20261216-100905-36idyc3j` 中，锁定 Debug 构建完成无显示启动检查、DOCX 插入与撤销重做、编辑后 1440×900 窗口截图（标题含脏标记）、Ctrl+N 保存确认真实按键、新进程重开及重开截图（脏标记消除）；`joyword-cli inspect --session` 独立读回 `Checked Original` 与保存指纹一致，原 `source.docx` 未改动。物理键鼠、系统输入法、原生文件选择器与复杂分页验收仍开放。[验证记录](../../joyoffice/validation/20261215-v050-ubuntu/README.md)
+
 2026-12-15 Ubuntu 24.04 x86_64（`b66b719b` 基线）：JoyWord 桌面入口改为向进程回传图形准备和首窗创建错误。离线子集通过 1,771 项，忽略 1 项指定字体测试。R8 诊断 CLI 完成中文编辑、DOCX 重开、表格与媒体保留、PDF 和 EPUB 检查。诊断 CLI 另行确认编辑后保留共享曲线。锁定构建及启动错误检查通过。桌面控制接口验证插入、撤销、重做，随后查找 X11 可见窗口超时，截图、保存确认与重开待验。[验证范围和复测方法](../../joyoffice/validation/20261215-v050-ubuntu/README.md)
 
 2026-12-15 UOS Desktop 25 Professional x86_64（`0.5.0` / `24df66ea`）：`cargo xtask check joyword`（`fmt` 与 `--lib --bins` 严格 Clippy、**4,250 通过 / 0 失败 / 2 忽略**）及 `r8_render_goldens`（144 DPI PNG/PDF，`Source Sans 3`）通过；`verify-r8.py`（未加 `--independent-pdf`，因缺 `qpdf`）与 `pdftotext` 通过。X11/DDE 实窗下搜狗中文选词／取消／保存重开、DDE 原生另存与过时结果拒绝、`v0.5.0` 外部改写保存冲突副本、`updates.conf = manual` 持久化，以及 Release `.tar.gz`/`.zip`/`.deb` 打包与仓库外启动 GitHub 联网检查均通过。复杂分页、物理打印、RPM、`pkexec dpkg` 升级、Wayland 与其余硬件平台仍保持开放。[本轮实机证据](../../joyoffice/validation/20261215-v050-uos/README.md)
