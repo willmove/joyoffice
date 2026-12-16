@@ -37,7 +37,7 @@ impl NativeFocus {
 pub fn open(engine: EngineClient, id: Option<u64>, cx: &mut App) -> Result<(), String> {
     let options = WindowOptions {
         window_bounds: Some(WindowBounds::Windowed(Bounds::centered(None, size(px(1440.0), px(900.0)), cx))),
-        titlebar: Some(TitlebarOptions { title: Some("Joysheet".into()), ..Default::default() }),
+        titlebar: Some(TitlebarOptions { title: Some("JoySheet".into()), ..Default::default() }),
         ..joyoffice_ui::product_window_options(joyoffice_ui::Brand::Sheet)
     };
     let (handle, _) =
@@ -956,7 +956,7 @@ impl Desktop {
                 self.reveal_selection();
             }
             let title =
-                self.view().map(|v| format!("{}{} — Joysheet", if v.dirty { "● " } else { "" }, v.title)).unwrap_or_else(|| "Joysheet".into());
+                self.view().map(|v| format!("{}{} — JoySheet", if v.dirty { "● " } else { "" }, v.title)).unwrap_or_else(|| "JoySheet".into());
             window.set_window_title(&title);
             let missing: Vec<u64> =
                 self.snapshot.windows.iter().map(|w| w.window).filter(|id| !cx.global::<NativeWindows>().0.contains_key(id)).collect();

@@ -81,7 +81,7 @@ impl ControlServer {
                 options.mode(0o600);
             }
             options.open(&path).and_then(|mut f| f.write_all(token.as_bytes())).map_err(|e| e.to_string())?;
-            eprintln!("Joysheet control: 127.0.0.1:{port}; token: {}", path.display());
+            eprintln!("JoySheet control: 127.0.0.1:{port}; token: {}", path.display());
             token
         };
         let queue = UiQueue::default();
@@ -105,7 +105,7 @@ impl ControlServer {
                             let queue = inbox.clone();
                             let started = std::thread::Builder::new().name("joysheet-control-peer".into()).spawn(move || {
                                 if let Err(error) = serve(stream, &token, &engine, &queue) {
-                                    eprintln!("Joysheet control peer: {error}");
+                                    eprintln!("JoySheet control peer: {error}");
                                 }
                                 active.fetch_sub(1, Ordering::AcqRel);
                             });

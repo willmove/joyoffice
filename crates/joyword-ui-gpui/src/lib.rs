@@ -1226,7 +1226,6 @@ pub fn try_run() -> Result<(), String> {
                     if let Some(port) = port {
                         control::install(port, &view, window, cx);
                     }
-                    let source = source.map(OpenSource::File).unwrap_or(OpenSource::Welcome);
                     view.update(cx, |this, cx| this.begin_open(source, cx));
                     #[cfg(target_os = "macos")]
                     listen_for_system_open(&view, window, cx, open_requests);
@@ -1291,7 +1290,7 @@ fn listen_for_system_open(
 /// a file name that starts with a hyphen.
 fn startup_options(
     args: impl IntoIterator<Item = std::ffi::OsString>,
-) -> (Option<u16>, Option<std::path::PathBuf>) {
+) -> (Option<u16>, OpenSource) {
     let mut options = true;
     let mut port = None;
     let mut path = None;
@@ -1308,5 +1307,30 @@ fn startup_options(
             path = Some(arg.into());
         }
     }
-    (port, path)
+    (port, path.map_or(OpenSource::Blank, OpenSource::File))
+}
+
+#[cfg(test)]
+mod startup_tests {
+    use super::*;
+
+    #[test]
+    fn no_file_starts_a_blank_document() {
+        assert!(matches!(startup_options([]), (None, OpenSource::Blank)));
+        assert!(matches!(
+            startup_options(["--control".into(), "12345".into()]),
+            (Some(12345), OpenSource::Blank)
+        ));
+    }
+
+    #[test]
+    fn explicit_document_and_recovery_paths_take_precedence() {
+        for name in ["工作文档.docx", "-恢复.jwr"] {
+            let args = ["--control", "12345", "--", name];
+            assert!(matches!(
+                startup_options(args.map(Into::into)),
+                (Some(12345), OpenSource::File(path)) if path == std::path::Path::new(name)
+            ));
+        }
+    }
 }

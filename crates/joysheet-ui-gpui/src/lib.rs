@@ -1,4 +1,4 @@
-//! GPUI desktop shell for Joysheet.
+//! GPUI desktop shell for JoySheet.
 #![forbid(unsafe_code)]
 #![deny(clippy::unwrap_used, clippy::expect_used, clippy::panic, clippy::unimplemented, clippy::todo, clippy::unreachable)]
 extern crate gpui_kit as gpui;
@@ -138,7 +138,7 @@ pub fn run(options: LaunchOptions) -> Result<(), String> {
     let diagnostics = options.diagnostics;
     let log_startup = move |message: &str| {
         if diagnostics {
-            eprintln!("Joysheet: {message}");
+            eprintln!("JoySheet: {message}");
         }
     };
     log_startup("engine initialized");
@@ -228,7 +228,7 @@ fn install_text_measurements(engine: &EngineClient, cx: &App) {
         width
     });
     if let Err(error) = engine.install_text_width(measure) {
-        eprintln!("Joysheet text measurement: {error}");
+        eprintln!("JoySheet text measurement: {error}");
     }
 }
 

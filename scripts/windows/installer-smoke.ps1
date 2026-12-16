@@ -12,7 +12,8 @@ $testRoot = Join-Path $workspace "target/installer-smoke/$Product-$([DateTimeOff
 $install = Join-Path $testRoot '中文 installation'
 $expected = Join-Path $testRoot 'expected'
 if (![IO.Path]::GetFullPath($testRoot).StartsWith((Join-Path $workspace 'target') + [IO.Path]::DirectorySeparatorChar)) { throw 'Invalid test directory' }
-$title = @{joyword='JoyWord';joydeck='JoyDeck';joysheet='Joysheet'}[$Product]
+$title = @{joyword='JoyWord';joydeck='JoyDeck';joysheet='JoySheet'}[$Product]
+if ((Get-Item -LiteralPath $Installer).VersionInfo.ProductName -cne $title) { throw "Incorrect Setup product name, expected $title" }
 $registry = "HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\$title"
 $shortcut = Join-Path ([Environment]::GetFolderPath('StartMenu')) "Programs/$title/$title.lnk"
 if ($SystemIntegration -and ((Test-Path -LiteralPath $registry) -or (Test-Path -LiteralPath $shortcut))) { throw 'Existing installation must not be replaced by a smoke test' }
@@ -22,9 +23,20 @@ Expand-Archive -LiteralPath $archivePath -DestinationPath $expected
 $payload = if ($Product -eq 'joyword') { $expected } else { Join-Path $expected ([IO.Path]::GetFileNameWithoutExtension($archivePath)) }
 $arguments = @('/S')
 if (!$SystemIntegration) { $arguments += '/TEST' }
+if (!$SystemIntegration -and $Product -eq 'joysheet') {
+    # Emulate the existing directory and /D argument used by the v0.5.0 updater.
+    $install = Join-Path $install 'Joysheet'
+    New-Item -ItemType Directory -Path $install -Force | Out-Null
+    New-Item -ItemType File -Path (Join-Path $install '.joysheet-install-smoke') | Out-Null
+}
 $arguments += "/D=$install"
 $process = Start-Process -FilePath (Resolve-Path -LiteralPath $Installer).Path -ArgumentList $arguments -WindowStyle Hidden -PassThru -Wait
 if ($process.ExitCode -ne 0) { throw "Installer failed: $($process.ExitCode)" }
+if (!$SystemIntegration -and $Product -eq 'joysheet') {
+    $parent = Split-Path -LiteralPath $install
+    if ((Get-ChildItem -LiteralPath $parent -Directory).Name -cnotcontains $title) { throw 'Incorrect JoySheet installation directory casing' }
+    $install = Join-Path $parent $title
+}
 foreach ($file in Get-ChildItem -LiteralPath $payload -Recurse -File) {
     $relative = [IO.Path]::GetRelativePath($payload, $file.FullName)
     $installed = Join-Path $install $relative
@@ -38,7 +50,8 @@ foreach ($entry in $provenance.appLocalRuntime.sha256.PSObject.Properties) {
     if ((Get-FileHash -LiteralPath $runtimePath -Algorithm SHA256).Hash.ToLowerInvariant() -ne $entry.Value) { throw 'App-local runtime digest differs' }
 }
 if ($SystemIntegration) {
-    if ((Get-ItemProperty -LiteralPath $registry).InstallLocation -ne $install -or !(Test-Path -LiteralPath $shortcut)) { throw 'Missing registry entry or Start menu shortcut' }
+    $registration = Get-ItemProperty -LiteralPath $registry
+    if ($registration.DisplayName -cne "$title $($provenance.version)" -or $registration.InstallLocation -ne $install -or !(Test-Path -LiteralPath $shortcut)) { throw 'Incorrect registry entry or missing Start menu shortcut' }
 } elseif (!(Test-Path -LiteralPath (Join-Path $install ".$Product-install-smoke"))) { throw 'Missing isolated test marker' }
 & (Join-Path $install "$Product-cli.exe") --help *> (Join-Path $testRoot 'installed-cli.log')
 if ($LASTEXITCODE -ne 0) { throw 'Installed CLI failed' }

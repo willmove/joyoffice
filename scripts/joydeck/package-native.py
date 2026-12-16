@@ -16,7 +16,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / 'tools/xtask'))
 sys.path.insert(0, str(ROOT / 'scripts'))
 from product import manifest_version, native_environment  # noqa: E402
-from package_installers import build_linux_deb, build_macos_dmg, create_tar_gz_from_directory, write_sha256_sidecar  # noqa: E402
+from package_installers import archive_stem, build_linux_deb, build_macos_dmg, create_tar_gz_from_directory, write_sha256_sidecar  # noqa: E402
 from product_icons import BRAND, bundle_icon, copy_logo, copy_linux_installer, linux_launcher  # noqa: E402
 
 
@@ -144,7 +144,8 @@ def main():
     arch = target.split('-', 1)[0]
     if args.release_layout and args.profile != 'release':
         raise ValueError('The suite release layout requires the release profile')
-    name = args.name or (f'joydeck-{version}-{system}-{arch}-release' if args.release_layout else None) or output_name(version, system, arch, args.profile, before['sha256'])
+    name = args.name or (archive_stem('joydeck', version, system, arch) if args.release_layout
+                         else output_name(version, system, arch, args.profile, before['sha256']))
     output = ROOT / 'dist/joydeck' / name
     archive = output.with_name(output.name + '.zip')
     tar_archive = output.with_name(output.name + '.tar.gz')

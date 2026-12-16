@@ -23,7 +23,7 @@ fn main() -> ExitCode {
                 }
             },
             "--version" | "-V" => {
-                println!("Joysheet {}", env!("CARGO_PKG_VERSION"));
+                println!("JoySheet {}", env!("CARGO_PKG_VERSION"));
                 return ExitCode::SUCCESS;
             }
             "--help" | "-h" => {
@@ -44,7 +44,7 @@ fn main() -> ExitCode {
     match joysheet_ui_gpui::run(options) {
         Ok(()) => ExitCode::SUCCESS,
         Err(error) => {
-            eprintln!("Joysheet: {error}");
+            eprintln!("JoySheet: {error}");
             ExitCode::FAILURE
         }
     }

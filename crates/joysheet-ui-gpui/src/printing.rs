@@ -163,7 +163,7 @@ impl Desktop {
         let Some(p) = &self.preview else { return };
         let document = p.document.clone();
         cx.spawn_in(window, async move |this, cx| {
-            if let Some(mut path) = joysheet_platform::pick_save("Joysheet.pdf").await {
+            if let Some(mut path) = joysheet_platform::pick_save("JoySheet.pdf").await {
                 path.set_extension("pdf");
                 let task = cx.background_executor().spawn(async move { printing::export(&document, &path) });
                 let result = task.await;

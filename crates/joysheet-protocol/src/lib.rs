@@ -27,7 +27,7 @@ pub fn client_token(addr: &str) -> Result<String, String> {
         }
     }
     let port = addr.rsplit(':').next().and_then(|s| s.parse::<u16>().ok()).ok_or("invalid control address")?;
-    std::fs::read_to_string(token_path(port)).map(|s| s.trim().to_string()).map_err(|e| format!("start Joysheet with --control {port}: {e}"))
+    std::fs::read_to_string(token_path(port)).map(|s| s.trim().to_string()).map_err(|e| format!("start JoySheet with --control {port}: {e}"))
 }
 
 #[derive(Clone, Debug, Deserialize, Serialize)]

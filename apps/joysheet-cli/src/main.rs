@@ -533,7 +533,7 @@ fn mcp(args: &[String]) -> Result<(), String> {
             let addr = control_addr(c);
             Box::new(
                 Remote::connect_with_token(&addr, joysheet_protocol::client_token(&addr)?)
-                    .map_err(|e| format!("cannot connect to the Joysheet app at {addr}: {e} (start it with `joysheet --control PORT`)"))?,
+                    .map_err(|e| format!("cannot connect to the JoySheet app at {addr}: {e} (start it with `joysheet --control PORT`)"))?,
             )
         }
         None => {
@@ -580,7 +580,7 @@ fn send(args: &[String]) -> Result<(), String> {
     }
     let addr = control_addr(port);
     let mut r = Remote::connect_with_token(&addr, joysheet_protocol::client_token(&addr)?)
-        .map_err(|e| format!("cannot connect to the Joysheet app at {addr}: {e} (start it with `joysheet --control {port}`)"))?;
+        .map_err(|e| format!("cannot connect to the JoySheet app at {addr}: {e} (start it with `joysheet --control {port}`)"))?;
     let v = r.call(method, params)?;
     outln!("{}", pretty(&v));
     Ok(())

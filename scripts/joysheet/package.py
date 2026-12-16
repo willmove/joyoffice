@@ -34,7 +34,7 @@ sys.path.insert(0, str(ROOT / "scripts/joydeck"))
 sys.path.insert(0, str(ROOT / "scripts"))
 try:
     import sbom
-    from package_installers import create_tar_gz_from_directory, write_sha256_sidecar
+    from package_installers import archive_stem, create_tar_gz_from_directory, write_sha256_sidecar
     from product_icons import BRAND, copy_logo
 finally:
     del sys.path[:2]
@@ -141,7 +141,7 @@ def package(profile, validation, output=None):
     sbom.require_unchanged_sources(before, source_snapshot(target, features))
     system = {"Darwin": "macos", "Windows": "windows", "Linux": "linux"}[platform.system()]
     architecture = target.split("-", 1)[0]
-    label = f"joysheet-{version}-{system}-{architecture}-{profile}" + ("-validation" if validation else "")
+    label = archive_stem("joysheet", version, system, architecture, profile) + ("-validation" if validation else "")
     destination = Path(output).resolve() if output else ROOT / "dist/joysheet" / label
     destination.parent.mkdir(parents=True, exist_ok=True)
     # Refuse stale output rather than mixing a previously verified payload with a rebuild.

@@ -17,7 +17,7 @@ import zipfile
 
 if str(Path(__file__).resolve().parent) not in sys.path:
     sys.path.insert(0, str(Path(__file__).resolve().parent))
-from package_installers import DEB_ARCH, ELF_MACHINE, GLIBC_MINOR
+from package_installers import DEB_ARCH, ELF_MACHINE, GLIBC_MINOR, archive_stem
 
 
 TARGETS = {('linux', 'x86_64'): 'x86_64-unknown-linux-gnu',
@@ -37,11 +37,6 @@ MAX_UPDATE_BYTES = 512 * 1024 * 1024
 MAX_UPDATE_ENTRIES = 32768
 MAX_UNPACKED_BYTES = 2 * 1024 * 1024 * 1024
 GLIBC_VERSION_RE = re.compile(r'^GLIBC_(\d+)\.(\d+)(?:\.(\d+))?$')
-
-
-def archive_stem(product, version, platform, arch):
-    release = '' if product == 'joyword' else '-release'
-    return f'{product}-{version}-{platform}-{arch}{release}'
 
 
 def filename(product, version, platform, arch):

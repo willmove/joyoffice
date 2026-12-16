@@ -49,8 +49,36 @@ Function .onInit
   IfErrors +2 0
     StrCpy $TestMode "1"
 FunctionEnd
+!if "${PRODUCT}" == "joysheet"
+; Windows keeps the spelling of existing folders and links on overwrite.
+; Limit case-only renames to a previous installation in this exact directory.
+Function UpdateSheetCasing
+  ${If} $TestMode == "1"
+    IfFileExists "$INSTDIR\.joysheet-install-smoke" 0 done
+  ${Else}
+    ReadRegStr $R0 HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\${TITLE}" "InstallLocation"
+    StrCmp $R0 "$INSTDIR" 0 done
+    Rename "$SMPROGRAMS\Joysheet\Joysheet.lnk" "$SMPROGRAMS\Joysheet\${TITLE}.lnk"
+    Rename "$SMPROGRAMS\Joysheet" "$SMPROGRAMS\${TITLE}"
+  ${EndIf}
+  ${GetFileName} "$INSTDIR" $R0
+  StrCmp $R0 "Joysheet" 0 done
+  ${GetParent} "$INSTDIR" $R0
+  ; Both spellings must resolve before renaming on a case-sensitive volume.
+  IfFileExists "$R0\${TITLE}\*.*" 0 done
+  ClearErrors
+  Rename "$INSTDIR" "$R0\${TITLE}"
+  IfErrors done
+  StrCpy $INSTDIR "$R0\${TITLE}"
+  done:
+  ClearErrors
+FunctionEnd
+!endif
 Section "${TITLE} desktop and CLI" Main
   SectionIn RO
+  !if "${PRODUCT}" == "joysheet"
+    Call UpdateSheetCasing
+  !endif
   SetOutPath "$INSTDIR"
   ClearErrors
   File /r "${PAYLOAD}\*.*"
