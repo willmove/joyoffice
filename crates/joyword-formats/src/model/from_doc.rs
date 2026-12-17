@@ -42,11 +42,10 @@ fn is_code_style(doc: &Document, id: &str) -> bool {
             || l == "codeblock"
             || l == "sourcecode"
     };
-    doc.styles
-        .chain(id)
-        .iter()
-        .any(|s| names(&s.id) || names(&s.name))
-        || names(id)
+    doc.styles.chain(id).iter().any(|s| {
+        names(&s.id) || names(&s.name) || s.id.to_ascii_lowercase().starts_with("codelang-")
+    }) || names(id)
+        || id.to_ascii_lowercase().starts_with("codelang-")
 }
 
 /// Character formatting from a run's character style chain plus direct formatting (the
@@ -114,6 +113,17 @@ fn rev_marks(doc: &Document, cp: &CharProps) -> (Option<RevMark>, Option<RevMark
         cp.ins.map(|i| rev_mark(doc, i)),
         cp.del.map(|i| rev_mark(doc, i)),
     )
+}
+
+fn code_language(doc: &Document, p: &Paragraph) -> Option<String> {
+    let style = p.props.style.as_deref()?;
+    for style in doc.styles.chain(style) {
+        let lower = style.id.to_ascii_lowercase();
+        if lower.starts_with("codelang-") {
+            return style.id.get(9..).map(str::to_string);
+        }
+    }
+    None
 }
 
 /// Paragraph kind and list membership of a document paragraph.
@@ -204,6 +214,9 @@ fn flow_paras_in(doc: &Document, p: &Paragraph, mode: FlowMode) -> Vec<Para> {
         ..Spacing::default()
     });
     let (kind, list) = para_kind(doc, p);
+    let code_language = (kind == Kind::Code)
+        .then(|| code_language(doc, p))
+        .flatten();
     let in_code = kind == Kind::Code;
     let resolve = |props| {
         let mut f = fmt_of(doc, props, in_code);
@@ -231,6 +244,7 @@ fn flow_paras_in(doc: &Document, p: &Paragraph, mode: FlowMode) -> Vec<Para> {
     };
     let mut out = Para {
         kind,
+        code_language: code_language.clone(),
         list,
         align: layout.as_ref().map(|l| l.align).or(p.props.align),
         page_break: p.props.page_break_before.unwrap_or(false),
@@ -270,6 +284,7 @@ fn flow_paras_in(doc: &Document, p: &Paragraph, mode: FlowMode) -> Vec<Para> {
                     out.push_text(&std::mem::take(&mut buf), &f);
                     let next = Para {
                         kind,
+                        code_language: code_language.clone(),
                         list: None,
                         align: layout.as_ref().map(|l| l.align).or(p.props.align),
                         page_break: true,
@@ -324,7 +339,12 @@ fn flow_paras_in(doc: &Document, p: &Paragraph, mode: FlowMode) -> Vec<Para> {
                     }
                     // A picture marked decorative keeps its description in the document, but
                     // exports with none (`alt=""`), so screen readers skip it.
-                    let alt = if o.is_decorative() { "" } else { alt.as_str() };
+                    let (plain_alt, source) = super::media::split_source_alt(alt);
+                    let alt = if o.is_decorative() {
+                        ""
+                    } else {
+                        plain_alt.as_str()
+                    };
                     match doc.media.get(media) {
                         Some(data) => out.inlines.push(Inline::Image(Img {
                             placement: (odf && *float != Default::default())
@@ -334,6 +354,7 @@ fn flow_paras_in(doc: &Document, p: &Paragraph, mode: FlowMode) -> Vec<Para> {
                             w: *w,
                             h: *h,
                             alt: alt.to_string(),
+                            source,
                         })),
                         None if !alt.is_empty() => buf.push_str(alt),
                         None => {}
@@ -365,6 +386,7 @@ fn flow_paras_in(doc: &Document, p: &Paragraph, mode: FlowMode) -> Vec<Para> {
                     out.inlines.push(Inline::Equation {
                         linear,
                         display: *display,
+                        math: math.clone(),
                     });
                 }
                 Some(InlineObject::Ruby { base, ruby, .. }) => {

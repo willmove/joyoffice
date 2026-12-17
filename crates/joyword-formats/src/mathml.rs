@@ -1267,7 +1267,10 @@ mod tests {
         for b in &flow.blocks {
             if let crate::model::FBlock::Para(p) = b {
                 for i in &p.inlines {
-                    if let crate::model::Inline::Equation { linear, display } = i {
+                    if let crate::model::Inline::Equation {
+                        linear, display, ..
+                    } = i
+                    {
                         out.push((linear.clone(), *display));
                     }
                 }
@@ -1287,6 +1290,7 @@ mod tests {
             let html = crate::html::inlines_html(&[crate::model::Inline::Equation {
                 linear: linear.into(),
                 display,
+                math: Default::default(),
             }]);
             assert!(html.starts_with("<math"), "{html}");
             assert_eq!(

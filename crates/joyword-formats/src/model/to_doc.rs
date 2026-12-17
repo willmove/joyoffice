@@ -54,16 +54,35 @@ pub fn char_props(f: &Fmt) -> CharProps {
     }
 }
 
-fn code_style() -> Style {
+fn code_style_id(language: Option<&str>) -> String {
+    let language: String = language
+        .unwrap_or("")
+        .chars()
+        .filter(|c| c.is_ascii_alphanumeric() || matches!(c, '+' | '#' | '-' | '_'))
+        .take(40)
+        .flat_map(char::to_lowercase)
+        .collect();
+    if language.is_empty() {
+        CODE_STYLE.into()
+    } else {
+        format!("{CODE_STYLE}Lang-{language}")
+    }
+}
+
+fn code_style(language: Option<&str>) -> Style {
+    let id = code_style_id(language);
     Style {
-        id: CODE_STYLE.into(),
-        name: CODE_STYLE.into(),
+        name: id.clone(),
+        id,
         kind: StyleKind::Paragraph,
         based_on: Some("Normal".into()),
         para: ParaProps {
             space_after: Some(0.0),
             space_before: Some(0.0),
             line_spacing: Some(Default::default()),
+            shading: Some(Rgb(0xF3, 0xF5, 0xF8)),
+            indent_left: Some(6.0),
+            indent_right: Some(6.0),
             ..Default::default()
         },
         chr: CharProps {
@@ -125,7 +144,7 @@ fn para_props(p: &Para, list_num: Option<u32>) -> ParaProps {
             Kind::Heading(n) => Some(format!("Heading{}", n.clamp(1, 6))),
             Kind::Title => Some("Title".into()),
             Kind::Quote => Some("Quote".into()),
-            Kind::Code => Some(CODE_STYLE.into()),
+            Kind::Code => Some(code_style_id(p.code_language.as_deref())),
             Kind::Rule | Kind::Normal => None,
         },
         ..Default::default()
@@ -239,6 +258,11 @@ impl<'a> Builder<'a> {
     }
 
     fn para(&mut self, p: &Para, list_num: Option<u32>) -> Paragraph {
+        if p.kind == Kind::Code {
+            self.doc
+                .styles
+                .upsert(code_style(p.code_language.as_deref()));
+        }
         let mut out = Paragraph::new();
         out.props = para_props(p, list_num);
         if let Some(c) = &p.fmt_change {
@@ -304,7 +328,7 @@ impl<'a> Builder<'a> {
                         media: key,
                         w,
                         h,
-                        alt: img.alt.clone(),
+                        alt: super::media::source_alt(&img.alt, img.source.as_ref()),
                         float: img.placement.as_deref().cloned().unwrap_or_default(),
                         crop: [0.0; 4],
                         ole: None,
@@ -326,13 +350,17 @@ impl<'a> Builder<'a> {
                     );
                 }
                 Inline::Figure(_) => {}
-                Inline::Equation { linear, display } => {
+                Inline::Equation {
+                    linear,
+                    display,
+                    math,
+                } => {
                     let linear = clean_text(linear);
                     if !linear.is_empty() {
                         let obj = InlineObject::Equation {
                             linear,
                             display: *display,
-                            math: Default::default(),
+                            math: math.clone(),
                         };
                         append(&mut out, "", &CharProps::default(), Some(obj));
                     }
@@ -574,7 +602,7 @@ pub fn to_doc_in(flow: &Flow, section: joyword_model::SectionProps) -> Document 
     doc.numbering = Default::default();
     let uses_code = uses_kind(&flow.blocks, Kind::Code, 0);
     if uses_code {
-        doc.styles.upsert(code_style());
+        doc.styles.upsert(code_style(None));
     }
     let body = Builder::new(&mut doc).blocks(&flow.blocks, 0);
     doc.body = body;

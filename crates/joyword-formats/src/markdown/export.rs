@@ -10,7 +10,7 @@ pub(crate) fn escape(s: &str) -> String {
     let mut out = String::with_capacity(s.len() + 8);
     for c in s.chars() {
         match c {
-            '\\' | '`' | '*' | '_' | '[' | ']' | '<' | '>' | '~' | '|' | '&' => {
+            '\\' | '`' | '*' | '_' | '[' | ']' | '<' | '>' | '~' | '|' | '&' | '^' | '=' => {
                 out.push('\\');
                 out.push(c);
             }
@@ -107,6 +107,9 @@ enum Mark {
     Bold,
     Italic,
     Strike,
+    Highlight,
+    Sup,
+    Sub,
 }
 
 /// Inline spans → Markdown with properly nested markers.
@@ -121,13 +124,40 @@ fn inlines_md_table(inlines: &[Inline]) -> String {
 fn inlines_md_impl(inlines: &[Inline], in_table: bool) -> String {
     // Split into (text, fmt) pieces with whitespace moved outside emphasis.
     let mut pieces: Vec<(String, Fmt, Option<String>)> = Vec::new();
-    let eq = crate::model::equations_as_text(inlines);
     // Markdown keeps no ruby: its base text goes through the text path below.
-    let inlines = crate::model::ruby_as_text(&eq);
+    let inlines = crate::model::ruby_as_text(inlines);
     for i in inlines.iter() {
         match i {
             Inline::Text(t, f) => {
-                let has_emph = f.bold || f.italic || f.strike;
+                if f.sup
+                    && let Some(link) = f
+                        .link
+                        .as_deref()
+                        .filter(|link| joyword_model::link::is_safe_href(link))
+                {
+                    let mut body = if f.code {
+                        code_span(&t.replace(['\r', '\n'], " "))
+                    } else {
+                        escape(&t.replace(['\r', '\n'], " "))
+                    };
+                    if f.strike {
+                        body = format!("~~{body}~~");
+                    }
+                    if f.italic {
+                        body = format!("*{body}*");
+                    }
+                    if f.bold {
+                        body = format!("**{body}**");
+                    }
+                    pieces.push((
+                        String::new(),
+                        Fmt::default(),
+                        Some(format!("^[{body}]({})^", link_target(link))),
+                    ));
+                    continue;
+                }
+                let has_emph =
+                    f.bold || f.italic || f.strike || f.background.is_some() || f.sup || f.sub;
                 if has_emph && !f.code {
                     let core = t.trim_matches([' ', '\t', '\n']);
                     let lead = &t[..t.len() - t.trim_start_matches([' ', '\t', '\n']).len()];
@@ -136,6 +166,9 @@ fn inlines_md_impl(inlines: &[Inline], in_table: bool) -> String {
                         bold: false,
                         italic: false,
                         strike: false,
+                        background: None,
+                        sup: false,
+                        sub: false,
                         ..f.clone()
                     };
                     if !lead.is_empty() {
@@ -153,10 +186,11 @@ fn inlines_md_impl(inlines: &[Inline], in_table: bool) -> String {
             }
             Inline::Image(img) => {
                 let name = format!("image.{}", img.ext);
+                let target = img.source.as_deref().unwrap_or(&name);
                 pieces.push((
                     String::new(),
                     Fmt::default(),
-                    Some(format!("![{}]({})", escape(&img.alt), name)),
+                    Some(format!("![{}]({})", escape(&img.alt), link_target(target))),
                 ));
             }
             Inline::Anchor(a) => {
@@ -175,7 +209,24 @@ fn inlines_md_impl(inlines: &[Inline], in_table: bool) -> String {
                 Fmt::default(),
                 Some(format!("![{}]()", escape(alt))),
             )),
-            Inline::Equation { .. } => {}
+            Inline::Equation {
+                linear,
+                display,
+                math,
+            } => {
+                let nodes = if math.nodes.is_empty() {
+                    joyword_model::math::parse_linear(linear)
+                } else {
+                    math.nodes.clone()
+                };
+                let tex = joyword_model::math_latex::to_latex(&nodes).replace('$', "\\$");
+                let raw = if *display {
+                    format!("$$\n{tex}\n$$")
+                } else {
+                    format!("${tex}$")
+                };
+                pieces.push((String::new(), Fmt::default(), Some(raw)));
+            }
             // Read as its base text by `ruby_as_text` above.
             Inline::Ruby { .. } => {}
         }
@@ -213,6 +264,9 @@ fn inlines_md_impl(inlines: &[Inline], in_table: bool) -> String {
             (f.bold, Mark::Bold),
             (f.italic, Mark::Italic),
             (f.strike, Mark::Strike),
+            (f.background.is_some(), Mark::Highlight),
+            (f.sup, Mark::Sup),
+            (f.sub, Mark::Sub),
         ]
         .iter()
         .filter(|x| x.0)
@@ -316,6 +370,9 @@ fn marker(m: Mark) -> &'static str {
         Mark::Bold => "**",
         Mark::Italic => "*",
         Mark::Strike => "~~",
+        Mark::Highlight => "==",
+        Mark::Sup => "^",
+        Mark::Sub => "~",
     }
 }
 
@@ -386,10 +443,35 @@ pub(super) fn table_md(t: &FTable, out: &mut Vec<String>) {
     }
 }
 
+fn write_front_matter(meta: &model::Meta, out: &mut Vec<String>) {
+    let fields = [
+        ("title", meta.title.as_str()),
+        ("author", meta.author.as_str()),
+        ("subject", meta.subject.as_str()),
+        ("keywords", meta.keywords.as_str()),
+        ("description", meta.description.as_str()),
+        ("date", meta.created.as_str()),
+    ];
+    if fields.iter().all(|(_, value)| value.is_empty()) {
+        return;
+    }
+    out.push("---".into());
+    for (key, value) in fields.into_iter().filter(|(_, value)| !value.is_empty()) {
+        let escaped = value
+            .replace('\\', "\\\\")
+            .replace('"', "\\\"")
+            .replace(['\r', '\n'], " ");
+        out.push(format!("{key}: \"{escaped}\""));
+    }
+    out.push("---".into());
+    out.push(String::new());
+}
+
 /// Markdown text of a document.
 pub fn export(doc: &Document) -> String {
     let flow = model::from_doc(doc);
     let mut out: Vec<String> = Vec::new();
+    write_front_matter(&flow.meta, &mut out);
     write_blocks(&flow.blocks, &mut out);
     let mut s = out.join("\n");
     while s.ends_with("\n\n") {
@@ -401,12 +483,31 @@ pub fn export(doc: &Document) -> String {
     s
 }
 
+fn mermaid_source(p: &super::Para) -> Option<&str> {
+    let [Inline::Image(image)] = p.inlines.as_slice() else {
+        return None;
+    };
+    image.alt.strip_prefix(super::mermaid::SOURCE_PREFIX)
+}
+
 pub(super) fn write_blocks(blocks: &[FBlock], out: &mut Vec<String>) {
     let mut i = 0;
     let mut counters = [0u32; 9];
     let mut prev_list = false;
     let mut prev_top_ordered = false;
     while let Some(b) = blocks.get(i) {
+        if let FBlock::Para(p) = b
+            && p.list.is_none()
+            && let Some(source) = mermaid_source(p)
+        {
+            out.push("```mermaid".into());
+            out.extend(source.lines().map(str::to_string));
+            out.push("```".into());
+            out.push(String::new());
+            prev_list = false;
+            i += 1;
+            continue;
+        }
         match b {
             FBlock::Table(t) => {
                 table_md(t, out);
@@ -414,9 +515,13 @@ pub(super) fn write_blocks(blocks: &[FBlock], out: &mut Vec<String>) {
                 prev_list = false;
             }
             FBlock::Para(p) if p.kind == Kind::Code && p.list.is_none() => {
+                let language = p.code_language.as_deref().filter(|s| !s.is_empty());
                 let mut lines = Vec::new();
                 while let Some(FBlock::Para(q)) = blocks.get(i) {
-                    if q.kind != Kind::Code || q.list.is_some() {
+                    if q.kind != Kind::Code
+                        || q.list.is_some()
+                        || q.code_language.as_deref().filter(|s| !s.is_empty()) != language
+                    {
                         break;
                     }
                     lines.push(q.text());
@@ -430,7 +535,7 @@ pub(super) fn write_blocks(blocks: &[FBlock], out: &mut Vec<String>) {
                 // The fence must be longer than the longest run in the content, or a content
                 // line is read back as the closing fence (the `.min(64)` cap did exactly that).
                 let fence = "`".repeat(3.max(longest + 1));
-                out.push(fence.clone());
+                out.push(format!("{fence}{}", language.unwrap_or("")));
                 out.extend(lines);
                 out.push(fence);
                 out.push(String::new());
@@ -476,7 +581,14 @@ pub(super) fn write_blocks(blocks: &[FBlock], out: &mut Vec<String>) {
                                 body
                             }
                         };
-                        let line = format!("{pad}{marker} {body}").trim_end().to_string();
+                        let (task, body) = if let Some(rest) = body.strip_prefix("☐ ") {
+                            ("[ ] ", rest)
+                        } else if let Some(rest) = body.strip_prefix("☑ ") {
+                            ("[x] ", rest)
+                        } else {
+                            ("", body.as_str())
+                        };
+                        let line = format!("{pad}{marker} {task}{body}").trim_end().to_string();
                         // A list inside a block quote stays in it: every line of the item, its
                         // continuation lines included, takes the quote marker.
                         let line = if p.kind == Kind::Quote {

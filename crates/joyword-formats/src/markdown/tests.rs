@@ -257,10 +257,11 @@ fn a_definition_shaped_line_that_is_not_a_definition_stays_in_the_document() {
     let starts = "[a]: /a\n[b]: /b\n\n# Head\n[c]: /c\n\nSee [a], [b], [c].\n";
     assert_eq!(body(starts), "Head\nSee a, b, c.", "{:?}", body(starts));
 
-    // A footnote definition is not a link definition: it stays in the body.
+    // A footnote definition is collected into the note section rather than parsed as a link.
     let footnote = "x[^1]\n\n[^1]: Note\n";
+    assert!(body(footnote).contains("1. Note"), "{:?}", body(footnote));
     assert!(
-        body(footnote).contains("[^1]: Note"),
+        !body(footnote).contains("[^1]: Note"),
         "{:?}",
         body(footnote)
     );
@@ -1192,4 +1193,242 @@ fn exported_link_destinations_read_back_unchanged() {
         "[x](<https://example.com/a b>)"
     );
     assert_eq!(md("https://e.com/x\ny"), "[x](https://e.com/xy)");
+}
+
+#[test]
+fn latex_math_imports_as_equations_and_exports_as_math() {
+    let source = "Before $x=\\frac{-b\\pm\\sqrt{b^2-4ac}}{2a}$ after.\n\n$$\n\\sum_{i=1}^{n} i^2 = \\frac{n(n+1)(2n+1)}{6}\n$$\n";
+    let flow = parse(source);
+    let equations: Vec<_> = flow
+        .blocks
+        .iter()
+        .flat_map(|block| match block {
+            FBlock::Para(p) => p.inlines.as_slice(),
+            FBlock::Table(_) => &[],
+        })
+        .filter_map(|inline| match inline {
+            Inline::Equation {
+                linear, display, ..
+            } => Some((linear.as_str(), *display)),
+            _ => None,
+        })
+        .collect();
+    assert_eq!(equations.len(), 2, "{equations:?}");
+    assert!(!equations[0].1);
+    assert!(equations[0].0.contains('√'), "{equations:?}");
+    assert!(equations[1].1);
+
+    let doc = import(source);
+    assert!(doc.body.iter().any(|block| {
+        let joyword_model::Block::Para(p) = &**block else {
+            return false;
+        };
+        p.objects.iter().any(|object| {
+            matches!(object, joyword_model::InlineObject::Equation { math, .. } if !math.nodes.is_empty())
+        })
+    }));
+    let exported = export(&doc);
+    assert!(exported.contains("$x=\\frac"), "{exported}");
+    assert!(exported.contains("$$\n"), "{exported}");
+    let round_trip = parse(&exported);
+    assert_eq!(
+        round_trip
+            .blocks
+            .iter()
+            .filter(|block| matches!(block, FBlock::Para(p) if p.inlines.iter().any(|i| matches!(i, Inline::Equation { .. }))))
+            .count(),
+        2
+    );
+}
+
+#[test]
+fn math_delimiters_do_not_capture_currency_or_code() {
+    let inline = inl("Price $5 and $10, code `$x$`, literal \\$x$");
+    assert!(
+        !inline.iter().any(|i| matches!(i, Inline::Equation { .. })),
+        "{inline:?}"
+    );
+    let inline = inl("Inline \\(x^2+y^2=z^2\\) math");
+    assert!(
+        inline
+            .iter()
+            .any(|i| matches!(i, Inline::Equation { display: false, .. })),
+        "{inline:?}"
+    );
+}
+
+#[test]
+fn mermaid_diagrams_render_to_bounded_pngs() {
+    let sources = [
+        "flowchart LR\nA[开始] -->|是| B{完成?}\nB --> C[结束]\nB --> A",
+        "sequenceDiagram\nparticipant A as 用户\nparticipant B as 服务\nA->>B: 请求\nB-->>A: 响应",
+        "pie showData\ntitle 使用分布\n\"文档\" : 45\n\"表格\" : 30\n\"演示\" : 25",
+        "stateDiagram-v2\n[*] --> Draft\nDraft --> Published",
+        "classDiagram\nclass Document\nDocument : +String title\nDocument <|-- Markdown",
+        "erDiagram\nCUSTOMER ||--o{ ORDER : places\nCUSTOMER { string name }",
+        "mindmap\nroot((JoyOffice))\n  JoyWord\n    Markdown\n  JoySheet",
+        "timeline\ntitle 发布计划\n2026 Q1 : 公式\n2026 Q2 : 图表",
+        "journey\ntitle 阅读\nsection 文档\n打开: 5: 用户\n编辑: 4: 用户",
+        "gantt\ntitle 计划\nsection 开发\n解析 :done, a, 2026-01-01, 3d\n渲染 :b, 2026-01-04, 2d",
+        "gitGraph\ncommit id: \"initial\"\nbranch feature\ncommit id: \"math\"\ncheckout main\nmerge feature",
+        "quadrantChart\ntitle 优先级\n公式: [0.8, 0.9]\n图表: [0.7, 0.8]",
+        "xychart-beta\ntitle 文档数\nbar [10, 20, 30]\nline [8, 18, 28]",
+        "sankey-beta\n文档,公式,10\n文档,图表,20",
+    ];
+    for source in sources {
+        let image = mermaid::render(source).unwrap_or_else(|| panic!("did not render {source}"));
+        assert!(image.data.starts_with(b"\x89PNG"), "{source}");
+        assert!(image.w > 1.0 && image.h > 1.0, "{source}");
+        assert!(image.w <= 468.0 && image.h <= 1584.0, "{source}");
+        let decoded = crate::model::decode_bounded(&image.data)
+            .unwrap_or_else(|| panic!("did not decode {source}"))
+            .to_rgba8();
+        for y in [0, decoded.height() / 2, decoded.height() - 1] {
+            let pixel = decoded.get_pixel(decoded.width() - 1, y);
+            assert!(
+                pixel.0[..3].iter().all(|channel| *channel > 245),
+                "clipped diagram {source}, y={y}, pixel={:?}, size={}x{}",
+                pixel.0,
+                decoded.width(),
+                decoded.height()
+            );
+        }
+    }
+}
+
+#[test]
+fn mermaid_source_survives_document_export_and_reimport() {
+    let diagram = "flowchart LR\nA[输入] --> B[渲染]\nB --> C[阅读]";
+    let source = format!("Before\n\n```mermaid\n{diagram}\n```\n\nAfter\n");
+    let doc = import(&source);
+    assert_eq!(doc.media.len(), 1);
+    let exported = export(&doc);
+    assert!(exported.contains("```mermaid"), "{exported}");
+    assert!(exported.contains(diagram), "{exported}");
+    assert!(!exported.contains("joyoffice:mermaid"), "{exported}");
+    let reopened = import(&exported);
+    assert_eq!(reopened.media.len(), 1);
+    assert_eq!(
+        reopened.plain_text(joyword_model::StoryRef::Body),
+        "Before\n\nAfter"
+    );
+}
+
+#[test]
+fn code_languages_tasks_metadata_and_inline_extensions_round_trip() {
+    let source = "---\ntitle: Markdown 阅读\ndate: 2026-12-16\nauthor: [JoyWord, Tester]\n---\n\n==重点==、H~2~O 和 x^2^。\n\n- [ ] 待办\n- [x] 已完成\n\n```rust\nfn main() {\n    // 注释\n    let answer = 42;\n}\n```\n";
+    let doc = import(source);
+    assert_eq!(doc.core.title, "Markdown 阅读");
+    assert_eq!(doc.core.creator, "JoyWord, Tester");
+    let flow = parse(source);
+    assert!(flow.blocks.iter().any(
+        |block| matches!(block, FBlock::Para(p) if p.code_language.as_deref() == Some("rust"))
+    ));
+    assert!(flow.blocks.iter().any(|block| matches!(block, FBlock::Para(p) if p.inlines.iter().any(|i| matches!(i, Inline::Text(t, f) if t == "重点" && f.background.is_some())))));
+    assert!(flow.blocks.iter().any(|block| matches!(block, FBlock::Para(p) if p.inlines.iter().any(|i| matches!(i, Inline::Text(t, f) if t == "2" && f.sub)))));
+    assert!(flow.blocks.iter().any(|block| matches!(block, FBlock::Para(p) if p.inlines.iter().any(|i| matches!(i, Inline::Text(t, f) if t == "2" && f.sup)))));
+    let code = flow.blocks.iter().find_map(|block| match block {
+        FBlock::Para(p) if p.code_language.as_deref() == Some("rust") => Some(p),
+        _ => None,
+    });
+    assert!(code.is_some_and(|p| {
+        p.inlines
+            .iter()
+            .any(|i| matches!(i, Inline::Text(t, f) if t == "fn" && f.color.is_some()))
+    }));
+
+    let exported = export(&doc);
+    assert!(exported.contains("title: \"Markdown 阅读\""), "{exported}");
+    assert!(exported.contains("date: \"2026-12-16\""), "{exported}");
+    assert!(exported.contains("- [ ] 待办"), "{exported}");
+    assert!(exported.contains("- [x] 已完成"), "{exported}");
+    assert!(exported.contains("```rust\n"), "{exported}");
+    assert!(exported.contains("==重点=="), "{exported}");
+    let reopened = import(&exported);
+    assert_eq!(reopened.core.title, "Markdown 阅读");
+    assert!(
+        reopened
+            .plain_text(joyword_model::StoryRef::Body)
+            .contains("☐ 待办")
+    );
+    assert!(
+        reopened
+            .plain_text(joyword_model::StoryRef::Body)
+            .contains("☑ 已完成")
+    );
+}
+
+#[test]
+fn resolved_images_keep_their_markdown_destination() {
+    let png = {
+        let mut bytes = Vec::new();
+        image::RgbaImage::from_pixel(3, 2, image::Rgba([20, 40, 60, 255]))
+            .write_to(
+                &mut std::io::Cursor::new(&mut bytes),
+                image::ImageFormat::Png,
+            )
+            .unwrap();
+        bytes
+    };
+    let source = "![图表](assets/my%20chart.png)\n\n<img src=\"assets/my%20chart.png\" alt=\"HTML 图\" width=\"96\">";
+    let doc = import_with_images(source, &|src| {
+        (src == "assets/my%20chart.png").then(|| Arc::new(png.clone()))
+    });
+    assert_eq!(doc.media.len(), 1);
+    let flow = model::from_doc(&doc);
+    let images: Vec<_> = flow
+        .blocks
+        .iter()
+        .flat_map(|block| match block {
+            FBlock::Para(p) => p.inlines.as_slice(),
+            FBlock::Table(_) => &[],
+        })
+        .filter_map(|inline| match inline {
+            Inline::Image(image) => Some(image),
+            _ => None,
+        })
+        .collect();
+    assert_eq!(images.len(), 2);
+    assert_eq!(images[0].alt, "图表");
+    assert_eq!(images[0].source.as_deref(), Some("assets/my%20chart.png"));
+    let exported = export(&doc);
+    assert!(
+        exported.contains("![图表](assets/my%20chart.png)"),
+        "{exported}"
+    );
+    assert!(!exported.contains("joyoffice:markdown-image"), "{exported}");
+}
+
+#[test]
+fn footnotes_and_bare_urls_are_readable_and_linked() {
+    let flow = parse(
+        "Read https://example.com/docs and www.example.com.[^note]\n\n[^note]: A **foot** note.\n",
+    );
+    let inlines: Vec<_> = flow
+        .blocks
+        .iter()
+        .flat_map(|block| match block {
+            FBlock::Para(p) => p.inlines.as_slice(),
+            FBlock::Table(_) => &[],
+        })
+        .collect();
+    assert!(inlines.iter().any(|inline| matches!(inline, Inline::Text(t, f) if t == "https://example.com/docs" && f.link.as_deref() == Some("https://example.com/docs"))));
+    assert!(inlines.iter().any(|inline| matches!(inline, Inline::Text(t, f) if t == "www.example.com" && f.link.as_deref() == Some("https://www.example.com"))));
+    assert!(inlines.iter().any(|inline| matches!(inline, Inline::Text(t, f) if t == "note" && f.sup && f.link.as_deref() == Some("#fn-note"))));
+    assert!(
+        inlines
+            .iter()
+            .any(|inline| matches!(inline, Inline::Anchor(id) if id == "fn-note"))
+    );
+    assert!(
+        inlines
+            .iter()
+            .any(|inline| matches!(inline, Inline::Text(t, f) if t == "foot" && f.bold))
+    );
+    let source =
+        "Read https://example.com/docs and www.example.com.[^note]\n\n[^note]: A **foot** note.\n";
+    let exported = export(&import(source));
+    assert!(exported.contains("^[note](#fn-note)^"), "{exported}");
+    let reopened = parse(&exported);
+    assert!(reopened.blocks.iter().any(|block| matches!(block, FBlock::Para(p) if p.inlines.iter().any(|inline| matches!(inline, Inline::Text(t, f) if t == "note" && f.sup && f.link.as_deref() == Some("#fn-note"))))));
 }

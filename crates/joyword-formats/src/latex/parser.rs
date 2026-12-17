@@ -497,12 +497,14 @@ impl<'a> Parser<'a> {
                         self.para.inlines.push(Inline::Equation {
                             linear,
                             display: true,
+                            math: Default::default(),
                         });
                         self.flush();
                     } else {
                         self.para.inlines.push(Inline::Equation {
                             linear,
                             display: false,
+                            math: Default::default(),
                         });
                     }
                 }

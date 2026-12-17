@@ -321,7 +321,10 @@ fn tables_and_math() {
     assert!(t.widths.is_empty(), "the l column has no width");
     let eq = |p: &Para| {
         p.inlines.iter().find_map(|i| {
-            if let Inline::Equation { linear, display } = i {
+            if let Inline::Equation {
+                linear, display, ..
+            } = i
+            {
                 Some((linear.clone(), *display))
             } else {
                 None
@@ -455,9 +458,9 @@ fn equations_survive_a_round_trip() {
         "{:?}",
         bp.objects
     );
-    // Formats without equations keep the text.
+    // Markdown writes the equation as math rather than flattening it to plain text.
     let md = crate::markdown::export(&d);
-    assert!(md.contains("π r^2"), "{md}");
+    assert!(md.contains("$\\pi {r}^{2}$"), "{md}");
 }
 
 #[test]
@@ -467,9 +470,9 @@ fn leading_brackets_stay_text() {
         escape_text("[x] a\n [1] b [c]"),
         "{[}x] a\\\\\n {[}1] b [c]"
     );
-    let doc = crate::markdown::import("- [x] done");
+    let doc = crate::markdown::import("- [1] done");
     let back = import(export(&doc).as_bytes());
-    assert_eq!(back.plain_text(Default::default()), "[x] done");
+    assert_eq!(back.plain_text(Default::default()), "[1] done");
 }
 
 #[test]

@@ -1,6 +1,8 @@
-use super::inlines::parse_inlines;
+use super::ImageLoader;
+use super::inlines::{math_inline, parse_inlines_with};
+use super::mermaid;
 use super::{
-    Align, Arc, Cell, Document, FBlock, FTable, Fmt, HashMap, Kind, ListInfo, Para, model,
+    Align, Arc, Cell, Document, FBlock, FTable, Fmt, HashMap, Inline, Kind, ListInfo, Para, model,
 };
 
 /// Nesting limit for block containers (quotes, list items) and inline links.
@@ -11,14 +13,28 @@ pub(super) const MAX_NEST: usize = 32;
 
 /// Parse Markdown text into a document.
 pub fn import(text: &str) -> Document {
+    import_with_images(text, &|_| None)
+}
+
+/// Parse Markdown text, resolving relative image destinations with `load_image`.
+pub fn import_with_images(text: &str, load_image: ImageLoader<'_>) -> Document {
     model::begin_import();
-    model::to_doc(&parse(text))
+    model::to_doc(&parse_with_images(text, load_image))
 }
 
 /// [`import`] onto `page`: Markdown gives no page size (#1381).
 pub fn import_on(text: &str, page: &joyword_model::SectionProps) -> Document {
+    import_on_with_images(text, &|_| None, page)
+}
+
+/// [`import_with_images`] onto `page`.
+pub fn import_on_with_images(
+    text: &str,
+    load_image: ImageLoader<'_>,
+    page: &joyword_model::SectionProps,
+) -> Document {
     model::begin_import();
-    model::to_doc_in(&parse(text), page.clone())
+    model::to_doc_in(&parse_with_images(text, load_image), page.clone())
 }
 
 /// Link reference definitions: the normalised label to its destination.
@@ -63,7 +79,7 @@ fn link_definition(line: &str) -> Option<(String, String)> {
     }
     let close = close?;
     let label = ref_label(t.get(1..close)?);
-    // `[^label]: ...` is a footnote definition, which this importer leaves as text.
+    // Footnote definitions were collected before ordinary link definitions.
     if label.starts_with('^') {
         return None;
     }
@@ -149,23 +165,180 @@ fn take_definitions(lines: &mut Vec<String>) -> Refs {
     refs
 }
 
+struct Footnote {
+    label: String,
+    body: Vec<String>,
+}
+
+pub(super) fn note_id(label: &str) -> String {
+    let id: String = label
+        .trim()
+        .chars()
+        .map(|ch| {
+            if ch.is_alphanumeric() || matches!(ch, '-' | '_') {
+                ch
+            } else {
+                '-'
+            }
+        })
+        .take(128)
+        .collect();
+    if id.is_empty() { "note".into() } else { id }
+}
+
+fn take_footnotes(lines: &mut Vec<String>) -> Vec<Footnote> {
+    let mut notes = Vec::new();
+    let mut kept = Vec::with_capacity(lines.len());
+    let mut open: Option<(char, usize)> = None;
+    let mut at = 0usize;
+    while let Some(line) = lines.get(at) {
+        let trimmed = line.trim_start_matches([' ', '\t']);
+        let marker = (indent(line) < 4).then(|| fence(trimmed)).flatten();
+        if let Some((character, length)) = open {
+            if marker.is_some_and(|(c, n)| c == character && n >= length)
+                && trimmed.trim_start_matches(character).trim().is_empty()
+            {
+                open = None;
+            }
+            kept.push(line.clone());
+            at += 1;
+            continue;
+        }
+        if let Some(marker) = marker {
+            open = Some(marker);
+            kept.push(line.clone());
+            at += 1;
+            continue;
+        }
+        let definition = if indent(line) <= 3 && trimmed.starts_with("[^") {
+            trimmed.find("]:").and_then(|end| {
+                let label = trimmed.get(2..end)?.trim();
+                (!label.is_empty()).then(|| {
+                    (
+                        label.to_string(),
+                        trimmed.get(end + 2..).unwrap_or("").trim().to_string(),
+                    )
+                })
+            })
+        } else {
+            None
+        };
+        if let Some((label, first)) = definition {
+            let mut body = vec![first];
+            at += 1;
+            while let Some(next) = lines.get(at) {
+                if is_blank(next) {
+                    let continues = lines.get(at + 1).is_some_and(|line| indent(line) >= 2);
+                    if !continues {
+                        break;
+                    }
+                    body.push(String::new());
+                    at += 1;
+                } else if indent(next) >= 2 && body.len() < 1024 {
+                    body.push(strip_indent(next, 4).trim_start().to_string());
+                    at += 1;
+                } else {
+                    break;
+                }
+            }
+            if notes.len() < 1024 {
+                notes.push(Footnote { label, body });
+            }
+            continue;
+        }
+        kept.push(line.clone());
+        at += 1;
+    }
+    *lines = kept;
+    notes
+}
+
 /// Parse Markdown text into the flow model.
 pub fn parse(text: &str) -> model::Flow {
+    parse_with_images(text, &|_| None)
+}
+
+/// [`parse`] with a loader for images stored beside the Markdown file.
+pub fn parse_with_images(text: &str, load_image: ImageLoader<'_>) -> model::Flow {
     let text = text.strip_prefix('\u{FEFF}').unwrap_or(text);
+    let (meta, text) = take_front_matter(text);
     let mut lines: Vec<String> = text
         .split('\n')
         .map(|l| expand_tabs(l.trim_end_matches('\r')))
         .collect();
-    let refs = take_definitions(&mut lines);
-    let mut blocks = parse_blocks(&lines, 0, 0, &refs);
-    // A leading "Title" from front matter isn't supported; a first-level heading stays a heading.
+    let footnotes = take_footnotes(&mut lines);
+    let mut refs = take_definitions(&mut lines);
+    if !footnotes.is_empty() {
+        lines.push(String::new());
+        lines.push("---".into());
+        lines.push(String::new());
+    }
+    for note in footnotes {
+        let id = note_id(&note.label);
+        refs.entry(ref_label(&format!("^{}", note.label)))
+            .or_insert_with(|| Arc::from(format!("#fn-{id}")));
+        lines.push(format!(
+            "<a id=\"fn-{id}\"></a> **{}.** {} [↩](#fnref-{id})",
+            note.label,
+            note.body.join(" ")
+        ));
+        lines.push(String::new());
+    }
+    let mut blocks = parse_blocks(&lines, 0, 0, &refs, load_image);
+    // Front matter fills document properties; a first-level heading remains visible body text.
     if blocks.is_empty() {
         blocks.push(FBlock::Para(Para::default()));
     }
-    model::Flow {
-        blocks,
-        meta: Default::default(),
+    model::Flow { blocks, meta }
+}
+
+fn take_front_matter(text: &str) -> (model::Meta, &str) {
+    let mut meta = model::Meta::default();
+    let mut lines = text.split_inclusive('\n');
+    if !lines.next().is_some_and(|line| line.trim() == "---") {
+        return (meta, text);
     }
+    let mut offset = text.find('\n').map_or(0, |index| index + 1);
+    let mut fields: Vec<(String, String)> = Vec::new();
+    for line in lines.take(256) {
+        offset = offset.saturating_add(line.len());
+        let trimmed = line.trim();
+        if matches!(trimmed, "---" | "...") {
+            for (key, value) in fields {
+                let value = value.trim();
+                let list = value
+                    .strip_prefix('[')
+                    .and_then(|value| value.strip_suffix(']'))
+                    .map(|value| {
+                        value
+                            .split(',')
+                            .map(|item| item.trim().trim_matches(['"', '\'']))
+                            .collect::<Vec<_>>()
+                            .join(", ")
+                    })
+                    .unwrap_or_else(|| value.trim_matches(['"', '\'']).to_string());
+                match key.to_ascii_lowercase().as_str() {
+                    "title" => meta.title = list,
+                    "author" | "creator" => meta.author = list,
+                    "subject" | "category" => meta.subject = list,
+                    "keywords" | "tags" => meta.keywords = list,
+                    "description" | "summary" => meta.description = list,
+                    "date" | "created" => meta.created = list,
+                    _ => {}
+                }
+            }
+            return (meta, text.get(offset..).unwrap_or(""));
+        }
+        if offset > (64 << 10) {
+            break;
+        }
+        if let Some((key, value)) = trimmed.split_once(':')
+            && !key.starts_with([' ', '\t', '#'])
+        {
+            fields.push((key.trim().to_string(), value.trim().to_string()));
+        }
+    }
+    (model::Meta::default(), text)
 }
 
 /// Leading tabs → spaces (tab stops of 4); the rest of the line is kept.
@@ -382,13 +555,19 @@ fn interrupts(l: &str) -> bool {
         })
 }
 
-fn flush_para(lines: &mut Vec<String>, out: &mut Vec<FBlock>, depth: usize, refs: &Refs) {
+fn flush_para(
+    lines: &mut Vec<String>,
+    out: &mut Vec<FBlock>,
+    depth: usize,
+    refs: &Refs,
+    load_image: ImageLoader<'_>,
+) {
     if lines.is_empty() {
         return;
     }
     let text = join_lines(lines);
     lines.clear();
-    let inlines = parse_inlines(&text, &Fmt::default(), depth, refs);
+    let inlines = parse_inlines_with(&text, &Fmt::default(), depth, refs, load_image);
     if inlines.is_empty() {
         return;
     }
@@ -421,20 +600,85 @@ fn join_lines(lines: &[String]) -> String {
     s
 }
 
-fn code_para(line: &str) -> FBlock {
+fn code_para(line: &str, language: Option<&str>) -> FBlock {
     let mut p = Para::new(Kind::Code);
-    p.push_text(line, &Fmt::default());
+    p.code_language = language
+        .filter(|language| !language.is_empty())
+        .map(|language| language.chars().take(40).collect());
+    p.inlines = super::highlight::code_inlines(line, language);
     FBlock::Para(p)
 }
 
+fn display_math(latex: &str) -> FBlock {
+    let mut p = Para {
+        align: Some(Align::Center),
+        ..Default::default()
+    };
+    p.inlines.push(math_inline(latex.trim(), true));
+    FBlock::Para(p)
+}
+
+fn math_block_at(lines: &[String], at: usize) -> Option<(String, usize)> {
+    let line = lines.get(at)?.trim();
+    for (open, close) in [("$$", "$$"), ("\\[", "\\]")] {
+        let Some(rest) = line.strip_prefix(open) else {
+            continue;
+        };
+        let first = rest.trim_end();
+        if let Some(body) = first.strip_suffix(close) {
+            return (!body.trim().is_empty()).then(|| (body.trim().to_string(), at + 1));
+        }
+        let mut body = String::from(rest.trim());
+        for (offset, line) in lines.iter().skip(at + 1).take(4096).enumerate() {
+            let line = line.trim_end();
+            if let Some(last) = line.strip_suffix(close) {
+                if !last.trim().is_empty() {
+                    if !body.is_empty() {
+                        body.push('\n');
+                    }
+                    body.push_str(last.trim());
+                }
+                return (!body.trim().is_empty()).then(|| (body, at + offset + 2));
+            }
+            if !body.is_empty() {
+                body.push('\n');
+            }
+            body.push_str(line.trim());
+            if body.len() > (256 << 10) {
+                return None;
+            }
+        }
+        return None;
+    }
+    None
+}
+
+fn fence_language(t: &str, fence_len: usize) -> String {
+    t.get(fence_len..)
+        .unwrap_or("")
+        .trim()
+        .trim_matches(['{', '}'])
+        .split_whitespace()
+        .next()
+        .unwrap_or("")
+        .trim_start_matches('.')
+        .to_ascii_lowercase()
+}
+
 /// Parse block structure. `level` is the list nesting level for lists found here.
-fn parse_blocks(lines: &[String], depth: usize, level: u8, refs: &Refs) -> Vec<FBlock> {
+fn parse_blocks(
+    lines: &[String],
+    depth: usize,
+    level: u8,
+    refs: &Refs,
+    load_image: ImageLoader<'_>,
+) -> Vec<FBlock> {
     let mut out = Vec::new();
     let mut para: Vec<String> = Vec::new();
     let mut i = 0;
     while let Some(line) = lines.get(i) {
         if is_blank(line) {
-            flush_para(&mut para, &mut out, depth, refs);
+            flush_para(&mut para, &mut out, depth, refs, load_image);
             i += 1;
             continue;
         }
@@ -449,6 +693,13 @@ fn parse_blocks(lines: &[String], depth: usize, level: u8, refs: &Refs) -> Vec<F
             continue;
         }
         let t = line.trim_start_matches([' ', '\t']);
+        if para.is_empty()
+            && let Some((latex, next)) = math_block_at(lines, i)
+        {
+            out.push(display_math(&latex));
+            i = next;
+            continue;
+        }
         // Setext heading underline.
         if !para.is_empty() {
             let u = t.trim_end();
@@ -457,29 +708,31 @@ fn parse_blocks(lines: &[String], depth: usize, level: u8, refs: &Refs) -> Vec<F
                 let text = join_lines(&para);
                 para.clear();
                 let mut p = Para::new(Kind::Heading(lvl));
-                p.inlines = parse_inlines(&text, &Fmt::default(), depth, refs);
+                p.inlines = parse_inlines_with(&text, &Fmt::default(), depth, refs, load_image);
                 out.push(FBlock::Para(p));
                 i += 1;
                 continue;
             }
         }
         if let Some((n, body)) = atx_heading(t) {
-            flush_para(&mut para, &mut out, depth, refs);
+            flush_para(&mut para, &mut out, depth, refs, load_image);
             let mut p = Para::new(Kind::Heading(n));
-            p.inlines = parse_inlines(body, &Fmt::default(), depth, refs);
+            p.inlines = parse_inlines_with(body, &Fmt::default(), depth, refs, load_image);
             out.push(FBlock::Para(p));
             i += 1;
             continue;
         }
         if thematic_break(t) {
-            flush_para(&mut para, &mut out, depth, refs);
+            flush_para(&mut para, &mut out, depth, refs, load_image);
             out.push(FBlock::Para(Para::new(Kind::Rule)));
             i += 1;
             continue;
         }
         if let Some((fc, fl)) = fence(t) {
-            flush_para(&mut para, &mut out, depth, refs);
+            flush_para(&mut para, &mut out, depth, refs, load_image);
+            let language = fence_language(t, fl);
             i += 1;
+            let mut code = Vec::new();
             while let Some(l) = lines.get(i) {
                 i += 1;
                 let lt = l.trim_start_matches([' ', '\t']);
@@ -489,12 +742,32 @@ fn parse_blocks(lines: &[String], depth: usize, level: u8, refs: &Refs) -> Vec<F
                 {
                     break;
                 }
-                out.push(code_para(strip_indent(l, ind)));
+                code.push(strip_indent(l, ind).to_string());
+            }
+            let source = code.join("\n");
+            if language == "mermaid"
+                && let Some(mut image) = mermaid::render(&source)
+            {
+                image.alt = mermaid::source_alt(&source);
+                out.push(FBlock::Para(Para {
+                    align: Some(Align::Center),
+                    inlines: vec![Inline::Image(image)],
+                    spacing: super::model::Spacing {
+                        before: Some(6.0),
+                        after: Some(6.0),
+                        ..Default::default()
+                    },
+                    ..Default::default()
+                }));
+            } else if matches!(language.as_str(), "math" | "latex") && !source.trim().is_empty() {
+                out.push(display_math(&source));
+            } else {
+                out.extend(code.iter().map(|line| code_para(line, Some(&language))));
             }
             continue;
         }
         if t.starts_with("<!--") {
-            flush_para(&mut para, &mut out, depth, refs);
+            flush_para(&mut para, &mut out, depth, refs, load_image);
             while let Some(l) = lines.get(i) {
                 i += 1;
                 if l.contains("-->") {
@@ -504,8 +777,8 @@ fn parse_blocks(lines: &[String], depth: usize, level: u8, refs: &Refs) -> Vec<F
             continue;
         }
         if t.starts_with('>') {
-            flush_para(&mut para, &mut out, depth, refs);
-            parse_quote(lines, &mut i, depth, level, refs, &mut out);
+            flush_para(&mut para, &mut out, depth, refs, load_image);
+            parse_quote(lines, &mut i, depth, level, refs, load_image, &mut out);
             continue;
         }
         if para.is_empty()
@@ -518,7 +791,7 @@ fn parse_blocks(lines: &[String], depth: usize, level: u8, refs: &Refs) -> Vec<F
                 let cell = |s: &str, header: bool, a: Option<Align>| {
                     let p = Para {
                         align: a,
-                        inlines: parse_inlines(s, &Fmt::default(), depth, refs),
+                        inlines: parse_inlines_with(s, &Fmt::default(), depth, refs, load_image),
                         ..Default::default()
                     };
                     Cell {
@@ -557,14 +830,14 @@ fn parse_blocks(lines: &[String], depth: usize, level: u8, refs: &Refs) -> Vec<F
             && (para.is_empty()
                 || ((!m.ordered || m.start == 1) && !is_blank(t.get(m.len..).unwrap_or(""))))
         {
-            flush_para(&mut para, &mut out, depth, refs);
-            i = parse_list(lines, i, depth, level, &mut out, refs);
+            flush_para(&mut para, &mut out, depth, refs, load_image);
+            i = parse_list(lines, i, depth, level, &mut out, refs, load_image);
             continue;
         }
         para.push(line.clone());
         i += 1;
     }
-    flush_para(&mut para, &mut out, depth, refs);
+    flush_para(&mut para, &mut out, depth, refs, load_image);
     out
 }
 
@@ -583,7 +856,7 @@ fn parse_indented_code(lines: &[String], i: &mut usize, out: &mut Vec<FBlock>) {
     while code.last().is_some_and(|line| line.is_empty()) {
         code.pop();
     }
-    out.extend(code.into_iter().map(code_para));
+    out.extend(code.into_iter().map(|line| code_para(line, None)));
 }
 
 fn parse_quote(
@@ -592,6 +865,7 @@ fn parse_quote(
     depth: usize,
     level: u8,
     refs: &Refs,
+    load_image: ImageLoader<'_>,
     out: &mut Vec<FBlock>,
 ) {
     let mut inner = Vec::new();
@@ -616,7 +890,7 @@ fn parse_quote(
         out.push(FBlock::Para(p));
         return;
     }
-    for mut block in parse_blocks(&inner, depth + 1, level, refs) {
+    for mut block in parse_blocks(&inner, depth + 1, level, refs, load_image) {
         if let FBlock::Para(p) = &mut block
             && p.kind == Kind::Normal
         {
@@ -661,6 +935,7 @@ fn parse_list(
     level: u8,
     out: &mut Vec<FBlock>,
     refs: &Refs,
+    load_image: ImageLoader<'_>,
 ) -> usize {
     let Some(first) = lines
         .get(i)
@@ -691,11 +966,19 @@ fn parse_list(
         } else {
             ind + m.len + spaces
         };
-        let item0 = if is_blank(after) {
+        let mut item0 = if is_blank(after) {
             String::new()
         } else {
             after.get(skip.min(after.len())..).unwrap_or("").to_string()
         };
+        for (marker, shown) in [("[ ]", "☐"), ("[x]", "☑"), ("[X]", "☑")] {
+            if let Some(rest) = item0.strip_prefix(marker)
+                && rest.starts_with(char::is_whitespace)
+            {
+                item0 = format!("{shown} {}", rest.trim_start());
+                break;
+            }
+        }
         let mut item: Vec<String> = vec![item0];
         i += 1;
         while let Some(l) = lines.get(i) {
@@ -728,7 +1011,13 @@ fn parse_list(
             p.push_text(&item.join(" "), &Fmt::default());
             vec![FBlock::Para(p)]
         } else {
-            parse_blocks(&item, depth + 1, level.saturating_add(1).min(8), refs)
+            parse_blocks(
+                &item,
+                depth + 1,
+                level.saturating_add(1).min(8),
+                refs,
+                load_image,
+            )
         };
         let mut placed = false;
         if inner.is_empty() {

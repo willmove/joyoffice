@@ -150,6 +150,8 @@ pub struct Img {
     pub w: f32,
     pub h: f32,
     pub alt: String,
+    /// Original Markdown destination, kept separately from alternative text.
+    pub source: Option<Arc<str>>,
 }
 
 #[derive(Clone, Debug, PartialEq)]
@@ -166,6 +168,8 @@ pub enum Inline {
     Equation {
         linear: String,
         display: bool,
+        /// Parsed structure when the source format provides it; empty means parse `linear`.
+        math: joyword_model::math::Math,
     },
     /// Ruby (phonetic guide): `ruby` text (furigana, pinyin…) over `base` text, in the formatting
     /// of the run it sits in (#1681). Formats without ruby write the base text
@@ -252,6 +256,8 @@ pub struct Spacing {
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct Para {
     pub kind: Kind,
+    /// Fenced code info-string language, preserved by Markdown export.
+    pub code_language: Option<String>,
     pub list: Option<ListInfo>,
     pub align: Option<Align>,
     pub page_break: bool,

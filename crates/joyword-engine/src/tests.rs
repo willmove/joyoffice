@@ -8241,6 +8241,31 @@ fn html_pictures_load_relative_to_the_file() {
     );
 }
 
+#[cfg(not(target_arch = "wasm32"))]
+#[test]
+fn markdown_pictures_load_relative_to_the_file_and_keep_destinations() {
+    let root = scratch_dir("markdown-img");
+    std::fs::create_dir_all(root.join("site/img")).unwrap();
+    std::fs::write(root.join("outside.png"), tiny_png()).unwrap();
+    std::fs::write(root.join("site/img/chart.png"), tiny_png()).unwrap();
+    let markdown = "![Chart](img/chart.png)\n\n<img src=\"img/chart.png\" alt=\"HTML chart\">\n\n![Outside](../outside.png)\n\n![Web](https://example.com/chart.png)";
+    std::fs::write(root.join("site/page.md"), markdown).unwrap();
+    let doc = crate::io::open_path(&root.join("site/page.md"));
+    let _ = std::fs::remove_dir_all(&root);
+    let doc = doc.unwrap();
+    assert_eq!(
+        doc.media.len(),
+        1,
+        "only local pictures inside the folder load"
+    );
+    let text = doc.plain_text(StoryRef::Body);
+    assert!(text.contains("Outside") && text.contains("Web"), "{text:?}");
+    let exported = crate::io::save_bytes("page.md", &doc).unwrap();
+    let exported = String::from_utf8(exported).unwrap();
+    assert!(exported.contains("![Chart](img/chart.png)"), "{exported}");
+    assert!(!exported.contains("joyoffice:markdown-image"), "{exported}");
+}
+
 /// A fresh, empty scratch folder for one test.
 #[cfg(not(target_arch = "wasm32"))]
 fn scratch_dir(name: &str) -> std::path::PathBuf {

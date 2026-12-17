@@ -46,6 +46,29 @@ pub fn make_img(
     Some(sized_img(data, ext, natural, w, h, alt))
 }
 
+const SOURCE_ALT_PREFIX: &str = "joyoffice:markdown-image\n";
+
+pub(super) fn source_alt(alt: &str, source: Option<&Arc<str>>) -> String {
+    match source {
+        Some(source)
+            if !source.is_empty() && source.len() <= 8192 && !source.contains(['\r', '\n']) =>
+        {
+            format!("{SOURCE_ALT_PREFIX}{source}\n{alt}")
+        }
+        _ => alt.to_string(),
+    }
+}
+
+pub(super) fn split_source_alt(stored: &str) -> (String, Option<Arc<str>>) {
+    stored
+        .strip_prefix(SOURCE_ALT_PREFIX)
+        .and_then(|rest| rest.split_once('\n'))
+        .map_or_else(
+            || (stored.to_string(), None),
+            |(source, alt)| (alt.to_string(), Some(Arc::from(source))),
+        )
+}
+
 /// A picture of a known format `ext` whose natural size (points) the caller knows, if at all: a
 /// metafile, which `image` can't measure. Sized like [`make_img`].
 pub fn sized_img(
@@ -80,6 +103,7 @@ pub fn sized_img(
         w: w.clamp(1.0, 1584.0),
         h: h.clamp(1.0, 1584.0),
         alt: alt.to_string(),
+        source: None,
     }
 }
 

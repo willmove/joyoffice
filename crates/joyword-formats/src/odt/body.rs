@@ -1187,7 +1187,11 @@ impl Body<'_> {
             "frame" => {
                 if let Some((w, h, img, alt, eq)) = self.frame.take() {
                     let inline = match eq {
-                        Some((linear, display)) => Some(Inline::Equation { linear, display }),
+                        Some((linear, display)) => Some(Inline::Equation {
+                            linear,
+                            display,
+                            math: Default::default(),
+                        }),
                         None => img.and_then(|data| make_img(data, w, h, alt.trim())).map(
                             |mut image| {
                                 image.placement = self.placement.take();

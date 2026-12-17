@@ -306,9 +306,17 @@ impl Writer {
                     let s = self.span(base, fmt);
                     push_apart(&mut o, &s);
                 }
-                Inline::Equation { linear, display } => {
+                Inline::Equation {
+                    linear,
+                    display,
+                    math,
+                } => {
                     self.uses.math = true;
-                    let src = linear_to_latex(linear);
+                    let src = if math.nodes.is_empty() {
+                        linear_to_latex(linear)
+                    } else {
+                        joyword_model::math_latex::to_latex(&math.nodes)
+                    };
                     if *display && !self.in_cell {
                         o.push_str(&format!("\n\\[ {src} \\]\n"));
                     } else {

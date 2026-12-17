@@ -590,17 +590,51 @@ pub fn open_path_in(
 ) -> Result<(Document, bool), String> {
     let bytes = read_document(path)?;
     let name = path.to_string_lossy();
-    if matches!(ext_of(&name).as_str(), "html" | "htm" | "xhtml") {
-        // Pictures referenced by a relative path load from beside the HTML file.
-        let images = LocalImages::new(path.parent().unwrap_or(std::path::Path::new("")));
-        let html = joyword_formats::html::decode(&bytes);
-        let mut doc =
-            joyword_formats::html::import_on(&html, &|src| images.load(src), &region_page(region));
-        fit_pictures(&mut doc);
-        opened(&mut doc);
+    if let Some(doc) = open_with_related_images(&name, &bytes, path, region) {
         return Ok((doc, false));
     }
     open_bytes_in(&name, &bytes, password, region)
+}
+
+/// Open captured bytes with the source path available for bounded relative-image loading.
+#[cfg(not(target_arch = "wasm32"))]
+pub fn open_bytes_at_source(
+    name: &str,
+    bytes: &[u8],
+    source: &std::path::Path,
+) -> Result<Document, String> {
+    let region = joyword_geom::Region::default();
+    if let Some(doc) = open_with_related_images(name, bytes, source, &region) {
+        return Ok(doc);
+    }
+    open_bytes(name, bytes)
+}
+
+#[cfg(not(target_arch = "wasm32"))]
+fn open_with_related_images(
+    name: &str,
+    bytes: &[u8],
+    source: &std::path::Path,
+    region: &joyword_geom::Region,
+) -> Option<Document> {
+    let ext = ext_of(name);
+    let images = LocalImages::new(source.parent().unwrap_or(std::path::Path::new("")));
+    let mut doc = if matches!(ext.as_str(), "md" | "markdown") {
+        let markdown = joyword_formats::txt::decode(bytes);
+        joyword_formats::markdown::import_on_with_images(
+            &markdown,
+            &|src| images.load(src),
+            &region_page(region),
+        )
+    } else if matches!(ext.as_str(), "html" | "htm" | "xhtml") {
+        let html = joyword_formats::html::decode(bytes);
+        joyword_formats::html::import_on(&html, &|src| images.load(src), &region_page(region))
+    } else {
+        return None;
+    };
+    fit_pictures(&mut doc);
+    opened(&mut doc);
+    Some(doc)
 }
 
 /// Largest document file opened by path.

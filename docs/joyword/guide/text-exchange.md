@@ -51,9 +51,9 @@ joyword-cli exchange input.md --from markdown --to docx --output output.docx --a
 - DOCX 使用生产导入器。受限或部分导入的 DOCX、表格、内容控件、不透明块、行内对象、注释、额外 story、未决修订、隐藏文字和无法解析的样式拒绝转换。
 - TXT／HTML／Markdown 接受 UTF-8、UTF-8 BOM、UTF-16LE／BE BOM；非法编码和不支持的控制字符拒绝，不静默替换字符。HTML 当前没有 CSS 级联；带 style／class／hidden 属性、样式表和修订元素的输入拒绝。活动内容不执行、不访问外链。
 - RTF 支持声明的文本控制词子集与 UTF-16 Unicode 转义。非 ASCII 原始代码页字节和高位十六进制转义尚无解码器，明确拒绝。隐藏内容和超出子集的控制词拒绝，不猜测未知目的地的含义。
-- Markdown 是已声明子集，不宣称完整 CommonMark／GFM；正文标点先转义再生成格式标记。HTML 实体只解码一次，支持常用命名实体和有效非控制字符的数值引用。
+- Markdown 支持 CommonMark 常用结构、GFM 表格／删除线／任务列表／裸链接，以及 YAML 元数据、脚注、高亮、上下标和代码着色。`$…$`、`$$…$$`、`\(...\)`、`\[...\]` 与 `math` 代码块成为可编辑公式；Mermaid 代码块在本地离线布局并生成图表，保存时保留原始图源。常见 Mermaid 流程图、时序图、状态图、类图、ER 图、饼图、思维导图、时间线、用户旅程、甘特图、Git 图、象限图、坐标图和 Sankey 图已接入；不支持的图源保留为代码块。HTML 实体只解码一次，支持常用命名实体和有效非控制字符的数值引用。
 - DOCX 输出是重新建立的 A4 Transitional 文档，compatibilityMode=15；只写出已披露的正文投影，经生产导入器复验。它不复用来源包，不能用于替代原件保存。
-- 桌面尚未接入这些文本格式的打开／导入向导；可使用 CLI 显式转换为新的 DOCX 后打开。Strict profile、复杂审阅、脚注及表格的完整交换仍未实现。
+- 桌面可直接打开 `.md`／`.markdown`。相对路径图片只从 Markdown 所在目录内按既有文件访问预算加载，目录外、绝对路径和网络图片不会读取；原始目标路径在保存时保留。Strict profile、复杂审阅和其他格式的完整交换仍未实现。
 
 自动及外部应用验证见 [本轮记录](../verification/m0-m7-completion-20261102.md)，桌面后续证据见 [导出验证](../verification/text-exchange-ui-20261102.md)。状态真值为 [TASKS](../TASKS.md)。
 

@@ -4528,6 +4528,7 @@ dependencies = [
  "log",
  "proptest",
  "quick-xml",
+ "resvg 0.45.1",
  "zip",
 ]
 

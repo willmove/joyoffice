@@ -200,7 +200,10 @@ impl Reader {
                 }
             } else {
                 check_cancel(cancel)?;
-                joyword_engine::io::open_bytes(name, bytes)?
+                match path {
+                    Some(source) => joyword_engine::io::open_bytes_at_source(name, bytes, source)?,
+                    None => joyword_engine::io::open_bytes(name, bytes)?,
+                }
             };
             Self::with_document(
                 name,
@@ -692,6 +695,48 @@ mod tests {
                     > 100
             );
         }
+        Ok(())
+    }
+    #[test]
+    fn markdown_source_loads_relative_pictures() -> Result<(), String> {
+        let dir = tempfile::tempdir().map_err(|e| e.to_string())?;
+        let image = joyword_render::Rendered {
+            width: 2,
+            height: 2,
+            pixels: [20, 40, 60, 255].repeat(4),
+        }
+        .to_png();
+        std::fs::write(dir.path().join("picture.png"), image).map_err(|e| e.to_string())?;
+        let path = dir.path().join("document.md");
+        std::fs::write(&path, "![Relative picture](picture.png)").map_err(|e| e.to_string())?;
+        let reader = Reader::open(&path, &AtomicBool::new(false))?;
+        assert_eq!(reader.engine().doc.media.len(), 1);
+        let exported = reader.export_job("md", false)?.bytes()?;
+        let exported = String::from_utf8(exported).map_err(|e| e.to_string())?;
+        assert!(
+            exported.contains("![Relative picture](picture.png)"),
+            "{exported}"
+        );
+        Ok(())
+    }
+    #[test]
+    fn markdown_edit_export_reopen_keeps_math_and_mermaid() -> Result<(), String> {
+        let source = "# Title\n\n$x^2$\n\n```mermaid\nflowchart LR\nA[Start] --> B[End]\n```\n";
+        let cancel = AtomicBool::new(false);
+        let mut reader = Reader::from_bytes("source.md", source.as_bytes(), &cancel)?;
+        reader.edit_command("text.insert", &serde_json::json!({"text": "Edited "}))?;
+        let exported = reader.export_job("md", false)?.bytes()?;
+        let exported_text = String::from_utf8(exported.clone()).map_err(|e| e.to_string())?;
+        assert!(exported_text.contains("Edited "), "{exported_text}");
+        assert!(exported_text.contains("```mermaid"), "{exported_text}");
+        assert!(exported_text.contains("$"), "{exported_text}");
+        let reopened = Reader::from_bytes("edited.md", &exported, &cancel)?;
+        assert!(reopened.body_text().contains("Edited Title"));
+        assert_eq!(reopened.engine().doc.media.len(), 1);
+        assert!(reopened.engine().doc.body.iter().any(|block| {
+            matches!(&**block, joyword_engine::doc::Block::Para(p)
+                if p.objects.iter().any(|object| matches!(object, joyword_engine::doc::InlineObject::Equation { math, .. } if !math.nodes.is_empty())))
+        }));
         Ok(())
     }
     #[test]

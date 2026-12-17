@@ -257,3 +257,8 @@ MIT 主项目不能删去第三方 Apache 等许可证的通知。当前锁文�
 - Markdown 字面量转义依据 [CommonMark 0.31.2 §2.4](https://spec.commonmark.org/0.31.2/#backslash-escapes)；HTML 单次实体解码依据 [HTML 字符引用语法](https://html.spec.whatwg.org/multipage/syntax.html#character-references)。仅实现声明子集，不宣称完整 CommonMark／HTML 解析器。
 - 新建文本投影 DOCX 使用 [ECMA-376](https://ecma-international.org/publications-and-standards/standards/ecma-376/) Part 1 §§17.2、17.3、17.6、17.15 和 Part 2；使用仓库已有 OPC 写入器及既有新文档 A4／兼容模式 15 配置，独立构造部件、关系及转义文本，再经生产导入器验证。原件保留保存继续使用独立 ExportPlan。
 - RTF 增量沿既有公开规范记录实现 UTF-16 代理对、目的地隔离、隐藏状态及根组验证；无第三方解析器、无新增注册表依赖版本，未读取 Office／WPS 编辑器或 SDK 实现。
+
+### Markdown 数学与图表增强（2026-12-16）
+
+- Markdown 结构沿用 [CommonMark 0.31.2](https://spec.commonmark.org/0.31.2/) 与 [GFM 0.29](https://github.github.com/gfm/) 的公开语法；任务列表、高亮、上下标、脚注、YAML 元数据和代码着色均在现有导入器中独立实现。公式复用仓库现有 LaTeX 数学树与 OMML 排版，不引入外部公式运行时。
+- Mermaid 图源按 [Mermaid 官方语法参考](https://mermaid.js.org/intro/syntax-reference.html) 及各图表公开语法独立解析和布局。生成静态 SVG 后以仓库已锁定的 `resvg 0.45.1`（MIT OR Apache-2.0）本地光栅化；未引入 Mermaid/JavaScript 实现、浏览器运行时或联网渲染服务，依赖锁仅增加 `joyword-formats` 到现有 `resvg` 的直接依赖关系。

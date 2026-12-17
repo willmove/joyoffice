@@ -1,5 +1,5 @@
-use super::blocks::{MAX_NEST, Refs, ref_label};
-use super::{Arc, Fmt, HashMap, Inline, decode_entity, make_img, model};
+use super::blocks::{MAX_NEST, Refs, note_id, ref_label};
+use super::{Arc, Fmt, HashMap, ImageLoader, Inline, decode_entity, make_img, model};
 
 // ---- inlines ----
 
@@ -30,7 +30,17 @@ pub(super) fn is_punct(c: char) -> bool {
 
 /// Parse inline Markdown into formatted spans (on top of `base`).
 pub fn parse_inlines(s: &str, base: &Fmt, depth: usize, refs: &Refs) -> Vec<Inline> {
-    let nodes = tokenize(s, base, depth, refs);
+    parse_inlines_with(s, base, depth, refs, &|_| None)
+}
+
+pub(super) fn parse_inlines_with(
+    s: &str,
+    base: &Fmt,
+    depth: usize,
+    refs: &Refs,
+    load_image: ImageLoader<'_>,
+) -> Vec<Inline> {
+    let nodes = tokenize(s, base, depth, refs, load_image);
     emit(nodes)
 }
 
@@ -312,7 +322,13 @@ fn tag_attr(tag: &str, name: &str) -> Option<String> {
     None
 }
 
-fn tokenize(s: &str, base: &Fmt, depth: usize, refs: &Refs) -> Vec<Node> {
+fn tokenize(
+    s: &str,
+    base: &Fmt,
+    depth: usize,
+    refs: &Refs,
+    load_image: ImageLoader<'_>,
+) -> Vec<Node> {
     let mut nodes: Vec<Node> = Vec::new();
     // Bytes the link/image scans and reference-label lookups may read in total. Unmatched
     // brackets and nested undefined references would otherwise rescan the rest of the text,
@@ -340,6 +356,12 @@ fn tokenize(s: &str, base: &Fmt, depth: usize, refs: &Refs) -> Vec<Node> {
         match c {
             b'\\' => {
                 flush!();
+                if let Some((latex, end)) = delimited_math(s, i, "\\(", "\\)") {
+                    nodes.push(Node::Inl(math_inline(latex, false)));
+                    i = end;
+                    text_start = i;
+                    continue;
+                }
                 match s.get(i + 1..).and_then(|r| r.chars().next()) {
                     Some(n) if n.is_ascii_punctuation() => {
                         push_text(&mut nodes, &n.to_string(), base);
@@ -351,6 +373,38 @@ fn tokenize(s: &str, base: &Fmt, depth: usize, refs: &Refs) -> Vec<Node> {
                     }
                 }
                 text_start = i;
+            }
+            b'$' => {
+                let double = b.get(i + 1) == Some(&b'$');
+                let (open, close) = if double { ("$$", "$$") } else { ("$", "$") };
+                if let Some((latex, end)) = delimited_math(s, i, open, close) {
+                    flush!();
+                    nodes.push(Node::Inl(math_inline(latex, false)));
+                    i = end;
+                    text_start = i;
+                } else {
+                    i += if double { 2 } else { 1 };
+                }
+            }
+            b'=' | b'^' => {
+                let marker = if c == b'=' { "==" } else { "^" };
+                let valid_start = depth < MAX_NEST && (c != b'=' || b.get(i + 1) == Some(&b'='));
+                if valid_start && let Some((inner, end)) = paired_span(s, i, marker) {
+                    flush!();
+                    let mut fmt = base.clone();
+                    if c == b'=' {
+                        fmt.background = Some(joyword_model::Rgb(0xFF, 0xF2, 0x99));
+                    } else {
+                        fmt.sup = true;
+                    }
+                    for inline in parse_inlines_with(inner, &fmt, depth + 1, refs, load_image) {
+                        nodes.push(Node::Inl(inline));
+                    }
+                    i = end;
+                    text_start = i;
+                } else {
+                    i += marker.len();
+                }
             }
             b'`' => {
                 flush!();
@@ -366,6 +420,20 @@ fn tokenize(s: &str, base: &Fmt, depth: usize, refs: &Refs) -> Vec<Node> {
                     .get(i..)
                     .map(|r| r.iter().take_while(|x| **x == c).count())
                     .unwrap_or(1);
+                if ch == '~'
+                    && n == 1
+                    && depth < MAX_NEST
+                    && let Some((inner, end)) = paired_span(s, i, "~")
+                {
+                    let mut fmt = base.clone();
+                    fmt.sub = true;
+                    for inline in parse_inlines_with(inner, &fmt, depth + 1, refs, load_image) {
+                        nodes.push(Node::Inl(inline));
+                    }
+                    i = end;
+                    text_start = i;
+                    continue;
+                }
                 let before = s
                     .get(..i)
                     .and_then(|r| r.chars().next_back())
@@ -399,6 +467,32 @@ fn tokenize(s: &str, base: &Fmt, depth: usize, refs: &Refs) -> Vec<Node> {
                 i += n;
                 text_start = i;
             }
+            b'[' if b.get(i + 1) == Some(&b'^') => {
+                let parsed = s.get(i + 2..).and_then(|rest| {
+                    rest.find(']').and_then(|end| {
+                        let label = rest.get(..end)?;
+                        let key = ref_label(&format!("^{label}"));
+                        refs.get(&key)
+                            .cloned()
+                            .map(|destination| (label, destination, i + 2 + end + 1))
+                    })
+                });
+                if let Some((label, destination, end)) = parsed {
+                    flush!();
+                    nodes.push(Node::Inl(Inline::Anchor(format!(
+                        "fnref-{}",
+                        note_id(label)
+                    ))));
+                    let mut fmt = base.clone();
+                    fmt.sup = true;
+                    fmt.link = Some(destination);
+                    push_text(&mut nodes, label, &fmt);
+                    i = end;
+                    text_start = i;
+                } else {
+                    i += 1;
+                }
+            }
             b'!' | b'[' if depth < MAX_NEST => {
                 let img = c == b'!';
                 let open = if img { i + 1 } else { i };
@@ -420,8 +514,14 @@ fn tokenize(s: &str, base: &Fmt, depth: usize, refs: &Refs) -> Vec<Node> {
                                 }
                             })
                             .collect();
-                        match model::data_uri(&dest).and_then(|d| make_img(d, None, None, &alt)) {
-                            Some(im) => nodes.push(Node::Inl(Inline::Image(im))),
+                        let data = model::data_uri(&dest)
+                            .map(Arc::new)
+                            .or_else(|| load_image(&dest));
+                        match data.and_then(|d| make_img(d, None, None, &alt)) {
+                            Some(mut im) => {
+                                im.source = Some(dest.clone());
+                                nodes.push(Node::Inl(Inline::Image(im)));
+                            }
                             None => push_text(&mut nodes, &alt, base),
                         }
                         i = end;
@@ -435,7 +535,7 @@ fn tokenize(s: &str, base: &Fmt, depth: usize, refs: &Refs) -> Vec<Node> {
                         if f.link.is_none() {
                             model::dropped(model::Dropped::Link);
                         }
-                        for x in parse_inlines(inner, &f, depth + 1, refs) {
+                        for x in parse_inlines_with(inner, &f, depth + 1, refs, load_image) {
                             nodes.push(Node::Inl(x));
                         }
                         i = end;
@@ -445,11 +545,23 @@ fn tokenize(s: &str, base: &Fmt, depth: usize, refs: &Refs) -> Vec<Node> {
                 }
             }
             b'<' => {
-                if let Some((end, parsed)) = angle_inlines(s, i, base) {
+                if let Some((end, parsed)) = angle_inlines(s, i, base, load_image) {
                     flush!();
                     nodes.extend(parsed);
                     i = end;
                     text_start = end;
+                } else {
+                    i += 1;
+                }
+            }
+            b'h' | b'w' => {
+                if let Some((destination, end)) = bare_url(s, i) {
+                    flush!();
+                    let mut fmt = base.clone();
+                    fmt.link = Some(Arc::from(destination));
+                    push_text(&mut nodes, s.get(i..end).unwrap_or(""), &fmt);
+                    i = end;
+                    text_start = i;
                 } else {
                     i += 1;
                 }
@@ -476,7 +588,50 @@ fn tokenize(s: &str, base: &Fmt, depth: usize, refs: &Refs) -> Vec<Node> {
     nodes
 }
 
-fn angle_inlines(s: &str, start: usize, base: &Fmt) -> Option<(usize, Vec<Node>)> {
+fn bare_url(s: &str, start: usize) -> Option<(String, usize)> {
+    if s.get(..start)
+        .and_then(|before| before.chars().next_back())
+        .is_some_and(|ch| ch.is_alphanumeric() || matches!(ch, '_' | '/'))
+    {
+        return None;
+    }
+    let rest = s.get(start..)?;
+    let prefix = if rest.starts_with("https://") || rest.starts_with("http://") {
+        ""
+    } else if rest.starts_with("www.") {
+        "https://"
+    } else {
+        return None;
+    };
+    let tail = within(rest, MAX_LINK_URL);
+    let mut end = tail
+        .find(|ch: char| ch.is_whitespace() || matches!(ch, '<' | '>' | '['))
+        .unwrap_or(tail.len());
+    while end > 0 {
+        let ch = tail.get(..end)?.chars().next_back()?;
+        let trailing = matches!(ch, '.' | ',' | ';' | ':' | '!' | '?' | '\'' | '"')
+            || (ch == ')'
+                && tail.get(..end)?.matches(')').count() > tail.get(..end)?.matches('(').count());
+        if !trailing {
+            break;
+        }
+        end -= ch.len_utf8();
+    }
+    if end == 0 {
+        return None;
+    }
+    let shown = rest.get(..end)?;
+    Some((format!("{prefix}{shown}"), start + end))
+}
+
+const MAX_LINK_URL: usize = 8192;
+
+fn angle_inlines(
+    s: &str,
+    start: usize,
+    base: &Fmt,
+    load_image: ImageLoader<'_>,
+) -> Option<(usize, Vec<Node>)> {
     if let Some(pos) = s
         .get(start..)
         .and_then(|rest| rest.strip_prefix("<!--"))
@@ -507,6 +662,27 @@ fn angle_inlines(s: &str, start: usize, base: &Fmt) -> Option<(usize, Vec<Node>)
     } else if matches!(lower.trim_end_matches('/').trim(), "br") {
         push_text(&mut nodes, "\n", base);
         Some((end, nodes))
+    } else if lower.starts_with("img ") {
+        let src = tag_attr(inner, "src")?;
+        let alt = tag_attr(inner, "alt").unwrap_or_default();
+        let dimension = |name| {
+            tag_attr(inner, name)
+                .and_then(|value| value.trim_end_matches("px").parse::<f32>().ok())
+                .filter(|value| value.is_finite() && *value > 0.0)
+                .map(|value| value * 0.75)
+        };
+        let data = model::data_uri(&src)
+            .map(Arc::new)
+            .or_else(|| load_image(&src));
+        if let Some(mut image) =
+            data.and_then(|data| make_img(data, dimension("width"), dimension("height"), &alt))
+        {
+            image.source = Some(Arc::from(src));
+            nodes.push(Node::Inl(Inline::Image(image)));
+        } else {
+            push_text(&mut nodes, &alt, base);
+        }
+        Some((end, nodes))
     } else if lower.starts_with("a ")
         && rest
             .get(inner.len() + 1..)
@@ -519,6 +695,83 @@ fn angle_inlines(s: &str, start: usize, base: &Fmt) -> Option<(usize, Vec<Node>)
     } else {
         None
     }
+}
+
+pub(super) fn math_inline(latex: &str, display: bool) -> Inline {
+    let nodes = joyword_model::math_latex::parse_latex(latex);
+    Inline::Equation {
+        linear: joyword_model::math::to_linear(&nodes),
+        display,
+        math: joyword_model::math::Math {
+            nodes,
+            ..Default::default()
+        },
+    }
+}
+
+fn paired_span<'a>(s: &'a str, start: usize, marker: &str) -> Option<(&'a str, usize)> {
+    let rest = s.get(start..)?.strip_prefix(marker)?;
+    let mut escaped = false;
+    for (at, ch) in within(rest, 16 << 10).char_indices() {
+        if !escaped && rest.get(at..).is_some_and(|tail| tail.starts_with(marker)) {
+            let inner = rest.get(..at)?;
+            return (!inner.is_empty()
+                && !inner.trim().is_empty()
+                && !inner.contains(['\r', '\n'])
+                && !inner.chars().next().is_none_or(char::is_whitespace)
+                && !inner.chars().next_back().is_none_or(char::is_whitespace))
+            .then_some((inner, start + marker.len() + at + marker.len()));
+        }
+        if escaped {
+            escaped = false;
+        } else if ch == '\\' {
+            escaped = true;
+        }
+    }
+    None
+}
+
+fn delimited_math<'a>(
+    s: &'a str,
+    start: usize,
+    open: &str,
+    close: &str,
+) -> Option<(&'a str, usize)> {
+    let rest = s.get(start..)?.strip_prefix(open)?;
+    let inline_dollar = open == "$";
+    let content = within(rest, 128 << 10);
+    let mut escaped = false;
+    for (at, ch) in content.char_indices() {
+        if !escaped && rest.get(at..).is_some_and(|tail| tail.starts_with(close)) {
+            let raw = rest.get(..at)?;
+            let latex = raw.trim();
+            if latex.is_empty()
+                || (inline_dollar
+                    && (raw.chars().next().is_none_or(char::is_whitespace)
+                        || raw.chars().next_back().is_none_or(char::is_whitespace)
+                        || latex.contains(['\r', '\n'])
+                        || rest
+                            .get(at + close.len()..)
+                            .and_then(|tail| tail.chars().next())
+                            .is_some_and(|c| c.is_ascii_digit())))
+            {
+                return None;
+            }
+            return Some((latex, start + open.len() + at + close.len()));
+        }
+        if escaped {
+            escaped = false;
+            continue;
+        }
+        if ch == '\\' {
+            escaped = true;
+            continue;
+        }
+        if inline_dollar && ch == '`' {
+            return None;
+        }
+    }
+    None
 }
 
 fn code_span(s: &str, start: usize, base: &Fmt, ticks: &Backticks) -> (String, Fmt, usize) {

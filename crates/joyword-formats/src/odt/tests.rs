@@ -414,7 +414,10 @@ fn embedded_formula_object_reads_its_mathml() {
         .into_iter()
         .flat_map(|p| &p.inlines)
         .filter_map(|i| {
-            if let Inline::Equation { linear, display } = i {
+            if let Inline::Equation {
+                linear, display, ..
+            } = i
+            {
                 Some((linear.clone(), *display))
             } else {
                 None
@@ -442,7 +445,10 @@ fn a_trailing_slash_on_the_object_href_still_resolves() {
         .into_iter()
         .flat_map(|p| &p.inlines)
         .filter_map(|i| {
-            if let Inline::Equation { linear, display } = i {
+            if let Inline::Equation {
+                linear, display, ..
+            } = i
+            {
                 Some((linear.clone(), *display))
             } else {
                 None

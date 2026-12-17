@@ -31,6 +31,9 @@ chardetng = { workspace = true }
 log = { workspace = true }
 jiff = { workspace = true }
 
+[target.'cfg(not(target_arch = "wasm32"))'.dependencies]
+resvg = { workspace = true }
+
 [target.'cfg(all(target_arch = "wasm32", target_os = "unknown"))'.dependencies]
 # The browser clock (`SystemTime::now()` panics on wasm32-unknown-unknown): ODT change dates.
 js-sys = "0.3"
