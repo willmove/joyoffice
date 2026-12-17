@@ -161,6 +161,10 @@ impl JoyWord {
     }
 
     pub(super) fn request_close(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        if self.inline_markdown() {
+            self.close_markdown_object(window, cx);
+            return;
+        }
         if self.markdown.is_some() {
             self.cancel_markdown(window, cx);
             if self.markdown.is_some() {
@@ -220,6 +224,10 @@ impl JoyWord {
         cx: &mut Context<Self>,
     ) {
         if self.saving || self.canvas.loading {
+            return;
+        }
+        if self.inline_markdown() {
+            self.save_markdown_object(save_as, window, cx);
             return;
         }
         let Some(reader) = &self.canvas.reader else {

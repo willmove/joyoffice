@@ -243,7 +243,9 @@ impl JoyWord {
             None if self.file_page => "JoyWord".to_owned(),
             _ => self.shell.title(),
         };
-        if self.canvas.reader.as_ref().is_some_and(|r| r.is_dirty()) {
+        if self.canvas.reader.as_ref().is_some_and(|r| r.is_dirty())
+            || self.markdown.as_ref().is_some_and(|d| d.changed)
+        {
             format!("* {title}")
         } else {
             title
@@ -670,6 +672,9 @@ impl JoyWord {
             return self.shell.tr("正在打开文档…", "Opening document…").into();
         }
         if let Some(draft) = &self.markdown {
+            if self.inline_markdown() {
+                return self.inline_status(draft);
+            }
             let pages = self
                 .canvas
                 .preview
@@ -838,9 +843,10 @@ impl JoyWord {
                             .when(reader.engine().view.gridlines, |el| {
                                 el.child(self.page_grid(index))
                             })
-                            .when(self.markdown.is_none(), |el| {
+                            .when(self.markdown.is_none() || self.inline_markdown(), |el| {
                                 el.child(self.page_input(index, cx))
-                            }),
+                            })
+                            .children(self.markdown_object_editor(index, scale, cx)),
                     )
             }))
             .child(div().h(px(after + 24.0)).flex_shrink_0());
@@ -852,7 +858,8 @@ impl JoyWord {
                     .min_h_0()
                     .overflow_scroll()
                     .track_scroll(&self.scroll)
-                    .on_scroll(cx.listener(|v, _, _, cx| {
+                    .on_scroll(cx.listener(|v, _, w, cx| {
+                        v.finish_scrolled_markdown(w, cx);
                         v.canvas.scroll_paint = perf::start();
                         cx.notify();
                     }))

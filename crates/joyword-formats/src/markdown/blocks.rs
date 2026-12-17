@@ -8,6 +8,7 @@ use joyword_model::{
     Rgb,
     props::{Border, BorderStyle, Borders},
 };
+use std::ops::Range;
 
 /// Nesting limit for block containers (quotes, list items) and inline links.
 pub(super) const MAX_NEST: usize = 32;
@@ -130,12 +131,15 @@ fn link_definition(line: &str) -> Option<(String, String)> {
 /// definition. A definition anywhere else stays in the document and reads as text, which is what
 /// it did before definitions were understood at all; deleting a line that was part of a
 /// paragraph would lose it silently.
-fn take_definitions(lines: &mut Vec<String>) -> Refs {
+fn take_definitions(lines: &mut Vec<String>, origins: &mut Vec<Range<usize>>) -> Refs {
+    let mut at = 0;
     let mut refs = Refs::new();
     let mut open: Option<(char, usize)> = None;
     // The start of the document begins a block.
     let mut starts_block = true;
     lines.retain(|line| {
+        let index = at;
+        at += 1;
         let t = line.trim_start_matches([' ', '\t']);
         // Four spaces of indentation is code, not a fence (`parse_blocks`), on both sides.
         let marker = (indent(line) < 4).then(|| fence(t)).flatten();
@@ -161,11 +165,15 @@ fn take_definitions(lines: &mut Vec<String>) -> Refs {
             // The first definition of a label wins, as CommonMark says, and definitions may
             // follow one another.
             refs.entry(label).or_insert(dest.into());
+            if let Some(row) = origins.get_mut(index) {
+                *row = usize::MAX..usize::MAX;
+            }
             return false;
         }
         starts_block = is_blank(line) || atx_heading(t).is_some() || thematic_break(t);
         true
     });
+    origins.retain(|r| r.start != usize::MAX);
     refs
 }
 
@@ -190,7 +198,7 @@ pub(super) fn note_id(label: &str) -> String {
     if id.is_empty() { "note".into() } else { id }
 }
 
-fn take_footnotes(lines: &mut Vec<String>) -> Vec<Footnote> {
+fn take_footnotes(lines: &mut Vec<String>, origins: &mut Vec<Range<usize>>) -> Vec<Footnote> {
     let mut notes = Vec::new();
     let mut kept = Vec::with_capacity(lines.len());
     let mut open: Option<(char, usize)> = None;
@@ -230,6 +238,7 @@ fn take_footnotes(lines: &mut Vec<String>) -> Vec<Footnote> {
         if let Some((label, first)) = definition
             && notes.len() < 1024
         {
+            let start = at;
             let mut body = vec![first];
             at += 1;
             while let Some(next) = lines.get(at) {
@@ -247,12 +256,16 @@ fn take_footnotes(lines: &mut Vec<String>) -> Vec<Footnote> {
                     break;
                 }
             }
+            if let Some(rows) = origins.get_mut(start..at) {
+                rows.fill(usize::MAX..usize::MAX);
+            }
             notes.push(Footnote { label, body });
             continue;
         }
         kept.push(line.clone());
         at += 1;
     }
+    origins.retain(|r| r.start != usize::MAX);
     *lines = kept;
     notes
 }
@@ -264,14 +277,50 @@ pub fn parse(text: &str) -> model::Flow {
 
 /// [`parse`] with a loader for images stored beside the Markdown file.
 pub fn parse_with_images(text: &str, load_image: ImageLoader<'_>) -> model::Flow {
-    let text = text.strip_prefix('\u{FEFF}').unwrap_or(text);
-    let (meta, text) = take_front_matter(text);
+    parse_traced(text, load_image, false).0
+}
+
+/// Import alongside a transient source index for the desktop page editor.
+pub fn import_mapped(
+    text: &str,
+    load_image: ImageLoader<'_>,
+    page: &joyword_model::SectionProps,
+) -> (Document, super::SourceMap) {
+    model::begin_import();
+    let normalized;
+    let text = if text.contains("\r\n") {
+        normalized = text.replace("\r\n", "\n");
+        &normalized
+    } else {
+        text
+    };
+    let (flow, trace) = parse_traced(text, load_image, true);
+    let doc = model::to_doc_in(&flow, page.clone());
+    let map = trace.bind(&doc);
+    (doc, map)
+}
+
+fn parse_traced(
+    text: &str,
+    load_image: ImageLoader<'_>,
+    mapped: bool,
+) -> (model::Flow, super::source::Trace) {
+    let original = text.strip_prefix('\u{FEFF}').unwrap_or(text);
+    let (meta, text) = take_front_matter(original);
+    let mut origins = Vec::new();
+    if mapped {
+        let mut at = original.len() - text.len();
+        for line in text.split('\n').take(1_000_000) {
+            origins.push(at..at + line.len());
+            at += line.len() + 1;
+        }
+    }
     let mut lines: Vec<String> = text
         .split('\n')
         .map(|l| expand_tabs(l.trim_end_matches('\r')))
         .collect();
-    let footnotes = take_footnotes(&mut lines);
-    let mut refs = take_definitions(&mut lines);
+    let footnotes = take_footnotes(&mut lines, &mut origins);
+    let mut refs = take_definitions(&mut lines, &mut origins);
     if !footnotes.is_empty() {
         lines.push(String::new());
         lines.push("---".into());
@@ -291,14 +340,18 @@ pub fn parse_with_images(text: &str, load_image: ImageLoader<'_>) -> model::Flow
     let mut ctx = BlockContext {
         refs: &refs,
         load_image,
+        original,
+        origins,
+        first: 0,
         graphics: super::graphics::Budget::default(),
     };
+    ctx.graphics.trace.enabled = mapped;
     let mut blocks = parse_blocks(&lines, 0, 0, &mut ctx);
     // Front matter fills document properties; a first-level heading remains visible body text.
     if blocks.is_empty() {
         blocks.push(FBlock::Para(Para::default()));
     }
-    model::Flow { blocks, meta }
+    (model::Flow { blocks, meta }, ctx.graphics.trace)
 }
 
 fn take_front_matter(text: &str) -> (model::Meta, &str) {
@@ -567,6 +620,7 @@ fn interrupts(l: &str) -> bool {
 }
 
 fn flush_para(
+    end: usize,
     lines: &mut Vec<String>,
     out: &mut Vec<FBlock>,
     depth: usize,
@@ -575,7 +629,7 @@ fn flush_para(
     if lines.is_empty() {
         return;
     }
-    let text = join_lines(lines);
+    let text = join_lines(lines, end, ctx);
     lines.clear();
     let inlines = parse_inlines_with(
         &text,
@@ -596,22 +650,28 @@ fn flush_para(
 }
 
 /// Paragraph lines → text with `\n` for hard breaks and spaces for soft ones.
-fn join_lines(lines: &[String]) -> String {
+fn join_lines(lines: &[String], end: usize, ctx: &mut BlockContext<'_>) -> String {
     let mut s = String::new();
-    let n = lines.len();
-    for (i, l) in lines.iter().enumerate() {
-        let l = l.trim_start_matches([' ', '\t']);
-        if i + 1 == n {
-            s.push_str(l.trim_end());
-        } else if l.ends_with("  ") {
-            s.push_str(l.trim_end());
-            s.push('\n');
-        } else if l.ends_with('\\') && !l.ends_with("\\\\") {
-            s.push_str(&l[..l.len() - 1]);
-            s.push('\n');
+    ctx.graphics.trace.begin();
+    for (i, line) in lines.iter().enumerate() {
+        let line = line.trim_start_matches([' ', '\t']);
+        let last = i + 1 == lines.len();
+        let hard = !last && line.ends_with('\\') && !line.ends_with("\\\\");
+        let piece = if hard {
+            &line[..line.len() - 1]
         } else {
-            s.push_str(l.trim_end());
-            s.push(' ');
+            line.trim_end()
+        };
+        if ctx.graphics.trace.enabled {
+            ctx.piece(piece, end - lines.len() + i, &mut 0, s.len());
+        }
+        s.push_str(piece);
+        if !last {
+            s.push(if hard || line.ends_with("  ") {
+                '\n'
+            } else {
+                ' '
+            });
         }
     }
     s
@@ -731,6 +791,46 @@ struct BlockContext<'a> {
     refs: &'a Refs,
     load_image: ImageLoader<'a>,
     graphics: super::graphics::Budget,
+    original: &'a str,
+    origins: Vec<Range<usize>>,
+    first: usize,
+}
+
+impl BlockContext<'_> {
+    fn rows(&self, range: Range<usize>) -> Option<Range<usize>> {
+        let rows = self.origins.get(self.first..)?.get(range)?;
+        // Definitions extracted by the parser are not part of an editable span.
+        if rows.windows(2).any(|w| w[0].end + 1 != w[1].start) {
+            return None;
+        }
+        Some(rows.first()?.start..rows.last()?.end)
+    }
+
+    fn block(&mut self, block: &FBlock, lines: Range<usize>) {
+        if let FBlock::Para(p) = block
+            && let [object] = p.inlines.as_slice()
+        {
+            self.graphics.trace.record(self.rows(lines), object);
+        }
+    }
+
+    fn piece(&mut self, text: &str, row: usize, cursor: &mut usize, base: usize) {
+        let Some(range) = self.origins.get(self.first + row) else {
+            return;
+        };
+        let line = &self.original[range.clone()];
+        let Some(index) = line.get(*cursor..).and_then(|s| s.find(text)) else {
+            // A transformed table cell must never shift a later duplicate
+            // onto an earlier source occurrence.
+            *cursor = line.len();
+            return;
+        };
+        let start = *cursor + index;
+        self.graphics
+            .trace
+            .piece(base..base + text.len(), range.start + start);
+        *cursor = start + text.len();
+    }
 }
 
 /// Parse block structure. `level` is the list nesting level for lists found here.
@@ -746,7 +846,7 @@ fn parse_blocks(
     let mut i = 0;
     while let Some(line) = lines.get(i) {
         if is_blank(line) {
-            flush_para(&mut para, &mut out, depth, ctx);
+            flush_para(i, &mut para, &mut out, depth, ctx);
             i += 1;
             continue;
         }
@@ -762,8 +862,10 @@ fn parse_blocks(
         }
         let t = line.trim_start_matches([' ', '\t']);
         if let Some((latex, next)) = math_block_at(lines, i) {
-            flush_para(&mut para, &mut out, depth, ctx);
-            out.push(display_math(&latex, &mut ctx.graphics));
+            flush_para(i, &mut para, &mut out, depth, ctx);
+            let block = display_math(&latex, &mut ctx.graphics);
+            ctx.block(&block, i..next);
+            out.push(block);
             i = next;
             continue;
         }
@@ -772,7 +874,7 @@ fn parse_blocks(
             let u = t.trim_end();
             if !u.is_empty() && (u.chars().all(|c| c == '=') || (u.chars().all(|c| c == '-'))) {
                 let lvl = if u.starts_with('=') { 1 } else { 2 };
-                let text = join_lines(&para);
+                let text = join_lines(&para, i, ctx);
                 para.clear();
                 let mut p = Para::new(Kind::Heading(lvl));
                 p.inlines = parse_inlines_with(
@@ -789,8 +891,10 @@ fn parse_blocks(
             }
         }
         if let Some((n, body)) = atx_heading(t) {
-            flush_para(&mut para, &mut out, depth, ctx);
+            flush_para(i, &mut para, &mut out, depth, ctx);
             let mut p = Para::new(Kind::Heading(n));
+            ctx.graphics.trace.begin();
+            ctx.piece(body, i, &mut 0, 0);
             p.inlines = parse_inlines_with(
                 body,
                 &Fmt::default(),
@@ -804,13 +908,14 @@ fn parse_blocks(
             continue;
         }
         if thematic_break(t) {
-            flush_para(&mut para, &mut out, depth, ctx);
+            flush_para(i, &mut para, &mut out, depth, ctx);
             out.push(FBlock::Para(Para::new(Kind::Rule)));
             i += 1;
             continue;
         }
         if let Some((fc, fl)) = fence(t) {
-            flush_para(&mut para, &mut out, depth, ctx);
+            flush_para(i, &mut para, &mut out, depth, ctx);
+            let start = i;
             let language = fence_language(t, fl);
             i += 1;
             let mut code = Vec::new();
@@ -830,7 +935,7 @@ fn parse_blocks(
                 && let Some(mut image) = ctx.graphics.render(&source)
             {
                 image.alt = mermaid::source_alt(&source);
-                out.push(FBlock::Para(Para {
+                let block = FBlock::Para(Para {
                     align: Some(Align::Center),
                     inlines: vec![Inline::Image(image)],
                     spacing: super::model::Spacing {
@@ -839,9 +944,13 @@ fn parse_blocks(
                         ..Default::default()
                     },
                     ..Default::default()
-                }));
+                });
+                ctx.block(&block, start..i);
+                out.push(block);
             } else if matches!(language.as_str(), "math" | "latex") && !source.trim().is_empty() {
-                out.push(display_math(&source, &mut ctx.graphics));
+                let block = display_math(&source, &mut ctx.graphics);
+                ctx.block(&block, start..i);
+                out.push(block);
             } else {
                 for (index, line) in code.iter().enumerate() {
                     let mut block = code_para(line, Some(&language));
@@ -855,7 +964,7 @@ fn parse_blocks(
             continue;
         }
         if t.starts_with("<!--") {
-            flush_para(&mut para, &mut out, depth, ctx);
+            flush_para(i, &mut para, &mut out, depth, ctx);
             while let Some(l) = lines.get(i) {
                 i += 1;
                 if l.contains("-->") {
@@ -865,7 +974,7 @@ fn parse_blocks(
             continue;
         }
         if t.starts_with('>') {
-            flush_para(&mut para, &mut out, depth, ctx);
+            flush_para(i, &mut para, &mut out, depth, ctx);
             parse_quote(lines, &mut i, depth, level, ctx, &mut out);
             continue;
         }
@@ -876,37 +985,41 @@ fn parse_blocks(
             let head = split_row(t);
             if head.len() == aligns.len() {
                 let mut table = FTable::default();
-                let mut cell = |s: &str, header: bool, a: Option<Align>| {
-                    let p = Para {
-                        align: a,
-                        inlines: parse_inlines_with(
-                            s,
-                            &Fmt::default(),
-                            depth,
-                            refs,
-                            load_image,
-                            &mut ctx.graphics,
-                        ),
-                        ..Default::default()
+                let mut cursor = 0;
+                let mut cell =
+                    |s: &str, header: bool, a: Option<Align>, row: usize, cursor: &mut usize| {
+                        ctx.graphics.trace.begin();
+                        ctx.piece(s, row, cursor, 0);
+                        let p = Para {
+                            align: a,
+                            inlines: parse_inlines_with(
+                                s,
+                                &Fmt::default(),
+                                depth,
+                                refs,
+                                load_image,
+                                &mut ctx.graphics,
+                            ),
+                            ..Default::default()
+                        };
+                        Cell {
+                            blocks: vec![FBlock::Para(p)],
+                            header,
+                            shading: header.then_some(Rgb(0xE9, 0xF1, 0xFC)),
+                            margins: Some([4., 6., 4., 6.]),
+                            borders: Some(Borders::box_(Border {
+                                style: BorderStyle::Single,
+                                width: 0.5,
+                                color: Some(Rgb(0xB7, 0xC8, 0xDD)),
+                                space: 0.,
+                            })),
+                            ..Default::default()
+                        }
                     };
-                    Cell {
-                        blocks: vec![FBlock::Para(p)],
-                        header,
-                        shading: header.then_some(Rgb(0xE9, 0xF1, 0xFC)),
-                        margins: Some([4., 6., 4., 6.]),
-                        borders: Some(Borders::box_(Border {
-                            style: BorderStyle::Single,
-                            width: 0.5,
-                            color: Some(Rgb(0xB7, 0xC8, 0xDD)),
-                            space: 0.,
-                        })),
-                        ..Default::default()
-                    }
-                };
                 table.rows.push(
                     head.iter()
                         .zip(&aligns)
-                        .map(|(s, a)| cell(s, true, *a))
+                        .map(|(s, a)| cell(s, true, *a, i, &mut cursor))
                         .collect(),
                 );
                 i += 2;
@@ -916,11 +1029,12 @@ fn parse_blocks(
                     }
                     let mut cells = split_row(l);
                     cells.resize(aligns.len(), String::new());
+                    cursor = 0;
                     table.rows.push(
                         cells
                             .iter()
                             .zip(&aligns)
-                            .map(|(s, a)| cell(s, false, *a))
+                            .map(|(s, a)| cell(s, false, *a, i, &mut cursor))
                             .collect(),
                     );
                     i += 1;
@@ -933,14 +1047,14 @@ fn parse_blocks(
             && (para.is_empty()
                 || ((!m.ordered || m.start == 1) && !is_blank(t.get(m.len..).unwrap_or(""))))
         {
-            flush_para(&mut para, &mut out, depth, ctx);
+            flush_para(i, &mut para, &mut out, depth, ctx);
             i = parse_list(lines, i, depth, level, &mut out, ctx);
             continue;
         }
         para.push(line.clone());
         i += 1;
     }
-    flush_para(&mut para, &mut out, depth, ctx);
+    flush_para(i, &mut para, &mut out, depth, ctx);
     out
 }
 
@@ -992,7 +1106,11 @@ fn parse_quote(
         out.push(FBlock::Para(p));
         return;
     }
-    for mut block in parse_blocks(&inner, depth + 1, level, ctx) {
+    let first = ctx.first;
+    ctx.first += *i - inner.len();
+    let nested = parse_blocks(&inner, depth + 1, level, ctx);
+    ctx.first = first;
+    for mut block in nested {
         if let FBlock::Para(p) = &mut block
             && p.kind == Kind::Normal
         {
@@ -1091,6 +1209,7 @@ fn parse_list(
                 break;
             }
         }
+        let item_start = i;
         let mut item: Vec<String> = vec![item0];
         i += 1;
         while let Some(l) = lines.get(i) {
@@ -1123,7 +1242,10 @@ fn parse_list(
             p.push_text(&item.join(" "), &Fmt::default());
             vec![FBlock::Para(p)]
         } else {
-            parse_blocks(&item, depth + 1, level.saturating_add(1).min(8), ctx)
+            ctx.first += item_start;
+            let nested = parse_blocks(&item, depth + 1, level.saturating_add(1).min(8), ctx);
+            ctx.first -= item_start;
+            nested
         };
         let mut placed = false;
         if inner.is_empty() {

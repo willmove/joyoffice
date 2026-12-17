@@ -187,7 +187,12 @@ impl Reader {
             }
             // Host OPC validates the untrusted container; Word-specific semantics stay in the engine.
             let ext = crate::advanced::extension(Path::new(name));
-            let doc = if joyword_engine::io::is_word_package(&ext)
+            let mut markdown_spans = None;
+            let doc = if matches!(ext.as_str(), "md" | "markdown") {
+                let (doc, spans) = joyword_engine::io::open_markdown_mapped(bytes, path);
+                markdown_spans = Some(spans);
+                doc
+            } else if joyword_engine::io::is_word_package(&ext)
                 || (ext.is_empty() && bytes.starts_with(b"PK\x03\x04"))
             {
                 let package = verified_package(bytes)?;
@@ -212,8 +217,8 @@ impl Reader {
                 path,
                 cancel,
             )?;
-            if matches!(ext.as_str(), "md" | "markdown") {
-                reader.session.remember_markdown(bytes);
+            if let Some(spans) = markdown_spans {
+                reader.session.remember_mapped_markdown(bytes, spans);
             }
             Ok(reader)
         })

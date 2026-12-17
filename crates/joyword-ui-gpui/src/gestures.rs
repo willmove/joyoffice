@@ -122,7 +122,7 @@ impl JoyWord {
         w.focus(&self.focus, cx);
         cx.notify();
     }
-    fn on_page(&self, page: usize, p: Point<Pixels>) -> Option<(f32, f32)> {
+    pub(super) fn on_page(&self, page: usize, p: Point<Pixels>) -> Option<(f32, f32)> {
         let b = self.page_bounds.get(&page)?;
         let s = self.canvas.factor(self.shell.zoom);
         Some((
@@ -224,6 +224,19 @@ impl JoyWord {
                 e.modifiers,
             );
             cx.notify();
+            return;
+        }
+        if e.click_count == 1
+            && !e.modifiers.shift
+            && !e.modifiers.control
+            && !e.modifiers.alt
+            && !e.modifiers.platform
+            && !self.saving
+            && let Some(hit) = r.markdown_hit(page, x, y)
+        {
+            w.prevent_default();
+            let right = x > hit.rect.x + hit.rect.w * 0.5;
+            self.open_markdown_object(hit, right, w, cx);
             return;
         }
         if !e.modifiers.shift

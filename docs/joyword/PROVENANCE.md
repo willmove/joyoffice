@@ -268,6 +268,10 @@ MIT 主项目不能删去第三方 Apache 等许可证的通知。当前锁文�
 - 公式边界参考 [GitHub 数学表达式](https://docs.github.com/en/get-started/writing-on-github/working-with-advanced-formatting/writing-mathematical-expressions)。图表参考 [Mermaid 流程图语法](https://mermaid.js.org/syntax/flowchart.html)与[图表配置](https://mermaid.js.org/config/configuration.html)。本地独立实现常用语法子集，图表前置元数据只取标题，不执行配置。
 - 沿用宿主 GPUI Kit 的 Editor 和 JoyWord 的编辑会话、分页与文件校验管线。源码、预览与撤销不引入新的第三方依赖。
 
+### Markdown 公式与 Mermaid 原位编辑（2026-12-17）
+
+参考 Markion `90d962dfa131b745e056327eb314f2fc89d66568` 的 `src/visual.rs` 和 `src/app/preview.rs` 中源码范围与可视对象之间的映射、聚焦编辑和失焦恢复逻辑。JoyWord 使用自己的 Markdown 解析器记录原始范围，用页面几何定位对象，并复用已有 GPUI 编辑控件和会话历史。本次交互实现没有引入额外运行时、字体或依赖。
+
 ### Markion 图表与数学排版适配（2026-12-17）
 
 - 经用户授权，参考并适配 Markion 源码版本 `90d962dfa131b745e056327eb314f2fc89d66568` 中的 `crates/diagram/src/{lib,mermaid}.rs` 和 `crates/markdown/src/math.rs`。原始文件摘要及 MIT 许可见 [NOTICE-Markion.txt](../../crates/joyword-formats/NOTICE-Markion.txt)。JoyWord 使用自己的分页场景，不依赖 Markion 目录、浏览器或 Node.js。

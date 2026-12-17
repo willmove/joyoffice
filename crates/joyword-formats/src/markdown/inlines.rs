@@ -41,7 +41,7 @@ pub(super) fn parse_inlines_with(
     load_image: ImageLoader<'_>,
     budget: &mut super::graphics::Budget,
 ) -> Vec<Inline> {
-    let nodes = tokenize(s, base, depth, refs, load_image, budget);
+    let nodes = tokenize(s, s, base, depth, refs, load_image, budget);
     emit(nodes)
 }
 
@@ -324,6 +324,7 @@ fn tag_attr(tag: &str, name: &str) -> Option<String> {
 }
 
 fn tokenize(
+    paragraph: &str,
     s: &str,
     base: &Fmt,
     depth: usize,
@@ -359,7 +360,9 @@ fn tokenize(
             b'\\' => {
                 flush!();
                 if let Some((latex, end)) = delimited_math(s, i, "\\(", "\\)") {
-                    nodes.push(Node::Inl(super::math::equation(latex, false, budget)));
+                    let object = super::math::equation(latex, false, budget);
+                    budget.trace.inline(paragraph, &s[i..end], &object);
+                    nodes.push(Node::Inl(object));
                     i = end;
                     text_start = i;
                     continue;
@@ -387,7 +390,9 @@ fn tokenize(
                 };
                 if let Some((latex, end)) = delimited_math(s, i, open, close) {
                     flush!();
-                    nodes.push(Node::Inl(super::math::equation(latex, false, budget)));
+                    let object = super::math::equation(latex, false, budget);
+                    budget.trace.inline(paragraph, &s[i..end], &object);
+                    nodes.push(Node::Inl(object));
                     i = end;
                     text_start = i;
                 } else {
@@ -405,9 +410,15 @@ fn tokenize(
                     } else {
                         fmt.sup = true;
                     }
-                    for inline in
-                        parse_inlines_with(inner, &fmt, depth + 1, refs, load_image, budget)
-                    {
+                    for inline in emit(tokenize(
+                        paragraph,
+                        inner,
+                        &fmt,
+                        depth + 1,
+                        refs,
+                        load_image,
+                        budget,
+                    )) {
                         nodes.push(Node::Inl(inline));
                     }
                     i = end;
@@ -437,9 +448,15 @@ fn tokenize(
                 {
                     let mut fmt = base.clone();
                     fmt.sub = true;
-                    for inline in
-                        parse_inlines_with(inner, &fmt, depth + 1, refs, load_image, budget)
-                    {
+                    for inline in emit(tokenize(
+                        paragraph,
+                        inner,
+                        &fmt,
+                        depth + 1,
+                        refs,
+                        load_image,
+                        budget,
+                    )) {
                         nodes.push(Node::Inl(inline));
                     }
                     i = end;
@@ -547,8 +564,15 @@ fn tokenize(
                         if f.link.is_none() {
                             model::dropped(model::Dropped::Link);
                         }
-                        for x in parse_inlines_with(inner, &f, depth + 1, refs, load_image, budget)
-                        {
+                        for x in emit(tokenize(
+                            paragraph,
+                            inner,
+                            &f,
+                            depth + 1,
+                            refs,
+                            load_image,
+                            budget,
+                        )) {
                             nodes.push(Node::Inl(x));
                         }
                         i = end;

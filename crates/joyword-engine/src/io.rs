@@ -596,6 +596,26 @@ pub fn open_path_in(
     open_bytes_in(&name, &bytes, password, region)
 }
 
+/// The page editor needs the importer's exact Markdown object ranges. Resolve
+/// local pictures under the same limits as the normal path-based importer.
+#[cfg(not(target_arch = "wasm32"))]
+pub fn open_markdown_mapped(
+    bytes: &[u8],
+    source: Option<&std::path::Path>,
+) -> (Document, joyword_formats::markdown::SourceMap) {
+    let images = source.map(|p| LocalImages::new(p.parent().unwrap_or(std::path::Path::new(""))));
+    let (mut doc, map) = joyword_formats::markdown::import_mapped(
+        &joyword_formats::txt::decode(bytes),
+        &|src| images.as_ref()?.load(src),
+        &region_page(&joyword_geom::Region::default()),
+    );
+    if source.is_some() {
+        fit_pictures(&mut doc);
+    }
+    opened(&mut doc);
+    (doc, map)
+}
+
 /// Open captured bytes with the source path available for bounded relative-image loading.
 #[cfg(not(target_arch = "wasm32"))]
 pub fn open_bytes_at_source(

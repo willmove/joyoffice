@@ -1158,6 +1158,7 @@ fn draw_image(ctx: &mut RenderContext, fr: &Frame, it: &Draw) {
     let Draw::Image {
         rect,
         media,
+        alt,
         crop,
         alpha,
         ..
@@ -1179,6 +1180,18 @@ fn draw_image(ctx: &mut RenderContext, fr: &Frame, it: &Draw) {
         ctx.set_paint(color(fr.opts.ink(Rgb(0xD0, 0xD0, 0xD0)), 1.0));
         ctx.fill_rect(&r);
         return;
+    };
+    // Markdown graphics are supersampled for printing. Bilinear sampling
+    // alone can skip the vertical stroke of a plus sign or a thin arrow.
+    let pm = if *crop == [0.; 4]
+        && (alt.starts_with("joyoffice:latex:") || alt.starts_with("joyoffice:mermaid\n"))
+    {
+        let [a, b, c, d, _, _] = view.as_coeffs();
+        let width = r.width() * a.hypot(b);
+        let height = r.height() * c.hypot(d);
+        media::graphic_preview(doc, media, pm, width, height)
+    } else {
+        pm
     };
     let (pw, ph) = (pm.width().max(1) as f64, pm.height().max(1) as f64);
     let [cl, ct, vis_w, vis_h] = joyword_metafile::crop_window(*crop);

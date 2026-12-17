@@ -852,6 +852,36 @@ fn shrinking_averages_premultiplied_pixels() {
 }
 
 #[test]
+fn markdown_formula_keeps_both_strokes_when_scaled_down() {
+    use joyword_geom::Rect;
+    let mut doc = Document::new();
+    let mut png = Vec::new();
+    image::RgbaImage::from_fn(36, 36, |x, y| {
+        image::Rgba([0, 0, 0, if x == 18 || y == 16 { 255 } else { 0 }])
+    })
+    .write_to(&mut std::io::Cursor::new(&mut png), image::ImageFormat::Png)
+    .unwrap();
+    let media = doc.add_media(png, "png");
+    let rect = Rect::new(0., 0., 12., 12.);
+    let draw = Draw::Image {
+        rect,
+        media: media.clone(),
+        crop: [0.; 4],
+        alpha: 1.,
+        alt: "joyoffice:latex:display\n+".into(),
+        decorative: false,
+    };
+    let rendered = render_items(&doc, &[draw], rect, 1., &RenderOptions::default());
+    let ink = |x: usize, y: usize| {
+        let i = (12 * y + x) * 4;
+        rendered.pixels[i + 3].saturating_sub(rendered.pixels[i])
+    };
+    assert!((0..12).any(|x| ink(x, 2) > 30), "missing vertical stroke");
+    assert!((0..12).any(|y| ink(2, y) > 30), "missing horizontal stroke");
+    assert_eq!(pixmap_for(&doc, &media).unwrap().width(), 36);
+}
+
+#[test]
 fn dimmed_header_image_renders() {
     let mut d = Document::from_text("body");
     let mut png = Vec::new();

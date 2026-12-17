@@ -25,6 +25,9 @@ mod highlight;
 mod inlines;
 mod math;
 mod mermaid;
+mod source;
+pub use blocks::import_mapped;
+pub use source::SourceMap;
 
 pub use blocks::{
     Refs, import, import_on, import_on_with_images, import_with_images, parse, parse_with_images,

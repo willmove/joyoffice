@@ -3,7 +3,9 @@
 use super::*;
 use gpui::component::input::{Editor, EditorState, InputEvent};
 use gpui::{Div, Entity, EntityInputHandler};
-use joyword_shell::markdown::MarkdownEdit;
+use joyword_shell::markdown::{MarkdownEdit, MarkdownHit};
+use joyword_shell::reader::Reader;
+mod object;
 use std::path::PathBuf;
 use std::sync::{
     Arc,
@@ -11,10 +13,13 @@ use std::sync::{
 };
 use std::time::Duration;
 
-#[derive(Clone, Copy)]
 enum Submit {
     Apply,
     Save(bool),
+    Caret(joyword_shell::editing::DocPos),
+    Switch(MarkdownHit, bool),
+    Close,
+    Done,
 }
 
 pub(super) struct Draft {
@@ -26,7 +31,9 @@ pub(super) struct Draft {
     review: bool,
     pub(super) save_copy: Option<PathBuf>,
     previous_zoom: u16,
-    changed: bool,
+    pub(super) changed: bool,
+    object: Option<MarkdownHit>,
+    staged: Option<Reader>,
     discard: bool,
     pending: Option<Submit>,
     task: Option<gpui::Task<()>>,
@@ -63,19 +70,42 @@ impl JoyWord {
                 return;
             }
         };
+        self.begin_markdown_draft(edit, value, review, None, w, cx);
+    }
+
+    fn begin_markdown_draft(
+        &mut self,
+        edit: MarkdownEdit,
+        value: String,
+        review: bool,
+        object: Option<MarkdownHit>,
+        w: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        let inline = object.is_some();
         let initial = SharedString::from(value);
         let editor = cx.new(|cx| {
             let mut state = EditorState::new(w, cx)
                 .language("markdown")
-                .line_number(true)
+                .line_number(!inline || object.as_ref().is_some_and(|h| h.diagram))
                 .soft_wrap(true)
-                .searchable(true);
+                .searchable(!inline);
             state.set_value(initial.clone(), w, cx);
             state
         });
-        let subscription = cx.subscribe_in(&editor, w, |v, _, event: &InputEvent, w, cx| {
-            if matches!(event, InputEvent::Change) {
-                v.schedule_markdown(w, cx);
+        let subscription = cx.subscribe_in(&editor, w, |v, editor, event: &InputEvent, w, cx| {
+            if !v.markdown.as_ref().is_some_and(|d| d.editor == *editor) {
+                return;
+            }
+            match event {
+                InputEvent::Change => v.schedule_markdown(w, cx),
+                InputEvent::Blur
+                    if v.inline_markdown()
+                        && v.markdown.as_ref().is_some_and(|d| d.pending.is_none()) =>
+                {
+                    v.submit_markdown(Submit::Done, w, cx)
+                }
+                _ => {}
             }
         });
         editor.update(cx, |s, cx| s.focus(w, cx));
@@ -83,6 +113,8 @@ impl JoyWord {
             edit,
             editor,
             initial,
+            object,
+            staged: None,
             review,
             save_copy: None,
             previous_zoom: self.shell.zoom,
@@ -114,6 +146,7 @@ impl JoyWord {
         let cancel = d.cancel.clone();
         let edit = d.edit.clone();
         d.discard = false;
+        d.staged = None;
         d.pending = None;
         d.changed = true;
         self.shell.notice = None;
@@ -156,8 +189,12 @@ impl JoyWord {
                 match result {
                     Ok(preview) => {
                         d.rendered = Some(text);
-                        v.canvas.preview = Some(preview);
-                        v.refresh_markdown_canvas();
+                        if d.object.is_some() {
+                            d.staged = Some(preview);
+                        } else {
+                            v.canvas.preview = Some(preview);
+                            v.refresh_markdown_canvas();
+                        }
                         if let Some(action) = pending {
                             v.submit_markdown(action, w, cx);
                         }
@@ -180,11 +217,13 @@ impl JoyWord {
     }
 
     fn finish_markdown(&mut self, w: &mut Window, cx: &mut Context<Self>) {
-        if let Some(d) = self.markdown.take() {
+        if let Some(d) = self.markdown.take()
+            && d.object.is_none()
+        {
             self.shell.zoom = d.previous_zoom;
+            self.canvas.preview = None;
+            self.refresh_markdown_canvas();
         }
-        self.canvas.preview = None;
-        self.refresh_markdown_canvas();
         self.format_state = None;
         self.shell.notice = None;
         w.focus(&self.focus, cx);
@@ -233,9 +272,10 @@ impl JoyWord {
                 }
                 return;
             }
-            let (Some(reader), Some(preview)) =
-                (self.canvas.reader.as_mut(), self.canvas.preview.as_ref())
-            else {
+            let (Some(reader), Some(preview)) = (
+                self.canvas.reader.as_mut(),
+                d.staged.as_ref().or(self.canvas.preview.as_ref()),
+            ) else {
                 return;
             };
             if let Err(error) = reader.apply_markdown(&d.edit, preview) {
@@ -245,11 +285,33 @@ impl JoyWord {
             }
         }
         let copy = d.save_copy.take();
+        if d.object.is_some() && value != d.initial {
+            self.refresh_markdown_canvas();
+        }
         self.finish_markdown(w, cx);
         match (action, copy) {
             (Submit::Save(false), Some(path)) => self.start_save(path, true, false, w, cx),
             (Submit::Save(save_as), _) => self.save_document(save_as, w, cx),
             (Submit::Apply, _) => self.execute("file.keep", w, cx),
+            (Submit::Caret(pos), _) => self.apply_input(w, cx, |r| {
+                let pos = r.engine().doc.clamp(&pos);
+                r.select_positions(pos.clone(), pos)
+            }),
+            (Submit::Switch(previous, right), _) => {
+                if let Some(hit) = self
+                    .canvas
+                    .reader
+                    .as_ref()
+                    .and_then(|r| r.markdown_object(previous.position, previous.page))
+                    .filter(|h| {
+                        h.diagram == previous.diagram && self.page_bounds.contains_key(&h.page)
+                    })
+                {
+                    self.open_markdown_object(hit, right, w, cx);
+                }
+            }
+            (Submit::Close, _) => self.request_close(w, cx),
+            (Submit::Done, _) => {}
         }
     }
 
@@ -449,6 +511,107 @@ impl JoyWord {
 mod tests {
     use super::*;
     use joyword_shell::reader::Reader;
+
+    #[gpui::test]
+    fn markdown_click_edit_and_leave_switches_only_the_target(cx: &mut gpui::TestAppContext) {
+        use joyword_shell::editing::{BodyStory, DocPos};
+        cx.update(|cx| {
+            gpui_kit::init(cx);
+            bind_document_keys(cx);
+        });
+        let mut view = None;
+        let (_, cx) = cx.add_window_view(|w, cx| {
+            let v = cx.new(|cx| JoyWord::new(w, cx));
+            view = Some(v.clone());
+            gpui::base::Root::new(v, w, cx)
+        });
+        let view = view.unwrap();
+        let original = "A $x^2$ and $x^2$.\n\n~~~mermaid\nflowchart LR\nA --> B\n~~~\n";
+        cx.update(|w, cx| {
+            view.update(cx, |v, cx| {
+                let reader =
+                    Reader::from_bytes("test.md", original.as_bytes(), &AtomicBool::new(false))
+                        .unwrap();
+                v.install_input(reader.engine().document_id(), cx);
+                v.canvas.reader = Some(reader);
+                w.focus(&v.focus, cx);
+            });
+            w.draw(cx).clear(cx);
+        });
+        let (math, diagram) = view.read_with(cx, |v, _| {
+            let reader = v.canvas.reader.as_ref().unwrap();
+            let doc = &reader.engine().doc;
+            let paths = doc.para_paths(BodyStory);
+            let pos = |i: usize, k: usize| DocPos {
+                story: BodyStory,
+                path: paths[i].clone(),
+                off: doc.para(BodyStory, &paths[i]).unwrap().object_offsets()[k],
+            };
+            let b = reader.geometry().equation_box(&pos(0, 1), 0).unwrap();
+            let g = reader.geometry().object(&pos(1, 0), 0).unwrap().bounds();
+            let origin = v.page_bounds[&0].origin;
+            let scale = v.canvas.factor(v.shell.zoom);
+            let at =
+                |x: f32, y: f32| gpui::point(origin.x + px(x * scale), origin.y + px(y * scale));
+            (
+                at(b.x + b.math.width * 0.75, b.base),
+                at(g.x + g.w * 0.5, g.y + g.h * 0.5),
+            )
+        });
+        cx.simulate_click(math, Default::default());
+        cx.update(|w, cx| {
+            w.draw(cx).clear(cx);
+            view.update(cx, |v, cx| {
+                let draft = v.markdown.as_ref().unwrap();
+                assert_eq!(draft.initial.as_ref(), "$x^2$");
+                draft.editor.update(cx, |s, cx| {
+                    assert_eq!(s.cursor(), 4);
+                    s.select_all(w, cx);
+                    s.replace_text_in_range(None, "$x^3$", w, cx);
+                });
+            });
+        });
+        cx.simulate_click(diagram, Default::default());
+        cx.run_until_parked();
+        cx.executor().advance_clock(Duration::from_millis(400));
+        cx.run_until_parked();
+        cx.update(|w, cx| w.draw(cx).clear(cx));
+        view.read_with(cx, |v, _| {
+            let draft = v.markdown.as_ref().unwrap();
+            assert_eq!(
+                draft.initial.as_ref(),
+                "~~~mermaid\nflowchart LR\nA --> B\n~~~"
+            );
+            let r = v.canvas.reader.as_ref().unwrap();
+            assert_eq!(
+                r.edit_markdown().unwrap().1,
+                original.replace("and $x^2$", "and $x^3$")
+            );
+            assert_eq!(r.engine().undo_depth(), 1);
+        });
+        cx.simulate_keystrokes("escape");
+        view.read_with(cx, |v, _| assert!(v.markdown.is_none()));
+        cx.simulate_click(math, Default::default());
+        cx.simulate_keystrokes("enter");
+        view.read_with(cx, |v, _| {
+            assert!(v.markdown.is_none());
+            let session = v.canvas.reader.as_ref().unwrap().engine();
+            assert_eq!(session.undo_depth(), 1);
+            assert_eq!(session.sel.focus.off, "A \u{fffc} and \u{fffc}".len());
+        });
+
+        // The source editor consumes arrows within the formula. At its boundary
+        // return the caret to the matching side of the object in body text.
+        cx.simulate_click(math, Default::default());
+        cx.simulate_keystrokes("right right");
+        view.read_with(cx, |v, _| {
+            assert!(v.markdown.is_none());
+            assert_eq!(
+                v.canvas.reader.as_ref().unwrap().engine().sel.focus.off,
+                "A \u{fffc} and \u{fffc}".len()
+            );
+        });
+    }
 
     #[gpui::test]
     fn markdown_review_respects_save_as_and_cancel(cx: &mut gpui::TestAppContext) {

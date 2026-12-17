@@ -7,11 +7,20 @@ use joyword_formats::markdown::export;
 pub(crate) struct MarkdownOrigin {
     source: String,
     baseline: Document,
+    spans: joyword_formats::markdown::SourceMap,
 }
 
 impl Session {
     /// Attach the exact source captured by the host during Markdown import.
     pub fn remember_markdown(&mut self, bytes: &[u8]) {
+        self.remember_mapped_markdown(bytes, Default::default());
+    }
+
+    pub fn remember_mapped_markdown(
+        &mut self,
+        bytes: &[u8],
+        spans: joyword_formats::markdown::SourceMap,
+    ) {
         let source = std::str::from_utf8(bytes)
             .ok()
             .filter(|s| !s.contains('\0'))
@@ -19,7 +28,17 @@ impl Session {
         self.markdown = Some(Arc::new(MarkdownOrigin {
             source,
             baseline: self.doc.clone(),
+            spans,
         }));
+    }
+
+    /// Normalized editor range, valid only while this exact import is current.
+    pub fn markdown_range(&self, pos: &joyword_model::Pos) -> Option<std::ops::Range<usize>> {
+        let origin = self.markdown.as_ref()?;
+        if !self.doc.same_content(&origin.baseline) {
+            return None;
+        }
+        origin.spans.get(pos).cloned()
     }
 
     pub fn markdown_requires_review(&self) -> bool {

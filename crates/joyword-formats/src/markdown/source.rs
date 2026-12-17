@@ -1,0 +1,103 @@
+//! Exact byte ranges in the LF, BOM-free source used by both Markdown editors.
+//! The parser records only objects it actually emitted, never a text search for
+//! a formula in the document (identical code spans/objects are common).
+use super::{Document, Inline};
+use joyword_model::{InlineObject, Pos, StoryRef};
+use std::{collections::HashMap, ops::Range};
+
+pub type SourceMap = HashMap<Pos, Range<usize>>;
+
+#[derive(Default)]
+pub(super) struct Trace {
+    pub enabled: bool,
+    objects: Vec<Option<Range<usize>>>,
+    pieces: Vec<(Range<usize>, usize)>,
+    overflow: bool,
+}
+
+impl Trace {
+    pub fn begin(&mut self) {
+        self.pieces.clear();
+    }
+
+    /// Each segment maps part of the joined paragraph back to an authored line.
+    pub fn piece(&mut self, part: Range<usize>, source: usize) {
+        if self.enabled && !part.is_empty() {
+            self.pieces.push((part, source));
+        }
+    }
+
+    pub fn inline(&mut self, paragraph: &str, token: &str, object: &Inline) {
+        if !self.enabled {
+            return;
+        }
+        let span = paragraph.substr_range(token).and_then(|range| {
+            let i = self
+                .pieces
+                .partition_point(|(part, _)| part.end <= range.start);
+            let (part, offset) = self.pieces.get(i)?;
+            if range.start < part.start || range.end > part.end {
+                return None;
+            }
+            let at = offset + (range.start - part.start);
+            Some(at..at + token.len())
+        });
+        self.record(span, object);
+    }
+
+    pub fn record(&mut self, range: Option<Range<usize>>, object: &Inline) {
+        if !self.enabled || !matches!(object, Inline::Equation { .. } | Inline::Image(_)) {
+            return;
+        }
+        if self.objects.len() >= 65536 {
+            self.overflow = true;
+            return;
+        }
+        self.objects.push(range);
+    }
+
+    pub fn bind(self, doc: &Document) -> SourceMap {
+        let mut map = SourceMap::new();
+        if self.objects.is_empty() || self.overflow {
+            return map;
+        }
+        let mut ranges = self.objects.into_iter();
+        let story = StoryRef::Body;
+        for path in doc.para_paths(story) {
+            let Some(p) = doc.para(story, &path) else {
+                continue;
+            };
+            for (off, obj) in p.objects_with_offsets() {
+                let mapped = match obj {
+                    InlineObject::Equation { .. } => true,
+                    InlineObject::Image { alt, .. } => {
+                        alt.starts_with(super::mermaid::SOURCE_PREFIX)
+                            || alt.starts_with("joyoffice:latex:")
+                    }
+                    _ => false,
+                };
+                if !mapped {
+                    continue;
+                }
+                // Import limits can truncate objects. Never bind a shifted index.
+                let Some(range) = ranges.next() else {
+                    return SourceMap::new();
+                };
+                if let Some(range) = range {
+                    map.insert(
+                        Pos {
+                            story,
+                            path: path.clone(),
+                            off,
+                        },
+                        range,
+                    );
+                }
+            }
+        }
+        if ranges.next().is_some() {
+            return SourceMap::new();
+        }
+        map
+    }
+}

@@ -18,6 +18,7 @@ pub(super) fn guarded(task: impl FnOnce() -> Option<String> + Send) -> Option<St
 
 #[derive(Default)]
 pub(super) struct Budget {
+    pub trace: super::source::Trace,
     pub diagrams: usize,
     #[cfg(not(target_arch = "wasm32"))]
     pub formulas: usize,

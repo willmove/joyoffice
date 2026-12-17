@@ -486,6 +486,37 @@ pub(crate) fn pixmap_for(doc: &Document, key: &str) -> Option<Arc<Pixmap>> {
     pm
 }
 
+/// Average premultiplied pixels before the final interpolated sample. Use the
+/// existing cache and its byte/entry limits, leaving full-resolution data intact.
+pub(crate) fn graphic_preview(
+    doc: &Document,
+    key: &str,
+    pm: Arc<Pixmap>,
+    width: f64,
+    height: f64,
+) -> Arc<Pixmap> {
+    let (w, h) = (u64::from(pm.width()), u64::from(pm.height()));
+    let ratio = (w as f64 / width).min(h as f64 / height);
+    if !ratio.is_finite() || ratio < 2.0 {
+        return pm;
+    }
+    let Some(bytes) = doc.media.get(key) else {
+        return pm;
+    };
+    let step = (ratio / 1.5).round().clamp(2., 64.) as u64;
+    let cache_key = format!("\0preview/{step}/{key}");
+    if let Some(Some(cached)) = lock(images()).get(&cache_key, bytes) {
+        return cached;
+    }
+    let Some(small) = shrink(&pm, w.div_ceil(step) * h.div_ceil(step)) else {
+        return pm;
+    };
+    let size = usize::from(small.width()) * usize::from(small.height()) * 4;
+    let small = Arc::new(small);
+    lock(images()).insert(&cache_key, bytes, Some(small.clone()), size);
+    small
+}
+
 /// A decoded picture at a size the media cache keeps. One too large for the whole cache is
 /// box-averaged down to half of it, so it is decoded once instead of on every render (#3665); pages
 /// draw it scaled to its frame either way.
