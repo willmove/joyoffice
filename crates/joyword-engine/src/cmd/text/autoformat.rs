@@ -74,7 +74,9 @@ pub(super) fn typing_options(s: &mut Session, text: &str) {
 /// AutoFormat run as a separate undo step when they rewrite the paragraph.
 pub(super) fn insert(s: &mut Session, v: &Value) -> CmdResult {
     let text = p::req_str(v, "text")?;
-    let raw = p::bool(v, "raw").unwrap_or(false);
+    // Quotation marks, consecutive spaces, dashes and list prefixes are
+    // literal characters inside a visually edited Markdown code block.
+    let raw = s.in_markdown_code() || p::bool(v, "raw").unwrap_or(false);
     if p::bool(v, "paragraphs").unwrap_or(false) {
         return insert_paragraphs(s, text);
     }

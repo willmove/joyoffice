@@ -1,9 +1,9 @@
-use super::ImageLoader;
 use super::inlines::parse_inlines_with;
 use super::mermaid;
 use super::{
     Align, Arc, Cell, Document, FBlock, FTable, Fmt, HashMap, Inline, Kind, ListInfo, Para, model,
 };
+use super::{BlockKind, ImageLoader, SourceBlock};
 use joyword_model::{
     Rgb,
     props::{Border, BorderStyle, Borders},
@@ -137,10 +137,16 @@ fn take_definitions(lines: &mut Vec<String>, origins: &mut Vec<Range<usize>>) ->
     let mut open: Option<(char, usize)> = None;
     // The start of the document begins a block.
     let mut starts_block = true;
+    let mut comment = false;
     lines.retain(|line| {
         let index = at;
         at += 1;
         let t = line.trim_start_matches([' ', '\t']);
+        if comment || (open.is_none() && indent(line) < 4 && t.starts_with("<!--")) {
+            comment = !t.contains("-->");
+            starts_block = !comment;
+            return true;
+        }
         // Four spaces of indentation is code, not a fence (`parse_blocks`), on both sides.
         let marker = (indent(line) < 4).then(|| fence(t)).flatten();
         match open {
@@ -286,6 +292,15 @@ pub fn import_mapped(
     load_image: ImageLoader<'_>,
     page: &joyword_model::SectionProps,
 ) -> (Document, super::SourceMap) {
+    let (doc, index) = import_indexed(text, load_image, page);
+    (doc, index.objects)
+}
+
+pub fn import_indexed(
+    text: &str,
+    load_image: ImageLoader<'_>,
+    page: &joyword_model::SectionProps,
+) -> (Document, super::SourceIndex) {
     model::begin_import();
     let normalized;
     let text = if text.contains("\r\n") {
@@ -348,8 +363,17 @@ fn parse_traced(
     ctx.graphics.trace.enabled = mapped;
     let mut blocks = parse_blocks(&lines, 0, 0, &mut ctx);
     // Front matter fills document properties; a first-level heading remains visible body text.
-    if blocks.is_empty() {
+    let empty = blocks.is_empty();
+    if empty {
         blocks.push(FBlock::Para(Para::default()));
+    }
+    // Empty documents and the synthetic caret paragraph after a final table
+    // both need a zero-width insertion point after any hidden metadata.
+    if empty || matches!(blocks.last(), Some(FBlock::Table(_))) {
+        let end = original.len();
+        ctx.graphics
+            .trace
+            .push(Some(SourceBlock::new(end..end, BlockKind::Paragraph, end)));
     }
     (model::Flow { blocks, meta }, ctx.graphics.trace)
 }
@@ -543,37 +567,24 @@ fn list_marker(t: &str) -> Option<Marker> {
     }
 }
 
-fn split_row(l: &str) -> Vec<String> {
-    let t = l.trim();
-    let t = t.strip_prefix('|').unwrap_or(t);
-    let t = if let Some(before) = t.strip_suffix('|') {
-        let num_bs = before.chars().rev().take_while(|&c| c == '\\').count();
-        if num_bs % 2 == 0 { before } else { t }
-    } else {
-        t
-    };
+/// Keep the slices in the original row until after locating a cell. Escaped
+/// pipes and repeated/empty cell values cannot be located by searching for text.
+fn split_row(l: &str) -> Vec<&str> {
+    let line = l.trim();
+    let line = line.strip_prefix('|').unwrap_or(line);
     let mut cells = Vec::new();
-    let mut cur = String::new();
-    let mut chars = t.chars().peekable();
-    while let Some(c) = chars.next() {
-        match c {
-            '\\' => match chars.peek() {
-                Some(&'|') => {
-                    cur.push('|');
-                    chars.next();
-                }
-                Some(&'\\') => {
-                    cur.push('\\');
-                    cur.push('\\');
-                    chars.next();
-                }
-                _ => cur.push('\\'),
-            },
-            '|' => cells.push(std::mem::take(&mut cur).trim().to_string()),
-            _ => cur.push(c),
+    let mut start = 0;
+    let mut escaped = false;
+    for (i, c) in line.char_indices() {
+        if c == '|' && !escaped {
+            cells.push(line[start..i].trim());
+            start = i + 1;
         }
+        escaped = c == '\\' && !escaped;
     }
-    cells.push(cur.trim().to_string());
+    if start < line.len() || cells.is_empty() {
+        cells.push(line[start..].trim());
+    }
     cells
 }
 
@@ -629,6 +640,7 @@ fn flush_para(
     if lines.is_empty() {
         return;
     }
+    let start = end - lines.len();
     let text = join_lines(lines, end, ctx);
     lines.clear();
     let inlines = parse_inlines_with(
@@ -642,6 +654,11 @@ fn flush_para(
     if inlines.is_empty() {
         return;
     }
+    ctx.mark(
+        start..end,
+        BlockKind::Paragraph,
+        ctx.graphics.trace.content_start(),
+    );
     let p = Para {
         inlines,
         ..Default::default()
@@ -806,6 +823,32 @@ impl BlockContext<'_> {
         Some(rows.first()?.start..rows.last()?.end)
     }
 
+    fn mark(&mut self, rows: Range<usize>, kind: BlockKind, content: Option<usize>) {
+        if !self.graphics.trace.enabled {
+            return;
+        }
+        let span = self.rows(rows).map(|range| {
+            let offset = content.unwrap_or(range.start);
+            SourceBlock::new(range, kind, offset)
+        });
+        self.graphics.trace.push(span);
+    }
+
+    fn code(&mut self, span: Option<&Range<usize>>, row: usize, line: &str, kind: BlockKind) {
+        if !self.graphics.trace.enabled {
+            return;
+        }
+        let content = self.origins.get(self.first + row).and_then(|r| {
+            let original = &self.original[r.clone()];
+            original
+                .strip_suffix(line)
+                .map(|prefix| r.start + prefix.len())
+        });
+        self.graphics.trace.push(
+            span.map(|range| SourceBlock::new(range.clone(), kind, content.unwrap_or(range.start))),
+        );
+    }
+
     fn block(&mut self, block: &FBlock, lines: Range<usize>) {
         if let FBlock::Para(p) = block
             && let [object] = p.inlines.as_slice()
@@ -819,6 +862,18 @@ impl BlockContext<'_> {
             return;
         };
         let line = &self.original[range.clone()];
+        // A GFM task marker is displayed as a single checkbox glyph.
+        if let Some(body) = text.strip_prefix("☐ ").or_else(|| text.strip_prefix("☑ "))
+            && let Some(prefix) = line.trim_end().strip_suffix(body)
+            && ["[ ]", "[x]", "[X]"]
+                .iter()
+                .any(|m| prefix.trim_end().ends_with(*m))
+        {
+            self.graphics
+                .trace
+                .piece(base + 4..base + text.len(), range.start + prefix.len());
+            return;
+        }
         let Some(index) = line.get(*cursor..).and_then(|s| s.find(text)) else {
             // A transformed table cell must never shift a later duplicate
             // onto an earlier source occurrence.
@@ -857,13 +912,23 @@ fn parse_blocks(
                 i += 1;
                 continue;
             }
-            parse_indented_code(lines, &mut i, &mut out);
+            parse_indented_code(lines, &mut i, &mut out, ctx);
             continue;
         }
         let t = line.trim_start_matches([' ', '\t']);
+        // A standalone break represents one empty, editable visual line.
+        // Inline breaks inside prose and cells still use the inline parser.
+        if para.is_empty() && t.trim_end() == "<br>" && lines.get(i + 1).is_none_or(|s| is_blank(s))
+        {
+            ctx.mark(i..i + 1, BlockKind::Paragraph, None);
+            out.push(FBlock::Para(Para::default()));
+            i += 1;
+            continue;
+        }
         if let Some((latex, next)) = math_block_at(lines, i) {
             flush_para(i, &mut para, &mut out, depth, ctx);
             let block = display_math(&latex, &mut ctx.graphics);
+            ctx.mark(i..next, BlockKind::Math, None);
             ctx.block(&block, i..next);
             out.push(block);
             i = next;
@@ -875,6 +940,11 @@ fn parse_blocks(
             if !u.is_empty() && (u.chars().all(|c| c == '=') || (u.chars().all(|c| c == '-'))) {
                 let lvl = if u.starts_with('=') { 1 } else { 2 };
                 let text = join_lines(&para, i, ctx);
+                ctx.mark(
+                    i - para.len()..i + 1,
+                    BlockKind::Heading(lvl),
+                    ctx.graphics.trace.content_start(),
+                );
                 para.clear();
                 let mut p = Para::new(Kind::Heading(lvl));
                 p.inlines = parse_inlines_with(
@@ -895,6 +965,11 @@ fn parse_blocks(
             let mut p = Para::new(Kind::Heading(n));
             ctx.graphics.trace.begin();
             ctx.piece(body, i, &mut 0, 0);
+            ctx.mark(
+                i..i + 1,
+                BlockKind::Heading(n),
+                ctx.graphics.trace.content_start(),
+            );
             p.inlines = parse_inlines_with(
                 body,
                 &Fmt::default(),
@@ -909,6 +984,7 @@ fn parse_blocks(
         }
         if thematic_break(t) {
             flush_para(i, &mut para, &mut out, depth, ctx);
+            ctx.mark(i..i + 1, BlockKind::Rule, None);
             out.push(FBlock::Para(Para::new(Kind::Rule)));
             i += 1;
             continue;
@@ -945,14 +1021,28 @@ fn parse_blocks(
                     },
                     ..Default::default()
                 });
+                ctx.mark(start..i, BlockKind::Mermaid, None);
                 ctx.block(&block, start..i);
                 out.push(block);
             } else if matches!(language.as_str(), "math" | "latex") && !source.trim().is_empty() {
                 let block = display_math(&source, &mut ctx.graphics);
+                ctx.mark(start..i, BlockKind::Math, None);
                 ctx.block(&block, start..i);
                 out.push(block);
             } else {
+                // Keep an empty fence clickable, including a not-yet-written diagram.
+                if code.is_empty() {
+                    code.push(String::new());
+                }
+                let kind = if language == "mermaid" {
+                    BlockKind::Mermaid
+                } else {
+                    BlockKind::Code
+                };
+                // Check source continuity once, even for very large fences.
+                let span = ctx.rows(start..i);
                 for (index, line) in code.iter().enumerate() {
+                    ctx.code(span.as_ref(), start + 1 + index, line, kind);
                     let mut block = code_para(line, Some(&language));
                     if let FBlock::Para(p) = &mut block {
                         p.spacing.before = (index == 0).then_some(6.0);
@@ -984,42 +1074,68 @@ fn parse_blocks(
         {
             let head = split_row(t);
             if head.len() == aligns.len() {
+                let start = i;
+                let first_cell = ctx.graphics.trace.blocks.len();
                 let mut table = FTable::default();
-                let mut cursor = 0;
-                let mut cell =
-                    |s: &str, header: bool, a: Option<Align>, row: usize, cursor: &mut usize| {
-                        ctx.graphics.trace.begin();
-                        ctx.piece(s, row, cursor, 0);
-                        let p = Para {
-                            align: a,
-                            inlines: parse_inlines_with(
-                                s,
-                                &Fmt::default(),
-                                depth,
-                                refs,
-                                load_image,
-                                &mut ctx.graphics,
-                            ),
-                            ..Default::default()
-                        };
-                        Cell {
-                            blocks: vec![FBlock::Para(p)],
-                            header,
-                            shading: header.then_some(Rgb(0xE9, 0xF1, 0xFC)),
-                            margins: Some([4., 6., 4., 6.]),
-                            borders: Some(Borders::box_(Border {
-                                style: BorderStyle::Single,
-                                width: 0.5,
-                                color: Some(Rgb(0xB7, 0xC8, 0xDD)),
-                                space: 0.,
-                            })),
-                            ..Default::default()
+                let mut cell = |raw: Option<&str>, header: bool, a: Option<Align>, row: usize| {
+                    let s = raw.unwrap_or_default();
+                    ctx.graphics.trace.begin();
+                    if ctx.graphics.trace.enabled {
+                        let span = raw.and_then(|cell| {
+                            let slice = lines[row].substr_range(cell)?;
+                            let r = ctx.origins.get(ctx.first + row)?;
+                            let prefix = ctx.original[r.clone()].strip_suffix(&lines[row])?;
+                            let start = r.start + prefix.len() + slice.start;
+                            Some(SourceBlock::new(
+                                start..start + cell.len(),
+                                BlockKind::Cell,
+                                start,
+                            ))
+                        });
+                        if let Some(block) = &span {
+                            let mut offset = 0;
+                            let mut source = block.range.start;
+                            for piece in s.split(r"\|") {
+                                ctx.graphics
+                                    .trace
+                                    .piece(offset..offset + piece.len(), source);
+                                source += piece.len() + 2;
+                                offset += piece.len() + 1;
+                            }
                         }
+                        ctx.graphics.trace.push(span);
+                    }
+                    let text = s.replace(r"\|", "|");
+                    let p = Para {
+                        align: a,
+                        inlines: parse_inlines_with(
+                            &text,
+                            &Fmt::default(),
+                            depth,
+                            refs,
+                            load_image,
+                            &mut ctx.graphics,
+                        ),
+                        ..Default::default()
                     };
+                    Cell {
+                        blocks: vec![FBlock::Para(p)],
+                        header,
+                        shading: header.then_some(Rgb(0xE9, 0xF1, 0xFC)),
+                        margins: Some([4., 6., 4., 6.]),
+                        borders: Some(Borders::box_(Border {
+                            style: BorderStyle::Single,
+                            width: 0.5,
+                            color: Some(Rgb(0xB7, 0xC8, 0xDD)),
+                            space: 0.,
+                        })),
+                        ..Default::default()
+                    }
+                };
                 table.rows.push(
                     head.iter()
                         .zip(&aligns)
-                        .map(|(s, a)| cell(s, true, *a, i, &mut cursor))
+                        .map(|(s, a)| cell(Some(s), true, *a, i))
                         .collect(),
                 );
                 i += 2;
@@ -1027,17 +1143,20 @@ fn parse_blocks(
                     if is_blank(l) || !l.contains('|') || interrupts(l) {
                         break;
                     }
-                    let mut cells = split_row(l);
-                    cells.resize(aligns.len(), String::new());
-                    cursor = 0;
+                    let cells = split_row(l);
                     table.rows.push(
-                        cells
+                        aligns
                             .iter()
-                            .zip(&aligns)
-                            .map(|(s, a)| cell(s, false, *a, i, &mut cursor))
+                            .enumerate()
+                            .map(|(column, a)| cell(cells.get(column).copied(), false, *a, i))
                             .collect(),
                     );
                     i += 1;
+                }
+                if let Some(Some(cell)) = ctx.graphics.trace.blocks.get(first_cell)
+                    && let Some(range) = ctx.rows(start..i)
+                {
+                    ctx.graphics.trace.tables.insert(cell.range.start, range);
                 }
                 out.push(FBlock::Table(table));
                 continue;
@@ -1058,7 +1177,13 @@ fn parse_blocks(
     out
 }
 
-fn parse_indented_code(lines: &[String], i: &mut usize, out: &mut Vec<FBlock>) {
+fn parse_indented_code(
+    lines: &[String],
+    i: &mut usize,
+    out: &mut Vec<FBlock>,
+    ctx: &mut BlockContext<'_>,
+) {
+    let start = *i;
     let mut code: Vec<&str> = Vec::new();
     while let Some(line) = lines.get(*i) {
         if is_blank(line) {
@@ -1073,7 +1198,11 @@ fn parse_indented_code(lines: &[String], i: &mut usize, out: &mut Vec<FBlock>) {
     while code.last().is_some_and(|line| line.is_empty()) {
         code.pop();
     }
-    out.extend(code.into_iter().map(|line| code_para(line, None)));
+    let span = ctx.rows(start..start + code.len());
+    for (n, line) in code.iter().enumerate() {
+        ctx.code(span.as_ref(), start + n, line, BlockKind::Code);
+        out.push(code_para(line, None));
+    }
 }
 
 fn parse_quote(
@@ -1101,6 +1230,7 @@ fn parse_quote(
         *i += 1;
     }
     if depth >= MAX_NEST {
+        ctx.mark(*i - inner.len()..*i, BlockKind::Quote, None);
         let mut p = Para::new(Kind::Quote);
         p.push_text(&inner.join(" "), &Fmt::default());
         out.push(FBlock::Para(p));
@@ -1108,7 +1238,15 @@ fn parse_quote(
     }
     let first = ctx.first;
     ctx.first += *i - inner.len();
+    let mark = ctx.graphics.trace.blocks.len();
     let nested = parse_blocks(&inner, depth + 1, level, ctx);
+    if let Some(spans) = ctx.graphics.trace.blocks.get_mut(mark..) {
+        for span in spans.iter_mut().flatten() {
+            if span.kind == BlockKind::Paragraph {
+                span.kind = BlockKind::Quote;
+            }
+        }
+    }
     ctx.first = first;
     for mut block in nested {
         if let FBlock::Para(p) = &mut block
@@ -1237,7 +1375,9 @@ fn parse_list(
             level: level.min(8),
             start: first.start,
         };
+        let mark = ctx.graphics.trace.blocks.len();
         let inner = if depth >= MAX_NEST {
+            ctx.mark(item_start..item_start + item.len(), BlockKind::List, None);
             let mut p = Para::default();
             p.push_text(&item.join(" "), &Fmt::default());
             vec![FBlock::Para(p)]
@@ -1247,8 +1387,18 @@ fn parse_list(
             ctx.first -= item_start;
             nested
         };
+        // Nested parsing emits one span per paragraph (including cells).
+        // Keep the same order as the list builder when it joins continuations.
+        let trace = &mut ctx.graphics.trace;
+        let mut spans = if mark < trace.blocks.len() {
+            trace.blocks.split_off(mark)
+        } else {
+            Vec::new()
+        }
+        .into_iter();
         let mut placed = false;
         if inner.is_empty() {
+            ctx.mark(item_start..item_start + 1, BlockKind::List, None);
             out.push(FBlock::Para(Para {
                 list: Some(li),
                 ..Default::default()
@@ -1258,23 +1408,39 @@ fn parse_list(
         for b in inner {
             match b {
                 FBlock::Para(mut p) if p.list.is_none() => {
+                    let mut span = spans.next().flatten();
+                    if let Some(block) = &mut span
+                        && matches!(block.kind, BlockKind::Paragraph | BlockKind::Quote)
+                    {
+                        block.kind = BlockKind::List;
+                    }
                     if !placed {
+                        ctx.graphics.trace.push(span);
                         p.list = Some(li);
                         placed = true;
                         out.push(FBlock::Para(p));
                     } else if let Some(FBlock::Para(prev)) = out.last_mut()
                         && prev.list.is_some_and(|x| x.level == li.level)
                     {
+                        if let Some(previous) = ctx.graphics.trace.blocks.last_mut() {
+                            if let (Some(first), Some(next)) = (&mut *previous, span) {
+                                first.range.end = next.range.end;
+                            } else {
+                                *previous = None;
+                            }
+                        }
                         // A continuation paragraph joins the item with a line break.
                         prev.push_text("\n", &Fmt::default());
                         prev.inlines.extend(p.inlines);
                     } else {
+                        ctx.graphics.trace.push(span);
                         p.list = Some(li);
                         out.push(FBlock::Para(p));
                     }
                 }
                 FBlock::Para(p) => {
                     if !placed {
+                        ctx.graphics.trace.push(None);
                         // The item starts with a nested list: give it an empty first line.
                         out.push(FBlock::Para(Para {
                             list: Some(li),
@@ -1282,9 +1448,15 @@ fn parse_list(
                         }));
                         placed = true;
                     }
+                    ctx.graphics.trace.push(spans.next().flatten());
                     out.push(FBlock::Para(p));
                 }
                 other => {
+                    if let FBlock::Table(t) = &other {
+                        for _ in t.rows.iter().flatten() {
+                            ctx.graphics.trace.push(spans.next().flatten());
+                        }
+                    }
                     placed = true;
                     out.push(other);
                 }

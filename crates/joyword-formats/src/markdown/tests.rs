@@ -1500,3 +1500,13 @@ fn mermaid_limits_preserve_code_and_front_matter_renders() {
     assert!(text.contains("````mermaid"));
     assert_eq!(import(&text).media.len(), 1);
 }
+
+#[test]
+fn markdown_literal_brackets_are_not_display_math() {
+    let text = "[ A]";
+    let s = export(&Document::from_text(text));
+    let doc = import(&s);
+    let p = doc.body[0].as_para().unwrap();
+    assert_eq!(p.text, text);
+    assert!(p.objects.is_empty());
+}

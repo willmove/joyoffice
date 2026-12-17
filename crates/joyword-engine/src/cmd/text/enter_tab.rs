@@ -117,6 +117,30 @@ pub(super) fn insert_paragraphs(s: &mut Session, text: &str) -> CmdResult {
 /// (typed paragraphs, one undo step for all) no extra snapshot is taken.
 fn enter(s: &mut Session, undo_step: bool) -> Result<(), CmdError> {
     crate::cmd::controls::prepare_edit(s)?;
+    if s.in_markdown_body() && s.sel.focus.path.cell().is_some() {
+        return type_text(s, "\n");
+    }
+    if s.in_markdown_body() {
+        // Splitting a Markdown block must not auto-capitalize existing words,
+        // replace quotes, or interpret a literal code line as a Word command.
+        let mut at = delete_selection(s)?;
+        let task = s.doc.para_at(&at).is_some_and(|p| {
+            p.props.numbering.is_some()
+                && at.off >= 4
+                && (p.text.starts_with("☐ ") || p.text.starts_with("☑ "))
+        });
+        let empty_task = task && s.doc.para_at(&at).is_some_and(|p| p.len() == 4);
+        if empty_task {
+            s.sel.anchor.off = 0;
+            at = delete_selection(s)?;
+        }
+        s.sel = Selection::caret(split_para(s, &at)?);
+        if task && !empty_task {
+            type_text(s, "☐ ")?;
+        }
+        s.goal_x = None;
+        return Ok(());
+    }
     if let Some(text) = sample_text(s) {
         let end = s.sel.focus.clone();
         s.sel = Selection {

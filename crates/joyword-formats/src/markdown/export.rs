@@ -28,6 +28,11 @@ pub(super) fn escape_line_start(s: String) -> String {
     let lead = s.get(..s.len() - t.len()).unwrap_or("");
     let cols: usize = lead.chars().map(|c| if c == '\t' { 4 } else { 1 }).sum();
     let indent = " ".repeat(cols.min(3));
+    // A literal opening bracket at line start would become `\[`, the
+    // display-math delimiter. An entity is unambiguous even across lines.
+    if let Some(rest) = t.strip_prefix("\\[") {
+        return format!("{indent}&#91;{rest}");
+    }
     let needs = t.starts_with('#')
         || t.starts_with('>')
         || t.starts_with("- ")
@@ -68,7 +73,7 @@ pub(super) fn escape_line_start(s: String) -> String {
 }
 
 /// [`escape_line_start`] for every line of a body, including those after a manual line break.
-fn escape_lines(body: String) -> String {
+pub(super) fn escape_lines(body: String) -> String {
     if !body.contains("\\\n") {
         return escape_line_start(body);
     }
@@ -122,11 +127,27 @@ fn inlines_md_table(inlines: &[Inline]) -> String {
 }
 
 fn inlines_md_impl(inlines: &[Inline], in_table: bool) -> String {
+    inlines_with_sources(inlines, in_table, std::iter::empty())
+}
+
+/// Visual edits leave embedded formulas untouched, including their delimiters.
+pub(super) fn inlines_with_sources<'a>(
+    inlines: &[Inline],
+    in_table: bool,
+    mut sources: impl Iterator<Item = Option<&'a str>>,
+) -> String {
     // Split into (text, fmt) pieces with whitespace moved outside emphasis.
     let mut pieces: Vec<(String, Fmt, Option<String>)> = Vec::new();
     // Markdown keeps no ruby: its base text goes through the text path below.
     let inlines = crate::model::ruby_as_text(inlines);
     for i in inlines.iter() {
+        if (matches!(i, Inline::Equation { .. })
+            || matches!(i, Inline::Image(image) if image.alt.starts_with("joyoffice:latex:")))
+            && let Some(Some(source)) = sources.next()
+        {
+            pieces.push((String::new(), Fmt::default(), Some(source.to_string())));
+            continue;
+        }
         match i {
             Inline::Text(t, f) => {
                 if f.sup
@@ -384,25 +405,26 @@ fn marker(m: Mark) -> &'static str {
     }
 }
 
+pub(super) fn cell_md(c: &Cell) -> String {
+    let mut parts = Vec::new();
+    for b in &c.blocks {
+        match b {
+            FBlock::Para(p) => parts.push(inlines_md_table(&p.inlines).replace("\\\n", "<br>")),
+            FBlock::Table(inner) => parts.push(escape(
+                &inner
+                    .rows
+                    .iter()
+                    .flat_map(|r| r.iter().map(Cell::text))
+                    .collect::<Vec<_>>()
+                    .join(" "),
+            )),
+        }
+    }
+    parts.join("<br>").replace('\n', " ")
+}
+
 pub(super) fn table_md(t: &FTable, out: &mut Vec<String>) {
     let cols = t.cols().max(1);
-    let cell_md = |c: &Cell| -> String {
-        let mut parts = Vec::new();
-        for b in &c.blocks {
-            match b {
-                FBlock::Para(p) => parts.push(inlines_md_table(&p.inlines).replace("\\\n", "<br>")),
-                FBlock::Table(inner) => parts.push(escape(
-                    &inner
-                        .rows
-                        .iter()
-                        .flat_map(|r| r.iter().map(Cell::text))
-                        .collect::<Vec<_>>()
-                        .join(" "),
-                )),
-            }
-        }
-        parts.join("<br>").replace('\n', " ")
-    };
     let align_of = |c: &Cell| {
         c.blocks
             .iter()

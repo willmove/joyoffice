@@ -2,15 +2,79 @@
 //! equivalent in the page model. Keep that source with its checkpoint, never inside
 //! a DOCX part or the clipboard. Clones share blocks and media with the live document.
 use super::{Arc, Document, Selection, Session, StoryRef};
-use joyword_formats::markdown::export;
+use joyword_formats::markdown::{self, SourceIndex, SourceMap, export};
+use std::sync::Mutex;
 
 pub(crate) struct MarkdownOrigin {
     source: String,
     baseline: Document,
-    spans: joyword_formats::markdown::SourceMap,
+    index: SourceIndex,
+    // Shared with undo snapshots. Key by content, never just a revision number:
+    // two branches of the same history can have different edits.
+    visual: Mutex<Option<Arc<Visual>>>,
+}
+
+struct Visual {
+    doc: Document,
+    source: String,
+    objects: SourceMap,
+    review: bool,
 }
 
 impl Session {
+    pub(crate) fn in_markdown_code(&self) -> bool {
+        self.in_markdown_body()
+            && self.doc.para_at(&self.sel.focus).is_some_and(|p| {
+                p.props
+                    .style
+                    .as_deref()
+                    .is_some_and(|s| s == "Code" || s.starts_with("CodeLang-"))
+            })
+    }
+
+    pub(super) fn refresh_markdown_code(&mut self, id: &str) {
+        if !self.in_markdown_body()
+            || !matches!(
+                id,
+                "text.insert"
+                    | "text.newParagraph"
+                    | "text.backspace"
+                    | "text.delete"
+                    | "edit.paste"
+                    | "edit.pasteText"
+                    | "edit.cut"
+            )
+        {
+            return;
+        }
+        let at = &self.sel.focus;
+        let last = at.path.last();
+        let first = if id == "text.newParagraph" {
+            last.saturating_sub(1)
+        } else {
+            last
+        };
+        for i in first..=last {
+            let path = at.path.with_last(i);
+            if let Some(runs) = self.doc.para(at.story, &path).and_then(markdown::code_runs)
+                && let Ok(p) = self.doc.para_mut(at.story, &path)
+            {
+                p.runs = runs;
+                p.touch();
+            }
+        }
+    }
+
+    pub(crate) fn in_markdown_body(&self) -> bool {
+        self.markdown.is_some()
+            && self.sel.focus.story == StoryRef::Body
+            && self.path.as_ref().is_none_or(|p| {
+                p.extension().is_some_and(|ext| {
+                    ext.eq_ignore_ascii_case("md") || ext.eq_ignore_ascii_case("markdown")
+                })
+            })
+    }
+
     /// Attach the exact source captured by the host during Markdown import.
     pub fn remember_markdown(&mut self, bytes: &[u8]) {
         self.remember_mapped_markdown(bytes, Default::default());
@@ -21,6 +85,16 @@ impl Session {
         bytes: &[u8],
         spans: joyword_formats::markdown::SourceMap,
     ) {
+        self.remember_indexed_markdown(
+            bytes,
+            SourceIndex {
+                objects: spans,
+                ..Default::default()
+            },
+        );
+    }
+
+    pub fn remember_indexed_markdown(&mut self, bytes: &[u8], index: SourceIndex) {
         let source = std::str::from_utf8(bytes)
             .ok()
             .filter(|s| !s.contains('\0'))
@@ -28,37 +102,75 @@ impl Session {
         self.markdown = Some(Arc::new(MarkdownOrigin {
             source,
             baseline: self.doc.clone(),
-            spans,
+            index,
+            visual: Default::default(),
         }));
     }
 
-    /// Normalized editor range, valid only while this exact import is current.
+    /// The page and its native editing/IME/undo code remain authoritative.
+    /// Only synchronize at the boundary to Markdown, never on each keystroke.
+    fn visual_markdown(&self, origin: &MarkdownOrigin) -> Arc<Visual> {
+        if let Ok(cache) = origin.visual.lock()
+            && let Some(v) = cache.as_ref()
+            && v.doc.same_content(&self.doc)
+        {
+            return v.clone();
+        }
+        let candidate =
+            markdown::visual_source(&origin.source, &origin.baseline, &self.doc, &origin.index);
+        let mut objects = SourceMap::new();
+        let mut review = true;
+        #[cfg(not(target_arch = "wasm32"))]
+        if let Some(text) = &candidate
+            && text.len() <= 64 * 1024 * 1024
+            && !text.contains('\0')
+        {
+            let (loaded, index) =
+                crate::io::open_markdown_indexed(text.as_bytes(), self.path.as_deref());
+            if markdown::matches_visual(&origin.baseline, &self.doc, &loaded) {
+                objects = index.objects;
+                review = false;
+            }
+        }
+        let source = candidate.unwrap_or_else(|| {
+            let before = export(&origin.baseline);
+            let after = export(&self.doc);
+            patch_lines(&origin.source, &before, &after)
+                .unwrap_or_else(|| with_line_endings(&origin.source, &after))
+        });
+        let current = Arc::new(Visual {
+            doc: self.doc.clone(),
+            source,
+            objects,
+            review,
+        });
+        if let Ok(mut cache) = origin.visual.lock() {
+            *cache = Some(current.clone());
+        }
+        current
+    }
+
     pub fn markdown_range(&self, pos: &joyword_model::Pos) -> Option<std::ops::Range<usize>> {
         let origin = self.markdown.as_ref()?;
-        if !self.doc.same_content(&origin.baseline) {
-            return None;
+        if self.doc.same_content(&origin.baseline) {
+            return origin.index.objects.get(pos).cloned();
         }
-        origin.spans.get(pos).cloned()
+        self.visual_markdown(origin).objects.get(pos).cloned()
     }
 
     pub fn markdown_requires_review(&self) -> bool {
         self.markdown
             .as_ref()
-            .is_some_and(|m| !self.doc.same_content(&m.baseline))
+            .is_some_and(|m| !self.doc.same_content(&m.baseline) && self.visual_markdown(m).review)
     }
 
-    /// The second value requests source review before replacing the original.
-    /// A rich edit can change formatting that Markdown cannot encode.
     pub fn markdown_text(&self) -> Option<(String, bool)> {
         let origin = self.markdown.as_ref()?;
         if self.doc.same_content(&origin.baseline) {
             return Some((origin.source.clone(), false));
         }
-        let before = export(&origin.baseline);
-        let after = export(&self.doc);
-        let text = patch_lines(&origin.source, &before, &after)
-            .unwrap_or_else(|| with_line_endings(&origin.source, &after));
-        Some((text, true))
+        let v = self.visual_markdown(origin);
+        Some((v.source.clone(), v.review))
     }
 
     /// Accept one already imported, paginated source revision as a single undo step.

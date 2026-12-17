@@ -189,7 +189,7 @@ impl Reader {
             let ext = crate::advanced::extension(Path::new(name));
             let mut markdown_spans = None;
             let doc = if matches!(ext.as_str(), "md" | "markdown") {
-                let (doc, spans) = joyword_engine::io::open_markdown_mapped(bytes, path);
+                let (doc, spans) = joyword_engine::io::open_markdown_indexed(bytes, path);
                 markdown_spans = Some(spans);
                 doc
             } else if joyword_engine::io::is_word_package(&ext)
@@ -218,7 +218,7 @@ impl Reader {
                 cancel,
             )?;
             if let Some(spans) = markdown_spans {
-                reader.session.remember_mapped_markdown(bytes, spans);
+                reader.session.remember_indexed_markdown(bytes, spans);
             }
             Ok(reader)
         })

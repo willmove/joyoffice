@@ -603,8 +603,17 @@ pub fn open_markdown_mapped(
     bytes: &[u8],
     source: Option<&std::path::Path>,
 ) -> (Document, joyword_formats::markdown::SourceMap) {
+    let (doc, index) = open_markdown_indexed(bytes, source);
+    (doc, index.objects)
+}
+
+#[cfg(not(target_arch = "wasm32"))]
+pub fn open_markdown_indexed(
+    bytes: &[u8],
+    source: Option<&std::path::Path>,
+) -> (Document, joyword_formats::markdown::SourceIndex) {
     let images = source.map(|p| LocalImages::new(p.parent().unwrap_or(std::path::Path::new(""))));
-    let (mut doc, map) = joyword_formats::markdown::import_mapped(
+    let (mut doc, map) = joyword_formats::markdown::import_indexed(
         &joyword_formats::txt::decode(bytes),
         &|src| images.as_ref()?.load(src),
         &region_page(&joyword_geom::Region::default()),

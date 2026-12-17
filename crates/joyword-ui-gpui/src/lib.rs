@@ -740,9 +740,6 @@ impl JoyWord {
 
 impl Render for JoyWord {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        if std::mem::take(&mut self.canvas.open_markdown_editor) {
-            cx.defer_in(window, |v, w, cx| v.start_markdown(w, cx));
-        }
         if self.markdown.is_some() && !self.inline_markdown() {
             return self.markdown_workspace(window, cx);
         }

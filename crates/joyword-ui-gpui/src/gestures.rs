@@ -232,12 +232,19 @@ impl JoyWord {
             && !e.modifiers.alt
             && !e.modifiers.platform
             && !self.saving
-            && let Some(hit) = r.markdown_hit(page, x, y)
         {
-            w.prevent_default();
-            let right = x > hit.rect.x + hit.rect.w * 0.5;
-            self.open_markdown_object(hit, right, w, cx);
-            return;
+            if let Some(hit) = r.markdown_hit(page, x, y) {
+                w.prevent_default();
+                let right = x > hit.rect.x + hit.rect.w * 0.5;
+                self.open_markdown_object(hit, right, w, cx);
+                return;
+            }
+            if let Some(pos) = r.markdown_task_at(page, x, y) {
+                w.prevent_default();
+                self.dragging = false;
+                self.apply_input(w, cx, |r| r.toggle_markdown_task(pos));
+                return;
+            }
         }
         if !e.modifiers.shift
             && !r.engine().view.read_mode

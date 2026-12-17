@@ -513,6 +513,95 @@ mod tests {
     use joyword_shell::reader::Reader;
 
     #[gpui::test]
+    fn markdown_body_always_uses_page_caret_even_after_switching_from_mermaid(
+        cx: &mut gpui::TestAppContext,
+    ) {
+        use joyword_shell::editing::{BodyStory, DocPos};
+        cx.update(|cx| {
+            gpui_kit::init(cx);
+            bind_document_keys(cx);
+        });
+        let mut view = None;
+        let (_, cx) = cx.add_window_view(|w, cx| {
+            let v = cx.new(|cx| JoyWord::new(w, cx));
+            view = Some(v.clone());
+            gpui::base::Root::new(v, w, cx)
+        });
+        let view = view.unwrap();
+        let original = "# Heading\n\nText **bold** $a$\n\n- [ ] item\n\n| A | B |\n|---|---|\n| C | D |\n\n```rust\nlet n = 9;\n```\n\n~~~mermaid\nflowchart LR\nA --> B\n~~~\n";
+        cx.update(|w, cx| {
+            view.update(cx, |v, cx| {
+                let reader =
+                    Reader::from_bytes("test.md", original.as_bytes(), &AtomicBool::new(false))
+                        .unwrap();
+                v.install_input(reader.engine().document_id(), cx);
+                v.canvas.reader = Some(reader);
+                w.focus(&v.focus, cx);
+            });
+            w.draw(cx).clear(cx);
+        });
+
+        let (points, diagram) = view.read_with(cx, |v, _| {
+            let r = v.canvas.reader.as_ref().unwrap();
+            let paths = r.engine().doc.para_paths(BodyStory);
+            let origin = v.page_bounds[&0].origin;
+            let scale = v.canvas.factor(v.shell.zoom);
+            let at =
+                |x: f32, y: f32| gpui::point(origin.x + px(x * scale), origin.y + px(y * scale));
+            let targets = [(0, 2), (1, 1), (2, 5), (6, 0), (7, 2)];
+            let points = targets.map(|(i, off)| {
+                let pos = DocPos::new(BodyStory, paths[i].clone(), off);
+                let c = r.geometry().caret_on(&pos, 0).unwrap();
+                (pos, at(c.x + 1., c.top + c.height * 0.5))
+            });
+            let b = r
+                .geometry()
+                .object(&DocPos::new(BodyStory, paths[8].clone(), 0), 0)
+                .unwrap()
+                .bounds();
+            (points, at(b.x + b.w * 0.5, b.y + b.h * 0.5))
+        });
+        for (pos, point) in &points {
+            cx.simulate_click(*point, Default::default());
+            cx.update(|w, cx| w.draw(cx).clear(cx));
+            view.read_with(cx, |v, _| {
+                assert!(v.markdown.is_none());
+                let r = v.canvas.reader.as_ref().unwrap();
+                assert_eq!(r.engine().sel.focus.path, pos.path);
+                assert!(!r.is_dirty());
+            });
+        }
+        cx.simulate_click(points[0].1, Default::default());
+        cx.simulate_keystrokes("x");
+        cx.update(|w, cx| w.draw(cx).clear(cx));
+        view.read_with(cx, |v, _| {
+            assert!(v.markdown.is_none());
+            let r = v.canvas.reader.as_ref().unwrap();
+            assert_eq!(r.engine().doc.body[0].as_para().unwrap().text, "Hexading");
+            assert!(!r.markdown_requires_review());
+        });
+        cx.simulate_click(diagram, Default::default());
+        cx.update(|w, cx| w.draw(cx).clear(cx));
+        view.read_with(cx, |v, _| {
+            assert!(v.inline_markdown());
+            assert_eq!(
+                v.markdown.as_ref().unwrap().initial.as_ref(),
+                "~~~mermaid\nflowchart LR\nA --> B\n~~~"
+            );
+        });
+        cx.simulate_click(points[1].1, Default::default());
+        view.read_with(cx, |v, _| {
+            assert!(v.markdown.is_none());
+            let r = v.canvas.reader.as_ref().unwrap();
+            assert_eq!(r.engine().sel.focus.path, points[1].0.path);
+            assert_eq!(
+                r.edit_markdown().unwrap().1,
+                original.replace("Heading", "Hexading")
+            );
+        });
+    }
+
+    #[gpui::test]
     fn markdown_click_edit_and_leave_switches_only_the_target(cx: &mut gpui::TestAppContext) {
         use joyword_shell::editing::{BodyStory, DocPos};
         cx.update(|cx| {
@@ -622,6 +711,13 @@ mod tests {
             let mut reader =
                 Reader::from_bytes("test.md", b"# Original", &AtomicBool::new(false)).unwrap();
             reader.replace_text(None, "My ").unwrap();
+            assert!(!reader.markdown_requires_review());
+            reader
+                .edit_command("select.all", &serde_json::json!({}))
+                .unwrap();
+            reader
+                .edit_command("format.underline", &serde_json::json!({}))
+                .unwrap();
             v.install_input(reader.engine().document_id(), cx);
             v.canvas.reader = Some(reader);
             v.start_save(path.clone(), true, false, w, cx);

@@ -147,6 +147,64 @@ impl Reader {
         ))
     }
 
+    /// A task checkbox is a visual glyph, not a text editor or a drawing.
+    pub fn markdown_task_at(&self, page: usize, x: f32, y: f32) -> Option<crate::editing::DocPos> {
+        use crate::editing::BodyStory;
+        if !self.is_markdown()
+            || self.is_composing()
+            || self.session.view.read_mode
+            || self.session.doc.settings.protection.is_some()
+            || self.session.doc.settings.track_changes
+        {
+            return None;
+        }
+        let g = self.geometry();
+        let mut pos = g.hit(page, x, y, BodyStory)?;
+        let p = self.session.doc.para_at(&pos)?;
+        if p.props.numbering.is_none() || !(p.text.starts_with("☐ ") || p.text.starts_with("☑ "))
+        {
+            return None;
+        }
+        pos.off = '☐'.len_utf8();
+        let end = g.caret_on(&pos, page)?;
+        pos.off = 0;
+        let start = g.caret_on(&pos, page)?;
+        (start.page == page
+            && end.page == page
+            && x >= start.x.min(end.x)
+            && x <= start.x.max(end.x)
+            && y >= start.top
+            && y <= start.top + start.height)
+            .then_some(pos)
+    }
+
+    pub fn toggle_markdown_task(&mut self, mut pos: crate::editing::DocPos) -> Result<(), String> {
+        let p = self.session.doc.para_at(&pos).ok_or("Missing list item")?;
+        if !self.is_markdown()
+            || pos.off != 0
+            || p.props.numbering.is_none()
+            || self.session.view.read_mode
+            || self.is_composing()
+            || self.session.doc.settings.protection.is_some()
+            || self.session.doc.settings.track_changes
+        {
+            return Err("Cannot edit this task".into());
+        }
+        let mark = if p.text.starts_with("☐ ") {
+            "☑"
+        } else if p.text.starts_with("☑ ") {
+            "☐"
+        } else {
+            return Err("Missing task marker".into());
+        };
+        let start = pos.clone();
+        pos.off = '☐'.len_utf8();
+        self.select_positions(start, pos)?;
+        self.replace_text(None, mark)?;
+        self.session.close_typing();
+        Ok(())
+    }
+
     /// Only the rendered glyph box / drawing is a target. Ordinary pictures,
     /// surrounding text and all non-Markdown documents keep their Word gestures.
     pub fn markdown_hit(&self, page: usize, x: f32, y: f32) -> Option<MarkdownHit> {
@@ -460,6 +518,9 @@ mod tests {
         )?;
         let (stale, _, _) = reader.edit_markdown()?;
         reader.edit_command("text.insert", &json!({"text":"New "}))?;
+        assert!(!reader.markdown_requires_review());
+        reader.edit_command("select.all", &json!({}))?;
+        reader.edit_command("format.underline", &json!({}))?;
         let (edit, source, review) = reader.edit_markdown()?;
         assert!(review);
         assert!(
@@ -485,6 +546,174 @@ mod tests {
         assert_eq!(reader.edit_markdown()?.1, source);
         let back = Reader::blank(&cancel)?;
         assert!(back.save_job(path, true).is_err());
+        Ok(())
+    }
+
+    fn select(r: &mut Reader, i: usize, range: std::ops::Range<usize>) {
+        use joyword_engine::doc::{Pos, StoryRef};
+        let path = r.engine().doc.para_paths(StoryRef::Body)[i].clone();
+        r.select_positions(
+            Pos::new(StoryRef::Body, path.clone(), range.start),
+            Pos::new(StoryRef::Body, path, range.end),
+        )
+        .unwrap();
+    }
+
+    fn visual(r: &Reader) -> String {
+        let (s, review) = r.markdown_text().unwrap();
+        assert!(!review, "Review after ordinary edits: {s:?}");
+        s
+    }
+
+    #[test]
+    fn markdown_visual_page_edits_then_equation_and_mermaid()
+    -> Result<(), Box<dyn std::error::Error>> {
+        let cancel = AtomicBool::new(false);
+        let raw = "\u{feff}---\r\ncustom: keep\r\n---\n<!--keep-->\r\n\r\n# 标题 ##\r\n\n正文有**重点**和 \\(x^2\\)。\n\n- [ ] 清单\r\n- 下一项\n\n| A | B |\n|:--|--:|\r\n| 重复 | 重复 |\n\n~~~rust\nlet n = 12;\r\nlet x = n;\n~~~\n\n~~~mermaid\nflowchart LR\nA --> B\n~~~\r\n";
+        let mut r = Reader::from_bytes("page.md", raw.as_bytes(), &cancel)?;
+        let mut expected = raw.to_string();
+        for (i, range, typed, old, new) in [
+            (0, 0..0, "新", "# 标题", "# 新标题"),
+            (1, 0..0, "前", "正文有", "前正文有"),
+            (2, 4..4, "任务", "[ ] 清单", "[ ] 任务清单"),
+            (
+                7,
+                0.."重复".len(),
+                "a|b",
+                "| 重复 | 重复 |",
+                "| 重复 | a\\|b |",
+            ),
+            (8, 8..10, "25", "n = 12", "n = 25"),
+        ] {
+            select(&mut r, i, range);
+            r.replace_text(None, typed)?;
+            expected = expected.replacen(old, new, 1);
+            assert_eq!(visual(&r), expected);
+        }
+        let objects = hits(&r);
+        assert_eq!(objects.len(), 2);
+        let (edit, value) = r.edit_markdown_object(&objects[0]).unwrap();
+        assert_eq!(value, "\\(x^2\\)");
+        let preview = edit.preview("$x^3$", &cancel)?;
+        r.apply_markdown(&edit, &preview)?;
+        expected = expected.replace("\\(x^2\\)", "$x^3$");
+        select(&mut r, 3, 0..0);
+        r.replace_text(None, "修改")?;
+        expected = expected.replace("- 下一项", "- 修改下一项");
+        let diagram = &hits(&r)[1];
+        let (edit, value) = r.edit_markdown_object(diagram).unwrap();
+        assert_eq!(value, "~~~mermaid\nflowchart LR\nA --> B\n~~~");
+        let preview = edit.preview(&value.replace("A --> B", "A --> C"), &cancel)?;
+        r.apply_markdown(&edit, &preview)?;
+        assert_eq!(visual(&r), expected.replace("A --> B", "A --> C"));
+        r.edit_command("edit.undo", &json!({}))?;
+        assert_eq!(visual(&r), expected);
+        r.edit_command("edit.redo", &json!({}))?;
+        let dir = tempfile::tempdir()?;
+        let path = dir.path().join("test.md");
+        r.save_job(path.clone(), true)?.run()?;
+        assert_eq!(
+            std::fs::read(&path)?,
+            expected.replace("A --> B", "A --> C").as_bytes()
+        );
+        Ok(())
+    }
+
+    #[test]
+    fn markdown_visual_native_styles_selection_and_new_paragraphs() -> Result<(), String> {
+        let cancel = AtomicBool::new(false);
+        let mut r = Reader::from_bytes("page.md", b"Title\n\none two\n\n- item\n\nend\n", &cancel)?;
+        r.edit_command("para.heading1", &json!({}))?;
+        assert_eq!(visual(&r), "# Title\n\none two\n\n- item\n\nend\n");
+        select(&mut r, 1, 0..3);
+        r.edit_command("format.bold", &json!({"value":true}))?;
+        assert!(visual(&r).contains("**one** two"));
+        select(&mut r, 2, 4..4);
+        r.edit_command("text.newParagraph", &json!({}))?;
+        r.replace_text(None, "next")?;
+        assert!(visual(&r).contains("- item\n- next"), "{:?}", visual(&r));
+        select(&mut r, 1, 7..7);
+        r.edit_command("text.newParagraph", &json!({}))?;
+        r.replace_text(None, "第二段")?;
+        assert!(visual(&r).contains("**one** two\n\n第二段"));
+        let mut fresh = Reader::from_bytes("Untitled.md", b"", &cancel)?;
+        fresh.replace_text(None, "新建")?;
+        assert_eq!(visual(&fresh), "新建");
+        Ok(())
+    }
+
+    #[test]
+    fn markdown_visual_table_tab_and_code_enter() -> Result<(), String> {
+        let mut r = Reader::from_bytes(
+            "page.md",
+            b"| a | b |\n|---|---|\n| c | d |\n\n```rust\nlet x = 0;\n```\n",
+            &AtomicBool::new(false),
+        )?;
+        select(&mut r, 3, 1..1);
+        r.edit_command("text.tab", &json!({}))?;
+        r.replace_text(None, "extra")?;
+        assert!(visual(&r).contains("| extra |  |"));
+        select(&mut r, 6, 10..10);
+        r.edit_command("text.newParagraph", &json!({}))?;
+        for c in "let s = \"teh\";".chars() {
+            r.edit_command("text.insert", &json!({"text":c.to_string()}))?;
+        }
+        assert!(visual(&r).contains("let x = 0;\nlet s = \"teh\";\n```"));
+        Ok(())
+    }
+
+    #[test]
+    fn markdown_visual_tasks_and_cell_line_breaks() -> Result<(), String> {
+        use joyword_engine::doc::Pos;
+        let src = "- [ ] 备课\n- [x] 归档\n\n| 任务 | 备注 |\n|---|---|\n| 听课 | 记录 |\n";
+        let mut r = Reader::from_bytes("task.md", src.as_bytes(), &AtomicBool::new(false))?;
+        r.toggle_markdown_task(Pos::body(0, 0))?;
+        assert_eq!(visual(&r), src.replace("[ ]", "[x]"));
+        select(&mut r, 0, "☑ 备课".len().."☑ 备课".len());
+        r.edit_command("text.newParagraph", &json!({}))?;
+        r.replace_text(None, "新任务")?;
+        assert!(visual(&r).contains("- [x] 备课\n- [ ] 新任务"));
+        select(&mut r, 6, 3..3);
+        r.edit_command("text.newParagraph", &json!({}))?;
+        assert!(visual(&r).contains("记<br>录"));
+        Ok(())
+    }
+
+    #[test]
+    fn markdown_visual_quote_setext_and_italic() -> Result<(), String> {
+        let src = "小节\n====\n\n> 有人说\n\n正文\n\n正文\n";
+        let mut r = Reader::from_bytes("q.md", src.as_bytes(), &AtomicBool::new(false))?;
+        select(&mut r, 0, 0..0);
+        r.replace_text(None, "新")?;
+        select(&mut r, 1, 0..0);
+        r.replace_text(None, "曾经")?;
+        select(&mut r, 3, 0..6);
+        r.edit_command("format.italic", &json!({}))?;
+        assert_eq!(
+            visual(&r),
+            "新小节\n====\n\n> 曾经有人说\n\n正文\n\n*正文*\n"
+        );
+        Ok(())
+    }
+
+    #[test]
+    fn markdown_visual_blank_paragraph_before_a_fence_preserves_source() -> Result<(), String> {
+        let raw = "Start\n\n~~~js\nlet x = 3;\n~~~\n\nend\n";
+        let cancel = AtomicBool::new(false);
+        let mut r = Reader::from_bytes("test.md", raw.as_bytes(), &cancel)?;
+        select(&mut r, 0, 5..5);
+        r.edit_command("text.newParagraph", &json!({}))?;
+        assert_eq!(visual(&r), raw.replace("Start", "Start\n\n<br>"));
+        let reopened = Reader::from_bytes("test.md", visual(&r).as_bytes(), &cancel)?;
+        assert!(
+            reopened.engine().doc.body[1]
+                .as_para()
+                .unwrap()
+                .text
+                .is_empty()
+        );
+        r.replace_text(None, "new")?;
+        assert_eq!(visual(&r), raw.replace("Start", "Start\n\nnew"));
         Ok(())
     }
 }

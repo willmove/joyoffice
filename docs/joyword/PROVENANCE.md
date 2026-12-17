@@ -268,6 +268,10 @@ MIT 主项目不能删去第三方 Apache 等许可证的通知。当前锁文�
 - 公式边界参考 [GitHub 数学表达式](https://docs.github.com/en/get-started/writing-on-github/working-with-advanced-formatting/writing-mathematical-expressions)。图表参考 [Mermaid 流程图语法](https://mermaid.js.org/syntax/flowchart.html)与[图表配置](https://mermaid.js.org/config/configuration.html)。本地独立实现常用语法子集，图表前置元数据只取标题，不执行配置。
 - 沿用宿主 GPUI Kit 的 Editor 和 JoyWord 的编辑会话、分页与文件校验管线。源码、预览与撤销不引入新的第三方依赖。
 
+### Markdown 页面可视化编辑（2026-12-17）
+
+参考 Markion `90d962dfa131b745e056327eb314f2fc89d66568` 中 `src/visual.rs` 的原文位置映射思路。正文、标题、列表、表格和代码的交互由 JoyWord 自有的页面命中、排版和编辑会话实现。Markdown 解析器记录原文范围，保存时结合未改动的文档块定位替换区间，再回读验证。该功能没有移入 Markion 的编辑器或新增依赖。
+
 ### Markdown 公式与 Mermaid 原位编辑（2026-12-17）
 
 参考 Markion `90d962dfa131b745e056327eb314f2fc89d66568` 的 `src/visual.rs` 和 `src/app/preview.rs` 中源码范围与可视对象之间的映射、聚焦编辑和失焦恢复逻辑。JoyWord 使用自己的 Markdown 解析器记录原始范围，用页面几何定位对象，并复用已有 GPUI 编辑控件和会话历史。本次交互实现没有引入额外运行时、字体或依赖。

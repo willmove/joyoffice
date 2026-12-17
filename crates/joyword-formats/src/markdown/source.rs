@@ -7,10 +7,53 @@ use std::{collections::HashMap, ops::Range};
 
 pub type SourceMap = HashMap<Pos, Range<usize>>;
 
+/// One import checkpoint. A code fence spans several Word paragraphs, but
+/// every table cell has its own independently editable source interval.
+#[derive(Default)]
+pub struct SourceIndex {
+    pub objects: SourceMap,
+    pub blocks: HashMap<joyword_model::Path, SourceBlock>,
+    pub tables: HashMap<joyword_model::Path, Range<usize>>,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum BlockKind {
+    Paragraph,
+    Heading(u8),
+    List,
+    Quote,
+    Cell,
+    Code,
+    Mermaid,
+    Math,
+    Rule,
+}
+
+#[derive(Clone, Debug)]
+pub struct SourceBlock {
+    pub range: Range<usize>,
+    pub kind: BlockKind,
+    /// Offset of the visible line in the source, e.g. after a list prefix.
+    pub content: usize,
+}
+
+impl SourceBlock {
+    pub(super) fn new(range: Range<usize>, kind: BlockKind, content: usize) -> Self {
+        Self {
+            content: content.clamp(range.start, range.end),
+            range,
+            kind,
+        }
+    }
+}
+
 #[derive(Default)]
 pub(super) struct Trace {
     pub enabled: bool,
     objects: Vec<Option<Range<usize>>>,
+    pub blocks: Vec<Option<SourceBlock>>,
+    blocks_overflow: bool,
+    pub tables: HashMap<usize, Range<usize>>,
     pieces: Vec<(Range<usize>, usize)>,
     overflow: bool,
 }
@@ -56,7 +99,45 @@ impl Trace {
         self.objects.push(range);
     }
 
-    pub fn bind(self, doc: &Document) -> SourceMap {
+    pub fn push(&mut self, block: Option<SourceBlock>) {
+        if self.enabled && !self.blocks_overflow {
+            if self.blocks.len() >= 131072 {
+                self.blocks_overflow = true;
+                self.blocks.clear();
+            } else {
+                self.blocks.push(block);
+            }
+        }
+    }
+
+    pub fn content_start(&self) -> Option<usize> {
+        self.pieces.first().map(|(_, start)| *start)
+    }
+
+    pub fn bind(mut self, doc: &Document) -> SourceIndex {
+        let mut index = SourceIndex::default();
+        let story = StoryRef::Body;
+        if !self.blocks_overflow && !self.blocks.is_empty() {
+            let paths = doc.para_paths(story);
+            // Conversion limits can truncate a table. Never shift later cells.
+            if paths.len() == self.blocks.len() {
+                for (path, block) in paths.into_iter().zip(self.blocks.drain(..)) {
+                    if let Some(block) = block {
+                        if let Some((table, 0, 0)) = path.cell()
+                            && let Some(range) = self.tables.remove(&block.range.start)
+                        {
+                            index.tables.insert(table, range);
+                        }
+                        index.blocks.insert(path, block);
+                    }
+                }
+            }
+        }
+        index.objects = self.bind_objects(doc);
+        index
+    }
+
+    fn bind_objects(self, doc: &Document) -> SourceMap {
         let mut map = SourceMap::new();
         if self.objects.is_empty() || self.overflow {
             return map;

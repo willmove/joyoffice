@@ -316,6 +316,7 @@ impl Session {
         } = context;
         let mut no_op = false;
         if spec.mutates {
+            self.refresh_markdown_code(id);
             // Formatting changed while tracking becomes a formatting revision.
             if let Some(before) = before_doc {
                 crate::cmd::fmt_revisions::record(self, id, &before.doc);

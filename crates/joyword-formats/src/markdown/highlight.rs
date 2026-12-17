@@ -309,3 +309,51 @@ fn keyword(word: &str, _language: &str) -> bool {
     let lower = word.to_ascii_lowercase();
     COMMON.contains(&lower.as_str())
 }
+
+/// Reuse the importer's token colours when editing one native code paragraph.
+/// Never overwrite user-applied rich formatting or unbounded pasted lines.
+pub fn code_runs(p: &joyword_model::Paragraph) -> Option<Vec<joyword_model::Run>> {
+    use joyword_model::{CharProps, Run};
+    let lang = p.props.style.as_deref()?.strip_prefix("CodeLang-")?;
+    if p.len() > 64 * 1024
+        || !p.objects.is_empty()
+        || p.runs.iter().any(|r| {
+            r.props
+                != (CharProps {
+                    color: r.props.color,
+                    ..Default::default()
+                })
+        })
+    {
+        return None;
+    }
+    let mut runs: Vec<Run> = Vec::new();
+    let mut offset = 0;
+    for item in code_inlines(&p.text, Some(lang)) {
+        let Inline::Text(text, fmt) = item else {
+            return None;
+        };
+        if text.is_empty() {
+            continue;
+        }
+        if !p.text.get(offset..)?.starts_with(&text) {
+            return None;
+        }
+        offset += text.len();
+        let props = CharProps {
+            color: fmt.color.map(joyword_model::TextColor::Rgb),
+            ..Default::default()
+        };
+        if let Some(last) = runs.last_mut()
+            && last.props == props
+        {
+            last.len += text.len();
+        } else {
+            runs.push(Run {
+                len: text.len(),
+                props,
+            });
+        }
+    }
+    (offset == p.len() && runs != p.runs).then_some(runs)
+}

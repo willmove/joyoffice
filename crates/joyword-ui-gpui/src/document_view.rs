@@ -87,7 +87,6 @@ fn page_raster(image: Arc<RenderImage>) -> impl gpui::IntoElement {
 pub(super) struct DocumentCanvas {
     pub(super) reader: Option<Reader>,
     pub(super) preview: Option<Reader>,
-    pub(super) open_markdown_editor: bool,
     images: BTreeMap<(u16, u32, usize), CachedPage>,
     index: PageIndex,
     scene: Option<RasterScene>,
@@ -117,7 +116,6 @@ impl Default for DocumentCanvas {
         Self {
             reader: None,
             preview: None,
-            open_markdown_editor: false,
             images: BTreeMap::new(),
             index: PageIndex::default(),
             scene: None,
@@ -369,8 +367,6 @@ impl JoyWord {
                         this.canvas.epoch = epoch;
                         this.clear_images(cx);
                         let document = reader.engine().document_id();
-                        this.canvas.open_markdown_editor =
-                            reader.is_markdown() && reader.source_path().is_none();
                         this.canvas.reader = Some(reader);
                         this.canvas.invalidate_scene();
                         this.canvas.open_paint = started;
@@ -703,6 +699,9 @@ impl JoyWord {
                         self.shell.tr("输入法组合中", "Composing")
                     } else if reader.engine().view.read_mode {
                         self.shell.tr("阅读视图（只读）", "Read Mode (read-only)")
+                    } else if reader.is_markdown() {
+                        self.shell
+                            .tr("Markdown · 可视化编辑", "Markdown · Visual editing")
                     } else {
                         self.shell.tr("可编辑", "Editable")
                     },
