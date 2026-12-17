@@ -1,8 +1,12 @@
 use super::ImageLoader;
-use super::inlines::{math_inline, parse_inlines_with};
+use super::inlines::parse_inlines_with;
 use super::mermaid;
 use super::{
     Align, Arc, Cell, Document, FBlock, FTable, Fmt, HashMap, Inline, Kind, ListInfo, Para, model,
+};
+use joyword_model::{
+    Rgb,
+    props::{Border, BorderStyle, Borders},
 };
 
 /// Nesting limit for block containers (quotes, list items) and inline links.
@@ -223,7 +227,9 @@ fn take_footnotes(lines: &mut Vec<String>) -> Vec<Footnote> {
         } else {
             None
         };
-        if let Some((label, first)) = definition {
+        if let Some((label, first)) = definition
+            && notes.len() < 1024
+        {
             let mut body = vec![first];
             at += 1;
             while let Some(next) = lines.get(at) {
@@ -241,9 +247,7 @@ fn take_footnotes(lines: &mut Vec<String>) -> Vec<Footnote> {
                     break;
                 }
             }
-            if notes.len() < 1024 {
-                notes.push(Footnote { label, body });
-            }
+            notes.push(Footnote { label, body });
             continue;
         }
         kept.push(line.clone());
@@ -284,7 +288,12 @@ pub fn parse_with_images(text: &str, load_image: ImageLoader<'_>) -> model::Flow
         ));
         lines.push(String::new());
     }
-    let mut blocks = parse_blocks(&lines, 0, 0, &refs, load_image);
+    let mut ctx = BlockContext {
+        refs: &refs,
+        load_image,
+        graphics: super::graphics::Budget::default(),
+    };
+    let mut blocks = parse_blocks(&lines, 0, 0, &mut ctx);
     // Front matter fills document properties; a first-level heading remains visible body text.
     if blocks.is_empty() {
         blocks.push(FBlock::Para(Para::default()));
@@ -548,6 +557,8 @@ fn interrupts(l: &str) -> bool {
     atx_heading(t).is_some()
         || thematic_break(t)
         || fence(t).is_some()
+        || t.starts_with("$$")
+        || t.starts_with("\\[")
         || t.starts_with('>')
         || t.starts_with("<!--")
         || list_marker(t).is_some_and(|m| {
@@ -559,15 +570,21 @@ fn flush_para(
     lines: &mut Vec<String>,
     out: &mut Vec<FBlock>,
     depth: usize,
-    refs: &Refs,
-    load_image: ImageLoader<'_>,
+    ctx: &mut BlockContext<'_>,
 ) {
     if lines.is_empty() {
         return;
     }
     let text = join_lines(lines);
     lines.clear();
-    let inlines = parse_inlines_with(&text, &Fmt::default(), depth, refs, load_image);
+    let inlines = parse_inlines_with(
+        &text,
+        &Fmt::default(),
+        depth,
+        ctx.refs,
+        ctx.load_image,
+        &mut ctx.graphics,
+    );
     if inlines.is_empty() {
         return;
     }
@@ -609,46 +626,91 @@ fn code_para(line: &str, language: Option<&str>) -> FBlock {
     FBlock::Para(p)
 }
 
-fn display_math(latex: &str) -> FBlock {
+fn display_math(latex: &str, budget: &mut super::graphics::Budget) -> FBlock {
     let mut p = Para {
         align: Some(Align::Center),
         ..Default::default()
     };
-    p.inlines.push(math_inline(latex.trim(), true));
+    p.inlines
+        .push(super::math::equation(latex.trim(), true, budget));
     FBlock::Para(p)
 }
 
 fn math_block_at(lines: &[String], at: usize) -> Option<(String, usize)> {
     let line = lines.get(at)?.trim();
-    for (open, close) in [("$$", "$$"), ("\\[", "\\]")] {
-        let Some(rest) = line.strip_prefix(open) else {
-            continue;
-        };
-        let first = rest.trim_end();
-        if let Some(body) = first.strip_suffix(close) {
-            return (!body.trim().is_empty()).then(|| (body.trim().to_string(), at + 1));
+    // Do not let a missing terminator swallow a following code fence or paragraph.
+    let env = line
+        .strip_prefix("\\begin{")
+        .and_then(|rest| rest.split_once('}'))
+        .map(|(env, _)| env)
+        .filter(|env| {
+            matches!(
+                env.trim_end_matches('*'),
+                "equation"
+                    | "align"
+                    | "aligned"
+                    | "gather"
+                    | "multline"
+                    | "displaymath"
+                    | "cases"
+                    | "matrix"
+                    | "pmatrix"
+                    | "bmatrix"
+                    | "split"
+                    | "alignedat"
+                    | "alignat"
+                    | "gathered"
+                    | "array"
+                    | "smallmatrix"
+                    | "Bmatrix"
+                    | "vmatrix"
+                    | "Vmatrix"
+                    | "dcases"
+                    | "rcases"
+            )
+        });
+    let end;
+    let (rest, close) = if let Some(env) = env {
+        end = format!("\\end{{{env}}}");
+        (line, end.as_str())
+    } else if let Some(rest) = line.strip_prefix("$$") {
+        (rest, "$$")
+    } else {
+        (line.strip_prefix("\\[")?, "\\]")
+    };
+    let mut body = String::new();
+    for (offset, raw) in std::iter::once(rest)
+        .chain(lines[at + 1..].iter().map(String::as_str))
+        .take(4096)
+        .enumerate()
+    {
+        let original = raw;
+        let raw = original.trim();
+        if body.len().saturating_add(original.len()) > 256 << 10
+            || (offset > 0
+                && (raw.is_empty() || fence(raw).is_some() || atx_heading(raw).is_some()))
+        {
+            return None;
         }
-        let mut body = String::from(rest.trim());
-        for (offset, line) in lines.iter().skip(at + 1).take(4096).enumerate() {
-            let line = line.trim_end();
-            if let Some(last) = line.strip_suffix(close) {
-                if !last.trim().is_empty() {
-                    if !body.is_empty() {
-                        body.push('\n');
-                    }
-                    body.push_str(last.trim());
-                }
-                return (!body.trim().is_empty()).then(|| (body, at + offset + 2));
-            }
-            if !body.is_empty() {
-                body.push('\n');
-            }
-            body.push_str(line.trim());
-            if body.len() > (256 << 10) {
-                return None;
-            }
+        if offset != 0 {
+            body.push('\n');
         }
-        return None;
+        if let Some(last) = original.trim_end().strip_suffix(close) {
+            body.push_str(if env.is_some() { original } else { last });
+            return (!body.trim().is_empty()).then_some((body, at + offset + 1));
+        }
+        if raw.contains(close)
+            || (offset > 0
+                && (raw.starts_with("$$")
+                    || raw.starts_with("\\[")
+                    || raw
+                        .strip_prefix("\\begin{")
+                        .and_then(|s| s.split_once('}'))
+                        .is_some_and(|(name, _)| Some(name) == env)))
+        {
+            return None;
+        }
+        body.push_str(original);
     }
     None
 }
@@ -665,20 +727,26 @@ fn fence_language(t: &str, fence_len: usize) -> String {
         .to_ascii_lowercase()
 }
 
+struct BlockContext<'a> {
+    refs: &'a Refs,
+    load_image: ImageLoader<'a>,
+    graphics: super::graphics::Budget,
+}
+
 /// Parse block structure. `level` is the list nesting level for lists found here.
 fn parse_blocks(
     lines: &[String],
     depth: usize,
     level: u8,
-    refs: &Refs,
-    load_image: ImageLoader<'_>,
+    ctx: &mut BlockContext<'_>,
 ) -> Vec<FBlock> {
+    let (refs, load_image) = (ctx.refs, ctx.load_image);
     let mut out = Vec::new();
     let mut para: Vec<String> = Vec::new();
     let mut i = 0;
     while let Some(line) = lines.get(i) {
         if is_blank(line) {
-            flush_para(&mut para, &mut out, depth, refs, load_image);
+            flush_para(&mut para, &mut out, depth, ctx);
             i += 1;
             continue;
         }
@@ -693,10 +761,9 @@ fn parse_blocks(
             continue;
         }
         let t = line.trim_start_matches([' ', '\t']);
-        if para.is_empty()
-            && let Some((latex, next)) = math_block_at(lines, i)
-        {
-            out.push(display_math(&latex));
+        if let Some((latex, next)) = math_block_at(lines, i) {
+            flush_para(&mut para, &mut out, depth, ctx);
+            out.push(display_math(&latex, &mut ctx.graphics));
             i = next;
             continue;
         }
@@ -708,28 +775,42 @@ fn parse_blocks(
                 let text = join_lines(&para);
                 para.clear();
                 let mut p = Para::new(Kind::Heading(lvl));
-                p.inlines = parse_inlines_with(&text, &Fmt::default(), depth, refs, load_image);
+                p.inlines = parse_inlines_with(
+                    &text,
+                    &Fmt::default(),
+                    depth,
+                    refs,
+                    load_image,
+                    &mut ctx.graphics,
+                );
                 out.push(FBlock::Para(p));
                 i += 1;
                 continue;
             }
         }
         if let Some((n, body)) = atx_heading(t) {
-            flush_para(&mut para, &mut out, depth, refs, load_image);
+            flush_para(&mut para, &mut out, depth, ctx);
             let mut p = Para::new(Kind::Heading(n));
-            p.inlines = parse_inlines_with(body, &Fmt::default(), depth, refs, load_image);
+            p.inlines = parse_inlines_with(
+                body,
+                &Fmt::default(),
+                depth,
+                refs,
+                load_image,
+                &mut ctx.graphics,
+            );
             out.push(FBlock::Para(p));
             i += 1;
             continue;
         }
         if thematic_break(t) {
-            flush_para(&mut para, &mut out, depth, refs, load_image);
+            flush_para(&mut para, &mut out, depth, ctx);
             out.push(FBlock::Para(Para::new(Kind::Rule)));
             i += 1;
             continue;
         }
         if let Some((fc, fl)) = fence(t) {
-            flush_para(&mut para, &mut out, depth, refs, load_image);
+            flush_para(&mut para, &mut out, depth, ctx);
             let language = fence_language(t, fl);
             i += 1;
             let mut code = Vec::new();
@@ -746,7 +827,7 @@ fn parse_blocks(
             }
             let source = code.join("\n");
             if language == "mermaid"
-                && let Some(mut image) = mermaid::render(&source)
+                && let Some(mut image) = ctx.graphics.render(&source)
             {
                 image.alt = mermaid::source_alt(&source);
                 out.push(FBlock::Para(Para {
@@ -760,14 +841,21 @@ fn parse_blocks(
                     ..Default::default()
                 }));
             } else if matches!(language.as_str(), "math" | "latex") && !source.trim().is_empty() {
-                out.push(display_math(&source));
+                out.push(display_math(&source, &mut ctx.graphics));
             } else {
-                out.extend(code.iter().map(|line| code_para(line, Some(&language))));
+                for (index, line) in code.iter().enumerate() {
+                    let mut block = code_para(line, Some(&language));
+                    if let FBlock::Para(p) = &mut block {
+                        p.spacing.before = (index == 0).then_some(6.0);
+                        p.spacing.after = (index + 1 == code.len()).then_some(7.0);
+                    }
+                    out.push(block);
+                }
             }
             continue;
         }
         if t.starts_with("<!--") {
-            flush_para(&mut para, &mut out, depth, refs, load_image);
+            flush_para(&mut para, &mut out, depth, ctx);
             while let Some(l) = lines.get(i) {
                 i += 1;
                 if l.contains("-->") {
@@ -777,8 +865,8 @@ fn parse_blocks(
             continue;
         }
         if t.starts_with('>') {
-            flush_para(&mut para, &mut out, depth, refs, load_image);
-            parse_quote(lines, &mut i, depth, level, refs, load_image, &mut out);
+            flush_para(&mut para, &mut out, depth, ctx);
+            parse_quote(lines, &mut i, depth, level, ctx, &mut out);
             continue;
         }
         if para.is_empty()
@@ -788,15 +876,30 @@ fn parse_blocks(
             let head = split_row(t);
             if head.len() == aligns.len() {
                 let mut table = FTable::default();
-                let cell = |s: &str, header: bool, a: Option<Align>| {
+                let mut cell = |s: &str, header: bool, a: Option<Align>| {
                     let p = Para {
                         align: a,
-                        inlines: parse_inlines_with(s, &Fmt::default(), depth, refs, load_image),
+                        inlines: parse_inlines_with(
+                            s,
+                            &Fmt::default(),
+                            depth,
+                            refs,
+                            load_image,
+                            &mut ctx.graphics,
+                        ),
                         ..Default::default()
                     };
                     Cell {
                         blocks: vec![FBlock::Para(p)],
                         header,
+                        shading: header.then_some(Rgb(0xE9, 0xF1, 0xFC)),
+                        margins: Some([4., 6., 4., 6.]),
+                        borders: Some(Borders::box_(Border {
+                            style: BorderStyle::Single,
+                            width: 0.5,
+                            color: Some(Rgb(0xB7, 0xC8, 0xDD)),
+                            space: 0.,
+                        })),
                         ..Default::default()
                     }
                 };
@@ -830,14 +933,14 @@ fn parse_blocks(
             && (para.is_empty()
                 || ((!m.ordered || m.start == 1) && !is_blank(t.get(m.len..).unwrap_or(""))))
         {
-            flush_para(&mut para, &mut out, depth, refs, load_image);
-            i = parse_list(lines, i, depth, level, &mut out, refs, load_image);
+            flush_para(&mut para, &mut out, depth, ctx);
+            i = parse_list(lines, i, depth, level, &mut out, ctx);
             continue;
         }
         para.push(line.clone());
         i += 1;
     }
-    flush_para(&mut para, &mut out, depth, refs, load_image);
+    flush_para(&mut para, &mut out, depth, ctx);
     out
 }
 
@@ -864,8 +967,7 @@ fn parse_quote(
     i: &mut usize,
     depth: usize,
     level: u8,
-    refs: &Refs,
-    load_image: ImageLoader<'_>,
+    ctx: &mut BlockContext<'_>,
     out: &mut Vec<FBlock>,
 ) {
     let mut inner = Vec::new();
@@ -890,11 +992,22 @@ fn parse_quote(
         out.push(FBlock::Para(p));
         return;
     }
-    for mut block in parse_blocks(&inner, depth + 1, level, refs, load_image) {
+    for mut block in parse_blocks(&inner, depth + 1, level, ctx) {
         if let FBlock::Para(p) = &mut block
             && p.kind == Kind::Normal
         {
             p.kind = Kind::Quote;
+            p.align.get_or_insert(Align::Left);
+            p.spacing.left = Some(14.0);
+            p.borders = Some(Borders {
+                left: Some(Border {
+                    style: BorderStyle::Single,
+                    width: 2.5,
+                    color: Some(Rgb(0x73, 0x96, 0xBF)),
+                    space: 6.,
+                }),
+                ..Default::default()
+            });
         }
         out.push(block);
     }
@@ -934,8 +1047,7 @@ fn parse_list(
     depth: usize,
     level: u8,
     out: &mut Vec<FBlock>,
-    refs: &Refs,
-    load_image: ImageLoader<'_>,
+    ctx: &mut BlockContext<'_>,
 ) -> usize {
     let Some(first) = lines
         .get(i)
@@ -1011,13 +1123,7 @@ fn parse_list(
             p.push_text(&item.join(" "), &Fmt::default());
             vec![FBlock::Para(p)]
         } else {
-            parse_blocks(
-                &item,
-                depth + 1,
-                level.saturating_add(1).min(8),
-                refs,
-                load_image,
-            )
+            parse_blocks(&item, depth + 1, level.saturating_add(1).min(8), ctx)
         };
         let mut placed = false;
         if inner.is_empty() {

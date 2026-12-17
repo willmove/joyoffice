@@ -1432,3 +1432,71 @@ fn footnotes_and_bare_urls_are_readable_and_linked() {
     let reopened = parse(&exported);
     assert!(reopened.blocks.iter().any(|block| matches!(block, FBlock::Para(p) if p.inlines.iter().any(|inline| matches!(inline, Inline::Text(t, f) if t == "note" && f.sup && f.link.as_deref() == Some("#fn-note"))))));
 }
+
+#[test]
+fn adjacent_math_environments_literal_dollars_and_github_inline_math() {
+    let md = "先看 $`x_i^2`$：\n$$\n\\frac{a}{b}\n$$\n下一行\n\\begin{align*}\na &= b \\\\\nc &= d\n\\end{align*}\n最后一行";
+    let flow = parse(md);
+    let equations: Vec<_> = flow
+        .blocks
+        .iter()
+        .filter_map(|b| {
+            if let FBlock::Para(p) = b {
+                Some(p)
+            } else {
+                None
+            }
+        })
+        .flat_map(|p| &p.inlines)
+        .filter_map(|i| match i {
+            Inline::Equation { math, display, .. } => Some((*display, math)),
+            _ => None,
+        })
+        .collect();
+    assert_eq!(
+        equations.iter().map(|(d, _)| *d).collect::<Vec<_>>(),
+        [false, true, true]
+    );
+    assert!(equations.iter().all(|(_, m)| !m.nodes.is_empty()));
+    let s = export(&import(r"\$literal\$ and $x^2$"));
+    assert_eq!(
+        inl(&s)
+            .iter()
+            .filter(|i| matches!(i, Inline::Equation { .. }))
+            .count(),
+        1
+    );
+    assert!(s.contains(r"\$literal\$"));
+    let paragraph = import("$$\nno end\n\n# Text\n\n~~~text\n$$\n~~~");
+    assert!(
+        paragraph
+            .plain_text(joyword_model::StoryRef::Body)
+            .contains("no end")
+    );
+}
+
+#[test]
+fn mermaid_limits_preserve_code_and_front_matter_renders() {
+    let flow = "---\ntitle: 过程\n---\nflowchart LR\nfoo -->|执行| A & B --> done";
+    assert!(mermaid::render(flow).is_some());
+    for src in [
+        "flowchart LR\nA -->",
+        "flowchart LR\nA --> B[unfinished",
+        "unknown\nx -- y",
+        &format!(
+            "flowchart LR\n{}",
+            (0..300)
+                .map(|n| format!("n{n}"))
+                .collect::<Vec<_>>()
+                .join("-->")
+        ),
+    ] {
+        let doc = import(&format!("~~~mermaid\n{src}\n~~~"));
+        assert!(doc.media.is_empty());
+        assert!(export(&doc).contains(src));
+    }
+    let doc = import("~~~~mermaid\nsequenceDiagram\nA->>B: hello\n```\n~~~~");
+    let text = export(&doc);
+    assert!(text.contains("````mermaid"));
+    assert_eq!(import(&text).media.len(), 1);
+}

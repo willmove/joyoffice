@@ -136,6 +136,7 @@ pub struct FindState {
 pub(super) struct Undo {
     pub(super) label: String,
     pub(super) doc: Document,
+    pub(super) markdown: Option<std::sync::Arc<crate::session::MarkdownOrigin>>,
     pub(super) sel: Selection,
     /// Formatting waiting at the caret (Bold with nothing selected), so Undo takes it back too.
     pub(super) pending: Option<CharProps>,

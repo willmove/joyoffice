@@ -489,6 +489,7 @@ impl RunSnapshot {
     fn capture(session: &Session) -> Self {
         Self {
             doc: session.doc.clone(),
+            markdown: session.markdown.clone(),
             selection: session.sel.clone(),
             column: session.column.clone(),
             pending: session.pending.clone(),
@@ -517,6 +518,7 @@ impl RunSnapshot {
     /// versions and external feature state when it owns those changes.
     fn restore(mut self, session: &mut Session) {
         std::mem::swap(&mut self.doc, &mut session.doc);
+        std::mem::swap(&mut self.markdown, &mut session.markdown);
         session.pending = self.pending.take();
         self.restore_parked(session);
     }

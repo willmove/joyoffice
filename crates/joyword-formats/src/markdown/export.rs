@@ -10,7 +10,7 @@ pub(crate) fn escape(s: &str) -> String {
     let mut out = String::with_capacity(s.len() + 8);
     for c in s.chars() {
         match c {
-            '\\' | '`' | '*' | '_' | '[' | ']' | '<' | '>' | '~' | '|' | '&' | '^' | '=' => {
+            '\\' | '`' | '*' | '_' | '[' | ']' | '<' | '>' | '~' | '|' | '&' | '^' | '=' | '$' => {
                 out.push('\\');
                 out.push(c);
             }
@@ -185,6 +185,12 @@ fn inlines_md_impl(inlines: &[Inline], in_table: bool) -> String {
                 }
             }
             Inline::Image(img) => {
+                if img.source.is_none()
+                    && let Some(math) = super::math::source(&img.alt, in_table)
+                {
+                    pieces.push((String::new(), Fmt::default(), Some(math)));
+                    continue;
+                }
                 let name = format!("image.{}", img.ext);
                 let target = img.source.as_deref().unwrap_or(&name);
                 pieces.push((
@@ -220,7 +226,9 @@ fn inlines_md_impl(inlines: &[Inline], in_table: bool) -> String {
                     math.nodes.clone()
                 };
                 let tex = joyword_model::math_latex::to_latex(&nodes).replace('$', "\\$");
-                let raw = if *display {
+                let raw = if in_table {
+                    format!("${}$", tex.replace('|', "\\|"))
+                } else if *display {
                     format!("$$\n{tex}\n$$")
                 } else {
                     format!("${tex}$")
@@ -500,9 +508,15 @@ pub(super) fn write_blocks(blocks: &[FBlock], out: &mut Vec<String>) {
             && p.list.is_none()
             && let Some(source) = mermaid_source(p)
         {
-            out.push("```mermaid".into());
+            let longest = source
+                .lines()
+                .map(|l| l.trim_start().chars().take_while(|c| *c == '`').count())
+                .max()
+                .unwrap_or(0);
+            let fence = "`".repeat(3.max(longest + 1));
+            out.push(format!("{fence}mermaid"));
             out.extend(source.lines().map(str::to_string));
-            out.push("```".into());
+            out.push(fence);
             out.push(String::new());
             prev_list = false;
             i += 1;
@@ -616,6 +630,15 @@ pub(super) fn write_blocks(blocks: &[FBlock], out: &mut Vec<String>) {
                             ),
                             Kind::Title => format!("# {}", body.replace("\\\n", " ")),
                             Kind::Rule => "---".to_string(),
+                            // TeX row separators are not Markdown hard breaks.
+                            // Keep indentation and leading operators inside the block.
+                            _ if body.starts_with("$$\n") && body.ends_with("\n$$") => {
+                                if p.kind == Kind::Quote {
+                                    format!("> {}", body.replace('\n', "\n> "))
+                                } else {
+                                    body
+                                }
+                            }
                             Kind::Quote => {
                                 let b = escape_lines(body);
                                 format!("> {}", b.replace("\\\n", "\\\n> "))

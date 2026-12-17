@@ -113,11 +113,14 @@ impl Reader {
             ext: ext.into(),
             markup,
             word2003: false,
-            recovered: self
-                .recovered_package
-                .as_ref()
-                .filter(|(revision, _)| ext == "docx" && *revision == self.session.rev())
-                .map(|(_, bytes)| bytes.clone()),
+            preserved: if ext == "md" && self.is_markdown() && !self.markdown_requires_review() {
+                Some(Arc::from(self.markdown_text()?.0.into_bytes()))
+            } else {
+                self.recovered_package
+                    .as_ref()
+                    .filter(|(revision, _)| ext == "docx" && *revision == self.session.rev())
+                    .map(|(_, bytes)| bytes.clone())
+            },
             merge: None,
         })
     }
@@ -139,7 +142,7 @@ impl Reader {
             ext: "docx".into(),
             markup: false,
             word2003: false,
-            recovered: None,
+            preserved: None,
             merge: Some((self.session.merge.clone(), current)),
         })
     }
@@ -152,7 +155,7 @@ impl Reader {
             .run("mailings.labels", args)
             .map_err(|e| e.to_string())?;
         job.doc = session.doc;
-        job.recovered = None;
+        job.preserved = None;
         Ok(job)
     }
     pub fn macro_steps(&self, name: &str) -> Result<Vec<(String, Value)>, String> {
@@ -284,12 +287,12 @@ pub struct OutputJob {
     ext: String,
     markup: bool,
     word2003: bool,
-    recovered: Option<Arc<[u8]>>,
+    preserved: Option<Arc<[u8]>>,
     merge: Option<(joyword_engine::cmd::mailings::MergeState, bool)>,
 }
 impl OutputJob {
     pub fn bytes(self) -> Result<Vec<u8>, String> {
-        if let Some(bytes) = self.recovered {
+        if let Some(bytes) = self.preserved {
             return Ok(bytes.to_vec());
         }
         let mut doc = self.doc;

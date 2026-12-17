@@ -14,6 +14,7 @@ impl Session {
         self.note_body_replaced();
         self.bib_style = doc_bib_style(&doc);
         self.doc = doc;
+        self.markdown = None;
         self.doc.ensure_nonempty();
         self.password = None;
         self.file_name = None;
@@ -65,6 +66,7 @@ impl Session {
     pub fn edit_snapshot(&self) -> EditSnapshot {
         let Session {
             doc,
+            markdown,
             sel,
             view: _,
             pending: _,
@@ -170,6 +172,7 @@ impl Session {
         };
         EditSnapshot {
             doc: doc.clone(),
+            markdown: markdown.clone(),
             sel: sel.clone(),
             history_len: history.len(),
             evicted: *undo_evicted,
@@ -191,6 +194,7 @@ impl Session {
     pub fn restore(&mut self, snap: EditSnapshot) {
         let EditSnapshot {
             doc,
+            markdown,
             sel,
             history_len,
             evicted,
@@ -212,6 +216,7 @@ impl Session {
         self.undo_evicted = evicted;
         self.autocap = None;
         self.doc = doc;
+        self.markdown = markdown;
         self.sel = sel;
         self.also_selected.clear();
         self.history.truncate(history_len);

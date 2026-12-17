@@ -1,10 +1,8 @@
+use super::graphics::Budget;
+use super::model::Img;
 use std::collections::{BTreeMap, VecDeque};
 #[cfg(not(target_arch = "wasm32"))]
-use std::sync::{Arc, OnceLock};
-
-use super::model::Img;
-#[cfg(not(target_arch = "wasm32"))]
-use super::model::sized_img;
+mod advanced;
 
 pub(super) const SOURCE_PREFIX: &str = "joyoffice:mermaid\n";
 const MAX_SOURCE: usize = 256 << 10;
@@ -19,16 +17,82 @@ pub(super) fn source_alt(source: &str) -> String {
     format!("{SOURCE_PREFIX}{source}")
 }
 
+#[cfg(test)]
 pub(super) fn render(source: &str) -> Option<Img> {
+    Budget::default().render(source)
+}
+
+impl Budget {
+    pub fn render(&mut self, source: &str) -> Option<Img> {
+        if self.diagrams >= 128 || source.len() > MAX_SOURCE {
+            return None;
+        }
+        self.diagrams += 1;
+        #[cfg(not(target_arch = "wasm32"))]
+        {
+            let compact = || diagram(source).map(|canvas| canvas.finish().0);
+            let rich = || super::graphics::guarded(|| advanced::svg(source));
+            let svg = if simple_flow(source) {
+                compact().or_else(rich)
+            } else {
+                rich().or_else(compact)
+            }?;
+            self.raster(&svg, false)
+        }
+        #[cfg(target_arch = "wasm32")]
+        {
+            let _ = diagram(source)?.finish();
+            None
+        }
+    }
+}
+
+/// The compact layout keeps uncomplicated decision trees and feedback
+/// loops readable on a single page. Delegate styling and special shapes.
+#[cfg(not(target_arch = "wasm32"))]
+fn simple_flow(source: &str) -> bool {
+    let mut lines = source
+        .lines()
+        .map(str::trim)
+        .filter(|s| !s.is_empty() && !s.starts_with("%%"));
+    let Some(header) = lines.next() else {
+        return false;
+    };
+    matches!(
+        header.split_whitespace().next(),
+        Some("flowchart" | "graph")
+    ) && !source.contains([';', '@', '('])
+        && !source.contains(":::")
+        && !source.contains("[[")
+        && !source.contains("{{")
+        && lines.all(|s| {
+            s.contains("-->") && !s.contains("<--") && !s.contains("-.") && !s.contains("==")
+        })
+}
+
+fn diagram(source: &str) -> Option<Canvas> {
     if source.trim().is_empty() || source.len() > MAX_SOURCE {
         return None;
+    }
+    // Front matter is data only. Never interpret directives or fetch resources.
+    let mut source = source.trim_start();
+    let mut title = None;
+    if let Some(rest) = source.strip_prefix("---\n") {
+        let (header, body) = rest.split_once("\n---\n")?;
+        title = header
+            .lines()
+            .find_map(|l| l.strip_prefix("title:"))
+            .map(clean_label);
+        source = body;
     }
     let first = source
         .lines()
         .map(str::trim)
         .find(|line| !line.is_empty() && !line.starts_with("%%"))?;
-    let keyword = first.split_whitespace().next().unwrap_or("");
-    let canvas = match keyword.to_ascii_lowercase().as_str() {
+    let keyword = first
+        .split(|c: char| c.is_whitespace() || c == ';')
+        .next()?;
+    let mut canvas = match keyword.to_ascii_lowercase().as_str() {
         "flowchart" | "graph" | "statediagram" | "statediagram-v2" | "classdiagram"
         | "erdiagram" | "c4context" | "c4container" | "c4component" | "c4dynamic"
         | "c4deployment" | "architecture-beta" | "block-beta" => graph(source),
@@ -44,7 +108,12 @@ pub(super) fn render(source: &str) -> Option<Img> {
         "sankey-beta" => sankey(source),
         _ => None,
     }?;
-    rasterize(canvas)
+    if let Some(title) = title {
+        canvas.body = format!("<g transform=\"translate(0 40)\">{}</g>", canvas.body);
+        canvas.height += 40.;
+        canvas.title(&title);
+    }
+    Some(canvas)
 }
 
 #[derive(Default)]
@@ -138,8 +207,17 @@ impl Canvas {
         );
     }
 
+    fn dimensions(&self) -> (f32, u32, u32) {
+        let scale = (2048.0 / self.width).min(2048.0 / self.height).min(1.0);
+        (
+            scale,
+            (self.width * scale).ceil() as u32,
+            (self.height * scale).ceil() as u32,
+        )
+    }
+
     fn finish(self) -> (String, u32, u32) {
-        let scale = (2400.0 / self.width).min(2400.0 / self.height).min(1.0);
+        let (scale, _, _) = self.dimensions();
         let width = (self.width * scale).max(1.0);
         let height = (self.height * scale).max(1.0);
         let svg = format!(
@@ -201,71 +279,6 @@ fn label_width(text: &str) -> f32 {
         .fold(30.0, f32::max)
 }
 
-#[cfg(not(target_arch = "wasm32"))]
-fn rasterize(canvas: Canvas) -> Option<Img> {
-    let (svg, width, height) = canvas.finish();
-    if width == 0 || height == 0 || width > 2400 || height > 2400 {
-        return None;
-    }
-    static FONTS: OnceLock<Arc<resvg::usvg::fontdb::Database>> = OnceLock::new();
-    let fonts = FONTS.get_or_init(|| {
-        let mut fonts = resvg::usvg::fontdb::Database::new();
-        fonts.load_system_fonts();
-        fonts.set_sans_serif_family(if cfg!(target_os = "windows") {
-            "Microsoft YaHei"
-        } else if cfg!(target_os = "macos") {
-            "PingFang SC"
-        } else {
-            "sans-serif"
-        });
-        Arc::new(fonts)
-    });
-    let options = resvg::usvg::Options {
-        fontdb: fonts.clone(),
-        ..Default::default()
-    };
-    let tree = resvg::usvg::Tree::from_str(&svg, &options).ok()?;
-    let scale = 2u32;
-    let mut pixmap =
-        resvg::tiny_skia::Pixmap::new(width.checked_mul(scale)?, height.checked_mul(scale)?)?;
-    pixmap.fill(resvg::tiny_skia::Color::WHITE);
-    resvg::render(
-        &tree,
-        resvg::tiny_skia::Transform::from_scale(scale as f32, scale as f32),
-        &mut pixmap.as_mut(),
-    );
-    let mut rgba = pixmap.take();
-    for pixel in rgba.as_chunks_mut::<4>().0 {
-        let alpha = u32::from(pixel[3]);
-        if alpha > 0 && alpha < 255 {
-            for channel in pixel.iter_mut().take(3) {
-                *channel = ((u32::from(*channel) * 255 + alpha / 2) / alpha).min(255) as u8;
-            }
-        }
-    }
-    let image = image::RgbaImage::from_raw(width * scale, height * scale, rgba)?;
-    let mut bytes = Vec::new();
-    image
-        .write_to(
-            &mut std::io::Cursor::new(&mut bytes),
-            image::ImageFormat::Png,
-        )
-        .ok()?;
-    Some(sized_img(
-        Arc::new(bytes),
-        "png",
-        Some((width as f32 * 0.75, height as f32 * 0.75)),
-        None,
-        None,
-        "Mermaid diagram",
-    ))
-}
-
-#[cfg(target_arch = "wasm32")]
-fn rasterize(_canvas: Canvas) -> Option<Img> {
-    None
-}
-
 #[derive(Clone, Copy, Default, PartialEq)]
 enum NodeShape {
     #[default]
@@ -292,6 +305,8 @@ struct Edge {
     to: usize,
     label: String,
     dashed: bool,
+    arrow: bool,
+    both: bool,
 }
 
 #[derive(Default)]
@@ -329,11 +344,22 @@ fn node_spec(spec: &str) -> Option<(String, String, NodeShape)> {
     if spec.is_empty() {
         return None;
     }
+    if spec == "[*]" {
+        return Some((spec.to_string(), "●".into(), NodeShape::Ellipse));
+    }
+    let spec = spec
+        .rsplit_once(":::")
+        .filter(|(_, class)| {
+            class
+                .chars()
+                .all(|ch| ch.is_alphanumeric() || matches!(ch, '-' | '_'))
+        })
+        .map_or(spec, |(node, _)| node);
     let split = spec.find(['[', '(', '{']);
     let (id, suffix) = split.map_or((spec, ""), |at| (&spec[..at], &spec[at..]));
     let id = id
         .trim()
-        .trim_matches(['|', 'o', '}', '{', '<', '>'])
+        .trim_matches(['|', '}', '{', '<', '>'])
         .trim_matches('"')
         .to_string();
     if id.is_empty() || id.len() > 1024 {
@@ -343,14 +369,22 @@ fn node_spec(spec: &str) -> Option<(String, String, NodeShape)> {
         (&suffix[2..suffix.len() - 2], NodeShape::Ellipse)
     } else if suffix.starts_with("{{") && suffix.ends_with("}}") {
         (&suffix[2..suffix.len() - 2], NodeShape::Diamond)
+    } else if suffix.starts_with("([") && suffix.ends_with("])") {
+        (&suffix[2..suffix.len() - 2], NodeShape::Round)
+    } else if (suffix.starts_with("[(") && suffix.ends_with(")]"))
+        || (suffix.starts_with("[[") && suffix.ends_with("]]"))
+    {
+        (&suffix[2..suffix.len() - 2], NodeShape::Rect)
     } else if suffix.starts_with('[') && suffix.ends_with(']') {
         (&suffix[1..suffix.len() - 1], NodeShape::Rect)
     } else if suffix.starts_with('(') && suffix.ends_with(')') {
         (&suffix[1..suffix.len() - 1], NodeShape::Round)
     } else if suffix.starts_with('{') && suffix.ends_with('}') {
         (&suffix[1..suffix.len() - 1], NodeShape::Diamond)
-    } else {
+    } else if suffix.is_empty() {
         (id.as_str(), NodeShape::Rect)
+    } else {
+        return None;
     };
     let label = if suffix.is_empty() {
         id.clone()
@@ -380,38 +414,36 @@ fn split_edge(line: &str) -> Option<(&str, &str, &str)> {
     (!left.is_empty() && !right.is_empty()).then_some((left, op, right))
 }
 
-fn add_edge(graph: &mut Graph, left: &str, op: &str, right: &str) -> Option<()> {
-    let (right, label) = if let Some(rest) = right.strip_prefix('|') {
-        let end = rest.find('|')?;
-        (&rest[end + 1..], &rest[..end])
-    } else {
-        (right, "")
-    };
-    let right = if let Some((next, _, _)) = split_edge(right) {
-        next
-    } else {
-        right
-    };
-    let from = ensure_node(graph, left)?;
-    let to = ensure_node(graph, right)?;
-    if graph.edges.len() < MAX_EDGES {
-        graph.edges.push(Edge {
-            from,
-            to,
-            label: clean_label(label),
-            dashed: op.contains('.'),
-        });
-    }
-    Some(())
-}
+mod flow;
+use flow::{flow_edges, split_outside};
 
 fn graph(source: &str) -> Option<Canvas> {
     let mut graph = Graph::default();
     let lower = source.to_ascii_lowercase();
     let class_like = lower.contains("classdiagram") || lower.contains("erdiagram");
     let mut detail_node: Option<usize> = None;
-    for raw in source.lines().take(4096) {
-        for part in raw.split(';') {
+    let flow = source
+        .lines()
+        .map(str::trim)
+        .find(|l| !l.is_empty() && !l.starts_with("%%"))
+        .is_some_and(|line| {
+            matches!(
+                line.split_whitespace()
+                    .next()
+                    .unwrap_or("")
+                    .to_ascii_lowercase()
+                    .as_str(),
+                "graph" | "flowchart"
+            )
+        });
+    if source.lines().count() > 4096 {
+        return None;
+    }
+    for raw in source.lines() {
+        if raw.trim_start().starts_with("%%") {
+            continue;
+        }
+        for part in split_outside(raw, ';') {
             let line = part.trim();
             if line.is_empty()
                 || line.starts_with("%%")
@@ -469,8 +501,17 @@ fn graph(source: &str) -> Option<Canvas> {
                 continue;
             }
             if class_like && line.ends_with('{') {
-                let name = line.trim_end_matches('{').trim();
+                let name = line
+                    .trim_end_matches('{')
+                    .trim()
+                    .trim_start_matches("class ");
                 detail_node = ensure_node(&mut graph, name);
+                continue;
+            }
+            if flow {
+                if !line.starts_with("class ") {
+                    flow_edges(&mut graph, line)?;
+                }
                 continue;
             }
             if let Some(rest) = line.strip_prefix("class ") {
@@ -498,33 +539,21 @@ fn graph(source: &str) -> Option<Canvas> {
                 }
                 continue;
             }
-            if let Some((left, label, right)) = line.split_once(" -- ").and_then(|(left, rest)| {
-                rest.split_once(" --> ")
-                    .map(|(label, right)| (left, label, right))
-            }) {
-                let from = ensure_node(&mut graph, left);
-                let to = ensure_node(&mut graph, right);
-                if let (Some(from), Some(to)) = (from, to) {
-                    graph.edges.push(Edge {
-                        from,
-                        to,
-                        label: clean_label(label),
-                        dashed: false,
-                    });
-                }
-                continue;
-            }
             if let Some((left, op, right)) = split_edge(line) {
-                add_edge(&mut graph, left, op, right);
-                let mut rest = right;
-                for _ in 0..64 {
-                    let Some((next_left, next_op, next_right)) = split_edge(rest) else {
-                        break;
-                    };
-                    let actual_left = next_left;
-                    add_edge(&mut graph, actual_left, next_op, next_right);
-                    rest = next_right;
+                let (right, label) = right.split_once(':').unwrap_or((right, ""));
+                let from = ensure_node(&mut graph, left)?;
+                let to = ensure_node(&mut graph, right)?;
+                if graph.edges.len() >= MAX_EDGES {
+                    return None;
                 }
+                graph.edges.push(Edge {
+                    from,
+                    to,
+                    label: clean_label(label),
+                    dashed: op.contains('.'),
+                    arrow: true,
+                    both: false,
+                });
                 continue;
             }
             for call in [
@@ -576,6 +605,10 @@ fn layout_graph(mut graph: Graph) -> Option<Canvas> {
                 .min(280.0);
         }
         node.h = (text_lines(&node.label, 32).len() as f32 * 18.0 + 24.0).max(52.0) + detail_h;
+        if node.shape == NodeShape::Diamond {
+            node.w *= 1.36;
+            node.h *= 1.35;
+        }
     }
     let count = graph.nodes.len();
     let mut indegree = vec![0usize; count];
@@ -587,15 +620,16 @@ fn layout_graph(mut graph: Graph) -> Option<Canvas> {
     let mut rank = vec![0usize; count];
     let mut queue: VecDeque<usize> = (0..count).filter(|&i| indegree[i] == 0).collect();
     let mut placed = vec![false; count];
-    let mut work = 0usize;
-    while let Some(from) = queue.pop_front() {
-        work = work.saturating_add(1);
-        if work > count.saturating_add(MAX_EDGES) || placed[from] {
-            break;
-        }
+    // A retry edge may close a cycle. Continue from the deepest reachable
+    // unplaced node, then route edges back to earlier ranks outside the nodes.
+    while let Some(from) = queue.pop_front().or_else(|| {
+        (0..count)
+            .filter(|&i| !placed[i])
+            .min_by_key(|&i| (std::cmp::Reverse(rank[i]), indegree[i]))
+    }) {
         placed[from] = true;
         for edge in graph.edges.iter().filter(|edge| edge.from == from) {
-            if edge.to == from || edge.to >= count {
+            if edge.to >= count || placed[edge.to] {
                 continue;
             }
             rank[edge.to] = rank[edge.to].max(rank[from].saturating_add(1)).min(count);
@@ -605,24 +639,21 @@ fn layout_graph(mut graph: Graph) -> Option<Canvas> {
             }
         }
     }
-    let cyclic_rank = rank
-        .iter()
-        .enumerate()
-        .filter(|(index, _)| placed[*index])
-        .map(|(_, rank)| rank.saturating_add(1))
-        .max()
-        .unwrap_or(0);
-    for index in 0..count {
-        if !placed[index] {
-            rank[index] = cyclic_rank;
-        }
-    }
     let mut ranks: BTreeMap<usize, Vec<usize>> = BTreeMap::new();
     for (index, &rank) in rank.iter().enumerate() {
         ranks.entry(rank).or_default().push(index);
     }
-    let gap = 42.0;
-    let rank_gap = 92.0;
+    let gap = 36.0;
+    let rank_gap = if graph.horizontal {
+        graph
+            .edges
+            .iter()
+            .filter(|e| !e.label.is_empty())
+            .map(|e| label_width(&e.label) + 42.)
+            .fold(64., f32::max)
+    } else {
+        64.0
+    };
     let mut main_total = 0.0f32;
     let mut cross_extent = 0.0f32;
     for indices in ranks.values() {
@@ -712,9 +743,57 @@ fn layout_graph(mut graph: Graph) -> Option<Canvas> {
         };
         let (x1, y1) = (from.x + from.w / 2.0, from.y + from.h / 2.0);
         let (x2, y2) = (to.x + to.w / 2.0, to.y + to.h / 2.0);
-        let start = boundary(x1, y1, x2, y2, from.w / 2.0, from.h / 2.0);
-        let end = boundary(x2, y2, x1, y1, to.w / 2.0 + 5.0, to.h / 2.0 + 5.0);
-        canvas.line(start.0, start.1, end.0, end.1, "#58708f", edge.dashed, true);
+        if edge.from == edge.to {
+            let x = from.x + from.w;
+            let c = x + 40.;
+            canvas.body.push_str(&format!("<path d=\"M {x} {} C {c} {} {c} {} {x} {}\" fill=\"none\" stroke=\"#58708f\" stroke-width=\"1.6\" marker-end=\"url(#arrow)\"/>",y1-10.,y1-34.,y1+34.,y1+10.));
+            if !edge.label.is_empty() {
+                canvas.text(x1, from.y - 14., &edge.label);
+            }
+            continue;
+        }
+        if rank[edge.from] > rank[edge.to] {
+            let (a, b) = if graph.horizontal {
+                ((x1, height - 22.), (x2, height - 22.))
+            } else {
+                ((width - 22., y1), (width - 22., y2))
+            };
+            let start = boundary(x1, y1, a.0, a.1, from);
+            let end = boundary(x2, y2, b.0, b.1, to);
+            canvas.line(
+                a.0,
+                a.1,
+                start.0,
+                start.1,
+                "#58708f",
+                edge.dashed,
+                edge.both,
+            );
+            canvas.line(a.0, a.1, b.0, b.1, "#58708f", edge.dashed, false);
+            canvas.line(b.0, b.1, end.0, end.1, "#58708f", edge.dashed, edge.arrow);
+            if !edge.label.is_empty() {
+                let w = label_width(&edge.label) + 12.;
+                let x = ((a.0 + b.0) / 2.).min(width - w / 2.);
+                let y = (a.1 + b.1) / 2.;
+                canvas.rect(x - w / 2., y - 12., w, 24., "#ffffff", "#ffffff", 3.);
+                canvas.text(x, y, &edge.label);
+            }
+            continue;
+        }
+        let start = boundary(x1, y1, x2, y2, from);
+        let end = boundary(x2, y2, x1, y1, to);
+        canvas.line(
+            start.0,
+            start.1,
+            end.0,
+            end.1,
+            "#58708f",
+            edge.dashed,
+            edge.arrow,
+        );
+        if edge.both {
+            canvas.line(end.0, end.1, start.0, start.1, "#58708f", edge.dashed, true);
+        }
         if !edge.label.is_empty() {
             let (x, y) = ((start.0 + end.0) / 2.0, (start.1 + end.1) / 2.0);
             let w = label_width(&edge.label) + 12.0;
@@ -789,7 +868,8 @@ fn layout_graph(mut graph: Graph) -> Option<Canvas> {
     Some(canvas)
 }
 
-fn boundary(x: f32, y: f32, tx: f32, ty: f32, hw: f32, hh: f32) -> (f32, f32) {
+fn boundary(x: f32, y: f32, tx: f32, ty: f32, node: &Node) -> (f32, f32) {
+    let (hw, hh) = (node.w / 2. + 1., node.h / 2. + 1.);
     let (dx, dy) = (tx - x, ty - y);
     if dx == 0.0 && dy == 0.0 {
         return (x, y);
@@ -804,7 +884,11 @@ fn boundary(x: f32, y: f32, tx: f32, ty: f32, hw: f32, hh: f32) -> (f32, f32) {
     } else {
         hh / dy.abs()
     };
-    let scale = sx.min(sy);
+    let scale = match node.shape {
+        NodeShape::Diamond => 1. / (dx.abs() / hw + dy.abs() / hh),
+        NodeShape::Ellipse => 1. / (dx / hw).hypot(dy / hh),
+        _ => sx.min(sy),
+    };
     (x + dx * scale, y + dy * scale)
 }
 
@@ -931,7 +1015,7 @@ fn sequence(source: &str) -> Option<Canvas> {
     let mut canvas = Canvas::new(width, height);
     let x = |index: usize| 30.0 + lane * index as f32 + lane / 2.0;
     let top = 45.0;
-    let bottom = height - 35.0;
+    let bottom = height - 56.0;
     for index in 0..participants.len() {
         canvas.line(
             x(index),
@@ -1112,6 +1196,8 @@ fn mindmap(source: &str) -> Option<Canvas> {
                 to: index,
                 label: String::new(),
                 dashed: false,
+                arrow: true,
+                both: false,
             });
         }
         stack.push((indent, index));
@@ -1474,6 +1560,8 @@ fn sankey(source: &str) -> Option<Canvas> {
                     to,
                     label: value.trim().to_string(),
                     dashed: false,
+                    arrow: true,
+                    both: false,
                 });
             }
         }

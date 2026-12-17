@@ -12,6 +12,7 @@ use joyword_model::Document;
 /// [`Session::edit_snapshot`].
 pub struct EditSnapshot {
     pub(super) doc: Document,
+    pub(super) markdown: Option<std::sync::Arc<crate::session::MarkdownOrigin>>,
     pub(super) sel: Selection,
     pub(super) history_len: usize,
     /// `Session::undo_evicted` when the snapshot was taken.
@@ -55,6 +56,7 @@ impl EditSnapshot {
 /// nested command pushes, undoes, or evicts checkpoints before being rejected.
 pub(super) struct RunSnapshot {
     pub(super) doc: Document,
+    pub(super) markdown: Option<std::sync::Arc<crate::session::MarkdownOrigin>>,
     pub(super) selection: Selection,
     pub(super) column: Option<ColumnBlock>,
     pub(super) pending: Option<joyword_model::CharProps>,

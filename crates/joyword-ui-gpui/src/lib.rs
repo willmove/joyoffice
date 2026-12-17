@@ -24,6 +24,7 @@ mod input;
 mod insert;
 mod layout_ribbon;
 mod mailings_ribbon;
+mod markdown;
 mod object_ribbon;
 mod objects;
 mod page_index;
@@ -104,6 +105,7 @@ struct JoyWord {
     file_section: FileSection,
     file_scroll: ScrollHandle,
     canvas: DocumentCanvas,
+    markdown: Option<markdown::Draft>,
     input: Option<gpui::Entity<input::InputBridge>>,
     page_bounds: std::collections::BTreeMap<usize, Bounds<gpui::Pixels>>,
     dragging: bool,
@@ -194,6 +196,7 @@ impl JoyWord {
             file_section: FileSection::default(),
             file_scroll: ScrollHandle::new(),
             canvas: DocumentCanvas::default(),
+            markdown: None,
             input: None,
             page_bounds: Default::default(),
             dragging: false,
@@ -267,6 +270,21 @@ impl JoyWord {
     }
     fn execute(&mut self, id: &str, window: &mut Window, cx: &mut Context<Self>) {
         match id {
+            "markdown.edit" => {
+                self.start_markdown(window, cx);
+                return;
+            }
+            "markdown.new" => {
+                window.focus(&self.focus, cx);
+                self.begin_open(
+                    OpenSource::Template {
+                        name: "Untitled.md".into(),
+                        bytes: b"",
+                    },
+                    cx,
+                );
+                return;
+            }
             "file.recover_latest" => {
                 if let Some(id) = self.canvas.reader.as_ref().and_then(|r| r.recovery_first()) {
                     self.engine_command(
@@ -722,6 +740,12 @@ impl JoyWord {
 
 impl Render for JoyWord {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        if std::mem::take(&mut self.canvas.open_markdown_editor) {
+            cx.defer_in(window, |v, w, cx| v.start_markdown(w, cx));
+        }
+        if self.markdown.is_some() {
+            return self.markdown_workspace(window, cx);
+        }
         self.sync_view_zoom();
         self.prepare_canvas(window, cx);
         self.sync_format(window, cx);
@@ -1041,6 +1065,10 @@ fn bind_document_keys(cx: &mut App) {
     // Kit Root handles Tab as focus traversal before raw key-down listeners run.
     // Match the editor's exact focus only; controls and modal inputs keep native Tab.
     cx.bind_keys([
+        KeyBinding::new("ctrl-s", SaveDocument, Some("JoyWordMarkdown")),
+        KeyBinding::new("cmd-s", SaveDocument, Some("JoyWordMarkdown")),
+        KeyBinding::new("ctrl-shift-s", SaveAsDocument, Some("JoyWordMarkdown")),
+        KeyBinding::new("cmd-shift-s", SaveAsDocument, Some("JoyWordMarkdown")),
         KeyBinding::new("tab", DocumentTab, Some("JoyWordEditor")),
         KeyBinding::new("shift-tab", DocumentBackTab, Some("JoyWordEditor")),
         KeyBinding::new("ctrl-f", FindDocument, Some("JoyWordEditor")),
@@ -1071,7 +1099,11 @@ pub fn try_run() -> Result<(), String> {
             let path = urls.iter().find_map(|value| {
                 let path = url::Url::parse(value).ok()?.to_file_path().ok()?;
                 path.extension()
-                    .is_some_and(|ext| ext.eq_ignore_ascii_case("docx"))
+                    .is_some_and(|ext| {
+                        ext.eq_ignore_ascii_case("docx")
+                            || ext.eq_ignore_ascii_case("md")
+                            || ext.eq_ignore_ascii_case("markdown")
+                    })
                     .then_some(path)
             });
             if let Some(path) = path
@@ -1138,7 +1170,7 @@ pub fn try_run() -> Result<(), String> {
                     disabled: false,
                     items: vec![
                         MenuItem::action("新建", NewDocument),
-                        MenuItem::action("打开 DOCX…", OpenDocument),
+                        MenuItem::action("打开文档…", OpenDocument),
                         MenuItem::action("保存", SaveDocument),
                         MenuItem::action("另存为…", SaveAsDocument),
                         #[cfg(not(target_os = "macos"))]

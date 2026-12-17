@@ -19,8 +19,22 @@ pub enum ExportTarget {
     Dotx,
     Docm,
     Dotm,
+    Markdown,
+}
+impl ExportTarget {
+    pub(super) fn matches(self, path: &std::path::Path) -> bool {
+        let ext = crate::advanced::extension(path);
+        match self {
+            Self::Docx => ext == "docx",
+            Self::Dotx => ext == "dotx",
+            Self::Docm => ext == "docm",
+            Self::Dotm => ext == "dotm",
+            Self::Markdown => matches!(ext.as_str(), "md" | "markdown"),
+        }
+    }
 }
 pub struct ExportPlan {
+    target: ExportTarget,
     bytes: Vec<u8>,
     origin: Option<Arc<[u8]>>,
     version: DocumentVersion,
@@ -45,6 +59,7 @@ impl ExportPlan {
             return Err("Recovery copy requires a DOCX package".into());
         }
         Ok(Self {
+            target: ExportTarget::Docx,
             bytes: bytes.to_vec(),
             origin: None,
             version: DocumentVersion(version),
@@ -64,7 +79,23 @@ impl ExportPlan {
             return Err("DOCX export failed text read-back verification".into());
         }
         Ok(Self {
+            target: ExportTarget::Docx,
             bytes,
+            origin,
+            version: DocumentVersion(version),
+        })
+    }
+    pub(crate) fn markdown(
+        source: String,
+        version: u64,
+        origin: Option<Arc<[u8]>>,
+    ) -> Result<Self, String> {
+        if source.len() as u64 > crate::reader::MAX_INPUT_BYTES || source.contains('\0') {
+            return Err("Invalid or oversized Markdown source".into());
+        }
+        Ok(Self {
+            target: ExportTarget::Markdown,
+            bytes: source.into_bytes(),
             origin,
             version: DocumentVersion(version),
         })
@@ -79,6 +110,6 @@ impl ExportPlan {
         self.version
     }
     pub fn target(&self) -> ExportTarget {
-        ExportTarget::Docx
+        self.target
     }
 }

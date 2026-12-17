@@ -466,12 +466,20 @@ impl Reader {
         if self.is_composing() {
             return Err("Finish or cancel the input-method composition before saving".into());
         }
-        if !destination
-            .extension()
-            .is_some_and(|e| e.eq_ignore_ascii_case("docx"))
-        {
-            return Err("Save requires a DOCX path".into());
-        }
+        let markdown = match crate::advanced::extension(&destination).as_str() {
+            "docx" => None,
+            "md" | "markdown" if self.is_markdown() => {
+                if !new_file && self.markdown_needs_utf8_copy() {
+                    return Err("请另存为 UTF-8 副本。 / Save a UTF-8 copy.".into());
+                }
+                let (text, review) = self.markdown_text()?;
+                if review {
+                    return Err("请在「编辑源码」中核对并应用 Markdown，或另存为 DOCX。 / Review and apply Markdown source or save as DOCX.".into());
+                }
+                Some(text)
+            }
+            _ => return Err("Unsupported save format".into()),
+        };
         if !new_file
             && (self.source.is_none()
                 || self
@@ -482,6 +490,7 @@ impl Reader {
             return Err("Original save path does not match the opened source".into());
         }
         Ok(SaveJob {
+            markdown,
             document: self.session.document_id(),
             doc: self.session.doc.clone(),
             version: self.session.rev(),
@@ -516,6 +525,7 @@ impl Reader {
     }
 }
 pub struct SaveJob {
+    markdown: Option<String>,
     document: u64,
     doc: joyword_engine::doc::Document,
     version: u64,
@@ -569,7 +579,9 @@ impl SaveJob {
     pub fn run_checked(self) -> Result<SaveReceipt, SaveError> {
         crate::reader::guarded_result(|| {
             let origin = self.source.as_ref().map(|s| Arc::from(s.bytes()));
-            let plan = if let Some(bytes) = self.recovered_package {
+            let plan = if let Some(source) = self.markdown {
+                ExportPlan::markdown(source, self.version, origin)?
+            } else if let Some(bytes) = self.recovered_package {
                 ExportPlan::from_recovered_package(&bytes, self.version)?
             } else {
                 ExportPlan::build(&self.doc, self.version, origin)?

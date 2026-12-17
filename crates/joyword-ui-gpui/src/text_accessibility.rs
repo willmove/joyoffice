@@ -33,6 +33,9 @@ impl JoyWord {
         viewport: gpui::Stateful<gpui::Div>,
         cx: &mut Context<Self>,
     ) -> gpui::Stateful<gpui::Div> {
+        if self.markdown.is_some() {
+            return viewport.aria_label(self.shell.tr("Markdown 预览", "Markdown preview"));
+        }
         let reader = self.canvas.reader.as_ref();
         let read_only = reader.is_some_and(|r| r.engine().view.read_mode);
         let projection = self

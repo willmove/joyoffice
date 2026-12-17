@@ -1,0 +1,154 @@
+//! Markdown has syntax (comments, link definitions, math spelling, etc.) which has no
+//! equivalent in the page model. Keep that source with its checkpoint, never inside
+//! a DOCX part or the clipboard. Clones share blocks and media with the live document.
+use super::{Arc, Document, Selection, Session, StoryRef};
+use joyword_formats::markdown::export;
+
+pub(crate) struct MarkdownOrigin {
+    source: String,
+    baseline: Document,
+}
+
+impl Session {
+    /// Attach the exact source captured by the host during Markdown import.
+    pub fn remember_markdown(&mut self, bytes: &[u8]) {
+        let source = std::str::from_utf8(bytes)
+            .ok()
+            .filter(|s| !s.contains('\0'))
+            .map_or_else(|| joyword_formats::txt::decode(bytes), str::to_owned);
+        self.markdown = Some(Arc::new(MarkdownOrigin {
+            source,
+            baseline: self.doc.clone(),
+        }));
+    }
+
+    pub fn markdown_requires_review(&self) -> bool {
+        self.markdown
+            .as_ref()
+            .is_some_and(|m| !self.doc.same_content(&m.baseline))
+    }
+
+    /// The second value requests source review before replacing the original.
+    /// A rich edit can change formatting that Markdown cannot encode.
+    pub fn markdown_text(&self) -> Option<(String, bool)> {
+        let origin = self.markdown.as_ref()?;
+        if self.doc.same_content(&origin.baseline) {
+            return Some((origin.source.clone(), false));
+        }
+        let before = export(&origin.baseline);
+        let after = export(&self.doc);
+        let text = patch_lines(&origin.source, &before, &after)
+            .unwrap_or_else(|| with_line_endings(&origin.source, &after));
+        Some((text, true))
+    }
+
+    /// Accept one already imported, paginated source revision as a single undo step.
+    pub fn apply_markdown(&mut self, preview: &Session) -> Result<(), String> {
+        let source = preview.markdown.as_ref().ok_or("Missing Markdown source")?;
+        if self.markdown.is_none()
+            || !preview.doc.same_content(&source.baseline)
+            || self.view.read_mode
+            || self.doc.settings.protection.is_some()
+            || self.doc.settings.track_changes
+        {
+            return Err(
+                "当前状态不能应用 Markdown 源码 / Cannot apply Markdown in this mode".into(),
+            );
+        }
+        self.checkpoint("Edit Markdown");
+        self.markdown = Some(source.clone());
+        self.doc = preview.doc.clone();
+        self.sel = Selection::caret(self.doc.clamp(&self.sel.focus));
+        if self.sel.focus.story != StoryRef::Body {
+            self.sel = Selection::caret(self.doc.start_of(StoryRef::Body));
+        }
+        self.column = None;
+        self.column_mode = false;
+        self.widened = None;
+        self.also_selected.clear();
+        self.pending = None;
+        self.pending_move = None;
+        self.typing = None;
+        self.math = None;
+        self.autocap = None;
+        self.join_next = false;
+        self.clear_ime_joins();
+        self.goal_x = None;
+        self.page_hint = 0;
+        self.find.results.clear();
+        self.edit_marks.clear();
+        self.hf_return = None;
+        self.new_header_parts.clear();
+        self.view.outline.collapsed.clear();
+        self.note_body_replaced();
+        self.touch();
+        Ok(())
+    }
+}
+
+fn with_line_endings(source: &str, text: &str) -> String {
+    let bom = if source.starts_with('\u{feff}') {
+        "\u{feff}"
+    } else {
+        ""
+    };
+    let text = if source.contains("\r\n") {
+        text.replace('\n', "\r\n")
+    } else {
+        text.into()
+    };
+    format!("{bom}{text}")
+}
+
+/// Preserve surrounding raw syntax for a uniquely identifiable changed run of lines.
+/// Never guess among repeated lines or silently skip changes to normalized content.
+fn patch_lines(source: &str, before: &str, after: &str) -> Option<String> {
+    if before == after {
+        return Some(source.to_owned());
+    }
+    let prefix = before
+        .split_inclusive('\n')
+        .zip(after.split_inclusive('\n'))
+        .take_while(|(a, b)| a == b)
+        .map(|(l, _)| l.len())
+        .sum::<usize>();
+    let old = &before[prefix..];
+    let new = &after[prefix..];
+    let suffix = old
+        .split_inclusive('\n')
+        .rev()
+        .zip(new.split_inclusive('\n').rev())
+        .take_while(|(a, b)| a == b)
+        .map(|(l, _)| l.len())
+        .sum::<usize>();
+    let mut start = prefix;
+    let end = before.len() - suffix;
+    // Anchor a pure insertion to its preceding non-blank line.
+    if before[start..end].trim().is_empty() {
+        start = before[..start].trim_end().rfind('\n').map_or(0, |i| i + 1);
+    }
+    let old_run = &before[start..end];
+    let needle = old_run.strip_suffix('\n').unwrap_or(old_run);
+    if needle.is_empty() {
+        return None;
+    }
+    let mut replacement = &after[start..after.len() - suffix];
+    if before[start..end].ends_with('\n') {
+        replacement = replacement.strip_suffix('\n').unwrap_or(replacement);
+    }
+    let raw = source.trim_start_matches('\u{feff}').replace("\r\n", "\n");
+    let mut matches = raw.match_indices(needle).filter(|(i, _)| {
+        (*i == 0 || raw.as_bytes()[i - 1] == b'\n')
+            && raw
+                .as_bytes()
+                .get(i + needle.len())
+                .is_none_or(|c| *c == b'\n')
+    });
+    let (pos, _) = matches.next()?;
+    if matches.next().is_some() {
+        return None;
+    }
+    let mut text = raw;
+    text.replace_range(pos..pos + needle.len(), replacement);
+    Some(with_line_endings(source, &text))
+}

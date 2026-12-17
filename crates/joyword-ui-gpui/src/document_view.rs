@@ -86,6 +86,8 @@ fn page_raster(image: Arc<RenderImage>) -> impl gpui::IntoElement {
 
 pub(super) struct DocumentCanvas {
     pub(super) reader: Option<Reader>,
+    pub(super) preview: Option<Reader>,
+    pub(super) open_markdown_editor: bool,
     images: BTreeMap<(u16, u32, usize), CachedPage>,
     index: PageIndex,
     scene: Option<RasterScene>,
@@ -114,6 +116,8 @@ impl Default for DocumentCanvas {
     fn default() -> Self {
         Self {
             reader: None,
+            preview: None,
+            open_markdown_editor: false,
             images: BTreeMap::new(),
             index: PageIndex::default(),
             scene: None,
@@ -160,8 +164,9 @@ impl DocumentCanvas {
     pub(super) fn invalidate_scene(&mut self) {
         self.discard_scene();
         self.index = self
-            .reader
+            .preview
             .as_ref()
+            .or(self.reader.as_ref())
             .map_or_else(PageIndex::default, |r| PageIndex::new(&r.summary.pages));
     }
     pub(super) fn invalidate_after_edit(&mut self) {
@@ -254,7 +259,7 @@ impl JoyWord {
         self.begin_document_change(DocumentChange::Open(source), cx);
     }
     pub(super) fn begin_document_change(&mut self, change: DocumentChange, cx: &mut Context<Self>) {
-        if self.confirm_discard || self.saving {
+        if self.confirm_discard || self.saving || self.markdown.is_some() {
             return;
         }
         if self
@@ -362,6 +367,8 @@ impl JoyWord {
                         this.canvas.epoch = epoch;
                         this.clear_images(cx);
                         let document = reader.engine().document_id();
+                        this.canvas.open_markdown_editor =
+                            reader.is_markdown() && reader.source_path().is_none();
                         this.canvas.reader = Some(reader);
                         this.canvas.invalidate_scene();
                         this.canvas.open_paint = started;
@@ -412,7 +419,7 @@ impl JoyWord {
         }));
     }
     pub(super) fn page_step(&mut self, step: isize, cx: &mut Context<Self>) {
-        let Some(reader) = &self.canvas.reader else {
+        let Some(reader) = self.canvas.preview.as_ref().or(self.canvas.reader.as_ref()) else {
             return;
         };
         let current = self
@@ -450,7 +457,7 @@ impl JoyWord {
             self.canvas.failed.clear();
             self.canvas.scale_key = Some(scale_key);
         }
-        let Some(reader) = &self.canvas.reader else {
+        let Some(reader) = self.canvas.preview.as_ref().or(self.canvas.reader.as_ref()) else {
             return;
         };
         if self.canvas.index.is_empty() {
@@ -662,6 +669,24 @@ impl JoyWord {
         if self.canvas.loading {
             return self.shell.tr("正在打开文档…", "Opening document…").into();
         }
+        if let Some(draft) = &self.markdown {
+            let pages = self
+                .canvas
+                .preview
+                .as_ref()
+                .or(self.canvas.reader.as_ref())
+                .map_or(0, |r| r.summary.pages.len());
+            return format!(
+                "{}  {} / {}",
+                if draft.busy() {
+                    self.shell.tr("正在预览…", "Updating…")
+                } else {
+                    self.shell.tr("预览", "Preview")
+                },
+                self.current_page() + 1,
+                pages
+            );
+        }
         match &self.canvas.reader {
             Some(reader) => {
                 let current = self.current_page() + 1;
@@ -714,6 +739,19 @@ impl JoyWord {
                         div()
                             .flex()
                             .gap_2()
+                            .when(
+                                self.markdown.is_none()
+                                    && !self.canvas.loading
+                                    && self.canvas.reader.as_ref().is_some_and(|r| r.is_markdown()),
+                                |row| {
+                                    row.child(self.button(
+                                        "edit-markdown",
+                                        self.shell.tr("编辑源码", "Edit source"),
+                                        "markdown.edit",
+                                        cx,
+                                    ))
+                                },
+                            )
                             .when(self.canvas.loading, |row| {
                                 row.child(self.button(
                                     "cancel-open",
@@ -736,7 +774,7 @@ impl JoyWord {
                             )),
                     ),
             );
-        let Some(reader) = &self.canvas.reader else {
+        let Some(reader) = self.canvas.preview.as_ref().or(self.canvas.reader.as_ref()) else {
             return area.child(div().p_8().text_color(rgb(p.muted)).child(self.shell.tr(
                 "使用「打开」选择真实 DOCX 文档。",
                 "Use Open to choose a DOCX document.",
@@ -800,7 +838,9 @@ impl JoyWord {
                             .when(reader.engine().view.gridlines, |el| {
                                 el.child(self.page_grid(index))
                             })
-                            .child(self.page_input(index, cx)),
+                            .when(self.markdown.is_none(), |el| {
+                                el.child(self.page_input(index, cx))
+                            }),
                     )
             }))
             .child(div().h(px(after + 24.0)).flex_shrink_0());
@@ -818,7 +858,9 @@ impl JoyWord {
                     }))
                     .child(pages)
                     .relative()
-                    .child(self.input_registration(cx)),
+                    .when(self.markdown.is_none(), |el| {
+                        el.child(self.input_registration(cx))
+                    }),
                 cx,
             ),
         );

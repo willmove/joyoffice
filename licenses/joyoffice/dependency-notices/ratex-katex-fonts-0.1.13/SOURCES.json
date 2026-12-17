@@ -1,0 +1,17 @@
+[
+  {
+    "file": "LICENSE",
+    "url": "https://raw.githubusercontent.com/erweixin/RaTeX/8777fe1fe25ea01ff9c83c84bb5a3cc0fed41bcf/LICENSE",
+    "sha256": "f65e10eaa978c50a58c5e792110b4be5014b865edcb2ade49076bfcc98fa92b0"
+  },
+  {
+    "file": "OFL.txt",
+    "url": "https://raw.githubusercontent.com/erweixin/RaTeX/8777fe1fe25ea01ff9c83c84bb5a3cc0fed41bcf/crates/ratex-katex-fonts/fonts/OFL.txt",
+    "sha256": "f19c674290e5dc79f02e8efe16139ab56a06a7128876f5b1579ffd0db5bc897e"
+  },
+  {
+    "file": "FONT_NOTICE.txt",
+    "url": "https://raw.githubusercontent.com/erweixin/RaTeX/8777fe1fe25ea01ff9c83c84bb5a3cc0fed41bcf/crates/ratex-katex-fonts/fonts/FONT_NOTICE.txt",
+    "sha256": "752ba9eff7a281f5ad789528ea078b46149b10e72296625108c26a94695ad03e"
+  }
+]

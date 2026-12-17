@@ -1,5 +1,17 @@
 # JoyWord 宿主任务状态
 
+2026-12-17 Markdown 图表和复杂公式。参考并适配 Markion 桌面实现，在非 WebAssembly 目标接入本地 Mermaid 布局、SVG 过滤和 RaTeX 数学排版。增强流程图子图、样式、时序图嵌套分支与注释。常用公式仍可在正文编辑，复杂公式在源码中修改，分页和 DOCX 使用带源码的静态图片。新增分段函数与时序图插入按钮。交互脚本、完整 Mermaid 主题、自定义 TeX 宏和外部宏包未支持。[操作说明](../guide/text-exchange.md) · [图表示例](../guide/markdown-advanced.md) · [数学示例](../guide/markdown-math.md) · [来源与许可](../PROVENANCE.md)
+
+Windows x64 调试版实窗打开双页图表示例，在临时副本的源码中把蓝色结果从 21 改为 210，分栏预览同步更新。应用并保存后，文件仅增加一个数字。CLI 另存该 Markdown，原文及重开的两页 PNG 分别逐字节相同。转为 DOCX 后包内有 7 个原生公式、3 张公式图片和 2 张图表。关闭进程标准错误管道时五张图像仍与常规启动一致，转回 Markdown 后五段源码均保留。Markion 的 `docs/math-showcase.md` 和 `assets/examples/04-code-math-diagrams.md` 另存 Markdown 字节一致。未在 macOS 或 Linux 上实窗验证本轮变更。
+
+本轮 Windows x64 的 `cargo xtask check joyword` 通过格式检查、严格 Clippy 和 4,252 项测试，3 项既有忽略。共享锁文件回归 `cargo xtask check joydeck --headless` 通过 1,110 项，`cargo xtask check joysheet --headless` 通过 1,509 项，1 项既有忽略。三组均为零失败。单独运行 Markdown 测试通过 59 项。Windows 桌面和 CLI 依赖清单验证了 525 个包的许可文本，`scripts/check_docs.py` 由 Python 3.14 执行通过。
+
+2026-12-17 Markdown 源码编辑与原格式保存。文件页可新建 Markdown，已有 `.md`／`.markdown` 可进入分栏编辑。后台按最新草稿重新分页，应用时作为一次可撤销修改进入当前会话。UTF-8 原文随编辑历史保留，原件替换走冲突检查和读回验证。正文转回 Markdown 须核对源码，其他编码需另存 UTF-8 副本。增强公式环境、Mermaid 链式分支与回路、表格、引用和代码排版。复杂 TeX 宏、Mermaid 交互和完整主题不在实现范围内。[操作说明](../guide/text-exchange.md) · [双页示例](../guide/markdown-example.md) · [来源记录](../PROVENANCE.md)
+
+本轮 Windows x64 上 `cargo xtask check joyword` 通过格式检查、严格 Clippy 和 4,243 项测试，0 项失败，3 项既有忽略（安装器、恢复数据量测、授权字体）。`scripts/check_docs.py` 由 Python 3.14 执行通过。
+
+Windows x64 调试版实窗验证打开中文源码、修改节点后实时预览、保存临时原件、新建 Markdown、查找、应用及一次撤销。CLI 将双页示例另存并重开，原件与副本的 Markdown 字节和两页 PNG 的 SHA-256 分别相同。另存 DOCX 后可重开，包内有 17 个 OMML 公式、2 个图形及对应的 Mermaid 图源。未对本次变更做 macOS／Linux 实窗验收。
+
 2026-12-17 [数学公式编辑](../guide/equations.md)（开发分支）。正文支持双击原生 OMML 公式定位、11 类结构模板、符号、键盘与输入法编辑，以及 LaTeX 草稿预览和应用。公式输入复用 Session，空位与光标仅在屏幕显示。Windows x64 调试版实窗验证 Alt+=、分式模板、Tab、取消中文组字、输入分子与分母、切换 LaTeX、实时预览求根公式、应用、双击分母追加文字和撤销。自动测试覆盖公式命中、原生 DOCX 往返、源码撤销重做、输入法取消和不支持的标记拒绝。
 
 本轮 `cargo xtask check joyword` 的格式检查、严格 Clippy 和 4,240 项测试通过，0 失败、3 项既有忽略。CLI 分批写出 222 个模板，核对 OMML 数量、重新打开并执行线性转换。五公式示例修改矩阵后，另外四个公式的 XML 子树保持一致。未验收 Microsoft Word／WPS 双向互操作、macOS／Linux 实窗和全部复杂公式。图片、MathType 和旧版 OLE 不在范围内。

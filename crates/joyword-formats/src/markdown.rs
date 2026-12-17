@@ -3,7 +3,7 @@
 //! Import covers headings, paragraphs and breaks, quotes, lists and task lists, fenced/indented
 //! code with language-aware highlighting, thematic breaks, GFM tables, YAML front matter,
 //! footnotes, formatted spans, links and autolinks. `$…$`, `$$…$$`, `\(...\)` and `\[...\]`
-//! become editable equation objects. Fenced Mermaid blocks are laid out and rasterized locally;
+//! use editable equation objects or source-backed, outlined math. Fenced Mermaid blocks are laid out and rasterized locally;
 //! no script or network content runs. Images come from `data:` URIs or the caller's bounded loader.
 //!
 //! Export preserves equation math, code languages, task state, metadata, Mermaid source and the
@@ -20,8 +20,10 @@ use crate::model::{self, Cell, FBlock, FTable, Fmt, Inline, Kind, ListInfo, Para
 
 mod blocks;
 mod export;
+mod graphics;
 mod highlight;
 mod inlines;
+mod math;
 mod mermaid;
 
 pub use blocks::{

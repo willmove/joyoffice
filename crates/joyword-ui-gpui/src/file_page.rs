@@ -281,7 +281,20 @@ impl JoyWord {
                     )
                     .child(self.recent_files(cx)),
             ),
-            FileSection::New => (tr("新建", "New"), self.template_gallery(templates, cx)),
+            FileSection::New => (
+                tr("新建", "New"),
+                div()
+                    .flex()
+                    .flex_col()
+                    .gap_4()
+                    .child(div().flex().child(self.button(
+                        "new-markdown",
+                        tr("新建 Markdown", "New Markdown"),
+                        "markdown.new",
+                        cx,
+                    )))
+                    .child(self.template_gallery(templates, cx)),
+            ),
             FileSection::Open => (
                 tr("打开", "Open"),
                 div()

@@ -30,7 +30,7 @@ pub(super) fn is_punct(c: char) -> bool {
 
 /// Parse inline Markdown into formatted spans (on top of `base`).
 pub fn parse_inlines(s: &str, base: &Fmt, depth: usize, refs: &Refs) -> Vec<Inline> {
-    parse_inlines_with(s, base, depth, refs, &|_| None)
+    parse_inlines_with(s, base, depth, refs, &|_| None, &mut Default::default())
 }
 
 pub(super) fn parse_inlines_with(
@@ -39,8 +39,9 @@ pub(super) fn parse_inlines_with(
     depth: usize,
     refs: &Refs,
     load_image: ImageLoader<'_>,
+    budget: &mut super::graphics::Budget,
 ) -> Vec<Inline> {
-    let nodes = tokenize(s, base, depth, refs, load_image);
+    let nodes = tokenize(s, base, depth, refs, load_image, budget);
     emit(nodes)
 }
 
@@ -328,6 +329,7 @@ fn tokenize(
     depth: usize,
     refs: &Refs,
     load_image: ImageLoader<'_>,
+    budget: &mut super::graphics::Budget,
 ) -> Vec<Node> {
     let mut nodes: Vec<Node> = Vec::new();
     // Bytes the link/image scans and reference-label lookups may read in total. Unmatched
@@ -357,7 +359,7 @@ fn tokenize(
             b'\\' => {
                 flush!();
                 if let Some((latex, end)) = delimited_math(s, i, "\\(", "\\)") {
-                    nodes.push(Node::Inl(math_inline(latex, false)));
+                    nodes.push(Node::Inl(super::math::equation(latex, false, budget)));
                     i = end;
                     text_start = i;
                     continue;
@@ -376,10 +378,16 @@ fn tokenize(
             }
             b'$' => {
                 let double = b.get(i + 1) == Some(&b'$');
-                let (open, close) = if double { ("$$", "$$") } else { ("$", "$") };
+                let (open, close) = if double {
+                    ("$$", "$$")
+                } else if b.get(i + 1) == Some(&b'`') {
+                    ("$`", "`$")
+                } else {
+                    ("$", "$")
+                };
                 if let Some((latex, end)) = delimited_math(s, i, open, close) {
                     flush!();
-                    nodes.push(Node::Inl(math_inline(latex, false)));
+                    nodes.push(Node::Inl(super::math::equation(latex, false, budget)));
                     i = end;
                     text_start = i;
                 } else {
@@ -397,7 +405,9 @@ fn tokenize(
                     } else {
                         fmt.sup = true;
                     }
-                    for inline in parse_inlines_with(inner, &fmt, depth + 1, refs, load_image) {
+                    for inline in
+                        parse_inlines_with(inner, &fmt, depth + 1, refs, load_image, budget)
+                    {
                         nodes.push(Node::Inl(inline));
                     }
                     i = end;
@@ -427,7 +437,9 @@ fn tokenize(
                 {
                     let mut fmt = base.clone();
                     fmt.sub = true;
-                    for inline in parse_inlines_with(inner, &fmt, depth + 1, refs, load_image) {
+                    for inline in
+                        parse_inlines_with(inner, &fmt, depth + 1, refs, load_image, budget)
+                    {
                         nodes.push(Node::Inl(inline));
                     }
                     i = end;
@@ -535,7 +547,8 @@ fn tokenize(
                         if f.link.is_none() {
                             model::dropped(model::Dropped::Link);
                         }
-                        for x in parse_inlines_with(inner, &f, depth + 1, refs, load_image) {
+                        for x in parse_inlines_with(inner, &f, depth + 1, refs, load_image, budget)
+                        {
                             nodes.push(Node::Inl(x));
                         }
                         i = end;
@@ -697,18 +710,6 @@ fn angle_inlines(
     }
 }
 
-pub(super) fn math_inline(latex: &str, display: bool) -> Inline {
-    let nodes = joyword_model::math_latex::parse_latex(latex);
-    Inline::Equation {
-        linear: joyword_model::math::to_linear(&nodes),
-        display,
-        math: joyword_model::math::Math {
-            nodes,
-            ..Default::default()
-        },
-    }
-}
-
 fn paired_span<'a>(s: &'a str, start: usize, marker: &str) -> Option<(&'a str, usize)> {
     let rest = s.get(start..)?.strip_prefix(marker)?;
     let mut escaped = false;
@@ -739,9 +740,17 @@ fn delimited_math<'a>(
 ) -> Option<(&'a str, usize)> {
     let rest = s.get(start..)?.strip_prefix(open)?;
     let inline_dollar = open == "$";
+    if inline_dollar && rest.starts_with(char::is_whitespace) {
+        return None;
+    }
     let content = within(rest, 128 << 10);
     let mut escaped = false;
     for (at, ch) in content.char_indices() {
+        // An unclosed opener must not rescan the rest of the paragraph for
+        // each successive opener (especially while a draft is incomplete).
+        if !escaped && open != close && rest[at..].starts_with(open) {
+            return None;
+        }
         if !escaped && rest.get(at..).is_some_and(|tail| tail.starts_with(close)) {
             let raw = rest.get(..at)?;
             let latex = raw.trim();

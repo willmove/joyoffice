@@ -43,6 +43,7 @@ pub(super) fn untitled_name(n: u32) -> String {
 /// Parts, the custom dictionary, Read Aloud…) is not here.
 pub struct DocState {
     pub(super) doc: Document,
+    pub(super) markdown: Option<std::sync::Arc<crate::session::MarkdownOrigin>>,
     pub(super) sel: Selection,
     pub(super) view: ViewState,
     pub(super) pending: Option<CharProps>,
@@ -97,6 +98,7 @@ impl DocState {
         let bib_style = doc_bib_style(&doc);
         DocState {
             doc,
+            markdown: None,
             sel: Selection::caret(start),
             view,
             pending: None,
@@ -205,6 +207,7 @@ impl Session {
         let Session {
             // Per document.
             doc: _,
+            markdown: _,
             sel: _,
             view: _,
             pending: _,
@@ -295,6 +298,7 @@ impl Session {
         } = self;
         let DocState {
             doc,
+            markdown,
             sel,
             view,
             pending,
@@ -342,6 +346,7 @@ impl Session {
             go_back_step,
         } = d;
         swap(&mut self.doc, doc);
+        swap(&mut self.markdown, markdown);
         swap(&mut self.sel, sel);
         swap(&mut self.view, view);
         swap(&mut self.pending, pending);

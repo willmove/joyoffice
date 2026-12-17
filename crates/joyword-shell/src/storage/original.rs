@@ -19,7 +19,7 @@ use std::fs::{self, File};
 use std::io::Write;
 
 use super::DocumentVersion;
-use super::{ExportPlan, ExportTarget};
+use super::ExportPlan;
 
 #[cfg(unix)]
 use super::error::MetadataItem;
@@ -232,17 +232,7 @@ fn save_original_inner(
     mut before: impl FnMut(SourceStage, &Path) -> io::Result<()>,
 ) -> Result<SaveOriginalReceipt, SaveOriginalError> {
     let path = source.path();
-    let extension = match plan.target() {
-        ExportTarget::Docx => "docx",
-        ExportTarget::Dotx => "dotx",
-        ExportTarget::Docm => "docm",
-        ExportTarget::Dotm => "dotm",
-    };
-    let matches = path
-        .extension()
-        .and_then(|s| s.to_str())
-        .is_some_and(|s| s.eq_ignore_ascii_case(extension));
-    if !matches {
+    if !plan.target().matches(path) {
         return Err(SaveOriginalError::io(
             SourceStage::Validate,
             path,

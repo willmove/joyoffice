@@ -214,7 +214,7 @@ impl JoyWord {
                     .collect::<Vec<_>>()
             ));
         }
-        if self.canvas.loading || self.saving || self.close_pending {
+        if self.canvas.loading || self.saving || self.close_pending || self.markdown.is_some() {
             return Err("document is busy".into());
         }
         let reader = self.canvas.reader.as_ref().ok_or("no active document")?;

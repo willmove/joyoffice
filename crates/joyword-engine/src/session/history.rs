@@ -11,6 +11,7 @@ impl Session {
         self.typing_open = label == "Typing";
         let step = Undo {
             label: label.to_string(),
+            markdown: self.markdown.clone(),
             doc: self.doc.clone(),
             sel: self.sel.clone(),
             pending: self.pending.clone(),
@@ -28,6 +29,7 @@ impl Session {
     pub fn push_undo(&mut self, label: &str, doc: Document, sel: Selection) {
         let step = Undo {
             label: label.to_string(),
+            markdown: self.markdown.clone(),
             doc,
             sel,
             pending: self.pending.clone(),
@@ -51,6 +53,7 @@ impl Session {
     fn exchange_checkpoint(&mut self, snapshot: Arc<Undo>) -> Arc<Undo> {
         let mut state = Arc::unwrap_or_clone(snapshot);
         std::mem::swap(&mut self.doc, &mut state.doc);
+        std::mem::swap(&mut self.markdown, &mut state.markdown);
         std::mem::swap(&mut self.sel, &mut state.sel);
         std::mem::swap(&mut self.pending, &mut state.pending);
         std::mem::swap(&mut self.column, &mut state.column);

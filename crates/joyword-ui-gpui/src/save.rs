@@ -160,7 +160,13 @@ impl JoyWord {
                 .is_some_and(|r| !r.is_composing())
     }
 
-    pub(super) fn request_close(&mut self, _: &mut Window, cx: &mut Context<Self>) {
+    pub(super) fn request_close(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        if self.markdown.is_some() {
+            self.cancel_markdown(window, cx);
+            if self.markdown.is_some() {
+                return;
+            }
+        }
         if self.confirm_discard {
             return;
         }
@@ -219,10 +225,12 @@ impl JoyWord {
         let Some(reader) = &self.canvas.reader else {
             return;
         };
+        let md = reader.is_markdown();
         let save_as = save_as
-            || reader
-                .source_path()
-                .is_some_and(|p| joyword_shell::advanced::extension(p) != "docx");
+            || (!md
+                && reader
+                    .source_path()
+                    .is_some_and(|p| joyword_shell::advanced::extension(p) != "docx"));
         if reader.is_composing() {
             self.shell.notice = Some(
                 self.shell
@@ -235,7 +243,25 @@ impl JoyWord {
             cx.notify();
             return;
         }
-        if !save_as && let Some(path) = reader.source_path() {
+        if !save_as && md && reader.markdown_requires_review() {
+            self.start_markdown(window, cx);
+            return;
+        }
+        let needs_copy = reader.markdown_needs_utf8_copy();
+        if needs_copy {
+            self.shell.notice = Some(
+                self.shell
+                    .tr(
+                        "原文件使用其他编码。请另存为 UTF-8 副本。",
+                        "The original uses another encoding. Save a new UTF-8 copy.",
+                    )
+                    .into(),
+            );
+        }
+        if !save_as
+            && !needs_copy
+            && let Some(path) = reader.source_path()
+        {
             self.start_save(path.to_path_buf(), false, false, window, cx);
             return;
         }
@@ -249,7 +275,28 @@ impl JoyWord {
                     .map(PathBuf::from)
             })
             .unwrap_or_else(|| PathBuf::from("."));
-        let suggestion = if reader.summary.name == "Untitled" {
+        let word = (
+            self.shell
+                .tr("Word 文档 (*.docx)", "Word Document (*.docx)"),
+            "docx",
+        );
+        let markdown = ("Markdown (*.md)", "md");
+        let (default, alternatives) = if md {
+            (markdown, vec![("Markdown (*.markdown)", "markdown"), word])
+        } else {
+            (word, Vec::new())
+        };
+        let suggestion = if md {
+            let stem = std::path::Path::new(&reader.summary.name)
+                .file_stem()
+                .and_then(|s| s.to_str())
+                .unwrap_or("Untitled");
+            if reader.source_path().is_none() {
+                format!("{stem}.md")
+            } else {
+                format!("{stem}-copy.md")
+            }
+        } else if reader.summary.name == "Untitled" {
             "Untitled.docx".to_owned()
         } else {
             format!(
@@ -264,12 +311,8 @@ impl JoyWord {
             cx,
             &directory,
             &suggestion,
-            (
-                self.shell
-                    .tr("Word 文档 (*.docx)", "Word Document (*.docx)"),
-                "docx",
-            ),
-            &[],
+            default,
+            &alternatives,
         );
         // Keep this operation alive independently of file-open and export dialogs.
         cx.spawn_in(window, async move |view, cx| {
@@ -322,7 +365,7 @@ impl JoyWord {
         self.shell.notice = Some("Document changed; request Save again".into());
         cx.notify();
     }
-    fn start_save(
+    pub(super) fn start_save(
         &mut self,
         path: PathBuf,
         new_file: bool,
@@ -367,6 +410,17 @@ impl JoyWord {
             cx.notify();
             return;
         }
+        if matches!(
+            joyword_shell::advanced::extension(&path).as_str(),
+            "md" | "markdown"
+        ) && reader.markdown_requires_review()
+        {
+            self.start_markdown(window, cx);
+            if new_file && let Some(draft) = &mut self.markdown {
+                draft.save_copy = Some(path);
+            }
+            return;
+        }
         let job = match reader.save_job(path, new_file) {
             Ok(job) => job,
             Err(e) => {
@@ -385,7 +439,7 @@ impl JoyWord {
         self.saving = true;
         self.shell.notice = Some(
             self.shell
-                .tr("正在校验并保存 DOCX…", "Verifying and saving DOCX…")
+                .tr("正在校验并保存文档…", "Verifying and saving document…")
                 .into(),
         );
         trace_save("write-start");
@@ -413,8 +467,8 @@ impl JoyWord {
                             v.shell.notice = Some(
                                 v.shell
                                     .tr(
-                                        "DOCX 已保存并通过读回校验。",
-                                        "DOCX saved and read-back verified.",
+                                        "文档已保存并通过读回校验。",
+                                        "Document saved and read-back verified.",
                                     )
                                     .into(),
                             );

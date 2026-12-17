@@ -120,7 +120,7 @@ impl fmt::Display for SaveCopyError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         write!(
             f,
-            "DOCX export copy {} at {:?}: {}",
+            "Document export copy {} at {:?}: {}",
             self.destination.display(),
             self.stage,
             self.source
@@ -229,18 +229,7 @@ fn save_copy_inner(
     };
     before(SaveCopyStage::Prepare, destination)
         .map_err(|e| fail(SaveCopyStage::Prepare, e, None))?;
-    let extension = match plan.target() {
-        ExportTarget::Docx => "docx",
-        ExportTarget::Dotx => "dotx",
-        ExportTarget::Docm => "docm",
-        ExportTarget::Dotm => "dotm",
-    };
-    if destination.file_name().is_none()
-        || !destination
-            .extension()
-            .and_then(|s| s.to_str())
-            .is_some_and(|s| s.eq_ignore_ascii_case(extension))
-    {
+    if destination.file_name().is_none() || !plan.target().matches(destination) {
         return Err(fail(
             SaveCopyStage::Prepare,
             io::Error::new(

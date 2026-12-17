@@ -19,6 +19,8 @@ mod history;
 mod ime;
 mod layout;
 mod lifecycle;
+mod markdown;
+pub(crate) use markdown::MarkdownOrigin;
 mod query;
 mod run;
 mod snapshot;
@@ -49,6 +51,7 @@ pub use view::{StylesPaneDock, ViewState};
 /// in when they become active (see [`Session::documents`]).
 pub struct Session {
     pub doc: Document,
+    markdown: Option<Arc<MarkdownOrigin>>,
     pub sel: Selection,
     pub view: ViewState,
     /// Formatting picked with a collapsed caret, applied to the next typed text.

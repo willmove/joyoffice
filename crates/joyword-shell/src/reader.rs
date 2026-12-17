@@ -174,7 +174,7 @@ impl Reader {
     pub fn from_bytes(name: &str, bytes: &[u8], cancel: &AtomicBool) -> Result<Self, String> {
         Self::load_bytes(name, bytes, None, cancel)
     }
-    fn load_bytes(
+    pub(crate) fn load_bytes(
         name: &str,
         bytes: &[u8],
         path: Option<&Path>,
@@ -205,13 +205,17 @@ impl Reader {
                     None => joyword_engine::io::open_bytes(name, bytes)?,
                 }
             };
-            Self::with_document(
+            let mut reader = Self::with_document(
                 name,
                 doc,
                 format!("{:x}", Sha256::digest(bytes)),
                 path,
                 cancel,
-            )
+            )?;
+            if matches!(ext.as_str(), "md" | "markdown") {
+                reader.session.remember_markdown(bytes);
+            }
+            Ok(reader)
         })
     }
     pub fn blank(cancel: &AtomicBool) -> Result<Self, String> {

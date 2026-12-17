@@ -262,3 +262,15 @@ MIT 主项目不能删去第三方 Apache 等许可证的通知。当前锁文�
 
 - Markdown 结构沿用 [CommonMark 0.31.2](https://spec.commonmark.org/0.31.2/) 与 [GFM 0.29](https://github.github.com/gfm/) 的公开语法；任务列表、高亮、上下标、脚注、YAML 元数据和代码着色均在现有导入器中独立实现。公式复用仓库现有 LaTeX 数学树与 OMML 排版，不引入外部公式运行时。
 - Mermaid 图源按 [Mermaid 官方语法参考](https://mermaid.js.org/intro/syntax-reference.html) 及各图表公开语法独立解析和布局。生成静态 SVG 后以仓库已锁定的 `resvg 0.45.1`（MIT OR Apache-2.0）本地光栅化；未引入 Mermaid/JavaScript 实现、浏览器运行时或联网渲染服务，依赖锁仅增加 `joyword-formats` 到现有 `resvg` 的直接依赖关系。
+
+### JoyWord Markdown 源码编辑与预览（2026-12-17）
+
+- 公式边界参考 [GitHub 数学表达式](https://docs.github.com/en/get-started/writing-on-github/working-with-advanced-formatting/writing-mathematical-expressions)。图表参考 [Mermaid 流程图语法](https://mermaid.js.org/syntax/flowchart.html)与[图表配置](https://mermaid.js.org/config/configuration.html)。本地独立实现常用语法子集，图表前置元数据只取标题，不执行配置。
+- 沿用宿主 GPUI Kit 的 Editor 和 JoyWord 的编辑会话、分页与文件校验管线。源码、预览与撤销不引入新的第三方依赖。
+
+### Markion 图表与数学排版适配（2026-12-17）
+
+- 经用户授权，参考并适配 Markion 源码版本 `90d962dfa131b745e056327eb314f2fc89d66568` 中的 `crates/diagram/src/{lib,mermaid}.rs` 和 `crates/markdown/src/math.rs`。原始文件摘要及 MIT 许可见 [NOTICE-Markion.txt](../../crates/joyword-formats/NOTICE-Markion.txt)。JoyWord 使用自己的分页场景，不依赖 Markion 目录、浏览器或 Node.js。
+- `mermaid-rs-renderer 0.3.1` 禁用默认命令行与 PNG 功能。沿用 Markion 的路由步数限制，将严格解析与布局分开以检查节点和边数，调整嵌套时序框，并用 `svg-hush 0.9.6` 过滤 SVG。
+- RaTeX 解析、布局、SVG 与字体组件固定在 0.1.13。由 RaTeX 定位数学字形，交由 usvg 从随包的 KaTeX 字体生成轮廓，中文与图表标签共用系统字体回退。RaTeX [上游许可](https://github.com/erweixin/RaTeX/blob/8777fe1fe25ea01ff9c83c84bb5a3cc0fed41bcf/LICENSE)和 [KaTeX 字体许可](../../licenses/joyoffice/dependency-notices/ratex-katex-fonts-0.1.13/OFL.txt)按版本归档，由打包依赖清单收录。
+- 两种 SVG 均交给本仓库的 `resvg 0.45.1`，禁用 SVG 内的文件与数据图片解析。新增渲染仅用于非 WebAssembly 目标。单篇文档共享像素预算，图源和公式源码随图形保留。

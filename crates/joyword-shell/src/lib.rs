@@ -8,6 +8,7 @@ pub mod formatting;
 pub mod l10n;
 mod legacy_recovery;
 pub mod mail_merge;
+pub mod markdown;
 pub mod prefs;
 #[cfg(any(windows, test))]
 mod print_process;

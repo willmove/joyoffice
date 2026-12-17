@@ -88,6 +88,7 @@ fn code_style(language: Option<&str>) -> Style {
         chr: CharProps {
             font: Some(MONO_FONT.into()),
             size: Some(10.0),
+            no_proof: Some(true),
             ..Default::default()
         },
         quick: false,

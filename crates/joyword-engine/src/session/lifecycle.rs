@@ -42,6 +42,7 @@ impl Session {
     pub(super) fn with_registry(doc: Document, registry: Arc<Registry>) -> Self {
         let DocState {
             doc,
+            markdown,
             sel,
             view,
             pending,
@@ -90,6 +91,7 @@ impl Session {
         } = DocState::new(doc, 1, ViewState::default());
         Session {
             doc,
+            markdown,
             sel,
             view,
             pending,
