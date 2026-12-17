@@ -129,6 +129,153 @@ fn omml_color(omml: &str) -> Option<Rgb> {
     crate::read::math::lift_color(&mut crate::read::math::read_omath(e, MathJc::default()))
 }
 
+/// Editing regenerates the math tree. Keep imported equations with unsupported
+/// content (including revisions, fields and compatibility branches) opaque.
+/// Only inspect the retained fragment, with the same namespace bindings as save.
+pub fn editable_omml(source: &str) -> bool {
+    if source.is_empty() {
+        return true;
+    }
+    if source.len() > 1024 * 1024 {
+        return false;
+    }
+    fn supported(el: &crate::xml::El, depth: usize) -> bool {
+        if depth > MAX_DEPTH
+            || !matches!(
+                el.name.as_str(),
+                "m:oMath"
+                    | "m:r"
+                    | "m:t"
+                    | "m:rPr"
+                    | "m:sty"
+                    | "m:scr"
+                    | "m:nor"
+                    | "m:lit"
+                    | "m:brk"
+                    | "m:e"
+                    | "m:f"
+                    | "m:fPr"
+                    | "m:type"
+                    | "m:num"
+                    | "m:den"
+                    | "m:sSup"
+                    | "m:sSupPr"
+                    | "m:sSub"
+                    | "m:sSubPr"
+                    | "m:sSubSup"
+                    | "m:sSubSupPr"
+                    | "m:sPre"
+                    | "m:sPrePr"
+                    | "m:sub"
+                    | "m:sup"
+                    | "m:rad"
+                    | "m:radPr"
+                    | "m:deg"
+                    | "m:degHide"
+                    | "m:nary"
+                    | "m:naryPr"
+                    | "m:chr"
+                    | "m:limLoc"
+                    | "m:grow"
+                    | "m:subHide"
+                    | "m:supHide"
+                    | "m:d"
+                    | "m:dPr"
+                    | "m:begChr"
+                    | "m:endChr"
+                    | "m:sepChr"
+                    | "m:shp"
+                    | "m:func"
+                    | "m:funcPr"
+                    | "m:fName"
+                    | "m:lim"
+                    | "m:limLow"
+                    | "m:limLowPr"
+                    | "m:limUpp"
+                    | "m:limUppPr"
+                    | "m:acc"
+                    | "m:accPr"
+                    | "m:bar"
+                    | "m:barPr"
+                    | "m:pos"
+                    | "m:borderBox"
+                    | "m:borderBoxPr"
+                    | "m:hideTop"
+                    | "m:hideBot"
+                    | "m:hideLeft"
+                    | "m:hideRight"
+                    | "m:strikeH"
+                    | "m:strikeV"
+                    | "m:strikeBLTR"
+                    | "m:strikeTLBR"
+                    | "m:box"
+                    | "m:boxPr"
+                    | "m:groupChr"
+                    | "m:groupChrPr"
+                    | "m:vertJc"
+                    | "m:eqArr"
+                    | "m:eqArrPr"
+                    | "m:maxDist"
+                    | "m:m"
+                    | "m:mPr"
+                    | "m:mr"
+                    | "m:mcs"
+                    | "m:mc"
+                    | "m:mcPr"
+                    | "m:mcJc"
+                    | "m:count"
+                    | "m:phant"
+                    | "m:phantPr"
+                    | "m:show"
+                    | "m:zeroWid"
+                    | "m:zeroAsc"
+                    | "m:zeroDesc"
+                    | "m:ctrlPr"
+                    | "w:r"
+                    | "w:t"
+                    | "w:rPr"
+                    | "w:color"
+                    | "w:rFonts"
+                    | "w:sz"
+                    | "w:szCs"
+                    | "w:i"
+                    | "w:b"
+                    | "w:lang"
+                    | "w:noProof"
+            )
+        {
+            return false;
+        }
+        if (el.name == "m:m" && el.children("m:mr").count() > 1000)
+            || (el.name == "m:mr" && el.children("m:e").count() > 64)
+        {
+            return false;
+        }
+        el.attrs.iter().all(|(k, _)| {
+            matches!(
+                k.as_str(),
+                "m:val"
+                    | "m:alnAt"
+                    | "xml:space"
+                    | "w:val"
+                    | "w:ascii"
+                    | "w:hAnsi"
+                    | "w:cs"
+                    | "w:eastAsia"
+                    | "w:hint"
+                    | "w:bidi"
+                    | "w:rsidR"
+                    | "w:rsidRPr"
+                    | "w:rsidDel"
+            )
+        }) && el.els().all(|child| supported(child, depth + 1))
+    }
+    let Ok(root) = crate::xml::parse(wrap_ns(source).as_bytes()) else {
+        return false;
+    };
+    root.els().count() == 1 && root.child("m:oMath").is_some_and(|el| supported(el, 0))
+}
+
 /// The kept XML with namespace declarations, for validating it on its own.
 fn wrap_ns(xml: &str) -> String {
     let decl: String = crate::xml::body_ns()

@@ -193,7 +193,15 @@ impl JoyWord {
         let started = perf::start();
         let before = reader.presentation_revision();
         let identity = reader.engine().document_id();
+        let math_before = reader.engine().math.as_ref().map(|m| m.session);
         let result = f(reader);
+        if let Some(math) = &reader.engine().math
+            && Some(math.session) != math_before
+        {
+            self.tab = equation::TAB;
+            self.ribbon_collapsed = false;
+            self.ribbon_scroll.set_offset(point(px(0.), px(0.)));
+        }
         self.format_state = None;
         let changed = reader.presentation_revision() != before;
         let new_identity = reader.engine().document_id();
@@ -306,6 +314,10 @@ impl JoyWord {
                 });
                 cx.stop_propagation();
             }
+            return;
+        }
+        if self.equation_key(key, mods, window, cx) {
+            cx.stop_propagation();
             return;
         }
         if key == "escape" && self.view_focus() {
@@ -473,6 +485,18 @@ impl JoyWord {
             cx.propagate();
             return;
         }
+        if self.editing_equation() {
+            if self.format_ready("equation.move") {
+                self.engine_command(
+                    "equation.move",
+                    &serde_json::json!({"dir":if reverse {"prev"} else {"next"}}),
+                    w,
+                    cx,
+                );
+            }
+            cx.stop_propagation();
+            return;
+        }
         let id = if reverse { "text.backTab" } else { "text.tab" };
         if self.gesture.is_none() && self.format_ready(id) {
             self.engine_command(id, &serde_json::json!({}), w, cx);
@@ -525,7 +549,7 @@ impl JoyWord {
     }
     fn caret_bounds(&self, pos: &joyword_shell::editing::DocPos) -> Option<Bounds<Pixels>> {
         let reader = self.canvas.reader.as_ref()?;
-        let c = reader.geometry().caret(pos)?;
+        let c = reader.input_caret(pos)?;
         let page = self.page_bounds.get(&c.page)?;
         let s = self.canvas.factor(self.shell.zoom);
         Some(Bounds::new(
@@ -629,10 +653,22 @@ impl JoyWord {
                                         }
                                     }
                                 }
+                                if let Some(math) = reader.equation_focus()
+                                    && math.caret.page == page
+                                {
+                                    window.paint_quad(gpui::outline(
+                                        convert(math.frame),
+                                        rgba(0x3976c598),
+                                        gpui::BorderStyle::Solid,
+                                    ));
+                                    if let Some(arg) = math.argument {
+                                        window.paint_quad(fill(convert(arg), rgba(0x4285f42c)));
+                                    }
+                                }
                                 if v.focus.is_focused(window)
                                     && v.caret_on
                                     && !v.confirm_discard
-                                    && let Some(c) = reader.geometry().caret(&sel.focus)
+                                    && let Some(c) = reader.input_caret(&sel.focus)
                                     && c.page == page
                                 {
                                     let rect = Bounds::new(
@@ -676,7 +712,7 @@ impl JoyWord {
                         if v.reveal_input {
                             v.reveal_input = false;
                             if let Some(r) = &v.canvas.reader
-                                && let Some(c) = r.geometry().caret(&r.engine().sel.focus)
+                                && let Some(c) = r.input_caret(&r.engine().sel.focus)
                             {
                                 let scale = v.canvas.factor(v.shell.zoom);
                                 let top = v.canvas.top(c.page, v.shell.zoom) + 18.0 + c.top * scale;

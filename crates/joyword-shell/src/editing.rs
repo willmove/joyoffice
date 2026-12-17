@@ -20,6 +20,9 @@ use unicode_segmentation::UnicodeSegmentation;
 
 pub(crate) struct Composition {
     snapshot: EditSnapshot,
+    // Equation positions live inside a single immutable paragraph object.
+    // Its body offset must never be interpreted as a native replacement range.
+    math: Option<(joyword_engine::MathEdit, Range<usize>)>,
     start: Pos,
     end: Pos,
     text: String,
@@ -62,6 +65,19 @@ fn boundary(text: &str, at: usize) -> bool {
 }
 impl Reader {
     pub fn input_context(&self) -> Option<InputContext> {
+        if let Some(m) = &self.session.math {
+            let marked = self.composition.as_ref();
+            return Some(InputContext {
+                text: marked.map(|c| c.text.clone()).unwrap_or_default(),
+                selection: marked
+                    .and_then(|c| c.math.as_ref())
+                    .map(|(_, r)| r.clone())
+                    .unwrap_or(0..0),
+                reversed: false,
+                at: m.at.clone(),
+                visible_start: 0,
+            });
+        }
         let sel = &self.session.sel;
         let w = self
             .session
@@ -80,6 +96,9 @@ impl Reader {
         })
     }
     fn context_positions(&self, range: Range<usize>) -> Result<(Pos, Pos), String> {
+        if self.session.math.is_some() {
+            return Err("An equation has no paragraph replacement range".into());
+        }
         let context = self
             .input_context()
             .ok_or("Current selection has no surrounding-text mapping")?;
@@ -107,6 +126,9 @@ impl Reader {
         Ok((a, b))
     }
     fn positions_range(&self, a: &Pos, b: &Pos) -> Option<Range<usize>> {
+        if self.session.math.is_some() {
+            return None;
+        }
         let c = self.input_context()?;
         if c.at.story != a.story || c.at.path != a.path || a.path != b.path {
             return None;
@@ -118,6 +140,9 @@ impl Reader {
     }
     pub fn marked_range(&self) -> Option<Range<usize>> {
         let c = self.composition.as_ref()?;
+        if c.math.is_some() {
+            return Some(0..c.text.encode_utf16().count());
+        }
         self.positions_range(&c.start, &c.end)
     }
     pub fn native_positions(&self, range: Range<usize>) -> Result<(Pos, Pos), String> {
@@ -234,6 +259,33 @@ impl Reader {
             return Err("Text input exceeds 64 KiB".into());
         }
         let composing = self.is_composing();
+        if self.session.math.is_some() {
+            let text = self.composition_text(range.clone(), text)?;
+            if !composing && range.is_some_and(|r| r != (0..0)) {
+                return Err("Replacement is outside the equation input".into());
+            }
+            if text.chars().count() > joyword_engine::MAX_EQUATION_TYPE_CHARS
+                || text.contains(['\n', '\r'])
+            {
+                return Err("Use the LaTeX editor for multiline or long equations".into());
+            }
+            if composing {
+                self.restore_preedit();
+            }
+            let before = self.session.rev();
+            let result = self
+                .session
+                .run_ime("equation.type", &json!({"text":text}))
+                .map(|_| ())
+                .map_err(|e| e.to_string());
+            if composing {
+                self.session.close_typing();
+            }
+            if composing || before != self.session.rev() {
+                self.refresh();
+            }
+            return result;
+        }
         let text = self.composition_text(range.clone(), text)?;
         if composing {
             self.restore_preedit();
@@ -297,7 +349,34 @@ impl Reader {
         let selection = selected
             .map(|r| r.start + prefix..r.end + prefix)
             .unwrap_or_else(|| text.encode_utf16().count()..text.encode_utf16().count());
-        let selected = utf16_bytes(&text, selection)?;
+        let selected = utf16_bytes(&text, selection.clone())?;
+        if self.session.math.is_some() {
+            if !composing && range.is_some_and(|r| r != (0..0)) {
+                return Err("Preedit is outside the equation input".into());
+            }
+            self.restore_preedit();
+            self.session.close_typing();
+            let original = self
+                .session
+                .math
+                .clone()
+                .ok_or("Equation no longer active")?;
+            let snapshot = self.session.edit_snapshot();
+            let result = self.session.run_ime("equation.type", &json!({"text":text}));
+            if let Err(e) = result {
+                self.refresh();
+                return Err(e.to_string());
+            }
+            self.composition = Some(Composition {
+                snapshot,
+                start: original.at.clone(),
+                end: original.at.clone(),
+                math: Some((original, selection)),
+                text,
+            });
+            self.refresh();
+            return Ok(());
+        }
         if composing {
             self.restore_preedit();
         } else if let Some(range) = range
@@ -339,6 +418,7 @@ impl Reader {
         };
         self.composition = Some(Composition {
             snapshot,
+            math: None,
             start: begin,
             end,
             text,
@@ -357,6 +437,9 @@ impl Reader {
     fn restore_preedit(&mut self) -> bool {
         if let Some(c) = self.composition.take() {
             self.session.restore(c.snapshot);
+            if let Some((original, _)) = c.math {
+                self.session.math = Some(original);
+            }
             true
         } else {
             false

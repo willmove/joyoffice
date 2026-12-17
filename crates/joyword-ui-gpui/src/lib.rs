@@ -11,6 +11,7 @@ mod data_grid;
 mod design_ribbon;
 mod document_view;
 mod draw_ribbon;
+mod equation;
 mod export;
 mod file_page;
 mod formatting;
@@ -525,6 +526,7 @@ impl JoyWord {
             (Some(14), "形状格式", "Shape Format"),
             (Some(15), "SmartArt设计", "SmartArt Design"),
             (Some(16), "图表设计", "Chart Design"),
+            (Some(equation::TAB), "公式设计", "Equation Design"),
         ];
         let tab_row = div()
             .id("ribbon-tabs")
@@ -668,6 +670,7 @@ impl JoyWord {
             13 => groups.child(self.table_design_ribbon(cx)),
             6 => groups.child(self.table_tools(cx)),
             7 => groups.child(self.picture_tools(cx)),
+            equation::TAB => groups.child(self.equation_ribbon(cx)),
             14..=16 => groups.child(self.object_ribbon(cx)),
             _ => groups,
         };

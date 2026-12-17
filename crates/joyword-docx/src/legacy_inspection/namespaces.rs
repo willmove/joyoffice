@@ -12,6 +12,7 @@ const MC: &[u8] = b"http://schemas.openxmlformats.org/markup-compatibility/2006"
 struct Scope {
     ignored: Vec<Vec<u8>>,
     alternate: bool,
+    equation: bool,
 }
 
 pub(super) fn requires_read_only(bytes: &[u8]) -> Result<bool, &'static str> {
@@ -33,6 +34,10 @@ pub(super) fn requires_read_only(bytes: &[u8]) -> Result<bool, &'static str> {
         match event {
             Event::Start(ref element) | Event::Empty(ref element) => {
                 let mut scope = scopes.last().cloned().unwrap_or_default();
+                // Unknown extensions inside math would disappear before the
+                // retained OMML reaches the equation editor (El::to_xml).
+                scope.equation |= element.local_name().as_ref() == b"oMath"
+                    && xml::prefix_for(&namespace, &[]) == "m";
                 // The legacy projection preserves AlternateContent as a whole,
                 // without interpreting a Choice's unsupported vocabulary.
                 scope.alternate |=
@@ -40,6 +45,12 @@ pub(super) fn requires_read_only(bytes: &[u8]) -> Result<bool, &'static str> {
                 for attribute in element.attributes() {
                     let attribute = attribute.map_err(|_| "invalid namespace attribute")?;
                     let (ns, local) = reader.resolver().resolve_attribute(attribute.key);
+                    if scope.equation
+                        && !attribute.key.as_ref().starts_with(b"xmlns:")
+                        && matches!(&ns, ResolveResult::Bound(uri) if xml::prefix_for(uri.as_ref(), &[]) == "?")
+                    {
+                        return Ok(true);
+                    }
                     if local.as_ref() != b"Ignorable"
                         || !matches!(ns, ResolveResult::Bound(ns) if ns.as_ref() == MC)
                     {
@@ -64,9 +75,8 @@ pub(super) fn requires_read_only(bytes: &[u8]) -> Result<bool, &'static str> {
                         }
                     }
                 }
-                if !scope.alternate
-                    && xml::prefix_for(&namespace, &[]) == "?"
-                    && !scope.ignored.contains(&namespace)
+                if xml::prefix_for(&namespace, &[]) == "?"
+                    && (scope.equation || (!scope.alternate && !scope.ignored.contains(&namespace)))
                 {
                     return Ok(true);
                 }
@@ -94,6 +104,18 @@ mod tests {
         };
         for (body, expected) in [
             (r#"<w:p mc:Ignorable="x"><y:future/></w:p>"#, false),
+            (
+                r#"<m:oMath xmlns:m="http://schemas.openxmlformats.org/officeDocument/2006/math" mc:Ignorable="x"><m:r><x:future/></m:r></m:oMath>"#,
+                true,
+            ),
+            (
+                r#"<m:oMath xmlns:m="http://schemas.openxmlformats.org/officeDocument/2006/math"><m:r x:future="1"/></m:oMath>"#,
+                true,
+            ),
+            (
+                r#"<m:oMath xmlns:m="http://schemas.openxmlformats.org/officeDocument/2006/math"><m:r><m:t xml:space="preserve"> a </m:t></m:r></m:oMath>"#,
+                false,
+            ),
             (
                 r#"<w:p mc:Ignorable="x"><x:future xmlns:x="urn:different"/></w:p>"#,
                 true,

@@ -132,6 +132,12 @@ fn gallery_lists_everything() {
 
 /// A session on a DOCX whose only paragraph is `<m:oMath>{math}</m:oMath>`.
 fn imported(math: &str) -> Session {
+    let mut s = open_math(math);
+    s.run("equation.edit", &json!({})).unwrap();
+    s
+}
+
+fn open_math(math: &str) -> Session {
     use std::io::Write;
     let w = "http://schemas.openxmlformats.org/wordprocessingml/2006/main";
     let m = "http://schemas.openxmlformats.org/officeDocument/2006/math";
@@ -153,9 +159,7 @@ fn imported(math: &str) -> Session {
         zw.write_all(xml.as_bytes()).unwrap();
     }
     let bytes = zw.finish().unwrap().into_inner();
-    let mut s = Session::new(joyword_docx::read(&bytes).unwrap());
-    s.run("equation.edit", &json!({})).unwrap();
-    s
+    Session::new(joyword_docx::read(&bytes).unwrap())
 }
 
 fn document_xml(s: &Session) -> String {
@@ -759,4 +763,21 @@ fn equation_delete_surrounding_moves_the_caret_for_a_one_step_delete() {
     .unwrap();
     assert_eq!(linear(&s), "bc");
     assert_eq!(s.math.as_ref().unwrap().pos, MathPos::new(Vec::new(), 0));
+}
+
+#[test]
+fn unsupported_equation_content_is_preserved_on_refusal() {
+    for extra in [
+        r#"<m:futureProperty/>"#,
+        r#"<w:ins w:id="2"><m:r><m:t>z</m:t></m:r></w:ins>"#,
+        r#"<m:r m:future="1"><m:t>x</m:t></m:r>"#,
+    ] {
+        let mut s = open_math(&format!("<m:r><m:t>a</m:t></m:r>{extra}"));
+        let xml = document_xml(&s);
+        assert!(xml.contains(extra));
+        assert!(s.run("equation.edit", &json!({})).is_err());
+        assert!(s.run("equation.set", &json!({"latex":"x"})).is_err());
+        assert_eq!(xml, document_xml(&s));
+        assert!(!s.dirty);
+    }
 }

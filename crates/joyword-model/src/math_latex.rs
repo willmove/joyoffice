@@ -98,14 +98,58 @@ fn tokenize(s: &str) -> Vec<Tok> {
 
 /// Parse LaTeX math into nodes. Never fails.
 pub fn parse_latex(s: &str) -> Arg {
+    parse_tokens(tokenize(s)).0
+}
+
+/// The desktop source editor must not replace a live equation after a partial
+/// parse. Keep the existing tolerant import API separate from this check.
+pub fn validate_latex(s: &str) -> Result<(), &'static str> {
+    if s.trim().is_empty() || s.chars().count() > 4096 {
+        return Err("请输入 1–4096 个字符 / Enter 1–4096 characters");
+    }
+    if s.chars()
+        .any(|c| c.is_control() && !c.is_ascii_whitespace())
+        || s.chars().rev().take_while(|c| *c == '\\').count() % 2 != 0
+    {
+        return Err("无效字符或未完成的命令 / Invalid character or unfinished command");
+    }
+    let tokens = tokenize(s);
+    let mut depth = 0_i32;
+    for t in &tokens {
+        match t {
+            Tok::Open => depth += 1,
+            Tok::Close => depth -= 1,
+            _ => {}
+        }
+        if !(0..=32).contains(&depth) {
+            return Err("花括号不匹配或嵌套过深 / Unbalanced or deeply nested braces");
+        }
+    }
+    if depth != 0 {
+        return Err("缺少右花括号 / Missing closing brace");
+    }
+    let (nodes, invalid) = parse_tokens(tokens);
+    if invalid || nodes.is_empty() || any_too_deep(&nodes) {
+        return Err(
+            "请检查命令、参数、定界符和环境 / Check commands, arguments, delimiters and environments",
+        );
+    }
+    Ok(())
+}
+
+fn parse_tokens(t: Vec<Tok>) -> (Arg, bool) {
     let mut p = Lp {
-        t: tokenize(s),
+        t,
+        invalid: false,
         i: 0,
         depth: 0,
     };
     let mut out = Vec::new();
     while p.i < p.t.len() {
         out.extend(p.seq(false));
+        if p.i < p.t.len() {
+            p.invalid = true;
+        }
         // A stray `}` or `&`/`\\` at the top level.
         match p.t.get(p.i) {
             Some(Tok::Amp) => out.push(run("&")),
@@ -120,9 +164,9 @@ pub fn parse_latex(s: &str) -> Arg {
         .iter()
         .any(|n| matches!(n, MNode::Run(r) if !r.nor && r.text.contains('#')))
     {
-        return vec![MNode::EqArr { rows: vec![out] }];
+        return (vec![MNode::EqArr { rows: vec![out] }], p.invalid);
     }
-    out
+    (out, p.invalid)
 }
 
 fn run(t: &str) -> MNode {
@@ -130,6 +174,7 @@ fn run(t: &str) -> MNode {
 }
 
 struct Lp {
+    invalid: bool,
     t: Vec<Tok>,
     i: usize,
     depth: usize,
@@ -145,6 +190,7 @@ impl Lp {
         self.depth += 1;
         let mut out: Arg = Vec::new();
         if self.depth > MAX_DEPTH {
+            self.invalid = true;
             self.i = self.t.len();
             self.depth -= 1;
             return out;
@@ -158,6 +204,7 @@ impl Lp {
                     self.i += 1;
                     let s = self.arg();
                     if out.last().is_some_and(too_deep) {
+                        self.invalid = true;
                         // Too deep to wrap (`x^1^1^1…`): the operator is dropped, the script kept.
                         out.extend(s);
                     } else {
@@ -196,6 +243,12 @@ impl Lp {
 
     /// A command argument: a `{group}` or one token.
     fn arg(&mut self) -> Arg {
+        if matches!(
+            self.peek(),
+            None | Some(Tok::Close | Tok::Row | Tok::Amp | Tok::Sup | Tok::Sub)
+        ) {
+            self.invalid = true;
+        }
         match self.peek() {
             Some(Tok::Open) => {
                 self.i += 1;
@@ -217,11 +270,15 @@ impl Lp {
         }
         self.i += 1;
         let mut toks = Vec::new();
+        let mut closed = false;
         let mut level = 0i32;
         while let Some(t) = self.peek().cloned() {
             self.i += 1;
             match t {
-                Tok::Ch(']') if level == 0 => break,
+                Tok::Ch(']') if level == 0 => {
+                    closed = true;
+                    break;
+                }
                 Tok::Open => level += 1,
                 Tok::Close => level -= 1,
                 _ => {}
@@ -229,11 +286,14 @@ impl Lp {
             toks.push(t);
         }
         let mut p = Lp {
+            invalid: !closed,
             t: toks,
             i: 0,
             depth: self.depth,
         };
-        Some(p.seq(false))
+        let result = p.seq(false);
+        self.invalid |= p.invalid || p.i < p.t.len();
+        Some(result)
     }
 
     /// The text of a `{…}` argument, verbatim.
@@ -292,7 +352,10 @@ impl Lp {
 
     /// A delimiter after `\left`, `\right`, `\middle`, `\big…`.
     fn delim(&mut self) -> Option<char> {
-        let t = self.peek().cloned()?;
+        let Some(t) = self.peek().cloned() else {
+            self.invalid = true;
+            return None;
+        };
         self.i += 1;
         match t {
             Tok::Ch('.') => None,
@@ -301,14 +364,22 @@ impl Lp {
                 "{" => Some('{'),
                 "}" => Some('}'),
                 "|" => Some('‖'),
-                other => symbol(other),
+                other => {
+                    let value = symbol(other);
+                    self.invalid |= value.is_none();
+                    value
+                }
             },
-            _ => None,
+            _ => {
+                self.invalid = true;
+                None
+            }
         }
     }
 
     fn atom(&mut self) -> Arg {
         if self.depth > MAX_DEPTH {
+            self.invalid = true;
             self.i = self.t.len();
             return Vec::new();
         }
@@ -407,6 +478,7 @@ impl Lp {
                 let mut elems = vec![self.seq(false)];
                 let mut sep = None;
                 let mut end = None;
+                let mut closed = false;
                 while let Some(Tok::Cmd(k)) = self.peek().cloned() {
                     self.i += 1;
                     if k == "middle" {
@@ -414,11 +486,13 @@ impl Lp {
                         elems.push(self.seq(false));
                     } else {
                         if k == "right" {
+                            closed = self.peek().is_some();
                             end = self.delim();
                         }
                         break;
                     }
                 }
+                self.invalid |= !closed;
                 one(MNode::Delim {
                     beg,
                     end,
@@ -438,6 +512,7 @@ impl Lp {
                 self.environment(env.trim())
             }
             "text" | "textrm" | "mbox" | "textnormal" => {
+                self.invalid |= self.peek().is_none();
                 let t = self.raw_arg();
                 one(MNode::Run(MRun {
                     text: t,
@@ -677,7 +752,10 @@ impl Lp {
                     e: Vec::new(),
                 }],
                 Some(ch) => vec![run(&ch.to_string())],
-                None => vec![run(&format!("\\{name}"))],
+                None => {
+                    self.invalid = true;
+                    vec![run(&format!("\\{name}"))]
+                }
             },
         }
     }
@@ -707,6 +785,28 @@ impl Lp {
 
     fn environment(&mut self, env: &str) -> Arg {
         let base = env.trim_end_matches('*');
+        self.invalid |= !matches!(
+            base,
+            "matrix"
+                | "pmatrix"
+                | "bmatrix"
+                | "Bmatrix"
+                | "vmatrix"
+                | "Vmatrix"
+                | "smallmatrix"
+                | "array"
+                | "tabular"
+                | "aligned"
+                | "align"
+                | "cases"
+                | "dcases"
+                | "rcases"
+                | "equation"
+                | "gathered"
+                | "gather"
+                | "split"
+        );
+        let mut closed = false;
         let mut col_jc = Vec::new();
         if base == "array" || base == "tabular" {
             let _ = self.opt();
@@ -737,7 +837,7 @@ impl Lp {
                 }
                 Some(Tok::Cmd(k)) if k == "end" => {
                     self.i += 1;
-                    let _ = self.raw_arg();
+                    closed = self.raw_arg().trim() == env;
                     break;
                 }
                 Some(Tok::Close) => self.i += 1,
@@ -745,6 +845,7 @@ impl Lp {
                 None => break,
             }
         }
+        self.invalid |= !closed || rows.len() > 1000 || rows.iter().any(|r| r.len() > 64);
         // A trailing `\\` leaves an empty last row.
         if rows.len() > 1 && rows.last().is_some_and(|r| r.iter().all(|c| c.is_empty())) {
             rows.pop();

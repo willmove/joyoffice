@@ -154,6 +154,16 @@ fn classified_noop(s: &mut Session) {
     });
 }
 
+fn require_editable(math: &Math) -> Result<(), CmdError> {
+    if !joyword_docx::editable_omml(&math.omml) {
+        return Err(CmdError::Disabled(
+            "公式包含尚不支持的内容，已保留原件 / Unsupported equation markup, original retained"
+                .into(),
+        ));
+    }
+    Ok(())
+}
+
 /// Run `f` on the equation at `at`; keeps its linear text in step and drops the source OMML
 /// (it no longer matches).
 ///
@@ -173,6 +183,7 @@ fn with_eq<R>(
     else {
         return Err(CmdError::Failed("no equation there".into()));
     };
+    require_editable(math)?;
     let normalized = math.nodes.is_empty() && !linear.is_empty() && !math.linear;
     if normalized {
         math.nodes = parse_linear(linear);
@@ -182,7 +193,6 @@ fn with_eq<R>(
     let jc_before = math.jc;
     let display_before = *display;
     let cached_linear_before = linear.clone();
-    let omml_before_nonempty = !math.omml.is_empty();
     let r = f(math, display);
     let new_linear = if math.linear {
         plain(&math.nodes)
@@ -194,11 +204,14 @@ fn with_eq<R>(
         || content_changed
         || math.jc != jc_before
         || *display != display_before
-        || omml_before_nonempty
         || new_linear != cached_linear_before;
-    *linear = new_linear;
-    math.omml.clear();
-    para.touch();
+    if state_changed {
+        *linear = new_linear;
+        if content_changed {
+            math.omml.clear();
+        }
+        para.touch();
+    }
     Ok((
         r,
         EquationEffect {
@@ -329,6 +342,7 @@ fn edit(s: &mut Session, v: &Value) -> CmdResult {
         .ok_or_else(|| CmdError::Disabled("no equation at the caret".into()))?;
     let nodes = match s.doc.para_at(&at).and_then(|p| p.object_at(at.off)) {
         Some(InlineObject::Equation { math, linear, .. }) => {
+            require_editable(math)?;
             if math.nodes.is_empty() && !math.linear {
                 parse_linear(linear)
             } else {
@@ -448,6 +462,9 @@ fn insert_structure(s: &mut Session, v: &Value) -> CmdResult {
         // Outside an equation: a new equation holding the structure.
         return insert_nodes_as_equation(s, nodes, &json!({}));
     };
+    if m.pos.path.len() >= joyword_model::math::MAX_DEPTH / 2 {
+        return Err(CmdError::Failed("Equation nesting limit reached".into()));
+    }
     let mut pos = m.pos.clone();
     let (_, effect) = with_eq(s, &m.at, |math, _| {
         if math.linear {
@@ -531,7 +548,11 @@ fn move_caret(s: &mut Session, v: &Value) -> CmdResult {
     let mut nodes =
         nodes_of(s, &m.at).ok_or_else(|| CmdError::Failed("no equation there".into()))?;
     let mut pos = m.pos.clone();
-    if !s.math_normal_text && !shown_linear {
+    if !s.math_normal_text
+        && !shown_linear
+        && !s.view.read_mode
+        && s.doc.settings.protection.is_none()
+    {
         let latex = s.math_latex;
         let before = nodes.clone();
         let mut candidate = nodes.clone();

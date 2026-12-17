@@ -226,6 +226,18 @@ impl JoyWord {
             cx.notify();
             return;
         }
+        if !e.modifiers.shift
+            && !r.engine().view.read_mode
+            && (e.click_count == 2 || r.engine().math.is_some())
+            && let Some((at, pos)) =
+                r.geometry()
+                    .equation_hit(page, x, y, joyword_shell::editing::BodyStory)
+            && r.geometry().equation_box(&at, page).is_some()
+        {
+            self.dragging = false;
+            self.apply_input(w, cx, |r| r.edit_equation_at(at, pos));
+            return;
+        }
         if let Some(pic) = r.picture_info()
             && let Some(hit) = r
                 .geometry()

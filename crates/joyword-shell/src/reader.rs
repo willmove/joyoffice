@@ -342,12 +342,16 @@ impl Reader {
                 "阅读视图中不能编辑，请返回页面视图 / Switch to Print Layout to edit".into(),
             );
         }
+        if matches!(command, "insert.equation" | "equation.edit") && self.session.math.is_none() {
+            self.require_editable_source()?;
+        }
         self.commit_composition()?;
         if command == "tools.macros" {
             self.validate_macro_run(params)?;
         }
         let rollback = (command == "tools.macros" && params["run"].is_string())
             .then(|| self.session.edit_snapshot());
+        let was_editing_math = self.session.math.is_some();
         let before = self.session.rev();
         let identity = self.session.document_id();
         let result = match self.session.run(command, params) {
@@ -369,6 +373,7 @@ impl Reader {
         }
         if self.session.rev() != before
             || self.session.document_id() != identity
+            || was_editing_math != self.session.math.is_some()
             || visual_command(command)
         {
             self.refresh();
@@ -376,14 +381,16 @@ impl Reader {
         Ok(result)
     }
     pub(crate) fn command_edits_document(&self, command: &str) -> bool {
-        // History commands manage their own transactions and are registered as
-        // pure; they still edit the document and cannot run in Read Mode.
-        matches!(command, "edit.undo" | "edit.redo" | "edit.undoTo")
-            || self
-                .session
-                .registry
-                .get(command)
-                .is_some_and(|c| c.mutates)
+        // History manages its own edits. Entering the equation editor also
+        // requires an editable view, although the entry command itself is pure.
+        matches!(
+            command,
+            "edit.undo" | "edit.redo" | "edit.undoTo" | "equation.edit"
+        ) || self
+            .session
+            .registry
+            .get(command)
+            .is_some_and(|c| c.mutates)
     }
     pub(crate) fn refresh(&mut self) {
         self.presentation = self.presentation.saturating_add(1);
@@ -410,11 +417,16 @@ pub struct RasterScene {
     font_generation: u64,
 }
 impl Reader {
+    fn screen_options(&self) -> joyword_render::RenderOptions {
+        let mut options = self.display_options();
+        options.display.placeholders = self.session.math.is_some();
+        options
+    }
     pub fn scene(&self) -> RasterScene {
         RasterScene {
             doc: Arc::new(self.session.doc.clone()),
             layout: self.layout.clone(),
-            options: self.display_options(),
+            options: self.screen_options(),
             font_generation: joyword_fonts::FontDb::global().generation(),
         }
     }
@@ -422,7 +434,7 @@ impl Reader {
         &self.layout
     }
     pub fn changed_pages_from(&self, scene: &RasterScene) -> Option<std::ops::Range<usize>> {
-        if self.display_options() != scene.options
+        if self.screen_options() != scene.options
             || scene.font_generation != joyword_fonts::FontDb::global().generation()
         {
             return None;

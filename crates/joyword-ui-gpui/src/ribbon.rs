@@ -11,6 +11,7 @@ pub(super) struct Target {
     presentation: u64,
     anchor: DocPos,
     focus: DocPos,
+    math: Option<joyword_shell::equation::MathEdit>,
 }
 
 #[derive(Clone, Copy)]
@@ -124,6 +125,7 @@ impl JoyWord {
             presentation: r.presentation_revision(),
             anchor: r.engine().sel.anchor.clone(),
             focus: r.engine().sel.focus.clone(),
+            math: r.engine().math.clone(),
         })
     }
     pub(super) fn ribbon_tool(
@@ -232,6 +234,7 @@ impl JoyWord {
 impl JoyWord {
     pub(super) fn ribbon_tab_visible(&self, index: Option<usize>) -> bool {
         match index {
+            Some(equation::TAB) => self.editing_equation(),
             Some(9) => self.developer_visible,
             Some(6 | 13) => self
                 .canvas

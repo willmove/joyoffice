@@ -128,10 +128,12 @@ impl JoyWord {
         let target = self.ribbon_target();
         Popover::new(id).trigger(trigger).content(move |_, _, cx| {
             let popup = cx.entity().downgrade();
+            let symbols = command == "equation.insertSymbol";
             let mut list = div()
                 .flex()
                 .flex_col()
                 .w(px(if command == "format.size" { 56. } else { 190. }))
+                .when(symbols, |s| s.flex_row().flex_wrap().w(px(252.)))
                 .max_h(px(380.))
                 .id((id, 1usize))
                 .overflow_y_scroll();
@@ -144,7 +146,13 @@ impl JoyWord {
                     Button::new((id, i + 2))
                         .ghost()
                         .xsmall()
-                        .label(label.clone())
+                        .when(symbols, |b| {
+                            b.w(px(31.))
+                                .h(px(30.))
+                                .accessibility_label(label.clone())
+                                .child(div().text_size(px(17.)).child(label.clone()))
+                        })
+                        .when(!symbols, |b| b.label(label.clone()))
                         .on_click(move |_, w, cx| {
                             let _ = popup.update(cx, |p, cx| p.dismiss(w, cx));
                             let _ = owner.update(cx, |v, cx| {

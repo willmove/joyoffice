@@ -15,7 +15,6 @@ enum InsertForm {
     DateTime,
     Field,
     Symbol,
-    Equation,
 }
 
 impl InsertForm {
@@ -29,7 +28,6 @@ impl InsertForm {
             Self::DateTime => "insert.dateTime",
             Self::Field => "insert.field",
             Self::Symbol => "insert.symbol",
-            Self::Equation => "insert.equation",
         }
     }
 }
@@ -37,6 +35,7 @@ impl InsertForm {
 #[derive(Clone)]
 enum InsertAction {
     Command(&'static str, Value),
+    LaTeX,
     Form(InsertForm),
     Advanced(&'static str, &'static str),
     Picture,
@@ -47,6 +46,7 @@ impl InsertAction {
     fn command(&self) -> Option<&'static str> {
         match self {
             Self::Command(id, _) | Self::Advanced(_, id) => Some(id),
+            Self::LaTeX => Some("insert.equation"),
             Self::Form(form) => Some(form.command()),
             Self::Picture => Some("insert.picture"),
             Self::Unavailable => None,
@@ -162,7 +162,7 @@ impl JoyWord {
 
     pub(super) fn insert_ribbon(&self, cx: &mut Context<Self>) -> gpui::Div {
         use IconName as I;
-        use InsertAction::{Advanced, Command, Form, Picture, Unavailable};
+        use InsertAction::{Advanced, Command, Form, LaTeX, Picture, Unavailable};
         let tr = |zh, en| self.shell.tr(zh, en);
         let entries = |command: &'static str,
                        rows: &[(&'static str, &'static str, &'static str)],
@@ -593,28 +593,29 @@ impl JoyWord {
                 Tool::compact("公式", "Equation", I::Radical).width(width(70., 96.)),
                 vec![
                     self.insert_entry(
-                        "输入公式…",
-                        "Insert Equation…",
+                        "新建公式    Alt+=",
+                        "New Equation    Alt+=",
                         I::Radical,
-                        Form(InsertForm::Equation),
+                        Command("insert.equation", json!({})),
+                    ),
+                    self.insert_entry("输入 LaTeX…", "Insert LaTeX…", I::Pencil, LaTeX),
+                    self.insert_entry(
+                        "编辑当前公式",
+                        "Edit Current Equation",
+                        I::Radical,
+                        Command("equation.edit", json!({})),
                     ),
                     self.insert_entry(
                         "勾股定理",
                         "Pythagorean Theorem",
                         I::Radical,
-                        Command(
-                            "insert.equation",
-                            json!({"builtin":"pythagoras","edit":false}),
-                        ),
+                        Command("insert.equation", json!({"builtin":"pythagoras"})),
                     ),
                     self.insert_entry(
                         "一元二次方程",
                         "Quadratic Formula",
                         I::Radical,
-                        Command(
-                            "insert.equation",
-                            json!({"builtin":"quadratic","edit":false}),
-                        ),
+                        Command("insert.equation", json!({"builtin":"quadratic"})),
                     ),
                 ],
                 cx,
@@ -706,6 +707,7 @@ impl JoyWord {
                     };
                 }
             }
+            InsertAction::LaTeX => self.latex_dialog(false, w, cx),
             InsertAction::Picture => self.pick_picture(false, w, cx),
             InsertAction::Advanced(id, _) => self.advanced_action(id, w, cx),
             InsertAction::Form(form) => self.insert_form(form, w, cx),
@@ -784,10 +786,6 @@ impl JoyWord {
                     (tr("字体（可选）", "Font (optional)"), String::new()),
                 ],
             ),
-            InsertForm::Equation => (
-                tr("插入公式", "Insert Equation"),
-                vec![(tr("LaTeX 公式", "LaTeX equation"), "x^2 + y^2 = z^2".into())],
-            ),
         };
         self.fields_form(
             title,
@@ -833,7 +831,6 @@ impl JoyWord {
                             json!({"char":first,"font":second})
                         }
                     }
-                    InsertForm::Equation => json!({"latex":first,"edit":false}),
                 })
             },
             w,

@@ -72,6 +72,12 @@ impl JoyWord {
             .as_ref()
             .and_then(ClipboardItem::text)
             .filter(|text| text.len() <= MAX_CLIPBOARD_BYTES);
+        if self.editing_equation() {
+            if let Some(text) = text.filter(|text| !text.is_empty()) {
+                self.apply_input(w, cx, |r| r.replace_text(None, &text));
+            }
+            return;
+        }
         if id == "edit.pasteText" {
             #[cfg(target_os = "windows")]
             if sequence != clipboard_win::raw::seq_num() {

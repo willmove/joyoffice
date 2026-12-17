@@ -6,6 +6,7 @@
 | --- | --- |
 | 键盘编辑与格式快捷键 | [keyboard](keyboard.md) |
 | 查找与替换 | [find-replace](find-replace.md) |
+| 数学公式与 LaTeX | [equations](equations.md) |
 | 表格 | [tables](tables.md) |
 | 页面与页眉页脚 | [page-layout](page-layout.md) |
 | 图片与绕排 | [images](images.md) |
