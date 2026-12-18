@@ -269,7 +269,7 @@ mod tests {
             w.draw(cx).clear(cx);
             assert!(w.has_active_dialog(cx));
         });
-        cx.simulate_keystrokes("ctrl-a x");
+        cx.simulate_keystrokes("secondary-a x");
         view.read_with(cx, |v, _| {
             assert_eq!(v.canvas.reader.as_ref().unwrap().engine().rev(), before)
         });
