@@ -86,6 +86,8 @@ fn merge_field_shading_maps_to_visible_fields_without_changing_the_document() ->
 fn hidden_ink_changes_the_screen_only_and_save_reopen_keeps_the_stroke() -> Result<(), String> {
     let cancel = AtomicBool::new(false);
     let mut r = Reader::blank(&cancel)?;
+    // Blank documents otherwise get the current time in each PDF export.
+    r.session.doc.core.created = "2026-01-01T00:00:00Z".into();
     r.execute(
         "draw.stroke",
         &json!({"page":0,"points":[[100,100],[180,130],[250,100]],"color":"C00000","width":4}),
