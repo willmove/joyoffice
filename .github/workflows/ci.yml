@@ -120,7 +120,11 @@ jobs:
           export "CXX_$(echo '${{ matrix.target }}' | tr '-' '_')=${{ matrix.cxx }}"
           # The JPEG encoder panics with LSX under QEMU 8.2.2. Use scalar code for this test run.
           if [[ '${{ matrix.target }}' == loongarch64-unknown-linux-gnu ]]; then
-            export "${prefix}_RUSTFLAGS=-C target-feature=-lsx"
+            # Rust 1.100 adds --no-rosegment for LoongArch. Ubuntu 24.04's cross
+            # GNU ld rejects it, so let the cross GCC driver use Rust's bundled LLD.
+            gcc_ld="$(rustc --print sysroot)/lib/rustlib/$(rustc --print host-tuple)/bin/gcc-ld"
+            test -x "$gcc_ld/ld.lld"
+            export "${prefix}_RUSTFLAGS=-C target-feature=-lsx -C link-arg=-B$gcc_ld -C link-arg=-fuse-ld=lld"
           fi
           # CLI integration tests spawn target binaries through binfmt, outside Cargo's runner.
           export QEMU_LD_PREFIX="${{ matrix.sysroot }}"
