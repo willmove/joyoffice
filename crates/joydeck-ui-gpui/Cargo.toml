@@ -29,6 +29,10 @@ objc2-foundation = { version = "=0.3.2", default-features = false, features = ["
 
 [target.'cfg(target_os = "windows")'.dependencies]
 clipboard-win = "=5.4.3"
+# Windows applies a queued GPUI cursor on the next WM_SETCURSOR; the notes divider
+# asks for its own so the resize cursor shows as soon as the pointer reaches it.
+raw-window-handle = "=0.6.2"
+winsafe = { version = "=0.0.19", features = ["user"] }
 
 [target.'cfg(target_os = "linux")'.dependencies]
 rustix = { version = "=1.1.6", features = ["event"] }

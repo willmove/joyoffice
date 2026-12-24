@@ -91,6 +91,7 @@ nav.placeholder_subtitle = Click to add subtitle
 nav.placeholder_body = Click to add text
 nav.speaker_notes_aria = Speaker Notes
 nav.notes_placeholder = Click to add notes
+nav.notes_resize_aria = Drag to resize the notes pane
 nav.search_files_placeholder = Search files
 nav.save_path_placeholder = Save path .pptx / .joydeck (new file)
 nav.text_edit_placeholder = Select a text object to edit and apply here
