@@ -154,16 +154,17 @@ def run(binary, output):
             control.call("ui.cell.click", cell="D1")
             control.call("ui.ime.mark", text="组合😀")
             wait(lambda v: v["composing"], "synthetic marked input")
-            key("enter")
-            marked = control.call("ui.inspect")
-            if marked["editor"] is None or not marked["composing"]:
-                raise AssertionError("Enter prematurely committed marked input")
+            for submit in ({"key": "enter"}, {"key": "enter", "shift": True}, {"key": "tab"}):
+                control.call("ui.key", **submit)
+                marked = control.call("ui.inspect")
+                if not marked["composing"] or not marked["editor"] or marked["editor"]["text"] != "组合😀":
+                    raise AssertionError(f"{submit} altered marked input before the IME committed it")
             cell("D1", None)
             control.call("ui.ime.unmark")
             key("enter")
             wait(lambda v: v["editor"] is None, "composition commit")
             cell("D1", "组合😀")
-            checks.append("synthetic composition blocks premature Enter; commit retains UTF-16 text")
+            checks.append("synthetic composition survives Enter, Shift+Enter and Tab and retains UTF-16 text")
             control.call("ui.cell.click", cell="F1")
             control.call("ui.text", text="=\"")
             control.call("ui.ime.mark", text="中文")

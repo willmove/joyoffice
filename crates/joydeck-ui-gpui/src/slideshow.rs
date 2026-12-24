@@ -1045,6 +1045,7 @@ pub(super) fn open(
     fullscreen: bool,
     presenter: bool,
     cx: &mut App,
+    failed: impl FnOnce(String, &mut App) + 'static,
 ) -> std::result::Result<(), String> {
     let player = Player::new(model, page, None)?;
     eprintln!("R7 show_start {}", player.status());
@@ -1057,7 +1058,7 @@ pub(super) fn open(
     }));
     let bounds = Bounds::centered(None, size(px(1100.), px(720.)), cx);
     let runtime = shared.clone();
-    let (handle, view) = gpui_kit::open_window(
+    joyoffice_ui::open_window(
         WindowOptions {
             window_bounds: Some(if fullscreen {
                 WindowBounds::Fullscreen(bounds)
@@ -1113,8 +1114,21 @@ pub(super) fn open(
                 audience
             })
         },
-    )
-    .map_err(|e| e.to_string())?;
+        move |opened, cx| {
+            let (handle, view) = match opened {
+                Ok(window) => window,
+                Err(error) => return failed(error, cx),
+            };
+            start_audience(handle, &view, cx);
+            if presenter {
+                open_presenter(shared, handle, cx, failed);
+            }
+        },
+    );
+    Ok(())
+}
+
+fn start_audience(handle: AnyWindowHandle, view: &Entity<Audience>, cx: &mut App) {
     let weak = view.downgrade();
     let _ = handle.update(cx, |_, w, cx| {
         w.on_window_should_close(cx, move |w, cx| {
@@ -1173,76 +1187,107 @@ pub(super) fn open(
             }
         }));
     });
-    if presenter {
-        let runtime = shared.clone();
-        let (h, v) = gpui_kit::open_window(
-            WindowOptions {
-                window_bounds: Some(WindowBounds::Windowed(Bounds::centered(
-                    None,
-                    size(px(1120.), px(680.)),
-                    cx,
-                ))),
-                ..joyoffice_ui::product_window_options(joyoffice_ui::Brand::Deck)
-            },
-            cx,
-            move |w, cx| {
-                w.set_window_title(crate::l10n::t(
-                    joyoffice_ui::current_locale(cx),
-                    "app.presenter_window_title",
-                ));
-                cx.new(|cx| {
-                    let focus = cx.focus_handle();
-                    focus.focus(w, cx);
-                    Presenter {
-                        shared: runtime,
-                        audience: handle,
-                        focus,
-                        poll: None,
-                        cancel: Cancellation::default(),
-                        current_image: None,
-                        current_key: None,
-                        current_in_flight: None,
-                        current_task: None,
-                        next_image: None,
-                        next_key: None,
-                        next_in_flight: None,
-                        next_task: None,
-                        retired: vec![],
-                    }
-                })
-            },
-        )
-        .map_err(|e| e.to_string())?;
-        if let Ok(mut r) = shared.lock() {
-            r.presenter = Some(h);
-        }
-        let runtime = shared.clone();
-        let _ = h.update(cx, |_, w, cx| {
-            w.on_window_should_close(cx, move |_, cx| {
-                if let Ok(mut r) = runtime.lock()
-                    && !r.closed
-                {
-                    r.closed = true;
-                    drop(r);
-                    let _ = handle.update(cx, |_, w, _| w.remove_window());
+}
+
+fn open_presenter(
+    shared: Shared,
+    handle: AnyWindowHandle,
+    cx: &mut App,
+    failed: impl FnOnce(String, &mut App) + 'static,
+) {
+    let runtime = shared.clone();
+    joyoffice_ui::open_window(
+        WindowOptions {
+            window_bounds: Some(WindowBounds::Windowed(Bounds::centered(
+                None,
+                size(px(1120.), px(680.)),
+                cx,
+            ))),
+            ..joyoffice_ui::product_window_options(joyoffice_ui::Brand::Deck)
+        },
+        cx,
+        move |w, cx| {
+            w.set_window_title(crate::l10n::t(
+                joyoffice_ui::current_locale(cx),
+                "app.presenter_window_title",
+            ));
+            cx.new(|cx| {
+                let focus = cx.focus_handle();
+                focus.focus(w, cx);
+                Presenter {
+                    shared: runtime,
+                    audience: handle,
+                    focus,
+                    poll: None,
+                    cancel: Cancellation::default(),
+                    current_image: None,
+                    current_key: None,
+                    current_in_flight: None,
+                    current_task: None,
+                    next_image: None,
+                    next_key: None,
+                    next_in_flight: None,
+                    next_task: None,
+                    retired: vec![],
                 }
-                true
             })
-        });
-        v.update(cx, |s, cx| {
-            s.poll = Some(cx.spawn(async move |view, cx| {
-                loop {
-                    cx.background_executor()
-                        .timer(Duration::from_millis(100))
-                        .await;
-                    if view.update(cx, |_, cx| cx.notify()).is_err() {
-                        break;
-                    }
+        },
+        move |opened, cx| {
+            let (h, v) = match opened {
+                Ok(window) => window,
+                Err(error) => {
+                    let _ = handle.update(cx, |_, w, _| w.remove_window());
+                    return failed(error, cx);
                 }
-            }));
-        });
-    }
-    Ok(())
+            };
+            // Escape or a native close can beat the presenter's opening task.
+            let attached = shared.lock().is_ok_and(|mut r| {
+                if r.closed {
+                    return false;
+                }
+                r.presenter = Some(h);
+                true
+            });
+            if !attached {
+                let _ = h.update(cx, |_, w, _| w.remove_window());
+                return;
+            }
+            start_presenter(shared, handle, h, &v, cx);
+        },
+    );
+}
+
+fn start_presenter(
+    runtime: Shared,
+    handle: AnyWindowHandle,
+    h: AnyWindowHandle,
+    v: &Entity<Presenter>,
+    cx: &mut App,
+) {
+    let _ = h.update(cx, |_, w, cx| {
+        w.on_window_should_close(cx, move |_, cx| {
+            if let Ok(mut r) = runtime.lock()
+                && !r.closed
+            {
+                r.closed = true;
+                drop(r);
+                let _ = handle.update(cx, |_, w, _| w.remove_window());
+            }
+            true
+        })
+    });
+    v.update(cx, |s, cx| {
+        s.poll = Some(cx.spawn(async move |view, cx| {
+            loop {
+                cx.background_executor()
+                    .timer(Duration::from_millis(100))
+                    .await;
+                if view.update(cx, |_, cx| cx.notify()).is_err() {
+                    break;
+                }
+            }
+        }));
+    });
 }
 fn shared_closed(view: &WeakEntity<Audience>, cx: &mut App) -> bool {
     view.update(cx, |s, _| s.shared.lock().map_or(true, |r| r.closed))

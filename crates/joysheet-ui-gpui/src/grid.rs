@@ -37,12 +37,6 @@ struct PaintState {
     images: crate::objects::Images,
     object_scenes: crate::objects::Scenes,
 }
-impl IntoElement for SheetElement {
-    type Element = Self;
-    fn into_element(self) -> Self {
-        self
-    }
-}
 impl Element for SheetElement {
     type RequestLayoutState = ();
     type PrepaintState = Option<PaintState>;
@@ -212,7 +206,7 @@ impl Element for SheetElement {
             window.set_cursor_style(*cursor, hitbox);
         }
         #[cfg(target_os = "windows")]
-        if let Some(&handle) = cx.global::<crate::desktop::NativeWindows>().2.get(&state.view.window) {
+        if let Some(&handle) = cx.global::<crate::desktop::NativeWindows>().native.get(&state.view.window) {
             crate::grid_tools::sync_resize_cursor(handle, std::mem::take(&mut state.resize_hitboxes), drag_cursor, window, cx);
         }
         for (id, at) in self.a11y_actions.borrow().iter().copied() {
@@ -1088,18 +1082,20 @@ impl Desktop {
                         .h(px(rect.height.max(1.)))
                         .opacity(if visible { 1. } else { 0.001 })
                         .when(visible, |el| el.bg(rgb(self.palette().surface)).border_2().border_color(rgb(self.palette().accent)))
-                        .child(Textarea::new(&self.editor).appearance(false).bordered(false).size_full().aria_label(format!(
-                            "{} {} {}",
-                            view.sheet().map(|s| s.name.as_str()).unwrap_or(""),
-                            active.a1(),
-                            if self.draft.is_some() {
-                                "单元格编辑器 / Cell editor".to_string()
-                            } else {
-                                view.sheet()
-                                    .map(|s| joysheet_engine::display::cell_text(&view.workbook, s, active).chars().take(512).collect::<String>())
-                                    .unwrap_or_default()
-                            }
-                        )))
+                        .child(Textarea::new(&self.editor).accessibility_id("cell-editor").appearance(false).bordered(false).size_full().aria_label(
+                            format!(
+                                "{} {} {}",
+                                view.sheet().map(|s| s.name.as_str()).unwrap_or(""),
+                                active.a1(),
+                                if self.draft.is_some() {
+                                    "单元格编辑器 / Cell editor".to_string()
+                                } else {
+                                    view.sheet()
+                                        .map(|s| joysheet_engine::display::cell_text(&view.workbook, s, active).chars().take(512).collect::<String>())
+                                        .unwrap_or_default()
+                                }
+                            ),
+                        ))
                         .child(crate::input::formula_input_override(&self.editor, cx.entity().downgrade(), true)),
                 );
             }

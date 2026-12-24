@@ -609,6 +609,7 @@ mod tests {
     #[gpui::test]
     fn save_conflict_offers_a_copy_and_cancel_keeps_the_draft(cx: &mut TestAppContext) {
         use gpui::component::WindowExt;
+        use gpui_kit::test::TestWindowExt as _;
         cx.update(gpui_kit::init);
         let mut editor = None;
         let (_, cx) = cx.add_window_view(|window, cx| {
@@ -653,7 +654,21 @@ mod tests {
         });
         cx.run_until_parked();
         cx.update(|w, cx| w.draw(cx).clear(cx));
-        cx.simulate_keystrokes("enter");
+        // Kit 1.1 routes Enter to the focused button. Confirm alerts put the
+        // safe Cancel action first. Buttons activate on key-up, so send both
+        // halves of the physical key with Kit's test harness.
+        cx.update(|w, cx| w.press("enter", cx));
+        cx.run_until_parked();
+        cx.update(|w, cx| assert!(!w.has_active_dialog(cx)));
+        assert!(!cx.did_prompt_for_new_path());
+        view.update_in(cx, |v, window, cx| {
+            assert!(v.canvas.reader.as_ref().unwrap().is_dirty());
+            v.save_document(false, window, cx);
+        });
+        cx.run_until_parked();
+        cx.update(|w, cx| w.draw(cx).clear(cx));
+        cx.update(|w, cx| w.press("tab", cx));
+        cx.update(|w, cx| w.press("enter", cx));
         cx.run_until_parked();
         assert!(cx.did_prompt_for_new_path());
         cx.simulate_new_path_selection(|_| Some(copy.with_extension("")));

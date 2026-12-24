@@ -1,10 +1,10 @@
 //! Layout ribbon over the shared editing session. Drafts and menus are selection-bound.
 use super::ribbon::{Target, Tool};
 use super::*;
-use gpui::base::StepAction;
+use gpui::base::{NumberInput, StepAction};
 use gpui::component::{
     Icon,
-    input::{Input, InputEvent, InputState},
+    input::{Input, InputEvent, InputState, MaskPattern},
     popover::Popover,
 };
 use joyoffice_ui::IconName;
@@ -33,25 +33,18 @@ mod tests {
         cx.update(gpui_kit::init);
         let (view, cx) = cx.add_window_view(JoyWord::new);
         view.update_in(cx, |v, w, cx| {
-            // TestPlatform does not activate AccessKit. Inspect the production
-            // frame semantics explicitly; native prepaint is also verified on macOS.
-            for index in 0..4 {
-                let frame = layout_spin_frame(index, "Paragraph length", Some(12.), v.palette());
+            for (index, state) in v.layout.inputs.iter().enumerate() {
+                state.update(cx, |input, cx| input.set_value("12", w, cx));
+                let frame = layout_spin_frame(index, state, "Paragraph length", v.palette())
+                    .render(w, cx)
+                    .into_element();
                 let mut node = gpui::accesskit::Node::new(frame.a11y_role().unwrap());
                 frame.write_a11y_info(&mut node);
                 assert_eq!(node.role(), gpui::Role::SpinButton);
                 assert_eq!(node.numeric_value(), Some(12.));
+                assert_eq!(node.numeric_value_step(), Some(layout_step_size(index)));
                 assert!(!node.supports_action(gpui::AccessibleAction::Focus));
             }
-            // The former composition really does advertise a second focus owner.
-            // This is the precondition that the new non-focusing frame must avoid.
-            let legacy = gpui::base::NumberInput::new(&v.layout.inputs[0])
-                .input(Input::new(&v.layout.inputs[0]))
-                .render(w, cx)
-                .into_element();
-            let mut legacy_node = gpui::accesskit::Node::new(gpui::Role::Unknown);
-            legacy.write_a11y_info(&mut legacy_node);
-            assert!(legacy_node.supports_action(gpui::AccessibleAction::Focus));
         });
     }
 
@@ -193,7 +186,15 @@ mod tests {
 impl LayoutControls {
     pub(super) fn new(w: &mut Window, cx: &mut Context<JoyWord>) -> Self {
         Self {
-            inputs: std::array::from_fn(|_| cx.new(|cx| InputState::new(w, cx))),
+            // Word accepts decimal commas and mixed-value drafts. Keep its
+            // parser and bounds checks instead of installing a numeric mask.
+            inputs: std::array::from_fn(|index| {
+                cx.new(|cx| {
+                    InputState::new(w, cx)
+                        .mask_pattern(MaskPattern::None)
+                        .step(layout_step_size(index))
+                })
+            }),
             target: None,
             values: Default::default(),
             basis: 1.,
@@ -218,27 +219,47 @@ fn number(value: f64) -> String {
         .to_owned()
 }
 
-/// Accessibility container only: the nested Input owns the sole focus handle.
-/// Tracking that handle here too aborts native debug builds during AccessKit prepaint.
+fn layout_step_size(index: usize) -> f64 {
+    if index < 2 { 0.1 } else { 6. }
+}
+
+/// Kit 1.1 leaves focus with the embedded editor, including during a button press.
 fn layout_spin_frame(
     index: usize,
+    state: &gpui::Entity<InputState>,
     label: &'static str,
-    value: Option<f64>,
     palette: Palette,
-) -> gpui::Stateful<gpui::Div> {
-    div()
-        .id(("layout-spin", index))
-        .flex()
-        .items_center()
+) -> NumberInput {
+    let button = move |button: gpui::base::Button, increment| {
+        button
+            .accessibility_label(format!("{} {label}", if increment { "+" } else { "−" }))
+            .flex()
+            .items_center()
+            .justify_center()
+            .w(px(12.))
+            .p_0()
+            .hover(move |e| e.bg(rgb(palette.hover)))
+            .child(
+                Icon::new(if increment {
+                    IconName::ChevronUp
+                } else {
+                    IconName::ChevronDown
+                })
+                .size(px(8.)),
+            )
+    };
+    NumberInput::new(state)
+        .controls_right()
+        .accessibility_id(format!("layout-spin-{}", PARA_KEYS[index]))
+        .accessibility_label(label)
+        .increment_button(move |b| button(b, true))
+        .decrement_button(move |b| button(b, false))
         .w(px(76.))
         .h(px(21.))
         .rounded(px(2.))
         .border_1()
         .border_color(rgb(palette.border))
         .bg(rgb(palette.surface))
-        .role(gpui::Role::SpinButton)
-        .aria_label(label)
-        .when_some(value, |element, value| element.aria_numeric_value(value))
 }
 
 fn paragraph_parameter(index: usize, text: &str, basis: f64) -> Result<Value, &'static str> {
@@ -467,7 +488,7 @@ impl JoyWord {
         let Ok(current) = current else {
             return;
         };
-        let step = if index < 2 { 0.1 } else { 6. };
+        let step = layout_step_size(index);
         let sign = if action == StepAction::Increment {
             1.
         } else {
@@ -532,18 +553,9 @@ impl JoyWord {
                     .child(label),
             )
             .child(
-                layout_spin_frame(
-                    index,
-                    full_label,
-                    self.layout.inputs[index]
-                        .read(cx)
-                        .value()
-                        .parse::<f64>()
-                        .ok(),
-                    p,
-                )
-                .child(
-                    div().min_w_0().flex_1().child(
+                layout_spin_frame(index, &self.layout.inputs[index], full_label, p)
+                    .disabled(!enabled)
+                    .input(
                         Input::new(&self.layout.inputs[index])
                             .xsmall()
                             .appearance(false)
@@ -551,6 +563,7 @@ impl JoyWord {
                             .px(px(3.))
                             .text_size(px(11.))
                             .disabled(!enabled)
+                            .accessibility_id(PARA_KEYS[index])
                             .aria_label(full_label)
                             .suffix(
                                 div()
@@ -558,64 +571,13 @@ impl JoyWord {
                                     .text_color(rgb(p.disabled))
                                     .child(unit),
                             ),
-                    ),
-                )
-                .child(
-                    div().flex().flex_col().w(px(12.)).h_full().children(
-                        [StepAction::Increment, StepAction::Decrement]
-                            .into_iter()
-                            .map(|action| {
-                                let weak = weak.clone();
-                                let increment = action == StepAction::Increment;
-                                gpui::base::Button::new(if increment {
-                                    "increment"
-                                } else {
-                                    "decrement"
-                                })
-                                .accessibility_label(format!(
-                                    "{} {full_label}",
-                                    if increment { "+" } else { "−" }
-                                ))
-                                .focusable(false)
-                                .disabled(!enabled)
-                                .flex()
-                                .items_center()
-                                .justify_center()
-                                .w(px(12.))
-                                .flex_1()
-                                .min_h_0()
-                                .p_0()
-                                .hover(move |e| e.bg(rgb(p.hover)))
-                                .child(
-                                    Icon::new(if increment {
-                                        IconName::ChevronUp
-                                    } else {
-                                        IconName::ChevronDown
-                                    })
-                                    .size(px(8.)),
-                                )
-                                .on_click(move |_, w, cx| {
-                                    let _ = weak
-                                        .update(cx, |v, cx| v.layout_step(index, action, w, cx));
-                                })
-                            }),
-                    ),
-                ),
+                    )
+                    .on_step(move |action, w, cx| {
+                        let _ = weak.update(cx, |v, cx| v.layout_step(index, action, w, cx));
+                    }),
             )
             .capture_key_down(cx.listener(move |v, e: &gpui::KeyDownEvent, w, cx| {
-                if enabled && matches!(e.keystroke.key.as_str(), "up" | "down") {
-                    v.layout_step(
-                        index,
-                        if e.keystroke.key == "up" {
-                            StepAction::Increment
-                        } else {
-                            StepAction::Decrement
-                        },
-                        w,
-                        cx,
-                    );
-                    cx.stop_propagation();
-                } else if e.keystroke.key == "escape" {
+                if e.keystroke.key == "escape" {
                     v.layout.target = None;
                     v.sync_layout_controls(w, cx);
                     w.focus(&v.focus, cx);

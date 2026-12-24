@@ -105,7 +105,7 @@ def source_hashes(data, packages, reached):
         directory = Path(packages[identifier]['manifest_path']).parent
         files.update(p for p in directory.iterdir() if p.is_file() and
                      p.name.upper().startswith(('LICENSE', 'LICENCE', 'COPYING', 'NOTICE', 'UNLICENSE')))
-        if directory.is_relative_to(ROOT / 'third-party/gpui-pre-linux'):
+        if directory.is_relative_to(ROOT / 'third-party/gpui_platform_linux'):
             files.add(ROOT / 'licenses/gpui/NOTICE.md')
     if is_sheet:
         for identifier in reached & workspace:
@@ -257,7 +257,7 @@ def generate(output, target, profile='release', roots=('joydeck', 'joydeck-cli')
                 candidates.extend(ROOT / 'docs/joysheet' / name for name in ('LICENSE-MIT', 'LICENSE-APACHE', 'NOTICE'))
             elif p['name'] == 'joydeck' or p['name'].startswith('joydeck-'):
                 candidates.extend([LICENSES / 'LICENSE-MIT', LICENSES / 'LICENSE-APACHE'])
-            elif source.is_relative_to(ROOT / 'third-party/gpui-pre-linux'):
+            elif source.is_relative_to(ROOT / 'third-party/gpui_platform_linux'):
                 candidates.append(ROOT / 'licenses/gpui/NOTICE.md')
             else:
                 candidates.append(ROOT / 'LICENSE')

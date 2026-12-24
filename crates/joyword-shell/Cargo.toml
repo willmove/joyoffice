@@ -11,7 +11,6 @@ joyoffice-l10n.workspace = true
 joyword-docx.workspace = true
 joyword-fonts.workspace = true
 joyword-geom.workspace = true
-rustix.workspace = true
 unicode-segmentation.workspace = true
 serde.workspace = true
 tempfile.workspace = true
@@ -43,6 +42,7 @@ unimplemented = "deny"
 unreachable = "deny"
 
 [target.'cfg(unix)'.dependencies]
+rustix.workspace = true
 xattr.workspace = true
 [target.'cfg(windows)'.dependencies]
 winsafe.workspace = true

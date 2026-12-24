@@ -2,6 +2,8 @@
 
 The import manifest retains hashes of the original GridCraft 0.12.1 files.
 
+The [2026-12-24 Kit 1.1.0 migration](../joyoffice/GPUI-KIT-1.1.0-UPGRADE.md) uses the official GPUI 0.3.0 backend. Desktop windows reserve their engine ID until the asynchronous open completes. The existing cell and formula input states remain owned by JoySheet.
+
 2026-11-16: `crates/joysheet-ui-gpui/src/charts.rs` uses `Rc<WindowTextSystem>` for the window-local chart measurer, matching GPUI Pre 0.3.12. The separate engine text-width callback retains its mutex and `Send + Sync` contract. No workbook model, calculation or serialization changes. Dependency and validation evidence: [GPUI Kit 0.9.1 upgrade](../joyoffice/GPUI-KIT-0.9.1-UPGRADE.md).
 
 | File | Adaptation | Runtime behavior |

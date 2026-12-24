@@ -1,5 +1,7 @@
 # JoySheet 实施状态
 
+**2026-12-24 · GPUI Kit 1.1.0**　适配异步多窗口、密码框和组合输入提交键。Windows 实窗 13 组原生回归通过，另复测密码框的受保护属性与字号输入。详见[升级与回归](../joyoffice/GPUI-KIT-1.1.0-UPGRADE.md)。
+
 **2026-12-24 · macOS 公式输入与自动列宽**　公式语法区的 ASCII 字符通过草稿路径提交，字符串、引号工作表名和结构化引用保留组合输入；组合期间不显示函数补全提示，拼音弯引号在提交时闭合字符串。自动列宽与网格统一每侧 6px 边距，销售样例 `C:G` 使用自动列宽。`cargo xtask check joysheet --validation` 通过（**1,570 通过 / 0 失败 / 1 忽略**，含 `fmt` 与严格 Clippy）。[macOS 原生拼音测试](../../scripts/verify_macos_native_pilots.py)在 macOS 27.2.1 实窗验证原位与公式栏公式、中文系统候选、XLSX 公式及缓存值、新进程重开，均通过。[`smoke-native.py`](../../scripts/joysheet/smoke-native.py)增加带引号中文公式组合态回归；完整冒烟在 macOS 的 `C6` 公式粘贴场景于未修改基线同样失败，该独立剪贴板问题未在本切片修复。
 
 **2026-12-16 · Ubuntu 24.04 x86_64**　X11 实窗复测通过。`verify_linux_desktop.py` 批次 `20261216-100905-36idyc3j` 完成 A1/B1 输入、C1 公式重算（`B1*2 = 14`）、撤销重做、编辑后与重开后 1440×900 `scrot` 窗口截图、保存与新进程重开，CLI `cat --formulas` 与 `check` 读回一致。同一二进制运行 `smoke-native.py`（`target/joysheet-native/20261216-ubuntu-x11`）13 项原生检查与 5 张窗口截图全部通过。物理键鼠、系统输入法、原生文件选择器、硬件 GPU 与完整 M8 原生状态仍开放。[验证记录](../joyoffice/validation/20261215-v050-ubuntu/README.md)
@@ -72,7 +74,7 @@
 
 | 阶段 | 已实现 | 尚未满足的阶段验收 |
 | --- | --- | --- |
-| M0 | 固定 Rust 1.98.1、GPUI Kit 0.9.1 / GPUI Pre 0.3.12（本次 UOS Debug 已验；Windows/macOS 包保留历史版本证据）；原生窗口、主题、中英界面、菜单、真实输入框；Windows Release 便携包；三端 CI 配置；UOS 25 x86_64 debug 基础原生回归；macOS ARM64 Release 构建、原生首屏和基础键鼠编辑 | macOS 其余原生流程、Linux 完整原生矩阵；真实系统输入法候选框、多显示器 DPI |
+| M0 | 固定 Rust 1.100.1、GPUI Kit 1.1.0 / GPUI 0.3.0（[本次验证范围](../joyoffice/GPUI-KIT-1.1.0-UPGRADE.md)，下列既有平台记录保留历史版本范围）；原生窗口、主题、中英界面、菜单、真实输入框；Windows Release 便携包；三端 CI 配置；UOS 25 x86_64 debug 基础原生回归；macOS ARM64 Release 构建、原生首屏和基础键鼠编辑 | macOS 其余原生流程、Linux 完整原生矩阵；真实系统输入法候选框、多显示器 DPI |
 | M1 | 11 个核心 crate、原 CLI/MCP；单引擎线程、不可变快照、窗口定向、版本保护；样例、打开、保存 | 完整旧 UI 行为差异验证仍须随功能迁移补充 |
 | M2 | 双向虚拟网格、冻结、隐藏行列、缩放、命中测试、选区、拖选、定位、滚动条、绘制计数 | M8.2 已补齐尺寸拖动、边缘滚动与自然滚动条；GPU 呈现和物理输入延迟仍待认证 |
 | M3 | 真实单元格输入框、共享公式栏草稿、组合态观察、常用键、复制粘贴、撤销重做、公式范围引用、函数补全及签名提示 | Windows 原生输入法人工验收；更多焦点、引用和辅助功能边界回归 |

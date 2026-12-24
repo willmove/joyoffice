@@ -2,7 +2,7 @@ use crate::desktop::{After, Desktop};
 use gpui_kit::component::{
     Disableable,
     button::{Button, ButtonVariants},
-    input::{Input, InputState, Textarea},
+    input::{Input, InputContentType, InputState, Textarea},
 };
 use gpui_kit::{prelude::*, *};
 use joysheet_engine::find_command;
@@ -14,6 +14,23 @@ pub struct CommandField {
     pub value: Entity<InputState>,
     pub initial: Value,
 }
+
+impl CommandField {
+    fn is_password(key: &str) -> bool {
+        key.to_ascii_lowercase().contains("password")
+    }
+
+    // Both the command center and the native workflow dialog render this state.
+    pub(crate) fn input(&self) -> Input {
+        let id = SharedString::from(format!("field-{}", self.key));
+        Input::new(&self.value)
+            .id(id.clone())
+            .accessibility_id(id)
+            .when(Self::is_password(&self.key), |input| input.content_type(InputContentType::Password))
+            .aria_label(self.label.clone())
+    }
+}
+
 pub(crate) fn field_label(key: &str, zh: bool) -> String {
     let labels = match key {
         "red" => ("红色 (R)", "Red (R)"),
@@ -467,7 +484,7 @@ impl Desktop {
             })
             .map(|(key, value)| {
                 let text = value.as_str().map(str::to_string).unwrap_or_else(|| value.to_string());
-                let input = cx.new(|cx| InputState::new(window, cx).default_value(text).masked(key.to_ascii_lowercase().contains("password")));
+                let input = cx.new(|cx| InputState::new(window, cx).default_value(text).masked(CommandField::is_password(key)));
                 let source = key.clone();
                 cx.subscribe_in(&input, window, move |v, _, event: &gpui_kit::component::input::InputEvent, w, cx| {
                     if matches!(event, gpui_kit::component::input::InputEvent::Change)
@@ -675,7 +692,7 @@ impl Desktop {
                         cx.notify();
                     }))),
             )
-            .child(Input::new(&self.search).id("command-search").aria_label("搜索命令 / Search commands"));
+            .child(joyoffice_ui::search_input(&self.search, "command-search", self.label("搜索命令", "Search commands")));
         if let Some(id) = self.selected_command.as_ref() {
             let command = find_command(dialog_command(id));
             let description = command.map(|c| c.params).unwrap_or("Enter explicit parameters for this command.");
@@ -683,7 +700,7 @@ impl Desktop {
             if self.advanced_params {
                 fields = fields
                     .child(div().text_xs().child(description.to_string()))
-                    .child(Input::new(&self.params).id("command-params").aria_label("Advanced JSON parameters"));
+                    .child(Input::new(&self.params).id("command-params").accessibility_id("command-params").aria_label("Advanced JSON parameters"));
             } else {
                 for field in &self.command_fields {
                     let choices = if field.initial.is_string() { self.object_choices(id, &field.key, cx) } else { Vec::new() };
@@ -723,12 +740,7 @@ impl Desktop {
                         fields = fields.child(div().text_sm().child(field.label.clone())).child(Textarea::new(&self.import_text).h(px(140.)));
                         continue;
                     }
-                    fields =
-                        fields.child(
-                            div().flex().flex_col().gap_1().child(div().text_sm().child(field.label.clone())).child(
-                                Input::new(&field.value).id(SharedString::from(format!("field-{}", field.key))).aria_label(field.label.clone()),
-                            ),
-                        );
+                    fields = fields.child(div().flex().flex_col().gap_1().child(div().text_sm().child(field.label.clone())).child(field.input()));
                 }
             }
             if let Some(preview) = self.object_preview(id, cx) {

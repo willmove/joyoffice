@@ -439,20 +439,27 @@ impl Viewer {
         let Some(editor) = &self.editor else { return };
         let document = editor.document.clone();
         let selection = editor.session.selection().clone();
-        match open_window(self.dark, (1120., 800.), cx) {
-            Ok((_, view)) => view.update(cx, |s, cx| {
-                s.attach_document(document, Some(selection), false, cx);
-                s.generation += 1;
-                s.refresh_pending = true;
-                s.message = s.t("session.new_view_opened").into();
-                cx.notify();
-            }),
-            Err(error) => {
-                let err_s = error.to_string();
-                self.message = self.tf("session.new_view_failed", &[("error", &err_s)]);
-                cx.notify();
-            }
-        }
+        let owner = cx.weak_entity();
+        open_window(
+            self.dark,
+            (1120., 800.),
+            cx,
+            move |opened, cx| match opened {
+                Ok((_, view)) => view.update(cx, |s, cx| {
+                    s.attach_document(document, Some(selection), false, cx);
+                    s.generation += 1;
+                    s.refresh_pending = true;
+                    s.message = s.t("session.new_view_opened").into();
+                    cx.notify();
+                }),
+                Err(error) => {
+                    let _ = owner.update(cx, |s, cx| {
+                        s.message = s.tf("session.new_view_failed", &[("error", &error)]);
+                        cx.notify();
+                    });
+                }
+            },
+        );
     }
 }
 

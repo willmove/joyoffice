@@ -70,7 +70,7 @@ pub(super) fn fit_chrome(visible: bool, pane_height: f32) -> f32 {
     }
 }
 
-/// GPUI 0.3.12 queues the new Windows cursor and only calls `SetCursor` when a cursor appears
+/// GPUI queues the new Windows cursor and only calls `SetCursor` when a cursor appears
 /// or disappears, so a resize cursor replacing the arrow waits for the next `WM_SETCURSOR`.
 /// Ask the window to apply its current cursor as soon as the divider state changes, even when
 /// the pointer stops on the divider.

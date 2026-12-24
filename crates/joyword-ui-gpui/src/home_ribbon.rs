@@ -351,6 +351,8 @@ impl JoyWord {
         let top = row()
             .child(
                 Select::new(&self.font_picker)
+                    .highlight_matches(true)
+                    .accessibility_id("font-family")
                     .accessibility_label(tr("字体选择", "Font Family"))
                     .xsmall()
                     .h(px(23.))

@@ -40,9 +40,9 @@ mod show_tests;
 pub mod storage;
 pub use document::{Cancellation, Document};
 
-pub const GPUI_KIT_VERSION: &str = "0.9.1";
-pub const GPUI_VERSION: &str = "0.3.12";
-pub const RUST_TOOLCHAIN: &str = "1.98.1";
+pub const GPUI_KIT_VERSION: &str = "1.1.0";
+pub const GPUI_VERSION: &str = "0.3.0";
+pub const RUST_TOOLCHAIN: &str = "1.100.1";
 
 #[derive(Clone, Debug, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
@@ -148,7 +148,8 @@ pub fn diagnostics() -> serde_json::Value {
     serde_json::json!({
         "product": "JoyDeck", "version": env!("CARGO_PKG_VERSION"), "stage": "R9-joyoffice-integration",
         "rust_toolchain": RUST_TOOLCHAIN, "gpui_kit": GPUI_KIT_VERSION,
-        "gpui_pre": GPUI_VERSION, "gpui_fast": false,
+        // Keep the old version field for clients that predate the official backend.
+        "gpui": GPUI_VERSION, "gpui_backend": "gpui", "gpui_pre": GPUI_VERSION, "gpui_fast": false,
         "os": std::env::consts::OS, "arch": std::env::consts::ARCH,
         "cli_uses_gui": false, "preview": "new blank document by default; original bundled sample available via CLI",
         "capabilities": ["native-workspace", "page-navigation", "zoom", "theme", "pptx-read", "deckcraft-read", "cpu-render", "thumbnails", "inspect", "render-png", "basic-edit", "undo-redo", "pptx-preserving-save", "joydeck-v2", "recovery", "inline-text", "native-ime", "table-edit", "text-clipboard", "table-tsv", "notes-edit", "gpui-scene", "incremental-object-cache", "scene-bench", "desktop-render-benchmark", "master-theme-edit", "picture-insert-crop-adjust", "category-chart-edit", "chart-workbook", "context-ribbon", "content-inspector", "legacy-migration-subset", "pptx-exchange", "pdf-searchable", "notes-handouts", "png-jpeg-gif", "windows-print-dialog", "slideshow", "presenter", "windows-media", "static-mp4", "title-vtt", "headless-control", "mcp-2025-11-25", "export-jobs", "native-grouped-ribbon", "native-save-as", "basic-object-clipboard", "system-image-clipboard", "inline-notes", "slide-sorter-view", "selection-handles"],

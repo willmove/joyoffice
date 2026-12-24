@@ -11,6 +11,7 @@ joydeck-engine.workspace = true
 joydeck-fonts.workspace = true
 joydeck-model.workspace = true
 joydeck-geom.workspace = true
+kurbo.workspace = true
 joydeck-render.workspace = true
 joydeck-text.workspace = true
 gpui-kit.workspace = true

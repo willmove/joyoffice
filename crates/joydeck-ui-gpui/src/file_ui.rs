@@ -514,14 +514,22 @@ impl Viewer {
                     .icon(I::PanelsTopLeft)
                     .label(self.t("file.new_blank_window"))
                     .on_click(cx.listener(|s, _, _, cx| {
-                        match super::open_window(s.dark, (1440., 900.), cx) {
-                            Ok((handle, view)) => super::new_document(&view, handle, cx),
-                            Err(error) => {
-                                let err_s = error.to_string();
-                                s.message = s.tf("file.new_window_failed", &[("error", &err_s)]);
-                                cx.notify();
-                            }
-                        }
+                        let owner = cx.weak_entity();
+                        super::open_window(
+                            s.dark,
+                            (1440., 900.),
+                            cx,
+                            move |opened, cx| match opened {
+                                Ok((handle, view)) => super::new_document(&view, handle, cx),
+                                Err(error) => {
+                                    let _ = owner.update(cx, |s, cx| {
+                                        s.message =
+                                            s.tf("file.new_window_failed", &[("error", &error)]);
+                                        cx.notify();
+                                    });
+                                }
+                            },
+                        );
                     })),
             )
     }
@@ -719,11 +727,14 @@ impl Viewer {
             .child(div().flex_1())
             .child(
                 div().w(relative(0.38)).min_w(px(260.)).child(
-                    Input::new(&self.file_search)
-                        .large()
-                        .prefix(Icon::new(I::Search).size(px(21.)))
-                        .aria_label(self.t("file.search_recent_aria"))
-                        .w_full(),
+                    joyoffice_ui::search_input(
+                        &self.file_search,
+                        "recent-search",
+                        self.t("file.search_recent_aria"),
+                    )
+                    .large()
+                    .prefix(Icon::new(I::Search).size(px(21.)))
+                    .w_full(),
                 ),
             );
         let mut list = div().flex().flex_col().mt(px(13.)).child(

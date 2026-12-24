@@ -10,7 +10,7 @@ impl Desktop {
             let mut windows = Vec::new();
             for id in ids {
                 let id = id.as_u64().ok_or("Invalid window identity")?;
-                let handle = cx.global::<NativeWindows>().2.get(&id).copied().ok_or("A native window is not ready; retry after opening")?;
+                let handle = cx.global::<NativeWindows>().native.get(&id).copied().ok_or("A native window is not ready; retry after opening")?;
                 windows.push(id);
                 handles.push(handle);
             }
@@ -30,7 +30,7 @@ impl Desktop {
         cx.notify();
     }
     pub fn native_windows(&self, cx: &App) -> Value {
-        let mapping = &cx.global::<NativeWindows>().2;
+        let mapping = &cx.global::<NativeWindows>().native;
         let handles: Vec<_> = self.snapshot.windows.iter().filter_map(|v| mapping.get(&v.window).copied()).collect();
         match joysheet_platform::windows::inspect(&handles) {
             Ok(info) => json!(

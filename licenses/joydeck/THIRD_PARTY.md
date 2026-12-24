@@ -8,8 +8,10 @@ The JoyDeck application, document model, native schema, OPC/PresentationML adapt
 
 | Dependency | Version | License | Purpose / upstream |
 |---|---|---|---|
-| GPUI Kit / Base / Component / Assets | 0.9.1 | Apache-2.0 | Desktop UI; https://github.com/longbridge/gpui-kit |
-| GPUI pre family | 0.3.12 | Apache-2.0 | Matching window/render runtime; https://github.com/zed-industries/zed |
+| GPUI Kit / Base / Component / Assets | 1.1.0 | Apache-2.0 | Desktop UI; https://github.com/longbridge/gpui-kit |
+| GPUI | 0.3.0 | Apache-2.0 | [Window and rendering runtime](https://github.com/zed-industries/gpui/tree/v0.3.0) |
+| gpui-pre-macros | 0.3.16 | Apache-2.0 | [Kit facade macros](https://github.com/zed-industries/zed/tree/344bcda06a42124147911e689684d48a8853ef6b/crates/gpui_macros) |
+| xxhash-rust | 0.8.21 | BSL-1.0 | File watcher dependency via notify |
 | image | 0.25.9 | MIT OR Apache-2.0 | BGRA frame storage and bounded PNG/JPEG decoding/EXIF orientation |
 | serde / serde_json | 1.0.228 / 1.0.157 | MIT OR Apache-2.0 | Native JSON schema; https://github.com/serde-rs/serde and https://github.com/serde-rs/json |
 | zip | 9.0.0 | MIT | Bounded ZIP access; https://github.com/zip-rs/zip2 |

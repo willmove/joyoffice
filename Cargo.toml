@@ -1,5 +1,5 @@
 [workspace]
-exclude = ["third-party/accesskit_windows", "third-party/craft-libs", "third-party/gpui-pre-linux"]
+exclude = ["third-party/accesskit_windows", "third-party/craft-libs", "third-party/gpui_platform_linux"]
 members = [
     "crates/joysheet-app",
     "crates/joysheet-calc",
@@ -115,7 +115,7 @@ resolver = "3"
 [workspace.package]
 version = "0.5.0"
 edition = "2024"
-rust-version = "1.98"
+rust-version = "1.100"
 license = "MIT"
 repository = "https://github.com/willmove/joyoffice"
 
@@ -153,23 +153,19 @@ serde_json = "=1.0.157"
 zip = { version = "=9.0.5", default-features = false, features = ["deflate-flate2"] }
 roxmltree = "=0.21.1"
 resvg = "=0.45.1"
-ttf-parser = "=0.25.1"
 base64 = "=0.22.1"
-png = "=0.18.1"
-svg2pdf = "=0.13.0"
-pdf-writer = "=0.12.1"
 getrandom = "=0.3.4"
 
-# ADR-010: one Kit/snapshot baseline across all three desktop products.
-# Kit 0.9.1 pins gpui-pre 0.3.12 (zed@d2a4fb6ded7c470be25d1541281da3882495b65b).
-gpui-kit = "=0.9.1"
+# ADR-010: one Kit/runtime baseline across all three desktop products.
+# Kit 1.1.0 selects the official GPUI 0.3.0 backend.
+gpui-kit = "=1.1.0"
 joyoffice-ui = { path = "crates/joyoffice-ui" }
 joyoffice-update = { path = "crates/joyoffice-update" }
 joyoffice-theme = { path = "crates/joyoffice-theme" }
 joyoffice-l10n = { path = "crates/joyoffice-l10n" }
-# Kit does not expose runtime_shaders. Keep this exact platform dependency to
-# forward the existing development-only shader feature; application APIs use Kit.
-gpui_platform = { package = "gpui-pre-platform", version = "=0.3.12", features = ["font-kit", "wayland", "x11"] }
+# Kit enables runtime_shaders on the official backend. Keep the explicit platform
+# feature forwarding for existing development commands and Sheet readback.
+gpui_platform = { version = "=0.3.0", features = ["font-kit", "wayland", "x11"] }
 joyword-agent = { path = "crates/joyword-agent", default-features = false }
 joyoffice-fonts = { version = "=0.5.0", path = "crates/joyoffice-fonts" }
 joyoffice-metafile = { version = "=0.5.0", path = "crates/joyoffice-metafile" }
@@ -177,7 +173,6 @@ joyoffice-cfb = { version = "=0.5.0", path = "crates/joyoffice-cfb" }
 joyoffice-drawingml = { version = "=0.5.0", path = "crates/joyoffice-drawingml" }
 joyoffice-omml = { version = "=0.5.0", path = "crates/joyoffice-omml" }
 joyoffice-opc = { version = "=0.5.0", path = "crates/joyoffice-opc" }
-joyword-corpus = { path = "crates/joyword-corpus" }
 joyword-doc = { version = "=0.5.0", path = "crates/joyword-doc" }
 joyword-docx = { version = "=0.5.0", path = "crates/joyword-docx" }
 joyword-engine = { version = "=0.5.0", path = "crates/joyword-engine" }
@@ -189,9 +184,7 @@ joyword-shell = { path = "crates/joyword-shell" }
 crc32fast = "=1.5.2"
 harfrust = "=0.8.4"
 krilla = { version = "=0.8.2", default-features = false }
-read-fonts = "=0.39.2"
 skrifa = "=0.42.1"
-tiny-skia = "=0.11.4"
 kurbo = "=0.13.1"
 image = { version = "=0.25.9", default-features = false }
 flate2 = { version = "=1.1.10", default-features = false, features = ["rust_backend"] }
@@ -201,7 +194,7 @@ tempfile = "=3.27.0"
 unicode-linebreak = "=0.1.5"
 unicode-normalization = "=0.1.26"
 unicode-segmentation = "=1.13.3"
-# Already in the lock via the gpui-pre snapshot. Linear-time matching only:
+# Already in the lock via GPUI. Linear-time matching only:
 # the engine exposes regex find without any backtracking (ReDoS) surface.
 regex = "=1.13.1"
 xattr = "=1.7.0"
@@ -251,7 +244,7 @@ regex-automata = { version = "=0.4.18", default-features = false, features = ["s
 libc = "=0.2.186"
 joyword-geom = { version = "=0.5.0", path = "crates/joyword-geom" }
 joyword-metafile = { version = "=0.5.0", path = "crates/joyword-metafile" }
-proptest = "=1.11.0"
+proptest = "=1.12.0"
 joyword-ui-gpui = { path = "crates/joyword-ui-gpui" }
 
 
@@ -338,5 +331,5 @@ opt-level = 1
 
 # Exact AccessKit 0.34.0 with a retained-provider HWND lifetime fix.
 [patch.crates-io]
-gpui-pre-linux = { path = "third-party/gpui-pre-linux" }
+gpui_platform_linux = { path = "third-party/gpui_platform_linux" }
 accesskit_windows = { path = "third-party/accesskit_windows" }

@@ -712,7 +712,13 @@ impl Render for Workspace {
                         .on_click(cx.listener(|s, _, w, cx| s.notes(&ToggleNotes, w, cx))),
                 )
                 .when(self.state.notes, |el| {
-                    el.child(Textarea::new(&self.notes_input).w_full().flex_1())
+                    el.child(
+                        Textarea::new(&self.notes_input)
+                            .accessibility_id("speaker-notes")
+                            .aria_label(self.t("sample.notes_header"))
+                            .w_full()
+                            .flex_1(),
+                    )
                 }),
         );
         div()
@@ -891,43 +897,14 @@ pub fn run(arguments: impl Iterator<Item = String>) -> Result<(), String> {
                 }
             })
             .detach();
-            let result = if !sample_workspace {
-                viewer::open_window(dark, window_size, cx).map(|(handle, view)| {
-                    if let Some(input) = input {
-                        viewer::load_path(&view, input, cx);
-                    } else {
-                        viewer::new_document(&view, handle, cx);
-                    }
-                    if let Some(root) = control_root
-                        && let Err(error) =
-                            viewer::desktop_control::install(&view, handle, root, cx)
-                    {
-                        *startup_failure.borrow_mut() = Some(error);
-                    }
-                    handle
-                })
-            } else {
-                gpui_kit::open_window(
-                    WindowOptions {
-                        window_bounds: Some(WindowBounds::Windowed(Bounds::centered(
-                            None,
-                            size(px(window_size.0), px(window_size.1)),
-                            cx,
-                        ))),
-                        window_min_size: Some(size(px(800.), px(600.))),
-                        ..joyoffice_ui::product_window_options(joyoffice_ui::Brand::Deck)
-                    },
-                    cx,
-                    move |window, cx| {
-                        window.set_window_title(l10n::t(locale, "app.sample_window_title"));
-                        cx.new(|cx| Workspace::new(preview, dark, window, cx))
-                    },
-                )
-                .map(|(handle, _)| handle)
-            };
-            match result {
+            let window_failure = startup_failure.clone();
+            let finish = move |result: std::result::Result<(), String>, cx: &mut App| match result {
                 Ok(_) => {
-                    eprintln!("JoyDeck window opened · GPUI Kit 0.9.1 / pre 0.3.12");
+                    eprintln!(
+                        "JoyDeck window opened · GPUI Kit {} / GPUI {}",
+                        joydeck_shell::GPUI_KIT_VERSION,
+                        joydeck_shell::GPUI_VERSION
+                    );
                     cx.activate(true);
                     #[cfg(target_os = "macos")]
                     if !sample_workspace {
@@ -942,9 +919,47 @@ pub fn run(arguments: impl Iterator<Item = String>) -> Result<(), String> {
                     }
                 }
                 Err(error) => {
-                    *startup_failure.borrow_mut() = Some(error.to_string());
+                    *window_failure.borrow_mut() = Some(error);
                     joyoffice_ui::quit_after_startup_failure(cx);
                 }
+            };
+            if !sample_workspace {
+                viewer::open_window(dark, window_size, cx, move |opened, cx| {
+                    let (handle, view) = match opened {
+                        Ok(window) => window,
+                        Err(error) => return finish(Err(error), cx),
+                    };
+                    if let Some(input) = input {
+                        viewer::load_path(&view, input, cx);
+                    } else {
+                        viewer::new_document(&view, handle, cx);
+                    }
+                    if let Some(root) = control_root
+                        && let Err(error) =
+                            viewer::desktop_control::install(&view, handle, root, cx)
+                    {
+                        *startup_failure.borrow_mut() = Some(error);
+                    }
+                    finish(Ok(()), cx);
+                });
+            } else {
+                joyoffice_ui::open_window(
+                    WindowOptions {
+                        window_bounds: Some(WindowBounds::Windowed(Bounds::centered(
+                            None,
+                            size(px(window_size.0), px(window_size.1)),
+                            cx,
+                        ))),
+                        window_min_size: Some(size(px(800.), px(600.))),
+                        ..joyoffice_ui::product_window_options(joyoffice_ui::Brand::Deck)
+                    },
+                    cx,
+                    move |window, cx| {
+                        window.set_window_title(l10n::t(locale, "app.sample_window_title"));
+                        cx.new(|cx| Workspace::new(preview, dark, window, cx))
+                    },
+                    move |result, cx| finish(result.map(|_| ()), cx),
+                );
             }
         });
     match failure.borrow_mut().take() {

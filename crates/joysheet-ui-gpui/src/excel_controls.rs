@@ -202,10 +202,8 @@ impl Desktop {
     }
     pub(crate) fn border_dialog_body(&self, cx: &mut Context<Self>) -> AnyElement {
         let mut body = div().p_4().flex().flex_col().gap_3();
-        for key in ["borderStyle"] {
-            if let Some(f) = self.command_fields.iter().find(|f| f.key == key) {
-                body = body.child(self.dialog_field("home.formatCells", f, cx));
-            }
+        if let Some(f) = self.command_fields.iter().find(|f| f.key == "borderStyle") {
+            body = body.child(self.dialog_field("home.formatCells", f, cx));
         }
         body = body.child(self.color_picker_field("borderColor", cx));
         let mut presets = div().flex().gap_2().child(self.label("预置", "Presets"));

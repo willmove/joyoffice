@@ -2932,6 +2932,7 @@ impl Viewer {
             return;
         }
         self.end_inline(cx);
+        let owner = cx.weak_entity();
         if let Some(e) = &self.editor
             && let Err(error) = slideshow::open(
                 e.session.model_snapshot(),
@@ -2939,6 +2940,12 @@ impl Viewer {
                 true,
                 presenter,
                 cx,
+                move |error, cx| {
+                    let _ = owner.update(cx, |s, cx| {
+                        s.message = error;
+                        cx.notify();
+                    });
+                },
             )
         {
             self.message = error;

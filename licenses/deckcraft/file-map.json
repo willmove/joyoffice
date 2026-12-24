@@ -1997,7 +1997,7 @@
       "source_path": "crates/pptx/src/opc.rs",
       "source_sha256": "f7905174cd984e290e231dbed1c05dcece3379233feef91ee06f6975e4267ef9",
       "target_path": "crates/joydeck-pptx/src/opc.rs",
-      "adapted_sha256": "a76cea3b895d14703c8f0d8a07a884727b7d4f4572a2950f034149a7137e3d83",
+      "adapted_sha256": "44ee12d3ad4513e1fb7be54095edbcb9570d1aebe20346af945d7f8fd5d23dbc",
       "changes": [
         "namespace and dependency alignment",
         "test assertion scope",
@@ -2009,7 +2009,8 @@
         "Replace inherited relationship parsing and target resolution with independent URI resolution, encoding and rebasing.",
         "Use the shared first-party relationship writer for generated OPC relationships.",
         "Route generated output through the first-party package inventory and content type serializer."
-      ]
+      ],
+      "gpui_kit_1_1_0": "Simplify the existing condition for the Rust 1.100 Clippy checks."
     },
     {
       "source_path": "crates/pptx/src/png.rs",
@@ -2694,7 +2695,7 @@
       "source_path": "crates/ui-egui/src/theme.rs",
       "source_sha256": "d8d6f55195ac5b0c22d49ec313b716fcfab6cb2c08b3c15445b1ed1fcbe97c6a",
       "target_path": "crates/joydeck-ui-gpui/src/chrome.rs",
-      "adapted_sha256": "f65078ddf9b34bac8b862a486fcf526745f56ab7a3aa389baf386edfbacd137a",
+      "adapted_sha256": "dbdf73ab23c8ab8b9e4c2f8c99636004142a9856e7dd14e4a164231a33ee0871",
       "changes": [
         "R8: adapt typed media references / object ID and resource remapping / layout and theme tokens to pure engine or GPUI Kit; no egui dependency",
         "rustfmt; bounded transactions, errors and clipboard serialization; original MIT attribution retained",
@@ -2713,13 +2714,14 @@
       "powerpoint_file_page": "Retain the File ribbon tab on every desktop platform and route both file entries to the updated file page.",
       "ribbon_collapse_navigation": "2026-11-13: toggle the selected ribbon tab on double-click and retain the tab strip for expanded or collapsed File pages.",
       "desktop_product_icons": "2026-11-18: embedded native product icons/logos for every product window; portable desktop registration and complete shared artwork source fingerprints; original attribution retained.",
-      "l10n": "2026-11-26: shared joyoffice-l10n locale architecture and JoyDeck bilingual UI localization"
+      "l10n": "2026-11-26: shared joyoffice-l10n locale architecture and JoyDeck bilingual UI localization",
+      "gpui_kit_1_1_0": "Use Kit search controls, font match highlighting and report asynchronous slideshow failures."
     },
     {
       "source_path": "crates/ui-egui/src/ribbon.rs",
       "source_sha256": "036692f8a885af7b61dfcd7e065f371f46c7db67854c0df9d205c91f35d9049a",
       "target_path": "crates/joydeck-ui-gpui/src/chrome.rs",
-      "adapted_sha256": "f65078ddf9b34bac8b862a486fcf526745f56ab7a3aa389baf386edfbacd137a",
+      "adapted_sha256": "dbdf73ab23c8ab8b9e4c2f8c99636004142a9856e7dd14e4a164231a33ee0871",
       "changes": [
         "R8: adapt typed media references / object ID and resource remapping / layout and theme tokens to pure engine or GPUI Kit; no egui dependency",
         "rustfmt; bounded transactions, errors and clipboard serialization; original MIT attribution retained",
@@ -2738,13 +2740,14 @@
       "powerpoint_file_page": "Retain the File ribbon tab on every desktop platform and route both file entries to the updated file page.",
       "ribbon_collapse_navigation": "2026-11-13: toggle the selected ribbon tab on double-click and retain the tab strip for expanded or collapsed File pages.",
       "desktop_product_icons": "2026-11-18: embedded native product icons/logos for every product window; portable desktop registration and complete shared artwork source fingerprints; original attribution retained.",
-      "l10n": "2026-11-26: shared joyoffice-l10n locale architecture and JoyDeck bilingual UI localization"
+      "l10n": "2026-11-26: shared joyoffice-l10n locale architecture and JoyDeck bilingual UI localization",
+      "gpui_kit_1_1_0": "Use Kit search controls, font match highlighting and report asynchronous slideshow failures."
     },
     {
       "source_path": "crates/ui-egui/src/widgets.rs",
       "source_sha256": "d62cc3cce0436f1118c6486f52c5d90175aeaa79751602a89dbf01aa8d233bf9",
       "target_path": "crates/joydeck-ui-gpui/src/chrome.rs",
-      "adapted_sha256": "f65078ddf9b34bac8b862a486fcf526745f56ab7a3aa389baf386edfbacd137a",
+      "adapted_sha256": "dbdf73ab23c8ab8b9e4c2f8c99636004142a9856e7dd14e4a164231a33ee0871",
       "changes": [
         "R8: adapt typed media references / object ID and resource remapping / layout and theme tokens to pure engine or GPUI Kit; no egui dependency",
         "rustfmt; bounded transactions, errors and clipboard serialization; original MIT attribution retained",
@@ -2763,7 +2766,8 @@
       "powerpoint_file_page": "Retain the File ribbon tab on every desktop platform and route both file entries to the updated file page.",
       "ribbon_collapse_navigation": "2026-11-13: toggle the selected ribbon tab on double-click and retain the tab strip for expanded or collapsed File pages.",
       "desktop_product_icons": "2026-11-18: embedded native product icons/logos for every product window; portable desktop registration and complete shared artwork source fingerprints; original attribution retained.",
-      "l10n": "2026-11-26: shared joyoffice-l10n locale architecture and JoyDeck bilingual UI localization"
+      "l10n": "2026-11-26: shared joyoffice-l10n locale architecture and JoyDeck bilingual UI localization",
+      "gpui_kit_1_1_0": "Use Kit search controls, font match highlighting and report asynchronous slideshow failures."
     },
     {
       "source_path": "crates/metafile/src/bytes.rs",

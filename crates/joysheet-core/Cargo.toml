@@ -17,7 +17,6 @@ type_complexity = "allow"
 
 [dependencies]
 serde = { workspace = true }
-thiserror = { workspace = true }
 jiff = { workspace = true }
 
 [target.'cfg(target_arch = "wasm32")'.dependencies]

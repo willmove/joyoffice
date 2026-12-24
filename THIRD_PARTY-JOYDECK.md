@@ -2,7 +2,7 @@
 
 JoyDeck uses the JoyOffice MIT-licensed public UI, workspace layout, engineering launchers and packaging/provenance foundations from commit `a973f75d7d58ab8dd5f05b0e3db5f0c53137d57d`. Copyright (c) 2026 willmove. The original license is retained in `licenses/joyoffice/LICENSE-MIT`; file paths, original hashes and adaptations are recorded in `licenses/joyoffice/source-map.json`.
 
-GPUI Kit 0.9.1, its component/assets layers and the GPUI pre 0.3.12 snapshot are Cargo dependencies. The package SBOM records the selected dependency graph, including the JoyOffice Linux GPUI patch where applicable. Registry Krilla 0.8.2 remains the PDF dependency. The JoyDeck desktop and CLI dependency graphs select no DeckCraft, WordCraft, GridCraft or craft-libs crate. Adapted DeckCraft source still ships within first-party crates, with provenance tracked at file level.
+GPUI Kit 1.1.0, its component/assets layers and the official GPUI 0.3.0 runtime are Cargo dependencies. The package SBOM records the selected dependency graph, including the JoyOffice Linux GPUI patch where applicable. Registry Krilla 0.8.2 remains the PDF dependency. The JoyDeck desktop and CLI dependency graphs select no DeckCraft, WordCraft, GridCraft or craft-libs crate. Adapted DeckCraft source still ships within first-party crates, with provenance tracked at file level.
 
 The welcome preview in `tests/fixtures/joydeck/welcome.json` is original content licensed under the repository MIT license. Runtime system fonts are not bundled. No ArtCraft/DeckCraft trademarks or product artwork are imported.
 

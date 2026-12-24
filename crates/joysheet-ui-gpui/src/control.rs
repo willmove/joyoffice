@@ -5,7 +5,7 @@ use joysheet_app::control::{ControlServer, UiCall, UiQueue};
 use joysheet_app::geometry::{COL_HEADER, ROW_HEADER};
 use serde_json::{Value, json};
 
-// GPUI pre 0.3.12 implements native render_to_image only on macOS and Windows.
+// GPUI 0.3.0 implements native render_to_image only on macOS and Windows.
 const GPU_SCREENSHOT_SUPPORTED: bool = cfg!(all(feature = "automation", any(target_os = "macos", target_os = "windows")));
 
 pub struct ControlRuntime {
@@ -643,7 +643,7 @@ impl Desktop {
             }
             "app.quit" => {
                 let force = flag(params, "force");
-                if !force && (self.snapshot.windows.iter().any(|v| v.dirty) || !cx.global::<crate::desktop::NativeWindows>().1.is_empty()) {
+                if !force && (self.snapshot.windows.iter().any(|v| v.dirty) || !cx.global::<crate::desktop::NativeWindows>().drafts.is_empty()) {
                     call.respond(Err("unsaved workbooks or draft; save them or explicitly pass force".into()));
                     return;
                 }

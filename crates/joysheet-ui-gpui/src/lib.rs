@@ -192,13 +192,16 @@ pub fn run(options: LaunchOptions) -> Result<(), String> {
         let queue = server.as_ref().map(|s| s.queue.clone()).unwrap_or_default();
         cx.set_global(control::ControlRuntime { _server: server, queue, diagnostics });
         let id = engine.latest().active_window;
-        if let Err(error) = desktop::open(engine, id, cx) {
-            startup_failure.set(Some(error));
-            joyoffice_ui::quit_after_startup_failure(cx);
-            return;
-        }
-        cx.activate(true);
-        log_startup("desktop window initialized");
+        desktop::open(engine, id, cx, move |opened, cx| match opened {
+            Ok(()) => {
+                cx.activate(true);
+                log_startup("desktop window initialized");
+            }
+            Err(error) => {
+                startup_failure.set(Some(error));
+                joyoffice_ui::quit_after_startup_failure(cx);
+            }
+        });
     });
     failure.take().map_or(Ok(()), Err)
 }

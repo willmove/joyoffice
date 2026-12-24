@@ -40,7 +40,7 @@ jobs:
           xcode-select --print-path
           xcrun --find metal
       - name: Fixed Rust toolchain
-        run: rustup toolchain install 1.98.1 --profile minimal --component rustfmt --component clippy
+        run: rustup toolchain install 1.100.1 --profile minimal --component rustfmt --component clippy
       - name: R8 migration documentation and fixture integrity
         run: python scripts/check_docs.py
       - name: Crate boundaries, production lints and tests
@@ -110,7 +110,7 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y qemu-user ${{ matrix.packages }}
       - name: Fixed Rust toolchain with target
-        run: rustup toolchain install 1.98.1 --profile minimal --target ${{ matrix.target }}
+        run: rustup toolchain install 1.100.1 --profile minimal --target ${{ matrix.target }}
       - name: Check the desktop dependency graph and run headless tests under QEMU
         run: |
           prefix="CARGO_TARGET_$(echo '${{ matrix.target }}' | tr 'a-z-' 'A-Z_')"
@@ -120,7 +120,11 @@ jobs:
           export "CXX_$(echo '${{ matrix.target }}' | tr '-' '_')=${{ matrix.cxx }}"
           # The JPEG encoder panics with LSX under QEMU 8.2.2. Use scalar code for this test run.
           if [[ '${{ matrix.target }}' == loongarch64-unknown-linux-gnu ]]; then
-            export "${prefix}_RUSTFLAGS=-C target-feature=-lsx"
+            # Rust 1.100 adds --no-rosegment for LoongArch. Ubuntu 24.04's cross
+            # GNU ld rejects it, so let the cross GCC driver use Rust's bundled LLD.
+            gcc_ld="$(rustc --print sysroot)/lib/rustlib/$(rustc --print host-tuple)/bin/gcc-ld"
+            test -x "$gcc_ld/ld.lld"
+            export "${prefix}_RUSTFLAGS=-C target-feature=-lsx -C link-arg=-B$gcc_ld -C link-arg=-fuse-ld=lld"
           fi
           # CLI integration tests spawn target binaries through binfmt, outside Cargo's runner.
           export QEMU_LD_PREFIX="${{ matrix.sysroot }}"
@@ -139,7 +143,7 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y fonts-noto-cjk poppler-utils qpdf
       - name: Fixed Rust toolchain
-        run: rustup toolchain install 1.98.1 --profile minimal
+        run: rustup toolchain install 1.100.1 --profile minimal
       - name: Build headless CLI
         run: cargo build --locked -p joyword-cli
       - name: Inspect exported PDF with Poppler and qpdf
@@ -155,7 +159,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Fixed Rust toolchain
-        run: rustup toolchain install 1.98.1 --profile minimal
+        run: rustup toolchain install 1.100.1 --profile minimal
       - uses: taiki-e/install-action@4cef1412cce204788f482e778a0b9187f9626a29 # v2.87.21
         with:
           tool: cargo-deny@0.20.2
@@ -163,9 +167,7 @@ jobs:
       - name: Dependency licenses and advisories
         run: cargo deny --locked --all-features check
 
-  # ADR-010 supply-chain check for the individually published gpui-pre crates:
-  # every file must equal the recorded Zed main-branch commit, except the
-  # reviewed deviations pinned by content. Needs github.com and static.crates.io.
+  # ADR-010 checks the official GPUI release and the remaining Kit macro snapshot.
   provenance:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
@@ -174,8 +176,10 @@ jobs:
       - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
         with:
           python-version: '3.12'
-      - name: gpui-pre source provenance
+      - name: Official GPUI release and Linux patch provenance
+        run: python scripts/verify_gpui_pre_provenance.py --official
+      - name: Kit facade macro provenance
         run: >-
           python scripts/verify_gpui_pre_provenance.py
-          --expected-zed-rev d2a4fb6ded7c470be25d1541281da3882495b65b
+          --expected-zed-rev 344bcda06a42124147911e689684d48a8853ef6b
           --reviewed-deviations scripts/gpui_pre_reviewed_deviations.json
