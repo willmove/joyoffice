@@ -16,6 +16,7 @@ impl Global for AppliedLocale {}
 
 /// Update the active UI locale and refresh every window of the current app.
 pub fn apply_locale(locale: UiLocale, cx: &mut App) {
+    gpui_kit::component::set_locale(locale.tag());
     cx.set_global(AppliedLocale(locale));
     cx.refresh_windows();
 }
@@ -53,6 +54,7 @@ pub fn language_header_trigger(
         .xsmall()
         .icon(IconName::Globe)
         .label(current.short_label())
+        .accessibility_id("language-header")
         .dropdown_caret(true)
         .h(px(26.))
         .px_2()
@@ -78,6 +80,7 @@ pub fn language_status_trigger(
         .xsmall()
         .icon(IconName::Globe)
         .label(current.native_name())
+        .accessibility_id("language-status")
         .h(px(20.))
         .px_1()
         .text_size(px(11.))
@@ -115,7 +118,9 @@ where
                 let popup = popup.clone();
                 let on_select = on_select.clone();
                 let aria = format!("{} ({})", locale.native_name(), locale.tag());
-                Button::new(SharedString::from(format!("lang-menu-{}", locale.tag())))
+                let id = SharedString::from(format!("lang-menu-{}", locale.tag()));
+                Button::new(id.clone())
+                    .accessibility_id(id)
                     .ghost()
                     .small()
                     .w_full()
@@ -214,7 +219,9 @@ where
                     let selected = locale == current;
                     let on_select = on_select.clone();
                     let aria = format!("{} ({})", locale.native_name(), locale.tag());
-                    Button::new(SharedString::from(format!("lang-option-{}", locale.tag())))
+                    let id = SharedString::from(format!("lang-option-{}", locale.tag()));
+                    Button::new(id.clone())
+                        .accessibility_id(id)
                         .ghost()
                         .w(px(164.))
                         .h(px(40.))

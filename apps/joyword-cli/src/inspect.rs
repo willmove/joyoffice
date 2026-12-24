@@ -30,7 +30,7 @@ pub fn run(inspect: bool, args: &[OsString]) -> Result<u8, &'static str> {
 /// Recursively re-insert every JSON object's keys in ascending order.
 ///
 /// `serde_json::Map` is a sorted `BTreeMap` in a default-member build, but
-/// `cargo test --workspace` pulls in `apps/joyword`, whose `gpui-pre`
+/// `cargo test --workspace` pulls in `apps/joyword`, whose `gpui`
 /// dependency enables `serde_json/preserve_order`; feature unification then
 /// switches the shared build to an insertion-ordered `IndexMap` and the CLI's
 /// golden output bytes would silently change with it (T210 requires

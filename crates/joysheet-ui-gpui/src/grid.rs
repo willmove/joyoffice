@@ -35,12 +35,6 @@ struct PaintState {
     images: crate::objects::Images,
     object_scenes: crate::objects::Scenes,
 }
-impl IntoElement for SheetElement {
-    type Element = Self;
-    fn into_element(self) -> Self {
-        self
-    }
-}
 impl Element for SheetElement {
     type RequestLayoutState = ();
     type PrepaintState = Option<PaintState>;
@@ -1074,18 +1068,20 @@ impl Desktop {
                         .h(px(rect.height.max(1.)))
                         .opacity(if visible { 1. } else { 0.001 })
                         .when(visible, |el| el.bg(rgb(self.palette().surface)).border_2().border_color(rgb(self.palette().accent)))
-                        .child(Textarea::new(&self.editor).appearance(false).bordered(false).size_full().aria_label(format!(
-                            "{} {} {}",
-                            view.sheet().map(|s| s.name.as_str()).unwrap_or(""),
-                            active.a1(),
-                            if self.draft.is_some() {
-                                "单元格编辑器 / Cell editor".to_string()
-                            } else {
-                                view.sheet()
-                                    .map(|s| joysheet_engine::display::cell_text(&view.workbook, s, active).chars().take(512).collect::<String>())
-                                    .unwrap_or_default()
-                            }
-                        )))
+                        .child(Textarea::new(&self.editor).accessibility_id("cell-editor").appearance(false).bordered(false).size_full().aria_label(
+                            format!(
+                                "{} {} {}",
+                                view.sheet().map(|s| s.name.as_str()).unwrap_or(""),
+                                active.a1(),
+                                if self.draft.is_some() {
+                                    "单元格编辑器 / Cell editor".to_string()
+                                } else {
+                                    view.sheet()
+                                        .map(|s| joysheet_engine::display::cell_text(&view.workbook, s, active).chars().take(512).collect::<String>())
+                                        .unwrap_or_default()
+                                }
+                            ),
+                        ))
                         .child(crate::input::formula_input_override(&self.editor, cx.entity().downgrade(), true)),
                 );
             }

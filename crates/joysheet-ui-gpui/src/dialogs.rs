@@ -1,7 +1,7 @@
 //! Desktop dialogs arranged from the locally observed Excel controls.
 //! The command palette remains a separate search surface.
 use crate::{desktop::Desktop, palette::CommandField};
-use gpui_base::FocusTrapElement as _;
+use gpui_kit::base::FocusTrapElement as _;
 use gpui_kit::{
     component::{
         Disableable, Sizable,
@@ -362,15 +362,7 @@ impl Desktop {
                 .child(Textarea::new(&self.import_text).h(px(130.)))
                 .into_any_element();
         }
-        div()
-            .relative()
-            .child(probe)
-            .flex()
-            .items_center()
-            .gap_3()
-            .child(div().w(px(145.)).child(label))
-            .child(Input::new(&state).id(SharedString::from(format!("field-{key}"))).aria_label(f.label.clone()).flex_1())
-            .into_any_element()
+        div().relative().child(probe).flex().items_center().gap_3().child(div().w(px(145.)).child(label)).child(f.input().flex_1()).into_any_element()
     }
     pub(crate) fn render_palette(&mut self, window: &mut Window, cx: &mut Context<Self>) -> AnyElement {
         let Some(id) = self.selected_command.clone() else { return self.render_command_center(window, cx).into_any_element() };
@@ -379,7 +371,8 @@ impl Desktop {
         let page = if id == "data.textToColumns" { self.dialog_tab.min(2) } else { self.dialog_tab.min(tabs.len().saturating_sub(1)) };
         let mut fields = div().id("workflow-fields").flex().flex_col().gap_3().p_4();
         if self.advanced_params {
-            fields = fields.child(Input::new(&self.params).id("command-params").aria_label("Advanced JSON parameters"));
+            fields =
+                fields.child(Input::new(&self.params).id("command-params").accessibility_id("command-params").aria_label("Advanced JSON parameters"));
         } else {
             let keys = tabs.get(page).map(|p| p.keys.to_vec()).unwrap_or_else(|| self.command_fields.iter().map(|f| f.key.as_str()).collect());
             for key in keys {

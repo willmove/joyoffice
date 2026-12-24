@@ -10,7 +10,10 @@ spec.loader.exec_module(gate)
 
 class DependencyGates(unittest.TestCase):
     def baseline(self):
-        return {'package': [{'name': name, 'version': version, 'source': 'registry+https://github.com/rust-lang/crates.io-index'} for name, version in gate.EXPECTED.items()]}
+        return {'package': [
+            {'name': name, 'version': version, **({} if name == gate.LINUX else {'source': gate.REGISTRY})}
+            for name, version in gate.EXPECTED.items()
+        ]}
 
     def test_same_version_git_override_is_rejected(self):
         lock = self.baseline()

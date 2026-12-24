@@ -16,9 +16,91 @@ pub(super) struct Stats {
     pub draw_micros: u64,
     pub errors: u64,
 }
+type PaintPath = (Path, [u8; 4]);
+
+// GPUI hides its curve storage. Charge a conservative bound before allocating:
+// one closing line per contour and at most three xy-monotone pieces per quadratic.
+// Subdivide cubics ourselves to keep the previous 0.1 logical pixel tolerance
+// and bound their output too. The charge is independent of the translation.
+fn build_paths(
+    g: &Geometry,
+    scale: f32,
+    origin: Point<Pixels>,
+) -> Result<(Vec<PaintPath>, usize), String> {
+    use kurbo::PathEl::*;
+    if !scale.is_finite() || scale <= 0.0 {
+        return Err("invalid GPUI scene scale".into());
+    }
+    let mut remaining = BUDGET;
+    let mut charge = |n| -> Result<(), String> {
+        remaining = remaining
+            .checked_sub(n)
+            .ok_or("GPUI object exceeds 64 MiB cache budget")?;
+        Ok(())
+    };
+    charge(g.bitmap.as_ref().map_or(0, |b| b.pixels.len()))?;
+    charge(
+        g.paths
+            .len()
+            .saturating_mul(size_of::<PaintPath>() + 2 * size_of::<usize>()),
+    )?;
+    let mut paths = Vec::with_capacity(g.paths.len());
+    let point_of = |p: kurbo::Point| point(px(p.x as f32 * scale), px(p.y as f32 * scale));
+    for p in &g.paths {
+        let fill_rule = if p.even_odd {
+            FillRule::EvenOdd
+        } else {
+            FillRule::NonZero
+        };
+        let mut builder =
+            PathBuilder::fill().with_style(PathStyle::Fill(FillOptions { fill_rule }));
+        builder.translate(origin);
+        let mut current = kurbo::Point::ORIGIN;
+        let mut start = current;
+        for el in p.path.iter() {
+            if !el.is_finite() {
+                return Err("non-finite scene path".into());
+            }
+            current = match el {
+                MoveTo(to) => {
+                    charge(size_of::<PathCurve>())?;
+                    builder.move_to(point_of(to));
+                    start = to;
+                    to
+                }
+                LineTo(to) => {
+                    charge(size_of::<PathCurve>())?;
+                    builder.line_to(point_of(to));
+                    to
+                }
+                QuadTo(ctrl, to) => {
+                    charge(3 * size_of::<PathCurve>())?;
+                    builder.curve_to(point_of(to), point_of(ctrl));
+                    to
+                }
+                CurveTo(a, b, to) => {
+                    let cubic = kurbo::CubicBez::new(current, a, b, to);
+                    for (_, _, quad) in cubic.to_quads(0.1 / f64::from(scale)) {
+                        charge(3 * size_of::<PathCurve>())?;
+                        builder.curve_to(point_of(quad.p2), point_of(quad.p1));
+                    }
+                    to
+                }
+                ClosePath => {
+                    builder.close();
+                    start
+                }
+            };
+        }
+        paths.push((builder.build().map_err(|e| e.to_string())?, p.color));
+    }
+    Ok((paths, BUDGET - remaining))
+}
+
 struct Entry {
     _geometry: Arc<Geometry>,
-    paths: Vec<(Path<Pixels>, [u8; 4])>,
+    origin: Point<Pixels>,
+    paths: Vec<PaintPath>,
     image: Option<Arc<RenderImage>>,
     bytes: usize,
     tick: u64,
@@ -47,42 +129,28 @@ impl GpuCache {
             self.stats.atlas_removals += 1;
         }
     }
-    fn prepare(&mut self, g: &Arc<Geometry>, scale: f32) -> Result<usize, String> {
+    fn prepare(
+        &mut self,
+        g: &Arc<Geometry>,
+        scale: f32,
+        origin: Point<Pixels>,
+    ) -> Result<usize, String> {
         let key = Arc::as_ptr(g) as usize;
         if let Some(e) = self.entries.get_mut(&key) {
+            // GPUI 0.3 paths share immutable curves. Rebuild only when the logical
+            // origin changes. Zoom / DPI changes invalidate the whole cache in paint.
+            if e.origin != origin && !e.paths.is_empty() {
+                let (paths, bytes) = build_paths(g, scale, origin)?;
+                debug_assert_eq!(bytes, e.bytes);
+                self.stats.tessellations += paths.len() as u64;
+                e.paths = paths;
+                e.origin = origin;
+            }
             e.tick = self.tick;
             return Ok(key);
         }
-        let mut paths = vec![];
-        for p in &g.paths {
-            let rule = if p.even_odd {
-                FillRule::EvenOdd
-            } else {
-                FillRule::NonZero
-            };
-            let mut builder = PathBuilder::fill().with_style(PathStyle::Fill(
-                FillOptions::default()
-                    .with_fill_rule(rule)
-                    .with_tolerance(0.1),
-            ));
-            let point_of =
-                |p: joydeck_geom::Point| point(px(p.x as f32 * scale), px(p.y as f32 * scale));
-            for el in p.path.elements() {
-                match *el {
-                    joydeck_geom::PathEl::MoveTo(p) => builder.move_to(point_of(p)),
-                    joydeck_geom::PathEl::LineTo(p) => builder.line_to(point_of(p)),
-                    joydeck_geom::PathEl::QuadTo(a, b) => {
-                        builder.curve_to(point_of(b), point_of(a))
-                    }
-                    joydeck_geom::PathEl::CurveTo(a, b, c) => {
-                        builder.cubic_bezier_to(point_of(c), point_of(a), point_of(b))
-                    }
-                    joydeck_geom::PathEl::ClosePath => builder.close(),
-                }
-            }
-            paths.push((builder.build().map_err(|e| e.to_string())?, p.color));
-            self.stats.tessellations += 1;
-        }
+        let (paths, bytes) = build_paths(g, scale, origin)?;
+        self.stats.tessellations += paths.len() as u64;
         let image = if let Some(bitmap) = &g.bitmap {
             let mut bgra = bitmap.to_straight();
             for p in bgra.as_chunks_mut::<4>().0 {
@@ -96,14 +164,6 @@ impl GpuCache {
         } else {
             None
         };
-        let bytes = paths
-            .iter()
-            .map(|(p, _)| p.vertices.len() * std::mem::size_of::<PathVertex<Pixels>>())
-            .sum::<usize>()
-            + g.bitmap.as_ref().map_or(0, |b| b.pixels.len());
-        if bytes > BUDGET {
-            return Err("GPUI object exceeds 64 MiB cache budget".into());
-        }
         while self.stats.cache_bytes.saturating_add(bytes) > BUDGET {
             let Some(key) = self
                 .entries
@@ -125,6 +185,7 @@ impl GpuCache {
             key,
             Entry {
                 _geometry: g.clone(),
+                origin,
                 paths,
                 image,
                 bytes,
@@ -152,8 +213,6 @@ impl GpuCache {
         let start = Instant::now();
         let result = w.with_content_mask(Some(ContentMask { bounds }), |w| {
             for node in &scene.nodes {
-                let key = self.prepare(&node.geometry, scale)?;
-                let e = &self.entries[&key];
                 let origin = bounds.origin
                     + point(
                         px(node.origin.x as f32 * scale),
@@ -164,13 +223,10 @@ impl GpuCache {
                     } else {
                         point(px(0.), px(0.))
                     };
+                let key = self.prepare(&node.geometry, scale, origin)?;
+                let e = &self.entries[&key];
                 for (path, c) in &e.paths {
-                    let mut translated = path.clone();
-                    translated.bounds.origin += origin;
-                    for vertex in &mut translated.vertices {
-                        vertex.xy_position += origin;
-                    }
-                    w.paint_path(translated, rgba(u32::from_be_bytes(*c)));
+                    w.paint_path(path.clone(), rgba(u32::from_be_bytes(*c)));
                 }
                 if let Some(image) = &e.image {
                     let r = node.geometry.bounds;
@@ -198,5 +254,66 @@ impl GpuCache {
             self.stats.errors += 1;
         }
         result
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{BUDGET, Geometry, GpuCache, PathCurve, build_paths, point, px};
+    use joydeck_render::scene::Path;
+    use kurbo::{BezPath, Rect};
+    use std::sync::Arc;
+
+    fn geometry() -> Geometry {
+        let mut path = BezPath::new();
+        path.move_to((0., 0.));
+        path.line_to((20., 0.));
+        path.quad_to((25., 5.), (20., 10.));
+        path.curve_to((18., 30.), (2., -10.), (0., 10.));
+        path.close_path();
+        Geometry {
+            paths: [false, true]
+                .map(|even_odd| Path {
+                    path: path.clone(),
+                    even_odd,
+                    color: [255; 4],
+                })
+                .into(),
+            glyphs: vec![],
+            bitmap: None,
+            bounds: Rect::new(0., 0., 25., 30.),
+            fallback: None,
+            bytes: 0,
+        }
+    }
+
+    #[test]
+    fn immutable_curves_are_reused_until_the_object_moves() -> Result<(), String> {
+        let g = Arc::new(geometry());
+        let mut cache = GpuCache::default();
+        let origin = point(px(1.), px(2.));
+        let key = cache.prepare(&g, 1., origin)?;
+        let bytes = cache.stats.cache_bytes;
+        assert!(bytes > 2 * 4 * size_of::<PathCurve>() && bytes <= BUDGET);
+        assert_eq!(cache.prepare(&g, 1., origin)?, key);
+        assert_eq!(cache.stats.tessellations, 2);
+        let moved = point(px(30.), px(-12.));
+        assert_eq!(cache.prepare(&g, 1., moved)?, key);
+        assert_eq!(cache.entries[&key].origin, moved);
+        assert_eq!(cache.stats.tessellations, 4);
+        assert_eq!(cache.stats.cache_bytes, bytes);
+        assert!(build_paths(&g, 8., moved)?.1 > bytes);
+        Ok(())
+    }
+
+    #[test]
+    fn invalid_curves_and_scales_never_enter_the_cache() {
+        let mut g = geometry();
+        assert!(build_paths(&g, f32::NAN, Default::default()).is_err());
+        g.paths[0].path.move_to((f64::INFINITY, 0.));
+        let mut cache = GpuCache::default();
+        assert!(cache.prepare(&Arc::new(g), 1., Default::default()).is_err());
+        assert!(cache.entries.is_empty());
+        assert_eq!(cache.stats.cache_bytes, 0);
     }
 }

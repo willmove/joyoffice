@@ -190,9 +190,9 @@ impl Desktop {
             });
             cx.update_global::<NativeWindows, _>(|windows, _| {
                 if self.draft.as_ref().is_some_and(|d| d.text != d.original) {
-                    windows.1.insert(id);
+                    windows.drafts.insert(id);
                 } else {
-                    windows.1.remove(&id);
+                    windows.drafts.remove(&id);
                 }
             });
         }
@@ -567,6 +567,11 @@ impl Desktop {
             false
         };
         if composing {
+            // The platform IME owns the preedit. Do not let a bubbled submit
+            // reach Kit's textarea (Shift+Enter inserts a newline) or the grid.
+            if matches!(key, "enter" | "tab") {
+                cx.stop_propagation();
+            }
             return;
         }
         if self.preview.is_some() {

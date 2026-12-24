@@ -1,6 +1,6 @@
 //! Name and conditional-format managers, with cancellable rule drafts.
 use crate::desktop::{After, Desktop, Pending};
-use gpui_base::FocusTrapElement as _;
+use gpui_kit::base::FocusTrapElement as _;
 use gpui_kit::{
     component::{
         Disableable,

@@ -28,7 +28,7 @@ jobs:
         with:
           python-version: '3.12'
       - name: Fixed Rust toolchain
-        run: rustup toolchain install 1.98.1 --profile minimal
+        run: rustup toolchain install 1.100.1 --profile minimal
       - name: Build headless CLI
         run: cargo build --locked -p joyword-cli
       - name: Bounded malformed DOCX campaign
@@ -47,7 +47,7 @@ jobs:
         with:
           python-version: '3.12'
       - name: Fixed Rust toolchain with LLVM coverage tools
-        run: rustup toolchain install 1.98.1 --profile minimal --component llvm-tools
+        run: rustup toolchain install 1.100.1 --profile minimal --component llvm-tools
       - name: Build instrumented decoder
         shell: pwsh
         run: |

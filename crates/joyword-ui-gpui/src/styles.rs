@@ -1,7 +1,7 @@
 //! Host JoyWord style task pane adapted to the single Wordcraft style sheet.
 use super::*;
 use forms::show;
-use gpui::component::{Disableable, Sizable, input::Input};
+use gpui::component::{Disableable, Sizable};
 use gpui::uniform_list;
 use joyword_shell::{
     authoring::{StyleInfo, style_name},
@@ -267,9 +267,12 @@ impl JoyWord {
                 ),
             )
             .child(
-                Input::new(&self.style_search)
-                    .xsmall()
-                    .aria_label("搜索样式"),
+                joyoffice_ui::search_input(
+                    &self.style_search,
+                    "style-search",
+                    self.shell.tr("搜索样式", "Search styles"),
+                )
+                .xsmall(),
             )
             .child(
                 div()

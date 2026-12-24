@@ -1206,7 +1206,7 @@ pub fn try_run() -> Result<(), String> {
                 },
             ]);
             let bounds = Bounds::centered(None, size(px(1440.0), px(900.0)), cx);
-            let result = gpui_kit::open_window(
+            joyoffice_ui::open_window(
                 WindowOptions {
                     window_bounds: Some(WindowBounds::Windowed(bounds)),
                     window_min_size: Some(size(px(700.0), px(500.0))),
@@ -1217,7 +1217,7 @@ pub fn try_run() -> Result<(), String> {
                     ..joyoffice_ui::product_window_options(joyoffice_ui::Brand::Word)
                 },
                 cx,
-                |window, cx| {
+                move |window, cx| {
                     let view = cx.new(|cx| JoyWord::new(window, cx));
                     let close_view = view.downgrade();
                     window.on_window_should_close(cx, move |window, cx| {
@@ -1263,13 +1263,14 @@ pub fn try_run() -> Result<(), String> {
                     listen_for_system_open(&view, window, cx, open_requests);
                     view
                 },
+                move |result, cx| match result {
+                    Ok(_) => cx.activate(true),
+                    Err(error) => {
+                        startup_failure.set(Some(format!("could not open a window: {error}")));
+                        joyoffice_ui::quit_after_startup_failure(cx);
+                    }
+                },
             );
-            if let Err(error) = result {
-                startup_failure.set(Some(format!("could not open a window: {error}")));
-                joyoffice_ui::quit_after_startup_failure(cx);
-                return;
-            }
-            cx.activate(true);
         });
     failure.take().map_or(Ok(()), Err)
 }

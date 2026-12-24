@@ -1,107 +1,22 @@
 {
-  "note": "gpui-pre 0.3.12 differences from zed@d2a4fb6ded7c470be25d1541281da3882495b65b, reviewed on 2026-11-16 in docs/joyoffice/GPUI-KIT-0.9.1-UPGRADE.md. All 12 publication adaptations were reviewed against the pinned upstream. WGPU differences are limited to device queue and sRGB API adaptations. Every source difference remains content-pinned; upgrade requires another review.",
+  "note": "Kit 1.1.0 uses gpui-pre-macros 0.3.16 from zed@344bcda06a42124147911e689684d48a8853ef6b. Both facade adaptations differ from the previous review only in the snapshot comment. See docs/joyoffice/GPUI-KIT-1.1.0-UPGRADE.md.",
   "deviations": [
     {
-      "package": "gpui-pre",
-      "version": "0.3.12",
-      "path": "src/action.rs",
-      "kind": "modified",
-      "sha256": "dbbefdc9b05c3937d358c628ca4da8406d28111b142ac4c8ae3dc527800e1313",
-      "zed_blob": "e50782ff49b55a077daecc1fea1ac454dec12c24",
-      "reason": "actions! derives $crate::Action instead of gpui::Action so it works under the renamed package; plus one provenance comment line"
-    },
-    {
-      "package": "gpui-pre-apple",
-      "version": "0.3.12",
-      "path": "build.rs",
-      "kind": "modified",
-      "sha256": "64e593cc20e82ce21f644ec674ea3d37840d71a0ccbbce46f26829e971e60509",
-      "zed_blob": "a29d01be6645e32cb9ee4fe6650580cdfab5e984",
-      "reason": "find_gpui_crate_dir reads vendor/gpui instead of the sibling ../gpui of a Zed checkout; plus one provenance comment line"
-    },
-    {
-      "package": "gpui-pre-apple",
-      "version": "0.3.12",
-      "path": "vendor/gpui/src/color.rs",
-      "kind": "copied",
-      "zed_path": "crates/gpui/src/color.rs",
-      "reason": "gpui source that build.rs reads to generate the Metal shader header"
-    },
-    {
-      "package": "gpui-pre-apple",
-      "version": "0.3.12",
-      "path": "vendor/gpui/src/geometry.rs",
-      "kind": "copied",
-      "zed_path": "crates/gpui/src/geometry.rs",
-      "reason": "gpui source that build.rs reads to generate the Metal shader header"
-    },
-    {
-      "package": "gpui-pre-apple",
-      "version": "0.3.12",
-      "path": "vendor/gpui/src/platform.rs",
-      "kind": "copied",
-      "zed_path": "crates/gpui/src/platform.rs",
-      "reason": "gpui source that build.rs reads to generate the Metal shader header"
-    },
-    {
-      "package": "gpui-pre-apple",
-      "version": "0.3.12",
-      "path": "vendor/gpui/src/scene.rs",
-      "kind": "copied",
-      "zed_path": "crates/gpui/src/scene.rs",
-      "reason": "gpui source that build.rs reads to generate the Metal shader header"
-    },
-    {
-      "package": "gpui-pre-apple",
-      "version": "0.3.12",
-      "path": "vendor/gpui/src/window.rs",
-      "kind": "copied",
-      "zed_path": "crates/gpui/src/window.rs",
-      "reason": "gpui source that build.rs reads to generate the Metal shader header"
-    },
-    {
       "package": "gpui-pre-macros",
-      "version": "0.3.12",
+      "version": "0.3.16",
       "path": "src/gpui_macros.rs",
       "kind": "modified",
-      "sha256": "37ec711fc0018dcb9d8974ec78ff0baba98ace1427092ab56393103fc6c4c6b2",
+      "sha256": "7475a9ed3fba771d5f8df55c293d05d099597ffbf512a7920d23a6c7c80e8a23",
       "zed_blob": "501a9911d2a6fcaa874ece8ed26accaa9c636527",
       "reason": "every proc-macro entry point passes its output through gpui_pre_facade_paths::rewrite; only lines added (mod declaration, comment, wrappers), none removed"
     },
     {
       "package": "gpui-pre-macros",
-      "version": "0.3.12",
+      "version": "0.3.16",
       "path": "src/gpui_pre_facade_paths.rs",
       "kind": "added",
-      "sha256": "b3339bb6e959232e0dff54b2fb03500f1f6fcff3fe4d467b8b536df4e697dce5",
+      "sha256": "52bacd0db2e49ff55091ddfff83ff735a391aa7a81c9b83a9385b1a9d69b0ba4",
       "reason": "Kit facade rewriter; routes GPUI/platform paths through gpui-kit. Implementation unchanged from the previous review except the snapshot provenance comment."
-    },
-    {
-      "package": "gpui-pre-wgpu",
-      "version": "0.3.12",
-      "path": "src/wgpu_atlas.rs",
-      "kind": "modified",
-      "sha256": "2d04e05b32471fb49dbf2cfc30e0b1c69574f374ef307ca6a836d1dea86b5800",
-      "zed_blob": "b2a7bfeb49035de88bb1d1636f13ad3abcbab13b",
-      "reason": "wgpu 30.0.1 removes DeviceDescriptor.default_queue; snapshot provenance comment. Other adapter request behavior matches the pinned upstream."
-    },
-    {
-      "package": "gpui-pre-wgpu",
-      "version": "0.3.12",
-      "path": "src/wgpu_context.rs",
-      "kind": "modified",
-      "sha256": "b04e4b26218e1429af7fdadba7d3b733b6e169095fff2cbfc1a16ac4e8f63547",
-      "zed_blob": "5563a761d33594454fcc61adb4f58bc47530af3b",
-      "reason": "wgpu 30.0.1 removes DeviceDescriptor.default_queue; snapshot provenance comment."
-    },
-    {
-      "package": "gpui-pre-wgpu",
-      "version": "0.3.12",
-      "path": "src/wgpu_renderer.rs",
-      "kind": "modified",
-      "sha256": "d06405a295793f7509e3d48ad06decc056260a86c61dcb4b8b5be209783e1105",
-      "zed_blob": "46f9ffdb989f09846352a18b9c74ca689bcc56fe",
-      "reason": "wgpu 30.0.1 uses TextureFormat.is_srgb instead of has_srgb_suffix; snapshot provenance comment. Path alpha blending now matches the pinned upstream."
     }
   ]
 }

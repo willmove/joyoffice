@@ -21,7 +21,7 @@ jobs:
         with:
           python-version: '3.12'
       - name: Fixed toolchain
-        run: rustup toolchain install 1.98.1 --profile minimal --component rustfmt --component clippy
+        run: rustup toolchain install 1.100.1 --profile minimal --component rustfmt --component clippy
       - name: Fetch the locked graph before offline dependency gates
         run: cargo fetch --locked
       - name: CJK glyphs required by vertical-text rendering tests
@@ -73,7 +73,7 @@ jobs:
           xcode-select --print-path
           xcrun --find metal
       - name: Fixed toolchain
-        run: rustup toolchain install 1.98.1 --profile minimal --component rustfmt --component clippy
+        run: rustup toolchain install 1.100.1 --profile minimal --component rustfmt --component clippy
       - name: Fetch the locked graph before offline dependency gates
         run: cargo fetch --locked
       - name: Product checks

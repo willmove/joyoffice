@@ -1,5 +1,10 @@
 #!/usr/bin/env python3
-"""Verify every gpui-pre* crate against its pinned source, file by file.
+"""Verify the official GPUI release or Kit's remaining gpui-pre snapshot, file by file.
+
+--official checks the standalone GPUI workspace against its exact release tag
+and commit. Published .cargo_vcs_info.json paths must be workspace members
+and their manifests must declare the locked package name. The Linux patch is
+checked against the original registry archive before upstream comparison.
 
 The gpui-pre crates on crates.io are snapshots of zed-industries/zed published
 by an individual, without .cargo_vcs_info.json. Each one names its origin in
@@ -55,6 +60,9 @@ METADATA_TABLE = "gpui-pre"  # [package.metadata.gpui-pre]
 CRATES_IO = "registry+https://github.com/rust-lang/crates.io-index"
 CRATE_URL = "https://static.crates.io/crates/{name}/{name}-{version}.crate"
 ZED_REMOTE = "https://github.com/zed-industries/zed.git"
+GPUI_REMOTE = "https://github.com/zed-industries/gpui.git"
+GPUI_TAG = "refs/tags/v0.3.0"
+GPUI_REV = "531fd5df2f7fb9c6f8406f885c5254dfa5755ba9"
 MAX_CRATE_BYTES = 64 * 1024 * 1024
 MAX_UNPACKED_BYTES = 512 * 1024 * 1024
 MAX_SYMLINK_HOPS = 8
@@ -97,11 +105,11 @@ RENAMED_CRATES = {
 # A path dependency loses its registry checksum in Cargo.lock. Verify the built
 # files against the original archive before comparing the archive to upstream.
 LOCAL_PATCHES = {
-    ("gpui-pre-linux", "0.3.12"): (
-        "third-party/gpui-pre-linux",
-        "54bab418d0b7c027af9495f278619b46887362b3bd6446e246c87c5b0fa167df",
-        {"src/linux/x11/client.rs": "23caa56f17d1bfc529cb296cd8edaa8a852b6d4ebc6d3523924a0082838cd943",
-         "src/linux/x11/window.rs": "158760d6a6218bbea5dc1ba28393614a1a6aef49ebaeb4ebc5e520967b88ae3a"},
+    ("gpui_platform_linux", "0.3.0"): (
+        "third-party/gpui_platform_linux",
+        "661f1ddbc3dd778f083f4bdffc931dfc13ad02c6d4c1b6b434c4b85dbcf12f51",
+        {"src/linux/x11/client.rs": "c755315d4bebe83f81e758dc74191b9a4aaa37e37f0fa580c7c8ab57d3cb3239",
+         "src/linux/x11/window.rs": "aedf1a562dfe5809c5aa71803b4e2ea09056fa845dad89cce1c6fb00432b092a"},
     ),
 }
 
@@ -422,12 +430,17 @@ def parse_toml(text):
 
 # --- Cargo side ---------------------------------------------------------------
 
-def locked_packages(lock_text):
-    """gpui-pre and gpui-pre-* entries of a Cargo.lock, sorted by name and version."""
+def is_official(name):
+    return name in ("gpui", "gpui-macros") or name.startswith("gpui_")
+
+
+def locked_packages(lock_text, official=False):
+    """Select a single upstream repository for this comparison."""
     packages = []
     for entry in parse_toml(lock_text).get("package", []):
         name = entry.get("name", "")
-        if name == PACKAGE_PREFIX or name.startswith(PACKAGE_PREFIX + "-"):
+        snapshot = name == PACKAGE_PREFIX or name.startswith(PACKAGE_PREFIX + "-")
+        if (official and is_official(name)) or (not official and snapshot):
             packages.append(LockedPackage(name, entry.get("version"), entry.get("source"),
                                           entry.get("checksum")))
     return sorted(packages)
@@ -509,6 +522,22 @@ def zed_origin(manifest, package):
     return zed_crate, zed_rev, problems
 
 
+def official_origin(manifest, package, files):
+    info = manifest.get("package", {})
+    if (info.get("name"), info.get("version")) != (package.name, package.version):
+        return None, None, ["Cargo.toml package identity differs from Cargo.lock"]
+    try:
+        vcs = json.loads(files[".cargo_vcs_info.json"])
+        path, rev = vcs["path_in_vcs"], vcs["git"]["sha1"]
+    except (KeyError, TypeError, ValueError):
+        return None, None, ["missing or malformed .cargo_vcs_info.json"]
+    if not isinstance(path, str) or not re.fullmatch(r"crates/(?:[a-z0-9_]+/)*[a-z0-9_]+", path):
+        return None, None, ["invalid GPUI workspace path"]
+    if rev != GPUI_REV or vcs["git"].get("dirty"):
+        return None, None, ["GPUI release commit differs or working tree was dirty"]
+    return path, rev, []
+
+
 def build_inputs(manifest):
     """(label, path) of every file the manifest names as a build script or target."""
     inputs = []
@@ -554,7 +583,10 @@ def verify_local_patch(root, original, changed):
 def inspect_crate(package, cargo_home, download):
     report = PackageReport(package)
     notes = report.problems
-    local = LOCAL_PATCHES.get((package.name, package.version)) if package.source is None else None
+    local = LOCAL_PATCHES.get((package.name, package.version))
+    if local and package.source is not None:
+        notes.append("the platform build must use its reviewed local patch")
+        return report
     if local:
         folder, checksum, changed = local
         declared = parse_toml((ROOT / "Cargo.toml").read_text())["patch"]["crates-io"]
@@ -595,7 +627,10 @@ def inspect_crate(package, cargo_home, download):
         notes.extend(check_build_inputs(manifest, files))
         compare_registry_source(report, reference, cargo_home, download)
         return report
-    report.zed_crate, report.zed_rev, problems = zed_origin(manifest, package)
+    if is_official(package.name):
+        report.zed_crate, report.zed_rev, problems = official_origin(manifest, package, files)
+    else:
+        report.zed_crate, report.zed_rev, problems = zed_origin(manifest, package)
     notes.extend(problems)
     notes.extend(check_build_inputs(manifest, files))
     return report
@@ -648,6 +683,10 @@ def fetch_zed(repo, remote, revs, branch):
     fetch = ("-c", "protocol.version=2", "-c", "fetch.fsckObjects=true", "fetch", "--quiet", "--no-tags")
     # Git versions without --no-write-fetch-head also reject fetching individual blob ids.
     commit_filters = ("--filter=blob:none",) if partial else ()
+    if branch == GPUI_TAG:
+        # Release commits in the standalone repository may be outside main.
+        git(repo, *fetch, "--depth=1", *commit_filters, "zed", f"{branch}:{branch}")
+        return branch, "zed" if partial else None
     git(repo, *fetch, "--depth=1", *commit_filters, "zed", *revs)
     oldest = min(int(git(repo, "log", "-1", "--format=%ct", rev)) for rev in revs) - HISTORY_MARGIN
     since = time.strftime("%Y-%m-%d %H:%M:%S +0000", time.gmtime(oldest))
@@ -740,6 +779,8 @@ def workspace_members(tree):
 
 
 def member_candidates(tree, members, zed_crate):
+    if "/" in zed_crate:  # Exact path from the official publication.
+        return [zed_crate] if zed_crate in members and f"{zed_crate}/Cargo.toml" in tree.entries else []
     return [member for member in members
             if posixpath.basename(member) == zed_crate and f"{member}/Cargo.toml" in tree.entries]
 
@@ -755,15 +796,16 @@ def prefetch_crates(tree, members, zed_crates):
     tree.prefetch(wanted)
 
 
-def find_crate_dir(tree, members, zed_crate):
-    """The only workspace member directory named zed_crate whose package is zed_crate."""
+def find_crate_dir(tree, members, zed_crate, expected_name=None):
+    """Resolve one workspace member and independently check its package name."""
     found = member_candidates(tree, members, zed_crate)
     if len(found) != 1:
         raise ValueError(f"expected one Zed workspace member named {zed_crate}, found {found or 'none'}")
     package = read_manifest(tree, f"{found[0]}/Cargo.toml").get("package")
     name = package.get("name") if isinstance(package, dict) else None
-    if name != zed_crate:
-        raise ValueError(f"Zed {found[0]}/Cargo.toml is package {name!r}, not {zed_crate}")
+    expected = expected_name or zed_crate
+    if name != expected:
+        raise ValueError(f"Zed {found[0]}/Cargo.toml is package {name!r}, not {expected}")
     return found[0]
 
 
@@ -850,7 +892,8 @@ def pin_hint(found, data, oid, tree):
 
 def compare(report, tree, members, deviations):
     try:
-        report.zed_dir = find_crate_dir(tree, members, report.zed_crate)
+        official_name = report.package.name if is_official(report.package.name) else None
+        report.zed_dir = find_crate_dir(tree, members, report.zed_crate, official_name)
     except ValueError as error:
         report.problems.append(str(error))
         return
@@ -894,8 +937,10 @@ def zed_repository(args, revs):
 
 def print_report(reports, problems, label, branch, timing):
     revs = sorted({report.zed_rev for report in reports if report.zed_rev})
-    print(f"gpui-pre provenance: {len(reports)} packages in Cargo.lock, Zed {', '.join(revs) or '?'}")
-    print(f"  Zed source: {label}" + (f" (commit must be an ancestor of {branch})" if revs else ""))
+    family = "GPUI" if branch == GPUI_TAG else "gpui-pre"
+    print(f"{family} provenance: {len(reports)} packages in Cargo.lock, Zed {', '.join(revs) or '?'}")
+    constraint = f"exact tag {branch}" if branch == GPUI_TAG else f"commit must be an ancestor of {branch}"
+    print(f"  Zed source: {label}" + (f" ({constraint})" if revs else ""))
     for report in reports:
         status = "FAIL" if report.problems else "reviewed" if report.reviewed else "ok"
         package = report.package
@@ -928,6 +973,8 @@ def print_report(reports, problems, label, branch, timing):
 
 def parse_args(argv):
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("--official", action="store_true",
+                        help="compare official GPUI crates with the pinned standalone release")
     parser.add_argument("--lockfile", type=Path, default=ROOT / "Cargo.lock")
     parser.add_argument("--cargo-home", type=Path,
                         default=Path(os.environ.get("CARGO_HOME") or Path.home() / ".cargo"),
@@ -948,6 +995,8 @@ def parse_args(argv):
     parser.add_argument("--reviewed-deviations", type=Path,
                         help="JSON file of reviewed differences, each pinned to its exact content")
     args = parser.parse_args(argv)
+    if args.official:
+        args.zed_remote, args.zed_branch = GPUI_REMOTE, GPUI_TAG
     if args.zed_repo and args.work_dir:
         parser.error("--work-dir has no effect with --zed-repo")
     return args
@@ -960,11 +1009,12 @@ def run(args):
     except OSError as error:
         raise CheckError(f"{args.lockfile}: {error}")
     try:
-        packages = locked_packages(lock_text)
+        packages = locked_packages(lock_text, args.official)
     except ValueError as error:
         raise CheckError(f"{args.lockfile}: {error}")
     if not packages:
-        raise CheckError(f"{args.lockfile}: no {PACKAGE_PREFIX} packages")
+        family = "GPUI" if args.official else PACKAGE_PREFIX
+        raise CheckError(f"{args.lockfile}: no {family} packages")
     deviations = load_deviations(args.reviewed_deviations) if args.reviewed_deviations else {}
     with ThreadPoolExecutor(max_workers=8) as pool:  # downloads dominate when the cache is cold
         reports = list(pool.map(lambda package: inspect_crate(package, args.cargo_home, not args.no_download),
@@ -983,7 +1033,10 @@ def run(args):
         ready = [report for report in reports if report.files is not None and report.zed_crate and report.zed_rev]
         with zed_repository(args, revs) as (repo, remote, branch, label):
             for rev in revs:
-                if not is_ancestor(repo, rev, branch):
+                if args.official:
+                    if git(repo, "rev-parse", f"{branch}^{{commit}}").decode().strip() != rev:
+                        problems.append(f"GPUI tag {branch} does not point to {rev}")
+                elif not is_ancestor(repo, rev, branch):
                     searched = f" (fetched from {HISTORY_MARGIN // 86400} days before it)" if remote else ""
                     problems.append(f"Zed commit {rev} is not in the history of {branch}{searched}")
                 tree = ZedTree(repo, rev, remote)

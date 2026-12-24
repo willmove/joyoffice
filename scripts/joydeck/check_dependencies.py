@@ -9,42 +9,55 @@ import tomllib
 
 ROOT = Path(__file__).resolve().parents[2]
 FORBIDDEN = re.compile(r'^(egui(?:[-_].*)?|eframe|epaint(?:[-_].*)?|craft-ui)$')
-EXPECTED = {'krilla': '0.8.2', 'gpui-kit': '0.9.1', 'gpui-base': '0.9.1', 'gpui-component': '0.9.1', 'gpui-component-macros': '0.9.1', 'gpui-kit-assets': '0.9.1', 'gpui-pre': '0.3.12', 'gpui-pre-platform': '0.3.12', 'serde': '1.0.228', 'serde_json': '1.0.157'}
+REGISTRY = 'registry+https://github.com/rust-lang/crates.io-index'
+LINUX = 'gpui_platform_linux'
+KIT = ('gpui-kit', 'gpui-base', 'gpui-component', 'gpui-component-macros', 'gpui-kit-assets')
+EXPECTED = {'krilla': '0.8.2', 'serde': '1.0.228', 'serde_json': '1.0.157',
+            **dict.fromkeys(KIT, '1.1.0'), 'gpui-pre-macros': '0.3.16',
+            'gpui': '0.3.0', 'gpui_platform': '0.3.0', 'gpui-macros': '0.3.0', LINUX: '0.3.0'}
+
+
+def check_linux_patch():
+    reviewed = 'third-party/gpui_platform_linux'
+    manifest = tomllib.loads((ROOT / 'Cargo.toml').read_text(encoding='utf-8'))
+    if manifest.get('patch', {}).get('crates-io', {}).get(LINUX) != {'path': reviewed}:
+        return [f'{LINUX} path differs from the reviewed patch']
+    # Include all paths and bytes, even on a host without the registry archive.
+    digests = hashlib.sha256()
+    directory = ROOT / reviewed
+    for item in sorted(directory.rglob('*'), key=lambda path: path.relative_to(directory).as_posix()):
+        if item.is_symlink():
+            return [f'{LINUX} patch contains a symlink']
+        if item.is_file():
+            digests.update(item.relative_to(directory).as_posix().encode() + b'\0')
+            digests.update(hashlib.sha256(item.read_bytes()).digest())
+    if digests.hexdigest() != 'b341573680a0124970f023d5b83e87f644aac65689624c157b73e7579e770793':
+        return [f'{LINUX} patch differs from its reviewed build inputs']
+    return []
 
 
 def check_lock(lock):
     errors = []
     packages = lock['package']
-    for name, version in EXPECTED.items():
+    expected = EXPECTED.copy()
+    for package in packages:
+        name = package['name']
+        if name.startswith('gpui_'):
+            expected[name] = EXPECTED['gpui']
+        elif name == 'gpui-fast' or name.startswith('gpui-fast-'):
+            # Locked by Kit's weak optional feature edges. No product may enable it.
+            expected[name] = '0.1.24'
+        elif name.startswith('gpui-') and name not in EXPECTED:
+            errors.append(f'unreviewed GPUI package: {name}')
+        if FORBIDDEN.fullmatch(name):
+            errors.append('egui dependency entered the workspace: ' + name)
+    for name, version in expected.items():
         matches = [p for p in packages if p['name'] == name]
         if len(matches) != 1 or matches[0]['version'] != version:
             errors.append(f'{name} must resolve exactly once to {version}')
-        elif matches[0].get('source') != 'registry+https://github.com/rust-lang/crates.io-index':
+        elif matches[0].get('source') != (None if name == LINUX else REGISTRY):
             errors.append(f'{name} has an unexpected dependency source')
-    for package in packages:
-        # The renamed reqwest fork has its own version and provenance contract.
-        if package['name'].startswith('gpui-pre-') and package['name'] != 'gpui-pre-reqwest':
-            if package['version'] != '0.3.12':
-                errors.append(package['name'] + ' must match GPUI snapshot 0.3.12')
-            if package.get('source') is None and package['name'] == 'gpui-pre-linux':
-                reviewed = 'third-party/gpui-pre-linux'
-                manifest = tomllib.loads((ROOT / 'Cargo.toml').read_text(encoding='utf-8'))
-                if manifest.get('patch', {}).get('crates-io', {}).get(package['name']) != {'path': reviewed}:
-                    errors.append('gpui-pre-linux path differs from the reviewed patch')
-                # Hash all paths and bytes even on a host without the registry archive.
-                digests = hashlib.sha256()
-                directory = ROOT / reviewed
-                for item in sorted(directory.rglob('*')):
-                    if item.is_file():
-                        digests.update(item.relative_to(directory).as_posix().encode() + b'\0')
-                        digests.update(hashlib.sha256(item.read_bytes()).digest())
-                if digests.hexdigest() != '1b4275be4caaf8bbc0f6b50b71b00a7acdb772d36c6beff05f4236d58cfe3103':
-                    errors.append('gpui-pre-linux patch differs from its reviewed build inputs')
-            elif package.get('source') != 'registry+https://github.com/rust-lang/crates.io-index':
-                errors.append(package['name'] + ' has an unexpected dependency source')
-        if FORBIDDEN.fullmatch(package['name']):
-            errors.append('egui dependency entered the workspace: ' + package['name'])
-    return errors
+    return errors + check_linux_patch()
 
 
 def main():
@@ -56,8 +69,8 @@ def main():
             name = line.split(' ', 1)[0]
             if 'gpui' in name or name.startswith(('joyword', 'joysheet')):
                 errors.append(f'{package} acquired a GUI/other-product dependency: ' + name)
-    features = subprocess.check_output(['cargo', 'tree', '--locked', '--offline', '-p', 'joydeck', '-e', 'features'], cwd=ROOT, encoding='utf-8')
-    if 'gpui-fast' in features:
+    features = subprocess.check_output(['cargo', 'tree', '--locked', '--offline', '--workspace', '--all-features', '--target', 'all', '--prefix', 'none'], cwd=ROOT, encoding='utf-8')
+    if re.search(r'^gpui-fast(?:-| )', features, re.MULTILINE):
         errors.append('gpui-fast was enabled without a baseline change')
     workspace = tomllib.loads((ROOT / 'Cargo.toml').read_text(encoding='utf-8'))
     if workspace['workspace']['dependencies']['krilla'] != {'version': '=0.8.2', 'default-features': False} or tomllib.loads((ROOT / 'crates/joydeck-pdf/Cargo.toml').read_text(encoding='utf-8'))['dependencies']['krilla'] != {'workspace': True, 'features': ['raster-images']}:

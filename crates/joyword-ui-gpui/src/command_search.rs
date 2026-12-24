@@ -1,7 +1,7 @@
 //! A searchable entry to desktop commands, styled after JoySheet's command palette.
 use super::*;
 use gpui::Focusable;
-use gpui::component::{WindowExt, input::Input};
+use gpui::component::WindowExt;
 
 const COMMANDS: &[(&str, &str, &str)] = &[
     ("新建文档", "New document", "file.new"),
@@ -38,7 +38,7 @@ impl JoyWord {
                     .flex()
                     .flex_col()
                     .gap_2()
-                    .child(Input::new(&input).aria_label(title))
+                    .child(joyoffice_ui::search_input(&input, "command-search", title))
                     .child(
                         div()
                             .id("search-command-results")

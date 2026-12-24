@@ -232,12 +232,14 @@ pub fn update_section(cx: &App) -> Div {
         actions = actions
             .child(
                 Button::new("install-update")
+                    .accessibility_id("install-update")
                     .small()
                     .label(label)
                     .on_click(|_, w, cx| confirm(w, cx)),
             )
             .child(
                 Button::new("update-notes")
+                    .accessibility_id("update-notes")
                     .small()
                     .label(tr(cx, "发行说明", "Release notes"))
                     .on_click(move |_, _, cx| cx.open_url(&link)),
@@ -254,6 +256,7 @@ pub fn update_section(cx: &App) -> Div {
         };
         actions = actions.child(
             Button::new("check-updates")
+                .accessibility_id("check-updates")
                 .small()
                 .label(label)
                 .disabled(busy)
@@ -302,6 +305,7 @@ pub fn update_section(cx: &App) -> Div {
             let dir = dir.clone();
             policies = policies.child(
                 Button::new(id)
+                    .accessibility_id(id)
                     .xsmall()
                     .label(label)
                     .selected(state.policy == mode)

@@ -308,10 +308,7 @@ pub fn sidecar_part(name: &str) -> bool {
         .strip_suffix(".xml.rels")
         .or_else(|| stem.strip_suffix(".xml"))
         .unwrap_or("");
-    if stem != file && !num.is_empty() && num.chars().all(|c| c.is_ascii_digit()) {
-        return false;
-    }
-    true
+    !(stem != file && !num.is_empty() && num.chars().all(|c| c.is_ascii_digit()))
 }
 
 #[cfg(test)]

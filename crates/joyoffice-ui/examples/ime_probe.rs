@@ -23,31 +23,37 @@ fn main() {
                 }
             })
             .detach();
-            let opened = gpui_kit::open_window(WindowOptions::default(), cx, |window, cx| {
-                window.set_window_title("JoyOffice IME probe");
-                let input = cx.new(|cx| InputState::new(window, cx).placeholder("请输入中文"));
-                window.focus(&input.focus_handle(cx), cx);
-                cx.new(|cx: &mut Context<Probe>| {
-                    cx.observe_in(&input, window, |_, input, window, cx| {
-                        let marked =
-                            input.update(cx, |state, cx| state.marked_text_range(window, cx));
-                        let text = input.read(cx).value();
-                        eprintln!(
-                            "ime-probe focused={} marked={} utf16={} chinese={}",
-                            input.focus_handle(cx).is_focused(window),
-                            marked.is_some(),
-                            text.encode_utf16().count(),
-                            text.as_ref() == "中文"
-                        );
+            joyoffice_ui::open_window(
+                WindowOptions::default(),
+                cx,
+                |window, cx| {
+                    window.set_window_title("JoyOffice IME probe");
+                    let input = cx.new(|cx| InputState::new(window, cx).placeholder("请输入中文"));
+                    window.focus(&input.focus_handle(cx), cx);
+                    cx.new(|cx: &mut Context<Probe>| {
+                        cx.observe_in(&input, window, |_, input, window, cx| {
+                            let marked =
+                                input.update(cx, |state, cx| state.marked_text_range(window, cx));
+                            let text = input.read(cx).value();
+                            eprintln!(
+                                "ime-probe focused={} marked={} utf16={} chinese={}",
+                                input.focus_handle(cx).is_focused(window),
+                                marked.is_some(),
+                                text.encode_utf16().count(),
+                                text.as_ref() == "中文"
+                            );
+                        })
+                        .detach();
+                        Probe { input }
                     })
-                    .detach();
-                    Probe { input }
-                })
-            });
-            if let Err(error) = opened {
-                eprintln!("IME probe window: {error}");
-                std::process::exit(1);
-            }
-            cx.activate(true);
+                },
+                |opened, cx| {
+                    if let Err(error) = opened {
+                        eprintln!("IME probe window: {error}");
+                        std::process::exit(1);
+                    }
+                    cx.activate(true);
+                },
+            );
         });
 }

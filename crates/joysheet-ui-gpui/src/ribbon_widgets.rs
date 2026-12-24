@@ -3,12 +3,11 @@ use crate::{
     ribbon_catalog::{self, Group, Tool},
     ribbon_menus,
 };
-use gpui_base::Selectable;
+use gpui_kit::base::Selectable;
 use gpui_kit::{
     component::{
         Disableable, Sizable, WindowExt,
         button::{Button, ButtonVariants},
-        input::Input,
         popover::Popover,
     },
     prelude::*,
@@ -619,7 +618,7 @@ impl Desktop {
                         cx.notify();
                     })),
             )
-            .child(Input::new(&self.function_search).id("function-search").aria_label(self.label("搜索函数", "Search functions")))
+            .child(joyoffice_ui::search_input(&self.function_search, "function-search", self.label("搜索函数", "Search functions")))
             .child(
                 div().id("function-list").flex_1().overflow_y_scroll().flex().flex_col().gap_1().children(
                     joysheet_functions::all()

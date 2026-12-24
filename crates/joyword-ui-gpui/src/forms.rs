@@ -410,6 +410,7 @@ impl JoyWord {
                 .filter(|(_, (field, _))| field.tab.is_none() || field.tab == *active_tab.read(cx))
             {
                 let label = field.label.clone();
+                let field_id = format!("form-field-{index}");
                 match input {
                     FieldState::Text(input) => {
                         if matches!(field.kind, FieldKind::Color) {
@@ -466,12 +467,16 @@ impl JoyWord {
                                 .child(palette)
                                 .child(
                                     Input::new(input)
+                                        .accessibility_id(field_id)
                                         .aria_label(format!("{label}（自定义RGB或自动）"))
                                         .small(),
                                 );
                             continue;
                         }
-                        let editor = Input::new(input).aria_label(label.clone()).small();
+                        let editor = Input::new(input)
+                            .accessibility_id(field_id)
+                            .aria_label(label.clone())
+                            .small();
                         let editor = match field.kind {
                             FieldKind::Length(unit) => {
                                 editor.suffix(div().text_sm().child(match unit {
@@ -494,9 +499,12 @@ impl JoyWord {
                         );
                     }
                     FieldState::Multiline(state) => {
-                        body = body
-                            .child(div().text_sm().child(label.clone()))
-                            .child(Textarea::new(state).h(px(110.)).aria_label(label));
+                        body = body.child(div().text_sm().child(label.clone())).child(
+                            Textarea::new(state)
+                                .accessibility_id(field_id)
+                                .h(px(110.))
+                                .aria_label(label),
+                        );
                     }
                     FieldState::Choice(state) => {
                         body = body.child(
@@ -514,6 +522,8 @@ impl JoyWord {
                                 .child(
                                     div().flex_1().min_w_0().child(
                                         gpui::component::select::Select::new(state)
+                                            .accessibility_id(field_id)
+                                            .highlight_matches(true)
                                             .accessibility_label(label)
                                             .placeholder("多种值 / 未设置")
                                             .small()

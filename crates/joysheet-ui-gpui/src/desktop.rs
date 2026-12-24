@@ -8,10 +8,26 @@ use joysheet_engine::{Selection, UiRequest, core::CellRef};
 use joysheet_platform::{Clipboard, Preferences};
 use joysheet_protocol::CommandTarget;
 use serde_json::{Value, json};
-use std::{collections::HashMap, sync::Arc, time::Duration};
+use std::{
+    collections::{HashMap, HashSet},
+    sync::Arc,
+    time::Duration,
+};
 
 #[derive(Default)]
-pub struct NativeWindows(pub HashMap<u64, AnyWindowHandle>, pub std::collections::HashSet<u64>, pub HashMap<u64, u64>);
+pub struct NativeWindows {
+    handles: HashMap<u64, AnyWindowHandle>,
+    pub drafts: HashSet<u64>,
+    pub native: HashMap<u64, u64>,
+    opening: HashSet<u64>,
+}
+impl NativeWindows {
+    // All desktop views observe the same engine snapshots. Reserve a window once
+    // across them until Kit has either returned a usable handle or failed.
+    fn begin_open(&mut self, id: u64) -> bool {
+        !self.handles.contains_key(&id) && self.opening.insert(id)
+    }
+}
 impl Global for NativeWindows {}
 /// Engine activation is an intent until the corresponding native window acknowledges it.
 /// Closing a window can transiently activate another HWND before the replacement opens.
@@ -34,32 +50,58 @@ impl NativeFocus {
         }
     }
 }
-pub fn open(engine: EngineClient, id: Option<u64>, cx: &mut App) -> Result<(), String> {
+pub fn open(engine: EngineClient, id: Option<u64>, cx: &mut App, ready: impl FnOnce(Result<(), String>, &mut App) + 'static) {
+    if let Some(id) = id
+        && !cx.update_global::<NativeWindows, _>(|windows, _| windows.begin_open(id))
+    {
+        return;
+    }
     let options = WindowOptions {
         window_bounds: Some(WindowBounds::Windowed(Bounds::centered(None, size(px(1440.0), px(900.0)), cx))),
         titlebar: Some(TitlebarOptions { title: Some("JoySheet".into()), ..Default::default() }),
         ..joyoffice_ui::product_window_options(joyoffice_ui::Brand::Sheet)
     };
-    let (handle, _) =
-        gpui_kit::open_window(options, cx, |window, cx| cx.new(|cx| Desktop::new(engine, id, window, cx))).map_err(|e| e.to_string())?;
-    if let Some(id) = id {
-        let native = handle
-            .update(cx, |_, window, _| {
-                raw_window_handle::HasWindowHandle::window_handle(window).ok().and_then(|h| match h.as_raw() {
-                    raw_window_handle::RawWindowHandle::Win32(w) => Some(w.hwnd.get() as u64),
-                    _ => None,
-                })
-            })
-            .ok()
-            .flatten();
-        cx.update_global::<NativeWindows, _>(|windows, _| {
-            windows.0.insert(id, handle);
-            if let Some(native) = native {
-                windows.2.insert(id, native);
+    let registry_engine = engine.clone();
+    joyoffice_ui::open_window(
+        options,
+        cx,
+        move |window, cx| cx.new(|cx| Desktop::new(engine, id, window, cx)),
+        move |opened, cx| {
+            if let Some(id) = id {
+                cx.update_global::<NativeWindows, _>(|windows, _| windows.opening.remove(&id));
             }
-        });
-    }
-    Ok(())
+            let (handle, _) = match opened {
+                Ok(opened) => opened,
+                Err(error) => return ready(Err(error), cx),
+            };
+            if let Some(id) = id {
+                // A later engine snapshot can close a view before the UI task runs.
+                if registry_engine.latest().window(id).is_none() {
+                    let _ = handle.update(cx, |_, window, _| window.remove_window());
+                    if registry_engine.latest().windows.is_empty() {
+                        cx.quit();
+                    }
+                    return;
+                }
+                let native = handle
+                    .update(cx, |_, window, _| {
+                        raw_window_handle::HasWindowHandle::window_handle(window).ok().and_then(|h| match h.as_raw() {
+                            raw_window_handle::RawWindowHandle::Win32(w) => Some(w.hwnd.get() as u64),
+                            _ => None,
+                        })
+                    })
+                    .ok()
+                    .flatten();
+                cx.update_global::<NativeWindows, _>(|windows, _| {
+                    windows.handles.insert(id, handle);
+                    if let Some(native) = native {
+                        windows.native.insert(id, native);
+                    }
+                });
+            }
+            ready(Ok(()), cx);
+        },
+    );
 }
 
 #[derive(Clone)]
@@ -424,7 +466,7 @@ impl Desktop {
             recent_functions: Vec::new(),
             format_painter: false,
             ink: Default::default(),
-            daily_group: if cx.global::<NativeWindows>().0.is_empty() && !cx.global::<crate::recovery::RecoveryRuntime>().entries.is_empty() {
+            daily_group: if cx.global::<NativeWindows>().handles.is_empty() && !cx.global::<crate::recovery::RecoveryRuntime>().entries.is_empty() {
                 21
             } else {
                 0
@@ -958,12 +1000,19 @@ impl Desktop {
             let title =
                 self.view().map(|v| format!("{}{} — JoySheet", if v.dirty { "● " } else { "" }, v.title)).unwrap_or_else(|| "JoySheet".into());
             window.set_window_title(&title);
-            let missing: Vec<u64> =
-                self.snapshot.windows.iter().map(|w| w.window).filter(|id| !cx.global::<NativeWindows>().0.contains_key(id)).collect();
-            for id in missing {
-                if let Err(error) = open(self.engine.clone(), Some(id), cx) {
-                    self.alert(error);
+            for view in &self.snapshot.windows {
+                if cx.global::<NativeWindows>().handles.contains_key(&view.window) {
+                    continue;
                 }
+                let owner = cx.weak_entity();
+                open(self.engine.clone(), Some(view.window), cx, move |opened, cx| {
+                    if let Err(error) = opened {
+                        let _ = owner.update(cx, |s, cx| {
+                            s.alert(error);
+                            cx.notify();
+                        });
+                    }
+                });
             }
             if self.window_id.is_some_and(|id| self.snapshot.window(id).is_none()) {
                 self.finish_barriers();
@@ -972,9 +1021,9 @@ impl Desktop {
                 }
                 if let Some(id) = self.window_id {
                     cx.update_global::<NativeWindows, _>(|windows, _| {
-                        windows.0.remove(&id);
-                        windows.1.remove(&id);
-                        windows.2.remove(&id);
+                        windows.handles.remove(&id);
+                        windows.drafts.remove(&id);
+                        windows.native.remove(&id);
                     });
                 }
                 self.allow_close = true;
@@ -1339,7 +1388,7 @@ impl Render for Desktop {
             .bg(rgb(bg))
             .border_b_1()
             .border_color(rgb(border))
-            .child(Input::new(&self.name).id("name-box").w(px(98.)).h(px(30.)).aria_label("单元格地址 / Cell address"))
+            .child(Input::new(&self.name).id("name-box").accessibility_id("name-box").w(px(98.)).h(px(30.)).aria_label("单元格地址 / Cell address"))
             .child(
                 div()
                     .id("formula-cancel")
@@ -1368,7 +1417,7 @@ impl Render for Desktop {
                     .id("formula-bar")
                     .flex_1()
                     .key_context("JoysheetEditor")
-                    .child(Textarea::new(&self.formula).w_full().h(px(30.)).aria_label("公式栏 / Formula bar"))
+                    .child(Textarea::new(&self.formula).accessibility_id("formula-bar").w_full().h(px(30.)).aria_label("公式栏 / Formula bar"))
                     .child(crate::input::formula_input_override(&self.formula, cx.entity().downgrade(), false)),
             );
         let grid = self.render_grid(window, cx);
@@ -1544,7 +1593,7 @@ impl Render for Desktop {
                     cx,
                 )
             }))
-            .capture_action(cx.listener(|this, _: &gpui_base::actions::Cancel, w, cx| {
+            .capture_action(cx.listener(|this, _: &gpui_kit::base::actions::Cancel, w, cx| {
                 this.key_down(
                     &KeyDownEvent {
                         keystroke: Keystroke { key: "escape".into(), key_char: None, modifiers: Modifiers::default() },
@@ -1577,11 +1626,15 @@ impl Render for Desktop {
                 cx.listener(|this, _: &gpui_kit::component::input::MoveDown, w, cx| this.capture_input_navigation("down", false, false, w, cx)),
             )
             .capture_action(
-                cx.listener(|this, _: &gpui_base::actions::SelectRight, w, cx| this.capture_input_navigation("right", true, false, w, cx)),
+                cx.listener(|this, _: &gpui_kit::base::actions::SelectRight, w, cx| this.capture_input_navigation("right", true, false, w, cx)),
             )
-            .capture_action(cx.listener(|this, _: &gpui_base::actions::SelectLeft, w, cx| this.capture_input_navigation("left", true, false, w, cx)))
-            .capture_action(cx.listener(|this, _: &gpui_base::actions::SelectUp, w, cx| this.capture_input_navigation("up", true, false, w, cx)))
-            .capture_action(cx.listener(|this, _: &gpui_base::actions::SelectDown, w, cx| this.capture_input_navigation("down", true, false, w, cx)))
+            .capture_action(
+                cx.listener(|this, _: &gpui_kit::base::actions::SelectLeft, w, cx| this.capture_input_navigation("left", true, false, w, cx)),
+            )
+            .capture_action(cx.listener(|this, _: &gpui_kit::base::actions::SelectUp, w, cx| this.capture_input_navigation("up", true, false, w, cx)))
+            .capture_action(
+                cx.listener(|this, _: &gpui_kit::base::actions::SelectDown, w, cx| this.capture_input_navigation("down", true, false, w, cx)),
+            )
             .capture_action(
                 cx.listener(|this, _: &gpui_kit::component::input::SelectAll, w, cx| this.capture_input_navigation("a", false, true, w, cx)),
             )
@@ -1803,5 +1856,21 @@ impl Render for Desktop {
             content = content.child(list);
         }
         content
+    }
+}
+
+#[cfg(test)]
+mod window_tests {
+    use super::NativeWindows;
+
+    #[test]
+    fn concurrent_snapshots_reserve_each_window_once_and_allow_retry() {
+        let mut windows = NativeWindows::default();
+        assert!(windows.begin_open(1));
+        assert!(!windows.begin_open(1));
+        assert!(windows.begin_open(2));
+        windows.opening.remove(&1);
+        assert!(windows.begin_open(1));
+        assert!(!windows.begin_open(2));
     }
 }

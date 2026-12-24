@@ -49,8 +49,8 @@ fn footer_update_is_one_edit_preserving_page_styles_absent_footers_and_selection
     assert_eq!(s.revision(), 1);
     assert_eq!(s.selection(), &selected);
     assert_eq!(s.model().slides[2], p.slides[2]);
-    for i in 0..2 {
-        let mut expected = p.slides[i].shapes[0].clone();
+    for (i, slide) in p.slides[..2].iter().enumerate() {
+        let mut expected = slide.shapes[0].clone();
         expected.text.as_mut().unwrap().paragraphs[0].runs[0].text = "统一页脚 😀".into();
         assert_eq!(s.model().slides[i].shapes[0], expected);
     }

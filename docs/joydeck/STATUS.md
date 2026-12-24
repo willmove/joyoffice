@@ -1,5 +1,9 @@
 # JoyDeck 当前状态
 
+## 2026-12-24 GPUI Kit 1.1.0
+
+适配异步开窗、共享文稿、演示者窗口和不可变绘图路径。Windows 实窗覆盖画布、放映、演示者窗口与关闭共享视图。详见[升级与回归](../joyoffice/GPUI-KIT-1.1.0-UPGRADE.md)。
+
 ## 2026-12-16 Ubuntu 24.04 x86_64 实窗复测（0.5.0 / 4b1867a2）
 
 `verify_linux_desktop.py` 批次 `20261216-100905-36idyc3j` 通过。3 页 PPTX 完成图形移动缩放、撤销重做、编辑后与重开后 1100×740 `scrot` 窗口截图（目视确认 64 段曲线、缩略图与备注正常）、另存与新进程重开。`joydeck-cli inspect` 独立读回 3 页及 `(+5, +3, +17, +9)` pt 几何变换，原 `source.pptx` 未改动。无 `/dev/dri`，日志仅见预期的 DRI3 软件渲染回退提示。硬件 GPU、放映、物理键鼠、系统输入法、原生文件选择器及 JD-802、JD-906 状态不变。[验证记录](../joyoffice/validation/20261215-v050-ubuntu/README.md)

@@ -5,9 +5,10 @@
     "target_path": "crates/joyoffice-ui/Cargo.toml",
     "source_sha256": "567500515b66356c40ea3e65f11f160093b88f78edf1a834ae138e7047a52da9",
     "local_changes": "CRLF normalized to LF; inherit the unified JoyOffice workspace version; 2026-11-11: shared application theme catalog, persistent preset selection and palette projection; preserve document colors and original source identity; 2026-12-14: reuse the pinned rfd dependency on Windows for native save format filters; 2026-12-14: connect shared desktop update settings and notifications",
-    "adapted_sha256": "626a7b3ff20616e022859b2573a2bc01577cac7abd4378520e7e8a41d7a8681d",
+    "adapted_sha256": "2eb14e45c64480135456a60a2e7f32f1ec554fed1f6eeb073d487f6a03219146",
     "desktop_product_icons": "2026-11-18: embedded native product icons/logos for every product window; portable desktop registration and complete shared artwork source fingerprints; original attribution retained.",
-    "l10n": "2026-11-26: shared joyoffice-l10n locale architecture and JoyDeck bilingual UI localization"
+    "l10n": "2026-11-26: shared joyoffice-l10n locale architecture and JoyDeck bilingual UI localization",
+    "gpui_kit_1_1_0": "Use Kit test support for a real window task regression."
   },
   {
     "source_commit": "a973f75d7d58ab8dd5f05b0e3db5f0c53137d57d",
@@ -15,10 +16,11 @@
     "target_path": "crates/joyoffice-ui/src/lib.rs",
     "source_sha256": "08e23515fe8a44ea93dda33be7d47554c6c6fc4240f35f2fb27b6339fcd7c5cc",
     "local_changes": "CRLF normalized to LF; 2026-11-11: shared application theme catalog, persistent preset selection and palette projection; preserve document colors and original source identity; 2026-11-18: export the shared Word and Sheet save changes dialog; 2026-11-18: Linux software graphics fallback bootstrap; 2026-11-24: share the Windows path display conversion used by Word and Deck; 2026-12-14: export the shared save conflict dialog for Word, Sheet and Deck; 2026-12-14: export the native document save dialog with a default extension; 2026-12-14: connect shared desktop update settings and notifications. 2026-12-15: defer Linux shutdown after initial window creation fails.",
-    "adapted_sha256": "f9e6a376c51b8a16d2ab7b0513f57211b37e9680f998f4eb01a1aacbd210b94c",
+    "adapted_sha256": "663b07db2b5bcf7abd931b866992390a1dc6dd2af89b4c0aeca8a6898c46ce52",
     "desktop_product_icons": "2026-11-18: embedded native product icons/logos for every product window; portable desktop registration and complete shared artwork source fingerprints; original attribution retained.",
     "roadmap_refactor": "Expose accessible ribbon groups and launcher footers for all three desktops.",
-    "l10n": "2026-11-26: shared joyoffice-l10n locale architecture and JoyDeck bilingual UI localization"
+    "l10n": "2026-11-26: shared joyoffice-l10n locale architecture and JoyDeck bilingual UI localization",
+    "gpui_kit_1_1_0": "Await Kit window creation on the UI thread and share accessible search inputs."
   },
   {
     "source_commit": "a973f75d7d58ab8dd5f05b0e3db5f0c53137d57d",
@@ -42,8 +44,9 @@
     "target_path": "scripts/verify_gpui_pre_provenance.py",
     "source_sha256": "cc8f0c60d19e9576943906043ce34ef1ad0f12fbfa4e8b5c08d647fb5d329af6",
     "local_changes": "CRLF normalized to LF; R9: enforce identical LF checkout bytes on Windows/Linux/macOS; pin both reviewed Linux backend files for editable and read-only X11 windows; 2026-11-18: support legacy Git with a full shallow-commit fallback while retaining partial blob fetches on modern Git; 2026-11-23: retain tree objects during the shallow ancestry fetch",
-    "adapted_sha256": "33defaa813c295af7911164171305593df944933bbabfb149e5dffe7e8695191",
-    "verified_opc_read": "Reuse verified OPC buffers while preserving format reader budgets and ZIP name decoding."
+    "adapted_sha256": "fa446c1e602fcdf8809d09e6aa2b799158a2e91c04121f8aeee0960f4bebe5e6",
+    "verified_opc_read": "Reuse verified OPC buffers while preserving format reader budgets and ZIP name decoding.",
+    "gpui_kit_1_1_0": "Verify the standalone GPUI release tag and the official Linux patch in addition to the Kit macro snapshot."
   },
   {
     "source_commit": "a973f75d7d58ab8dd5f05b0e3db5f0c53137d57d",
@@ -51,7 +54,8 @@
     "target_path": "scripts/gpui_pre_reviewed_deviations.json",
     "source_sha256": "d617723255026cf380ddb6345600ce808a4ee807d8ed4af84dbb12de299055a7",
     "local_changes": "CRLF normalized to LF; R9: enforce identical LF checkout bytes on Windows/Linux/macOS; 2026-11-16: review and content-pin all GPUI Pre 0.3.12 publication deviations against zed@d2a4fb6ded7c470be25d1541281da3882495b65b; docs/joyoffice/GPUI-KIT-0.9.1-UPGRADE.md",
-    "adapted_sha256": "8586ca056c00f07f9186e16913d82d84126e45615d056530e066fc36f9b788f6"
+    "adapted_sha256": "6d78f93649a53237befb902f941afb5382294d53f9959775e2d2e5dc0ed33f7a",
+    "gpui_kit_1_1_0": "Pin the two gpui-pre-macros 0.3.16 facade edits."
   },
   {
     "source_commit": "a973f75d7d58ab8dd5f05b0e3db5f0c53137d57d",
@@ -168,7 +172,7 @@
     "source_path": "apps/joydeck/src/viewer.rs",
     "target_path": "crates/joydeck-ui-gpui/src/viewer.rs",
     "source_sha256": "249104bdece51947664a50fe4b8166f358662e78d0000ed7d0024b10fade5584",
-    "adapted_sha256": "f0d7fa12f831fb00b5beb8d7f35474cf1a16ce3438c1f3f78c04333ea16071b6",
+    "adapted_sha256": "48d0070f0957754bf0c55befde1485219a2fdcd170b3e356fc7e912d45fd73af",
     "local_changes": "Reuse asynchronous read-only viewer, generation guards, cancellation, virtual thumbnail rail and bounded cache; adapt to DeckCraft model and shared CPU renderer; R1 branding and aspect fit; upstream validation modules deferred; R1 rustfmt and bounded reader/CPU-renderer/palette/notes adapters as applicable; R2 editable viewer adapter, background save/recovery, command-driven gestures, coordinate anchoring and close guard; rustfmt; R4/R5 scene/content workspace adaptation; R6/R7 adapter additions and repository rustfmt/LF normalization.; R8 native editor, clipboard or product package version adaptation; R9-UI1 native formatting controls and schema-2 validation/history compatibility (see slice evidence); 2026-11-11: shared application theme catalog, persistent preset selection and palette projection; preserve document colors and original source identity Store the selected JoyDeck ribbon tab by command identity.",
     "r9_ui2_adaptation": "Formatting, desktop control and reviewed preservation validation; LF source representation.",
     "r9_ui2_gui_fix": "Synchronize every editor palette with GPUI Kit application theme during render",
@@ -188,7 +192,8 @@
     "desktop_product_icons": "2026-11-18: embedded native product icons/logos for every product window; portable desktop registration and complete shared artwork source fingerprints; original attribution retained.",
     "native_save_target": "Bind the native save panel and its callback to the originating document.",
     "roadmap_refactor": "Expose the Home ribbon collapse action through desktop keyboard navigation keys.",
-    "l10n": "2026-11-26: shared joyoffice-l10n locale architecture and JoyDeck bilingual UI localization"
+    "l10n": "2026-11-26: shared joyoffice-l10n locale architecture and JoyDeck bilingual UI localization",
+    "gpui_kit_1_1_0": "Publish the active editor after asynchronous window creation."
   },
   {
     "source_commit": "a973f75d7d58ab8dd5f05b0e3db5f0c53137d57d",
@@ -256,7 +261,8 @@
     "target_path": "crates/joydeck-ui-gpui/src/scene_canvas.rs",
     "source_sha256": "4d948c8511b32763611b6327ea3d773b37a3ba8e6898b80e45eb0d9a6c7ef973",
     "local_changes": "R4/R5 adapts native path/cache/retirement or asynchronous scene dispatch to the current model; no legacy document model; R4/R5 scene/content workspace adaptation",
-    "adapted_sha256": "bce2e927a9c453526ac2bdcdd335af349105e80ef8637185cda5981705cc4d2c"
+    "adapted_sha256": "b132dee68e53f6bb99c25a3be5dc34712592d9d633429f2d5614dd3a42e24032",
+    "gpui_kit_1_1_0": "Translate immutable GPUI 0.3 paths at build time and budget the generated curves."
   },
   {
     "source_commit": "a973f75d7d58ab8dd5f05b0e3db5f0c53137d57d",
@@ -535,14 +541,15 @@
     "target_path": "crates/joydeck-ui-gpui/src/slideshow.rs",
     "source_sha256": "ba57a296c7911ccd7767e4b655906fb1cc9b479ccc0f4e442f00e878acb1e17c",
     "local_changes": "Audience/presenter ownership, separate clocks/windows and media worker adapted to new immutable model; new GPUI controls, frame guards and CPU rendering.; 2026-11-13: device-pixel slideshow targets, single-flight resolution-aware invalidation and bounded static media raster reuse; retain animation, transition and media sampling",
-    "adapted_sha256": "5a6c0ad3afe5eac460ae0fc7c8b7758814b9c1be9eb233d411a7bff748b82cb1",
+    "adapted_sha256": "8bade99c52de1663f69c08d303d6649ff17c4e7bdcb8a5c45142459c8ca9aa88",
     "font_environment": "Refresh font selection, editor geometry and rendering caches when installed font files change.",
     "text_hyperlinks": "Dispatch a validated URL returned by the slide show click player.",
     "product_branding": "Group audience and presenter windows with the JoyDeck desktop launcher.",
     "ribbon_collapse_navigation": "2026-11-13: route Up/Down through existing previous/next slideshow navigation, preserving animation and media behavior.",
     "desktop_product_icons": "2026-11-18: embedded native product icons/logos for every product window; portable desktop registration and complete shared artwork source fingerprints; original attribution retained.",
     "transition_presentation": "The audience opts into the JoyOffice device compositor. Validation builds optionally report completed frame preparation and the sampled transition clock.",
-    "l10n": "2026-11-26: shared joyoffice-l10n locale architecture and JoyDeck bilingual UI localization"
+    "l10n": "2026-11-26: shared joyoffice-l10n locale architecture and JoyDeck bilingual UI localization",
+    "gpui_kit_1_1_0": "Chain audience and presenter window tasks and handle cancellation and errors."
   },
   {
     "source_commit": "a973f75d7d58ab8dd5f05b0e3db5f0c53137d57d",
@@ -676,7 +683,7 @@
     "target_path": "crates/joydeck-ui-gpui/src/chrome.rs",
     "source_sha256": "efd229d2bca36c8887fa16026f4946bbe3240cd9ea9b1b9b65c8c83c11933438",
     "local_changes": "R8 per-tab bounded GPUI construction frames follow the old JoyDeck ribbon pattern; split Home into groups and keep intrinsic horizontal scroll width on default MSVC stack.; 2026-11-11: shared application theme catalog, persistent preset selection and palette projection; preserve document colors and original source identity Build the ribbon from typed tab and command routes, with shared GPUI controls and bounded viewport scrolling.",
-    "adapted_sha256": "f65078ddf9b34bac8b862a486fcf526745f56ab7a3aa389baf386edfbacd137a",
+    "adapted_sha256": "dbdf73ab23c8ab8b9e4c2f8c99636004142a9856e7dd14e4a164231a33ee0871",
     "r9_ui2_adaptation": "Selection formatting, native workspace/review/control and migration changes; source fingerprint retained.",
     "cancellable_open": "Add an explicit cancel action to the status bar while opening a document.",
     "shared_document_view": "Separate window selection and state from the shared editor session and preserve revision guards.",
@@ -689,6 +696,7 @@
     "ribbon_collapse_navigation": "2026-11-13: toggle the selected ribbon tab on double-click and retain the tab strip for expanded or collapsed File pages.",
     "desktop_product_icons": "2026-11-18: embedded native product icons/logos for every product window; portable desktop registration and complete shared artwork source fingerprints; original attribution retained.",
     "roadmap_refactor": "Use the shared accessible group with the same compact layout and control ID.",
-    "l10n": "2026-11-26: shared joyoffice-l10n locale architecture and JoyDeck bilingual UI localization"
+    "l10n": "2026-11-26: shared joyoffice-l10n locale architecture and JoyDeck bilingual UI localization",
+    "gpui_kit_1_1_0": "Use Kit search controls, font match highlighting and report asynchronous slideshow failures."
   }
 ]

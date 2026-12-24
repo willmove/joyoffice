@@ -1,18 +1,25 @@
 # GPUI components and assets
 
-GPUI Kit, Base, Component and GPUI snapshots retain their Apache 2.0 notices. Lucide icons retain LICENSE-LUCIDE. Exact versions and checksums are in Cargo.lock.
+JoyOffice uses [GPUI Kit 1.1.0](https://github.com/longbridge/gpui-kit/tree/v1.1.0)
+with Base, Component, Component Macros and Kit Assets 1.1.0 (Apache-2.0).
+The assets include Lucide 1.43.0 icons under the bundled ISC/MIT notices.
+The file watcher uses notify 9.0.1 and xxhash-rust 0.8.21 (BSL-1.0).
+The exact registry versions and checksums are in Cargo.lock.
 
-Source: https://github.com/longbridge/gpui-kit and https://github.com/zed-industries/zed/tree/d2a4fb6ded7c470be25d1541281da3882495b65b/crates/gpui
+The desktop backend is [GPUI 0.3.0](https://github.com/zed-industries/gpui/tree/531fd5df2f7fb9c6f8406f885c5254dfa5755ba9)
+(Apache-2.0). Kit also uses gpui-pre-macros 0.3.16, adapted from
+[Zed](https://github.com/zed-industries/zed/tree/344bcda06a42124147911e689684d48a8853ef6b/crates/gpui_macros).
+The two reviewed macro adaptations are pinned in scripts/gpui_pre_reviewed_deviations.json.
 
-Current desktop baseline: GPUI Kit/Base/Component/Macros/Assets 0.9.1 and GPUI Pre snapshots 0.3.12. The separately versioned gpui-pre-reqwest remains 0.12.15. Source review: docs/joyoffice/GPUI-KIT-0.9.1-UPGRADE.md.
+JoyOffice modifies the Apache-2.0 gpui_platform_linux 0.3.0 sources in
+`third-party/gpui_platform_linux`. The original registry archive has SHA-256
+`661f1ddbc3dd778f083f4bdffc931dfc13ad02c6d4c1b6b434c4b85dbcf12f51`.
+In `src/linux/x11/client.rs` and `src/linux/x11/window.rs`, XIM focus, caret
+and reset operations wait for input context creation. Windows without a text
+input handler receive keys directly so that an IME cannot consume slideshow
+shortcuts. The original license is retained. The source check pins both
+modified files, compares all other build inputs to the archive, and compares
+the registry sources to the release commit.
 
-The Linux X11 backend uses a local Apache-2.0 patch for gpui-pre-linux 0.3.12.
-The original registry archive has SHA-256
-`54bab418d0b7c027af9495f278619b46887362b3bd6446e246c87c5b0fa167df`.
-Only `src/linux/x11/client.rs` changes. Focus, caret positioning and reset wait
-for XIM_CREATE_IC to finish. The build sources and original license are in
-`third-party/gpui-pre-linux`. The provenance check compares the build manifest
-and every file with the pinned archive, verifies the reviewed patch digest and
-then compares the archive with the pinned upstream revision.
-
-JoyOffice also routes keys directly to X11 windows without a GPUI text input handler, so Chinese input services cannot consume presentation shortcuts. The local source comparison pins both X11 backend files.
+See [the migration record](../../docs/joyoffice/GPUI-KIT-1.1.0-UPGRADE.md)
+for the source checks and validation scope.

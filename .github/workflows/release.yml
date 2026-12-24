@@ -136,7 +136,7 @@ jobs:
           xcode-select --print-path
           xcrun --find metal
       - name: Fixed Rust toolchain
-        run: rustup toolchain install 1.98.1 --profile minimal
+        run: rustup toolchain install 1.100.1 --profile minimal
       - name: Windows installer compiler
         if: runner.os == 'Windows'
         run: choco install nsis --version=3.11 -y --no-progress

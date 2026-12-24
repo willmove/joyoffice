@@ -2,7 +2,7 @@
 
 ## 仓库与版本
 
-主产品在同一个 Cargo workspace 内使用根 Cargo.lock、Rust 1.98.1、resolver 3 和工程门禁。`apps/joyword`、`apps/joyword-cli`、`apps/joydeck`、`apps/joydeck-cli`、`apps/joysheet`、`apps/joysheet-cli` 是独立构建目标。第一方组件和应用清单默认继承根工作区的统一版本，GUI 和 CLI 随各自产品打包。现有独立实验沿其受控工作区规则运行，影响其 path 依赖的变更须同步验证。
+主产品在同一个 Cargo workspace 内使用根 Cargo.lock、Rust 1.100.1、resolver 3 和工程门禁。`apps/joyword`、`apps/joyword-cli`、`apps/joydeck`、`apps/joydeck-cli`、`apps/joysheet`、`apps/joysheet-cli` 是独立构建目标。第一方组件和应用清单默认继承根工作区的统一版本，GUI 和 CLI 随各自产品打包。现有独立实验沿其受控工作区规则运行，影响其 path 依赖的变更须同步验证。
 
 ## 依赖方向
 

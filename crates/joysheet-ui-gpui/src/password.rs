@@ -3,7 +3,8 @@ use gpui_kit::{
     component::{
         WindowExt,
         button::Button,
-        input::{Input, InputState},
+        form::{field, v_form},
+        input::{Input, InputContentType, InputState},
     },
     prelude::*,
     *,
@@ -70,8 +71,16 @@ impl Desktop {
                 .title(title.clone())
                 .child(name.clone())
                 .child(div().text_sm().child(notice.clone()))
-                .child(Input::new(&input).aria_label(password_label.clone()))
-                .child(div().text_sm().text_color(rgb(0xc42b1c)).child(error.read(cx).clone()))
+                .child(
+                    v_form().child(
+                        field().when(!error.read(cx).is_empty(), |field| field.error(error.read(cx).clone())).child(
+                            Input::new(&input)
+                                .content_type(InputContentType::Password)
+                                .accessibility_id("workbook-password")
+                                .aria_label(password_label.clone()),
+                        ),
+                    ),
+                )
                 .child(
                     div()
                         .flex()

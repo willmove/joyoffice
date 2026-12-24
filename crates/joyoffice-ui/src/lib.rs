@@ -3,7 +3,10 @@
 //! Applications select their brand and own accessibility, focus routing and
 //! activation. These surfaces supply shared visuals and native icon resources.
 pub use gpui_kit::assets::IconName;
-use gpui_kit::component::Icon;
+use gpui_kit::component::{
+    Icon,
+    input::{Input, InputState},
+};
 use gpui_kit::{Div, ParentElement, Styled, div, px, rgb};
 use std::path::Path;
 
@@ -35,6 +38,24 @@ pub use linux_graphics::prepare_desktop_graphics;
 #[cfg(not(all(target_os = "linux", target_arch = "x86_64")))]
 pub fn prepare_desktop_graphics() -> Result<(), String> {
     Ok(())
+}
+
+/// The Kit task must live until the native window and its root view are ready.
+/// Publish the handle only on the UI thread, after the opening frame.
+pub type WindowResult<V> = Result<(gpui_kit::AnyWindowHandle, gpui_kit::Entity<V>), String>;
+
+pub fn open_window<V: gpui_kit::Render>(
+    options: gpui_kit::WindowOptions,
+    cx: &mut gpui_kit::App,
+    build: impl FnOnce(&mut gpui_kit::Window, &mut gpui_kit::App) -> gpui_kit::Entity<V> + 'static,
+    ready: impl FnOnce(WindowResult<V>, &mut gpui_kit::App) + 'static,
+) {
+    let opening = gpui_kit::open_window(options, cx, build);
+    cx.spawn(async move |cx| {
+        let result = opening.await.map_err(|error| error.to_string());
+        cx.update(move |cx| ready(result, cx));
+    })
+    .detach();
 }
 
 /// Call from the launch callback if the first window could not be opened.
@@ -136,6 +157,21 @@ pub fn field(palette: Palette, label: impl Into<gpui_kit::SharedString>) -> Div 
         .text_size(px(12.0))
         .text_color(rgb(palette.muted))
         .child(label.into())
+}
+
+/// Use a stable identifier independent of the translated name. Clearing through
+/// Kit emits the same change event as editing, so filters stay in sync.
+pub fn search_input(
+    state: &gpui_kit::Entity<InputState>,
+    id: &'static str,
+    label: impl Into<gpui_kit::SharedString>,
+) -> Input {
+    Input::new(state)
+        .id(id)
+        .accessibility_id(id)
+        .aria_label(label)
+        .role(gpui_kit::Role::SearchInput)
+        .cleanable(true)
 }
 
 pub fn icon(name: IconName, size: f32, color: u32) -> Icon {

@@ -276,9 +276,18 @@ impl Desktop {
             .border_color(rgb(self.palette().border))
             .rounded(px(3.))
             .child(popup)
-            .child(div().absolute().left_0().top_0().w(px(112.)).h(px(24.)).child(self.advanced_probe("font-input".into(), cx)).child(
-                Input::new(&input).xsmall().appearance(false).w_full().h_full().disabled(!enabled).aria_label(self.label("字体名称", "Font name")),
-            ))
+            .child(
+                div().absolute().left_0().top_0().w(px(112.)).h(px(24.)).child(self.advanced_probe("font-input".into(), cx)).child(
+                    Input::new(&input)
+                        .accessibility_id("font-family")
+                        .xsmall()
+                        .appearance(false)
+                        .w_full()
+                        .h_full()
+                        .disabled(!enabled)
+                        .aria_label(self.label("字体名称", "Font name")),
+                ),
+            )
             .child(div().absolute().right_0().top_0().w(px(20.)).h_full().child(self.advanced_probe("ribbon:font-name".into(), cx)))
             .into_any_element()
     }

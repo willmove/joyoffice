@@ -192,7 +192,7 @@ impl TickClock {
     pub fn advance(&self, ticks: u64) {
         let _ = self
             .ticks
-            .fetch_update(Ordering::SeqCst, Ordering::SeqCst, |now| {
+            .try_update(Ordering::SeqCst, Ordering::SeqCst, |now| {
                 Some(now.saturating_add(ticks))
             });
     }

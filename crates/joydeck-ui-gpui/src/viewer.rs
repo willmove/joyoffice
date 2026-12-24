@@ -1155,8 +1155,9 @@ pub fn open_window(
     dark: bool,
     dimensions: (f32, f32),
     cx: &mut App,
-) -> Result<(AnyWindowHandle, Entity<Viewer>)> {
-    let result = gpui_kit::open_window(
+    ready: impl FnOnce(joyoffice_ui::WindowResult<Viewer>, &mut App) + 'static,
+) {
+    joyoffice_ui::open_window(
         WindowOptions {
             window_bounds: Some(WindowBounds::Windowed(Bounds::centered(
                 None,
@@ -1219,14 +1220,16 @@ pub fn open_window(
             });
             view
         },
+        move |result, cx| {
+            if let Ok((handle, view)) = &result {
+                cx.set_global(ActiveEditor {
+                    window: *handle,
+                    view: view.downgrade(),
+                });
+            }
+            ready(result, cx);
+        },
     );
-    if let Ok((handle, view)) = &result {
-        cx.set_global(ActiveEditor {
-            window: *handle,
-            view: view.downgrade(),
-        });
-    }
-    result
 }
 #[derive(Clone)]
 struct ActiveEditor {
@@ -1253,13 +1256,13 @@ pub fn open_system_document(path: PathBuf, dark: bool, dimensions: (f32, f32), c
     {
         return;
     }
-    match open_window(dark, dimensions, cx) {
+    open_window(dark, dimensions, cx, move |opened, cx| match opened {
         Ok((_, view)) => {
             load_path(&view, path, cx);
             cx.activate(true);
         }
         Err(error) => eprintln!("JoyDeck could not open a window for the document: {error}"),
-    }
+    });
 }
 
 pub fn quit(cx: &mut App) {

@@ -262,9 +262,9 @@ impl JoyWord {
         let input_focus = search.read(cx).focus_handle(cx);
         w.open_dialog(cx, move |dialog, _, cx| {
             let mut body = div().flex().flex_col().gap_2()
-                .child(Input::new(&search).aria_label(find_label));
+                .child(joyoffice_ui::search_input(&search, "find-query", find_label));
             if replace {
-                body = body.child(Input::new(&replacement).aria_label(replacement_label));
+                body = body.child(Input::new(&replacement).accessibility_id("replace-with").aria_label(replacement_label));
             }
             body = body.child(div().flex().gap_3().flex_wrap().children(
                 choices.into_iter().take(if replace { 3 } else { 4 }).enumerate().map(|(index, (id, label, _))| {
@@ -294,7 +294,7 @@ impl JoyWord {
                     (owner.clone(), search.clone(), replacement.clone(), message.clone(), matches.clone());
                 let selection = selection.clone();
                 let checked = checked.clone();
-                let button = Button::new(id).label(label).on_click(move |_, w, cx| {
+                let button = Button::new(id).accessibility_id(id).label(label).on_click(move |_, w, cx| {
                     if [&search, &replacement].iter().any(|input| {
                         input.update(cx, |input, cx| input.marked_text_range(w, cx).is_some())
                     }) {
@@ -401,6 +401,7 @@ impl JoyWord {
 mod tests {
     use super::*;
     use gpui::{Modifiers, TestAppContext};
+    use gpui_kit::test::TestWindowExt as _;
     use std::sync::atomic::AtomicBool;
 
     #[gpui::test]
@@ -446,7 +447,14 @@ mod tests {
             });
         }
         cx.simulate_keystrokes("ctrl-f");
-        cx.update(|w, cx| w.draw(cx).clear(cx));
+        cx.update(|w, cx| {
+            w.render_frame(cx);
+            let query = w.find("find-query");
+            assert_eq!(query.author_id(), Some("find-query"));
+            assert_eq!(query.role(), Some(gpui::Role::SearchInput));
+            assert!(query.visible());
+            assert!(query.label().is_some_and(|label| !label.is_empty()));
+        });
         let list = cx.debug_bounds("edit.advancedFind").unwrap();
         cx.simulate_click(list.center(), Modifiers::default());
         cx.update(|w, cx| w.draw(cx).clear(cx));

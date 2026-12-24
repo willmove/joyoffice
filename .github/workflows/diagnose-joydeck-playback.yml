@@ -19,7 +19,7 @@ jobs:
         with:
           python-version: '3.12'
       - name: Fixed toolchain
-        run: rustup toolchain install 1.98.1 --profile minimal --component rustfmt --component clippy
+        run: rustup toolchain install 1.100.1 --profile minimal --component rustfmt --component clippy
       - name: macOS Metal toolchain
         run: |
           xcode-select --print-path

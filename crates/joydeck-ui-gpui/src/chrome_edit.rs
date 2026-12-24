@@ -274,6 +274,8 @@ impl Viewer {
                     .gap_1()
                     .child(
                         gpui_kit::component::select::Select::new(&self.font_picker)
+                            .highlight_matches(true)
+                            .accessibility_id("font-family")
                             .xsmall()
                             .accessibility_label(t(locale, "font.name_aria"))
                             .search_placeholder(t(locale, "font.search_placeholder"))
@@ -509,10 +511,12 @@ impl Viewer {
         let apply = std::rc::Rc::new(apply);
         w.open_dialog(cx, move |d, _, cx| {
             let mut content = div().flex().flex_col().gap_3();
-            for (label, input) in &inputs {
-                content = content
-                    .child(div().text_sm().child(*label))
-                    .child(Input::new(input).aria_label(*label));
+            for (index, (label, input)) in inputs.iter().enumerate() {
+                content = content.child(div().text_sm().child(*label)).child(
+                    Input::new(input)
+                        .accessibility_id(format!("form-field-{index}"))
+                        .aria_label(*label),
+                );
             }
             let inputs = inputs.clone();
             let view = view.clone();
@@ -528,6 +532,7 @@ impl Viewer {
                 )
                 .child(
                     Button::new("apply-fields")
+                        .accessibility_id("apply-fields")
                         .label(t(locale, "common.ok"))
                         .on_click(move |_, w, cx| {
                             let _ = view.update(cx, |s, cx| {

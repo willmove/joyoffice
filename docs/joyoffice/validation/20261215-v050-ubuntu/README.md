@@ -11,7 +11,7 @@
 | `DISPLAY=:1` 有值，仍无法启动 | `xdpyinfo` 失败。X11 的文件系统和抽象套接字均返回 `EPERM`。旧的图形准备函数返回成功，随后 GPUI 在首次连接失败时触发 panic。Linux x86_64 入口现在会检查显示变量和本地 `:N[.screen]`，两种套接字任一可用即可继续。 | 同一环境的独立预检探针从返回成功变为报告 `Cannot connect to local X11 display ":1": Operation not permitted` 并以 1 退出。清空显示变量也得到明确错误。未改变系统或会话权限。 |
 | 已收到首窗创建错误，进程可能仍不退出 | GPUI Linux 先调用启动回调再进入 calloop。后者在 `run` 开始时清除已有停止标记。三产品改用共享函数在前台任务中发出退出请求。JoyWord 和 JoySheet 同时向启动器返回错误，JoyWord 图形准备失败也返回非零退出码。 | calloop 0.14.5 小程序中，提前停止需第 5 次分发的看门狗介入，延后停止在第 1 次分发退出。另用本机已有的 GPUI Kit 0.8.1 做无窗口对照，直接退出超过 4 秒超时，使用新函数可退出并读回错误。后续已用锁定的 0.9.1 构建三款应用，尚未在已连接的显示服务器上强制触发首窗创建失败。 |
 
-启动失败基线使用本机已安装的 JoyWord、JoySheet 0.2.0 及 11 月 2 日旧 JoyDeck Debug 产物，三者均以 101 退出。仅用这些旧程序复现环境问题。当前实现见[共享图形预检](../../../../crates/joyoffice-ui/src/linux_graphics.rs)、[共享退出处理](../../../../crates/joyoffice-ui/src/lib.rs)和 [GPUI Linux 事件循环](../../../../third-party/gpui-pre-linux/src/linux/platform.rs)。
+启动失败基线使用本机已安装的 JoyWord、JoySheet 0.2.0 及 11 月 2 日旧 JoyDeck Debug 产物，三者均以 101 退出。仅用这些旧程序复现环境问题。当前实现见[共享图形预检](../../../../crates/joyoffice-ui/src/linux_graphics.rs)、[共享退出处理](../../../../crates/joyoffice-ui/src/lib.rs)和 [GPUI Linux 事件循环](../../../../third-party/gpui_platform_linux/src/linux/platform.rs)。
 
 本地 X11 预检会建立并立即关闭一次探测连接，无法保证后续授权或窗口初始化成功。非空 `WAYLAND_DISPLAY` 优先，远程或转发的 X11 地址交由后端处理。验证了这些分支的选择逻辑，没有连接真实 Wayland 或远程 X11。
 

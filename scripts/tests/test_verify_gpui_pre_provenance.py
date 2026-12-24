@@ -106,6 +106,36 @@ def crate_bytes(files, name="gpui-pre-demo", version="0.3.9"):
     return buffer.getvalue()
 
 
+class OfficialPackageTests(unittest.TestCase):
+    def setUp(self):
+        self.package = provenance.LockedPackage("gpui_platform_linux", "0.3.0", None, None)
+        self.manifest = {"package": {"name": self.package.name, "version": self.package.version}}
+        self.vcs = {"path_in_vcs": "crates/gpui_platform/linux", "git": {"sha1": provenance.GPUI_REV}}
+
+    def origin(self):
+        files = {".cargo_vcs_info.json": json.dumps(self.vcs).encode()}
+        return provenance.official_origin(self.manifest, self.package, files)
+
+    def test_release_commit_and_nested_path(self):
+        self.assertEqual(self.origin(), (self.vcs["path_in_vcs"], provenance.GPUI_REV, []))
+
+    def test_reject_wrong_commit_dirty_path_or_identity(self):
+        for git in ({"sha1": REV}, {"sha1": provenance.GPUI_REV, "dirty": True}, {}):
+            self.vcs["git"] = git
+            self.assertTrue(self.origin()[2])
+        self.vcs["git"] = {"sha1": provenance.GPUI_REV}
+        self.vcs["path_in_vcs"] = "crates/../unrelated"
+        self.assertTrue(self.origin()[2])
+        self.vcs["path_in_vcs"] = "crates/gpui_platform/linux"
+        self.manifest["package"]["version"] = "0.2.0"
+        self.assertTrue(self.origin()[2])
+
+    def test_cannot_bypass_platform_patch_with_registry_package(self):
+        package = provenance.LockedPackage(self.package.name, self.package.version, provenance.CRATES_IO, "a" * 64)
+        report = provenance.inspect_crate(package, None, False)
+        self.assertIn("reviewed local patch", report.problems[0])
+
+
 class PlatformPatch(unittest.TestCase):
     def test_local_files_and_manifest_are_checked(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -305,6 +335,10 @@ class ArchiveAndManifestTests(unittest.TestCase):
                 '[[package]]\nname = "gpui-prelude"\nversion = "1.0.0"\n')
         names = [package.name for package in provenance.locked_packages(lock)]
         self.assertEqual(names, ["gpui-pre", "gpui-pre-demo"])
+        for name in ("gpui-macros", "gpui_platform_linux", "gpui-kit", "gpui-fast", "gpui-pre-macros"):
+            lock += f'[[package]]\nname = "{name}"\nversion = "0.3.0"\n'
+        self.assertEqual([p.name for p in provenance.locked_packages(lock, official=True)],
+                         ["gpui", "gpui-macros", "gpui_platform_linux"])
 
     def test_build_scripts_and_target_arrays(self):
         parsed = provenance.parse_toml('[package]\nname = "x"\nbuild = "build.rs"\n\n'

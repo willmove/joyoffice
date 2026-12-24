@@ -1,6 +1,6 @@
 # 独立实现、依赖与资产来源
 
-2026-11-16 当前桌面依赖为 GPUI Kit 0.9.1 / GPUI Pre 0.3.12；22 个 Pre 包的逐文件复核、12 处发布适配、许可与实际验证见[公共依赖升级](../joyoffice/GPUI-KIT-0.9.1-UPGRADE.md)。下文旧快照审查结果保留其历史时间和范围；当前公告例外以根 `deny.toml` 为准。
+2026-12-24 当前桌面依赖为 GPUI Kit 1.1.0 和官方 GPUI 0.3.0。19 个官方包、Kit 宏包和 Linux 本地补丁的来源与验证范围见[公共依赖升级](../joyoffice/GPUI-KIT-1.1.0-UPGRADE.md)。下文旧快照审查结果保留历史时间和范围，当前公告例外以根 `deny.toml` 为准。
 
 版本 0.2 · 2026-10-13。对应 QUALITY-002。仓库代码许可证延续根目录 [MIT LICENSE](../../LICENSE)。本文件是工程来源规则，不把公开规范的可访问性解释为对所有知识产权的统一授权。
 
@@ -24,7 +24,7 @@
 
 | 依赖 | 定位 | 许可／来源依据 | 注意事项 |
 | --- | --- | --- | --- |
-| GPUI Kit =0.9.1；锁定 gpui-pre 0.3.12 | UI 门面、组件、默认图标资产 | [Kit 上游](https://github.com/longbridge/gpui-kit)，Apache-2.0；Lucide 图标 ISC/MIT。21 个 Zed 快照包对应 `d2a4fb6ded7c470be25d1541281da3882495b65b`，另有一个独立版本的 reqwest 改名包 | 快照逐文件校验；HTTP 改名包对照固定的 `zed-reqwest`；5 个 Kit／Base／Component／宏／Assets 包固定版本与锁校验和。[本次来源复核与验证](../joyoffice/GPUI-KIT-0.9.1-UPGRADE.md) |
+| GPUI Kit =1.1.0 和 GPUI 0.3.0 | UI 门面、组件、默认图标资产 | [Kit 上游](https://github.com/longbridge/gpui-kit/tree/v1.1.0) 与[官方 GPUI](https://github.com/zed-industries/gpui/tree/v0.3.0) 采用 Apache-2.0，Lucide 图标采用 ISC/MIT | 对照官方发布标签逐文件比对。宏包 `gpui-pre-macros` 和 Linux X11 补丁单独固定差异。文件监听的 `xxhash-rust 0.8.21` 保留 BSL-1.0 许可。[本次来源复核与验证](../joyoffice/GPUI-KIT-1.1.0-UPGRADE.md) |
 | sha2 0.10.9 | joyword-model 资源内容散列（直接依赖） | RustCrypto，MIT OR Apache-2.0（crate 元数据） | 与 GPUI 间接锁定的版本相同；只用于身份散列，不用于密码学保护 |
 | Ropey 1.6.1 | 仅 T100 文本存储基准的 dev 依赖 | [上游](https://github.com/cessen/ropey)，MIT | 不进入产品构建；基准结论见 IMPLEMENTATION |
 | HarfRust 0.8.4 | joyword-layout 字体整形（直接依赖） | [上游](https://github.com/harfbuzz/harfrust)，MIT | 选此版本以与 krilla 共用 read-fonts 0.39；特性逐项显式开关；不根据库名称声称兼容 Word |

@@ -1,5 +1,5 @@
 use crate::desktop::{After, Desktop, Pending};
-use gpui_base::Disableable;
+use gpui_kit::base::Disableable;
 use gpui_kit::{prelude::*, *};
 use joysheet_platform::printing::{self, PrintDocument};
 use serde_json::{Value, json};
