@@ -32,6 +32,7 @@
 - [官方 GPUI v0.3.0](https://github.com/zed-industries/gpui/tree/531fd5df2f7fb9c6f8406f885c5254dfa5755ba9) 对应提交 `531fd5df2f7fb9c6f8406f885c5254dfa5755ba9`。验证仓库标签、发布包摘要、VCS 路径、工作区成员和源码。19 个发布包在 Cargo 打包元数据归一化后逐文件匹配。
 - [Linux 平台补丁](../../third-party/gpui_platform_linux) 以官方发布包为基线。X11 等待输入上下文创建完成后再处理焦点、光标和重置。没有文本处理器的窗口直接接收按键，避免输入法吞掉放映快捷键。两个修改文件有独立摘要，其余构建输入及清单与原包核对。
 - Kit 和 Base 仍依赖 `gpui-pre-macros 0.3.16`。按 [Zed 对应提交](https://github.com/zed-industries/zed/tree/344bcda06a42124147911e689684d48a8853ef6b/crates/gpui_macros)核对，15 个文件匹配，两处[已审阅的宏适配](../../scripts/gpui_pre_reviewed_deviations.json)固定内容摘要。
+- 为三款产品的[打包清单](../../licenses/joyoffice/dependency-notices)补齐 GPUI Kit 1.1.0、taffy 0.16.1、zed-xim-ctext 0.3.0 和 zed-xim-parser 0.3.0 的许可正文与摘要。两个 XIM 子包与 zed-xim 0.3.0 同属提交 `79288e8e39c58620da46eb2be632b304e81b05bb`，已核对三个发布包的锁定摘要、工作区成员和 MIT 声明。三款产品在 Linux ARM64、Linux x86_64、Windows x64 和 macOS ARM64 的 12 份目标依赖清单均通过严格正文检查。另用 JoySheet 的 Linux ARM64 清单生成独立源码包，验证离线解析、锁定版本和归档正文。
 - `cargo deny 0.20.2` 的公告、禁用项、许可和来源检查通过。移除已退出依赖树的 instant、rustls-pemfile、chrono 三条例外。仅为 notify 引入的 `xxhash-rust 0.8.21` 登记 BSL-1.0，随附[许可文件及来源](../../licenses/gpui/NOTICE.md)。保留两条原锁文件已有版本的撤回警告，分别为 `async-executor 1.14.0` 和 `pin-project-lite 0.2.17`。本次未更改这两个原有锁定版本。
 
 ```sh

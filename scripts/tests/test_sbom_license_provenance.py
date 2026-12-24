@@ -104,10 +104,11 @@ class LicenseProvenance(unittest.TestCase):
                     self.generate(root, graph)
             self.assertFalse((root / 'SBOM.json').exists())
 
-    def test_committed_deck_supplements_match_their_recorded_hashes(self):
-        folders = sorted((sbom.LICENSES / 'dependency-notices').glob('*/SOURCES.json'))
-        self.assertTrue(folders)
-        for manifest in folders:
-            with self.subTest(package=manifest.parent.name):
-                hashes = sbom.verified_supplement_files(manifest.parent)
-                self.assertIn(manifest, hashes)
+    def test_committed_supplements_match_their_recorded_hashes(self):
+        for root in (sbom.LICENSES, sbom.ROOT / 'licenses/joyoffice'):
+            manifests = sorted((root / 'dependency-notices').glob('*/SOURCES.json'))
+            self.assertTrue(manifests, root)
+            for manifest in manifests:
+                with self.subTest(package=manifest.parent.name):
+                    hashes = sbom.verified_supplement_files(manifest.parent)
+                    self.assertIn(manifest, hashes)
