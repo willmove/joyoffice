@@ -229,13 +229,50 @@ def sheet(binary, out, helper, report):
         for key, expected in [("6 using command down", (None, "")), ("6 using {command down, shift down}", ("中文",))]:
             mac_keys(p.pid, [key])
             wait(lambda: value() in expected, "native workbook history", p)
+        call("ui.cell.click", cell="B1")
+        mac_keys(p.pid, ["20", "29", "36"])
+        wait(lambda: call("cell.get", cell="B1").get("value") == 30, "numeric input through Pinyin", p)
+        call("ui.cell.click", cell="C1")
+        mac_keys(p.pid, ["24", "11 using shift down", "18", "28 using shift down", "19"])
+        wait(lambda: (call("ui.inspect")["editor"] or {}).get("text") == "=B1*2" and not call("ui.inspect")["composing"],
+             "Pinyin formula retains the reference row", p)
+        mac_keys(p.pid, ["36"])
+        wait(lambda: call("cell.get", cell="C1").get("value") == 60, "Pinyin formula recalculation", p)
+        call("ui.cell.click", cell="D1")
+        mac_keys(p.pid, ["97"])
+        wait(lambda: call("ui.inspect")["focus"]["formula"], "formula bar focus", p)
+        mac_keys(p.pid, ["24", "11 using shift down", "18", "28 using shift down", "20"])
+        wait(lambda: (call("ui.inspect")["editor"] or {}).get("text") == "=B1*3"
+             and not call("ui.inspect")["editor"]["inline"] and not call("ui.inspect")["composing"],
+             "Pinyin formula bar retains the reference row", p)
+        mac_keys(p.pid, ["36"])
+        wait(lambda: call("cell.get", cell="D1").get("value") == 90, "formula bar recalculation", p)
+        call("ui.cell.click", cell="E1")
+        mac_keys(p.pid, ["24", "39 using shift down"])
+        def quoted_committed():
+            v = call("ui.inspect")
+            return not v["composing"] and v["editor"] is not None and v["editor"]["text"] == "=\"中文"
+        pinyin(p, helper, out, report, quoted_committed, quoted_committed)
+        mac_keys(p.pid, ["39 using shift down", "36"])
+        wait(lambda: call("cell.get", cell="E1").get("value") == "中文", "quoted Chinese formula", p)
         call("app.save", path=str(target))
+    with zipfile.ZipFile(target) as z:
+        root = ET.fromstring(z.read("xl/worksheets/sheet1.xml"))
+    ns = "{http://schemas.openxmlformats.org/spreadsheetml/2006/main}"
+    for address, formula, expected in [("C1", "B1*2", 60), ("D1", "B1*3", 90)]:
+        formula_cell = next(e for e in root.iter(ns + "c") if e.get("r") == address)
+        assert formula_cell.find(ns + "f").text == formula and float(formula_cell.find(ns + "v").text) == expected
     number = port()
     reopened = SheetControl(number, profile)
     with app(binary, [str(target), "--control", str(number)], out, env, "reopen.log", unset_tokens) as p:
         reopened.wait(lambda v: v["perf"]["frame"] > 1, "first frame after reopening", p)
-        wait(lambda: reopened.call("cell.get", cell="A1").get("value") == "中文", "fresh Sheet session readback", p)
+        wait(lambda: reopened.call("cell.get", cell="A1").get("value") == "中文"
+             and reopened.call("cell.get", cell="C1").get("value") == 60
+             and reopened.call("cell.get", cell="D1").get("value") == 90
+             and reopened.call("cell.get", cell="E1").get("value") == "中文", "fresh Sheet session readback", p)
     report["checks"] += ["typed directly into selected cell", "Tab committed cell", "one native undo and redo",
+                         "Pinyin formula retains reference row digits", "Pinyin formula bar retains reference row digits",
+                         "quoted Chinese formula uses system candidates", "independent XLSX formula and cached value",
                          "fresh desktop process readback"]
     report["copySha256"] = digest(target)
     visual = subprocess.run(["swift", SCRIPTS / "joysheet/check-macos-preedit.swift", out / "editor.png"],

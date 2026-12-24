@@ -7,6 +7,9 @@ use joysheet_core::{CellRef, RangeRef, Value};
 use joysheet_model::{Sheet, Workbook};
 use joysheet_numfmt::{Formatted, NumberFormat, format_value};
 
+/// Horizontal space reserved on each side of cell text at 100% zoom.
+pub const CELL_TEXT_INSET: f32 = 6.0;
+
 /// Parsed number formats are cached by code.
 fn parsed(code: &str) -> NumberFormat {
     static CACHE: std::sync::LazyLock<Mutex<HashMap<String, NumberFormat>>> = std::sync::LazyLock::new(|| Mutex::new(HashMap::new()));

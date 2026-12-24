@@ -7,6 +7,7 @@ use joysheet_app::{
 };
 use joysheet_engine::{
     core::{CellRef, MAX_COLS, RangeRef, Value as CellValue},
+    display::CELL_TEXT_INSET,
     model::{Color, HAlign, PatternType, Style as CellStyle},
 };
 use serde_json::json;
@@ -333,9 +334,9 @@ fn paint_text(
         }
         let line_width = f32::from(line.width());
         let px_x = match align {
-            HAlign::Right => x + width - line_width - 6.,
+            HAlign::Right => x + width - line_width - CELL_TEXT_INSET,
             HAlign::Center | HAlign::CenterAcross => x + (width - line_width) / 2.,
-            _ => x + 6.,
+            _ => x + CELL_TEXT_INSET,
         };
         if let Err(error) = line.paint(point(px(px_x.max(x + 2.)), px(py)), px(line_height), TextAlign::Left, None, window, cx) {
             log::debug!("cell text: {error}");
@@ -560,11 +561,12 @@ fn paint_sheet(state: &PaintState, area: Bounds<Pixels>, window: &mut Window, cx
                 if let Some((ch, pos)) = formatted.fill
                     && text.is_char_boundary(pos)
                 {
-                    let count = ((text_width - 12. - measure(&text)) / measure(&ch.to_string()).max(1.)).floor().clamp(0., 4096.) as usize;
+                    let count =
+                        ((text_width - 2. * CELL_TEXT_INSET - measure(&text)) / measure(&ch.to_string()).max(1.)).floor().clamp(0., 4096.) as usize;
                     text.insert_str(pos, &ch.to_string().repeat(count));
                 }
-                if formatted.numeric && style.num_fmt.as_str() != "General" && measure(&text) > text_width - 12. {
-                    text = "#".repeat(((text_width - 12.) / measure("#").max(1.)).floor().clamp(1., 128.) as usize);
+                if formatted.numeric && style.num_fmt.as_str() != "General" && measure(&text) > text_width - 2. * CELL_TEXT_INSET {
+                    text = "#".repeat(((text_width - 2. * CELL_TEXT_INSET) / measure("#").max(1.)).floor().clamp(1., 128.) as usize);
                 }
             }
             if merge.is_none() && !style.align.wrap && matches!(sheet.value(anchor), CellValue::Text(_)) && matches!(align, HAlign::Left) {
@@ -832,8 +834,8 @@ fn paint_cell_text(
     };
     if style.align.shrink && !style.align.wrap {
         let longest = text.lines().map(|s| measure(s, font_size, window)).fold(0f32, f32::max);
-        if longest > width - 12. {
-            font_size = (font_size * (width - 12.).max(1.) / longest).max(3.);
+        if longest > width - 2. * CELL_TEXT_INSET {
+            font_size = (font_size * (width - 2. * CELL_TEXT_INSET).max(1.) / longest).max(3.);
         }
     }
     let mut lines = Vec::new();
@@ -856,7 +858,7 @@ fn paint_cell_text(
             }
             budget -= 1;
             let cw = measure(&ch.to_string(), font_size, window);
-            if style.align.wrap && advance + cw > width - 12. && !line.is_empty() {
+            if style.align.wrap && advance + cw > width - 2. * CELL_TEXT_INSET && !line.is_empty() {
                 lines.push(std::mem::take(&mut line));
                 advance = 0.;
             }
@@ -881,9 +883,9 @@ fn paint_cell_text(
         let (w, h) = block.dimensions(window);
         let [left, top, rw, rh] = crate::outline_text::rotated_box(0., 0., w, h, block.angle);
         let dx = match align {
-            HAlign::Right => width - rw - 6.,
+            HAlign::Right => width - rw - CELL_TEXT_INSET,
             HAlign::Center | HAlign::CenterAcross => (width - rw) / 2.,
-            _ => 6.,
+            _ => CELL_TEXT_INSET,
         };
         let dy = match style.align.v {
             joysheet_engine::model::VAlign::Top => 0.,
@@ -898,7 +900,7 @@ fn paint_cell_text(
         let line = &lines[0];
         let w = measure(line, font_size, window);
         if w > 0. {
-            lines[0] = line.repeat((((width - 12.) / w).ceil().clamp(1., 128.) as usize).min(8192 / line.len().max(1)));
+            lines[0] = line.repeat((((width - 2. * CELL_TEXT_INSET) / w).ceil().clamp(1., 128.) as usize).min(8192 / line.len().max(1)));
         }
     }
     let line_height = font_size * 1.22;
@@ -923,21 +925,21 @@ fn paint_cell_text(
                 line.split_whitespace().map(str::to_string).collect()
             };
             let total = words.iter().map(|w| measure(w, font_size, window)).sum::<f32>();
-            let space = (width - 12. - total).max(0.) / words.len().saturating_sub(1).max(1) as f32;
+            let space = (width - 2. * CELL_TEXT_INSET - total).max(0.) / words.len().saturating_sub(1).max(1) as f32;
             let mut at = x;
             for word in words {
                 let w = measure(&word, font_size, window);
-                paint_text(&word, font.clone(), font_size, color, at, yy, w + 12., line_height, HAlign::Left, window, cx);
+                paint_text(&word, font.clone(), font_size, color, at, yy, w + 2. * CELL_TEXT_INSET, line_height, HAlign::Left, window, cx);
                 at += w + space;
             }
         } else {
             paint_text(line, font.clone(), font_size, color, x, yy, width, line_height, align, window, cx);
         }
-        let w = measure(line, font_size, window).min((width - 12.).max(0.));
+        let w = measure(line, font_size, window).min((width - 2. * CELL_TEXT_INSET).max(0.));
         let xx = match align {
-            HAlign::Right => x + width - w - 6.,
+            HAlign::Right => x + width - w - CELL_TEXT_INSET,
             HAlign::Center | HAlign::CenterAcross => x + (width - w) / 2.,
-            _ => x + 6.,
+            _ => x + CELL_TEXT_INSET,
         };
         if style.font.strike {
             fill(bounds(xx, yy + line_height * 0.52, w, 1.), color, window);
@@ -1083,7 +1085,8 @@ impl Desktop {
                                     .map(|s| joysheet_engine::display::cell_text(&view.workbook, s, active).chars().take(512).collect::<String>())
                                     .unwrap_or_default()
                             }
-                        ))),
+                        )))
+                        .child(crate::input::formula_input_override(&self.editor, cx.entity().downgrade(), true)),
                 );
             }
         }

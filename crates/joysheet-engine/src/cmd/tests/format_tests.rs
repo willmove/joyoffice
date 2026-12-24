@@ -49,3 +49,17 @@ fn width_units() {
     assert_eq!(chars_to_points(8.43), 64.0);
     assert!((points_to_chars(64.0) - 8.43).abs() < 0.01);
 }
+
+#[test]
+fn autofit_measures_formatted_numbers_with_both_cell_insets() {
+    let mut s = crate::Session::new();
+    s.new_workbook();
+    s.execute("cell.set", json!({"cell":"A1", "input":"1381540"})).unwrap();
+    s.execute("home.numberFormat", json!({"code":"\"$\"#,##0"})).unwrap();
+    let shown = crate::display::cell_text(&s.doc().unwrap().wb, s.doc().unwrap().wb.active().unwrap(), CellRef::new(0, 0));
+    assert_eq!(shown, "$1,381,540");
+    s.text_width = Some(std::sync::Arc::new(|text: &str, _: &joysheet_model::Font, _: bool| text.chars().count() as f32 * 10.0));
+    s.execute("home.autofitColumnWidth", json!({"cols":"A:A"})).unwrap();
+    let width = s.doc().unwrap().wb.active().unwrap().col_width(0);
+    assert_eq!(width, 112.0, "formatted text needs both grid insets: {shown}");
+}
