@@ -91,6 +91,7 @@ nav.placeholder_subtitle = 单击此处添加副标题
 nav.placeholder_body = 单击此处添加文本
 nav.speaker_notes_aria = 演讲备注
 nav.notes_placeholder = 单击此处添加备注
+nav.notes_resize_aria = 拖拽调整备注栏高度
 nav.search_files_placeholder = 搜索文件
 nav.save_path_placeholder = 另存路径 .pptx / .joydeck（新文件）
 nav.text_edit_placeholder = 选中文字对象后，在这里修改并应用

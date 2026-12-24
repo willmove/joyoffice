@@ -84,6 +84,8 @@ mod file_ui;
 mod format_ui;
 #[path = "inline_text.rs"]
 mod inline;
+#[path = "notes_resize.rs"]
+mod notes_resize;
 #[path = "organize_ui.rs"]
 mod organize_ui;
 #[path = "paragraph_ui.rs"]
@@ -152,6 +154,8 @@ pub struct Viewer {
     slide_selection: Vec<joydeck_model::SlideId>,
     slide_anchor: Option<joydeck_model::SlideId>,
     notes_visible: bool,
+    notes_height: f32,
+    notes_drag: Option<notes_resize::NotesDrag>,
     notes_syncing: bool,
     notes_loaded: Option<(u64, joydeck_model::SlideId, String)>,
     notes_subscription: Option<Subscription>,
@@ -284,6 +288,8 @@ impl Viewer {
             slide_selection: vec![],
             slide_anchor: None,
             notes_visible: true,
+            notes_height: notes_resize::NOTES_DEFAULT_HEIGHT,
+            notes_drag: None,
             notes_syncing: false,
             notes_loaded: None,
             notes_subscription: None,
@@ -629,7 +635,10 @@ impl Viewer {
         ((f32::from(sz.width) - self.rail_width(window) - 96. - inspector).max(64.)
             / (d.info.width_pt as f32))
             .min(
-                (f32::from(sz.height) - if self.notes_visible { 292. } else { 230. }).max(64.)
+                (f32::from(sz.height)
+                    - notes_resize::FIT_CHROME_HEIGHT
+                    - notes_resize::fit_chrome(self.notes_visible, self.notes_height))
+                .max(64.)
                     / (d.info.height_pt as f32),
             )
             .clamp(0.01, 4.)
@@ -791,6 +800,9 @@ impl Render for Viewer {
         self.theme = cx.global::<joyoffice_ui::AppliedTheme>().0;
         self.dark = self.theme.is_dark();
         self.locale = joyoffice_ui::current_locale(cx);
+        // A shorter window must not squeeze the slide canvas out of the workspace.
+        self.notes_height =
+            notes_resize::clamp_height(self.notes_height, f32::from(window.viewport_size().height));
         if self.close_ready {
             self.close_ready = false;
             cx.defer_in(window, |s, w, _| {
@@ -855,7 +867,14 @@ impl Render for Viewer {
             - self.rail_width(window)
             - if self.inspector { 264. } else { 0. })
         .max(64.);
-        let ah = (f32::from(sz.height) - if self.notes_visible { 234. } else { 176. }).max(64.);
+        let ah = (f32::from(sz.height)
+            - notes_resize::WORKSPACE_CHROME_HEIGHT
+            - if self.notes_visible {
+                self.notes_height
+            } else {
+                0.
+            })
+        .max(64.);
         let slide_canvas = if let Some(d) = &deck {
             let (w, h) = (
                 (d.info.width_pt as f32) * scale,
@@ -1017,7 +1036,11 @@ impl Render for Viewer {
             .child(
                 canvas(|_, _, _| (), {
                     let capture = cx.processor(|s, (), w, cx| s.capture_gesture(w, cx));
-                    move |_, (), w, cx| capture((), w, cx)
+                    let notes = cx.processor(|s, (), w, cx| s.capture_notes_gesture(w, cx));
+                    move |_, (), w, cx| {
+                        capture((), w, cx);
+                        notes((), w, cx);
+                    }
                 })
                 .absolute()
                 .size_full(),
@@ -1042,7 +1065,7 @@ impl Render for Viewer {
                             .flex()
                             .flex_col()
                             .child(slide_canvas)
-                            .when(self.notes_visible, |d| d.child(self.notes_pane())),
+                            .when(self.notes_visible, |d| d.child(self.notes_pane(cx))),
                     )
                     .children((self.inspector).then(|| self.content_inspector(cx)))
                     .into_any_element()

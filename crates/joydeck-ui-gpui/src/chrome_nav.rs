@@ -1,4 +1,5 @@
 //! Slide navigation, placeholder affordances and the persistent speaker notes pane.
+use super::notes_resize::{NOTES_HANDLE_HEIGHT, NotesDrag, textarea_height};
 use super::*;
 use gpui_kit::component::{button::ButtonVariants, input::InputEvent};
 use joydeck_engine::{Command, TextTarget};
@@ -379,25 +380,126 @@ impl Viewer {
             })
             .collect()
     }
-    pub(super) fn notes_pane(&self) -> Div {
+    pub(super) fn notes_pane(&self, cx: &mut Context<Self>) -> Div {
         let p = self.palette();
+        let height = self.notes_height;
         div()
-            .h(px(58.))
+            .h(px(height))
             .flex_shrink_0()
-            .border_t_1()
-            .border_color(rgb(p.border))
-            .px_2()
-            .pt_1()
+            .flex()
+            .flex_col()
             .bg(rgb(p.chrome))
             .child(
-                Textarea::new(&self.notes_input)
-                    .appearance(false)
-                    .bordered(false)
-                    .h(px(50.))
+                // The divider strip is the hover target for the resize cursor and the drag origin.
+                div()
+                    .id("notes-resize-handle")
+                    .relative()
+                    .h(px(NOTES_HANDLE_HEIGHT))
                     .w_full()
-                    .aria_label(self.t("nav.speaker_notes_aria"))
-                    .accessibility_id("speaker-notes"),
+                    .flex_shrink_0()
+                    .border_t_1()
+                    .border_color(rgb(p.border))
+                    .cursor_row_resize()
+                    .aria_label(self.t("nav.notes_resize_aria"))
+                    .on_mouse_down(
+                        MouseButton::Left,
+                        cx.listener(|s, event: &MouseDownEvent, _, cx| {
+                            s.begin_notes_drag(f32::from(event.position.y), cx);
+                            cx.stop_propagation();
+                        }),
+                    )
+                    .child(
+                        canvas(|_, _, _| (), {
+                            let paint =
+                                cx.processor(|s, bounds, w, cx| s.sync_notes_cursor(bounds, w, cx));
+                            move |bounds, _, w, cx| paint(bounds, w, cx)
+                        })
+                        .absolute()
+                        .size_full(),
+                    ),
             )
+            .child(
+                div().flex_1().min_h_0().px_2().pt_1().child(
+                    Textarea::new(&self.notes_input)
+                        .appearance(false)
+                        .bordered(false)
+                        .h(px(textarea_height(height)))
+                        .w_full()
+                        .aria_label(self.t("nav.speaker_notes_aria"))
+                        .accessibility_id("speaker-notes"),
+                ),
+            )
+    }
+    pub(super) fn begin_notes_drag(&mut self, pointer_y: f32, cx: &mut Context<Self>) {
+        if !self.notes_visible {
+            return;
+        }
+        self.notes_drag = Some(NotesDrag::start(pointer_y, self.notes_height));
+        cx.notify();
+    }
+    pub(super) fn notes_pointer_move(
+        &mut self,
+        event: &MouseMoveEvent,
+        w: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        let Some(drag) = self.notes_drag else {
+            return;
+        };
+        if !event.dragging() || !self.notes_visible || !w.is_window_active() {
+            self.notes_drag = None;
+            cx.notify();
+            return;
+        }
+        cx.stop_propagation();
+        let height = drag.height_at(
+            f32::from(event.position.y),
+            f32::from(w.viewport_size().height),
+        );
+        if height != self.notes_height {
+            self.notes_height = height;
+            cx.notify();
+        }
+    }
+    pub(super) fn notes_pointer_up(
+        &mut self,
+        _: &MouseUpEvent,
+        _: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        if self.notes_drag.take().is_some() {
+            cx.notify();
+        }
+    }
+    pub(super) fn capture_notes_gesture(&self, w: &mut Window, cx: &mut Context<Self>) {
+        // Window capture phase runs even when the pointer leaves the divider or the window.
+        let move_listener = cx.listener(Self::notes_pointer_move);
+        w.on_mouse_event(move |event: &MouseMoveEvent, phase, w, cx| {
+            if phase == DispatchPhase::Capture {
+                move_listener(event, w, cx);
+            }
+        });
+        let up_listener = cx.listener(Self::notes_pointer_up);
+        w.on_mouse_event(move |event: &MouseUpEvent, phase, w, cx| {
+            if phase == DispatchPhase::Capture && event.button == MouseButton::Left {
+                up_listener(event, w, cx);
+            }
+        });
+    }
+    pub(super) fn sync_notes_cursor(
+        &mut self,
+        bounds: Bounds<Pixels>,
+        w: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        let dragging = self.notes_drag.is_some();
+        if dragging {
+            w.set_window_cursor_style(CursorStyle::ResizeRow);
+        }
+        #[cfg(target_os = "windows")]
+        super::notes_resize::windows_cursor::sync(bounds, dragging, w, cx);
+        #[cfg(not(target_os = "windows"))]
+        let _ = (bounds, cx);
     }
     pub(super) fn install_notes(&mut self, w: &mut Window, cx: &mut Context<Self>) {
         self.notes_subscription =

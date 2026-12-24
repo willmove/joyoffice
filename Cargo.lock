@@ -4617,10 +4617,12 @@ dependencies = [
  "kurbo 0.13.1",
  "objc2-app-kit 0.3.2",
  "objc2-foundation 0.3.2",
+ "raw-window-handle",
  "rustix",
  "serde",
  "serde_json",
  "url",
+ "winsafe",
 ]
 
 [[package]]
