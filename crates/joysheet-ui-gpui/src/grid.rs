@@ -1,4 +1,5 @@
 use crate::desktop::{After, Desktop};
+use crate::grid_tools::ResizeAxis;
 use gpui_kit::component::input::Textarea;
 use gpui_kit::{prelude::*, *};
 use joysheet_app::{
@@ -28,6 +29,7 @@ struct PaintState {
     view: WindowSnapshot,
     geo: SheetGeometry,
     layout: GridLayout,
+    resize_hitboxes: Vec<(Hitbox, CursorStyle)>,
     paper: Option<std::sync::Arc<joysheet_engine::paper::PageGrid>>,
     selection: joysheet_engine::Selection,
     cf_cache: std::rc::Rc<std::cell::RefCell<joysheet_engine::cf::CfCache>>,
@@ -142,6 +144,15 @@ impl Element for SheetElement {
             view.layout = layout.clone();
             view.grid_bounds = bounds;
             view.prepare_images(cx);
+            let mut resize_hitboxes = Vec::new();
+            if sheet.show_headings && view.draft.is_none() && !view.grid_input_blocked() && view.resize_drag.is_none() {
+                resize_hitboxes.reserve(layout.cols.len() + layout.rows.len());
+                for axis in [ResizeAxis::Column, ResizeAxis::Row] {
+                    for (_, area) in axis.handles(&layout) {
+                        resize_hitboxes.push((window.insert_hitbox(area + bounds.origin, HitboxBehavior::Normal), axis.cursor()));
+                    }
+                }
+            }
             Some(PaintState {
                 prepaint_started,
                 frame_timing: crate::performance::FrameTiming {
@@ -170,6 +181,7 @@ impl Element for SheetElement {
                 view: snapshot,
                 geo,
                 layout,
+                resize_hitboxes,
                 paper,
                 selection: view.selection(),
                 cf_cache: view.cf_cache.clone(),
@@ -189,20 +201,26 @@ impl Element for SheetElement {
         window: &mut Window,
         cx: &mut App,
     ) {
-        let Some(state) = state.as_ref() else {
+        let Some(state) = state.as_mut() else {
             return;
         };
+        let drag_cursor = self.view.read(cx).resize_drag.as_ref().map(|drag| drag.axis.cursor());
+        if let Some(cursor) = drag_cursor {
+            window.set_window_cursor_style(cursor);
+        }
+        for (hitbox, cursor) in &state.resize_hitboxes {
+            window.set_cursor_style(*cursor, hitbox);
+        }
+        #[cfg(target_os = "windows")]
+        if let Some(&handle) = cx.global::<crate::desktop::NativeWindows>().2.get(&state.view.window) {
+            crate::grid_tools::sync_resize_cursor(handle, std::mem::take(&mut state.resize_hitboxes), drag_cursor, window, cx);
+        }
         for (id, at) in self.a11y_actions.borrow().iter().copied() {
             for action in [accesskit::Action::Focus, accesskit::Action::Click] {
                 let view = self.view.clone();
                 window.on_a11y_action(id, action, move |_, window, cx| {
                     view.update(cx, |this, cx| {
-                        if this.palette_open
-                            || this.preview.is_some()
-                            || this.confirm_close
-                            || this.trust_request.is_some()
-                            || this.validation_prompt.is_some()
-                        {
+                        if this.grid_input_blocked() {
                             return;
                         }
                         this.commit(After::Select(at, false), window, cx);
@@ -966,6 +984,7 @@ impl Desktop {
             .bg(rgb(0xffffff))
             .capture_any_mouse_down(cx.listener(|this, event, window, cx| this.grid_mouse_down(event, window, cx)))
             .on_mouse_move(cx.listener(|this, event, window, cx| this.grid_mouse_move(event, window, cx)))
+            .on_mouse_up_out(MouseButton::Left, cx.listener(|this, _, _, cx| this.finish_dimension_drag(cx)))
             .capture_any_mouse_up(cx.listener(|this, _, _, cx| {
                 this.finish_ink(cx);
                 this.finish_object_drag(cx);
@@ -982,12 +1001,7 @@ impl Desktop {
                 this.bar_drag = None;
             }))
             .on_scroll(cx.listener(|this, event: &ScrollEvent, _, cx| {
-                if this.validation_prompt.is_some()
-                    || this.trust_request.is_some()
-                    || this.confirm_close
-                    || this.palette_open
-                    || this.preview.is_some()
-                {
+                if this.grid_input_blocked() {
                     return;
                 }
                 if event.modifiers.control || event.modifiers.platform {
@@ -1008,7 +1022,7 @@ impl Desktop {
             .child(SheetElement { view, a11y_actions: Default::default() });
         if let Some(d) = &self.resize_drag {
             let at = d.boundary + d.delta;
-            body = body.child(if d.column {
+            body = body.child(if d.axis == ResizeAxis::Column {
                 div().absolute().left(px(at)).top_0().w(px(2.)).h_full().bg(rgb(paper_accent))
             } else {
                 div().absolute().top(px(at)).left_0().h(px(2.)).w_full().bg(rgb(paper_accent))
@@ -1148,7 +1162,7 @@ impl Desktop {
             cx.stop_propagation();
             return;
         }
-        if self.validation_prompt.is_some() || self.confirm_close || self.trust_request.is_some() || self.palette_open || self.preview.is_some() {
+        if self.grid_input_blocked() {
             return;
         }
         if event.button != MouseButton::Left || !self.grid_bounds.contains(&event.position) {
@@ -1168,13 +1182,14 @@ impl Desktop {
             if event.click_count >= 2
                 && let Some(d) = self.resize_drag.take()
             {
-                let name = joysheet_engine::core::col_to_letters(d.index);
-                self.issue(
-                    if d.column { "home.autofitColumnWidth" } else { "home.autofitRowHeight" },
-                    if d.column { json!({"cols":format!("{name}:{name}")}) } else { json!({"rows":format!("{0}:{0}",d.index+1)}) },
-                    After::None,
-                    cx,
-                );
+                let (id, params) = match d.axis {
+                    ResizeAxis::Column => {
+                        let name = joysheet_engine::core::col_to_letters(d.index);
+                        ("home.autofitColumnWidth", json!({"cols":format!("{name}:{name}")}))
+                    }
+                    ResizeAxis::Row => ("home.autofitRowHeight", json!({"rows":format!("{0}:{0}",d.index+1)})),
+                };
+                self.issue(id, params, After::None, cx);
             }
             cx.stop_propagation();
             return;
@@ -1317,7 +1332,7 @@ impl Desktop {
         cx.stop_propagation();
     }
     fn grid_mouse_move(&mut self, event: &MouseMoveEvent, window: &mut Window, cx: &mut Context<Self>) {
-        if self.validation_prompt.is_some() || self.confirm_close || self.trust_request.is_some() || self.palette_open || self.preview.is_some() {
+        if self.grid_input_blocked() {
             return;
         }
         if !event.dragging() {
@@ -1344,7 +1359,7 @@ impl Desktop {
             return;
         }
         if let Some(d) = &mut self.resize_drag {
-            d.delta = if d.column { x } else { y } - d.origin;
+            d.delta = if d.axis == ResizeAxis::Column { x } else { y } - d.origin;
             cx.notify();
             return;
         }

@@ -15,6 +15,20 @@ pub struct WindowInfo {
     pub bounds: Rect,
     pub work_area: Rect,
 }
+
+/// Ask the active JoySheet window to apply its current client cursor without waiting for another mouse move.
+#[cfg(target_os = "windows")]
+pub fn refresh_client_cursor(handle: u64) {
+    use winsafe::{HWND, MAKEDWORD, co, msg::WndMsg, prelude::*};
+    if let Some(window) = HWND::GetActiveWindow().filter(|w| w.ptr() as usize as u64 == handle) {
+        let _ = window.PostMessage(WndMsg {
+            msg_id: co::WM::SETCURSOR,
+            wparam: handle as usize,
+            lparam: MAKEDWORD(co::HT::CLIENT.raw(), co::WM::MOUSEMOVE.raw() as u16) as isize,
+        });
+    }
+}
+
 pub fn layout(area: Rect, count: usize, mode: &str) -> Result<Vec<Rect>, String> {
     if count == 0 || count > 128 {
         return Err("Arrange between 1 and 128 windows".into());
