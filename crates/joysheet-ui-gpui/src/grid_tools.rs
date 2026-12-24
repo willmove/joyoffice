@@ -90,7 +90,7 @@ pub struct DimensionDrag {
     pub revision: u64,
 }
 
-// GPUI 0.3.12 queues the new Windows cursor after dispatch or paint. Request WM_SETCURSOR
+// GPUI queues the new Windows cursor after dispatch or paint. Request WM_SETCURSOR
 // behind that update on transitions, even if the pointer stops moving on the divider.
 #[cfg(target_os = "windows")]
 pub(crate) fn sync_resize_cursor(

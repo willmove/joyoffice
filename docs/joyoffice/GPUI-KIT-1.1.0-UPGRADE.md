@@ -66,8 +66,9 @@ python scripts/check_docs.py
 | --- | ---: | ---: | ---: |
 | JoyWord | 4,273 | 0 | 3 |
 | JoyDeck 及验证特性 | 1,149 | 0 | 1 |
-| JoySheet 及验证特性 | 1,569 | 0 | 2 |
+| JoySheet 及验证特性 | 1,571 | 0 | 2 |
 
+- 合入 `6334ac44` 的行列缩放光标修复后，Windows 光标同步改用 `NativeWindows.native` 查找窗口句柄。JoySheet 重新通过工程检查，上表计入新增的冻结与滚动分隔线、角区和滚动条两个回归用例。
 - [共享控件测试](../../crates/joyoffice-ui/tests/kit.rs)验证开窗只回调一次、句柄和根仍可访问、清空后焦点与辅助值。Word 验证数字输入的焦点、步长、撤销、选区、查找和冲突另存。Deck 验证两种填充路径的缓存命中、移动后重建、缩放细分和非有限输入拒绝。Sheet 验证重复开窗请求与失败后重试。
 - 严格 Clippy 采用仓库的产品范围。Word 检查生产库和二进制，Deck 和 Sheet 检查所有目标。额外的全工作区 `--all-targets` 尝试遇到 Word 历史测试夹具中已有的 `unwrap`、`expect` 等限制，未放宽规则。脚本测试在 Windows 按模块独立运行，避免同一 Python 进程重置环境时丢失空值的 Git 配置。根脚本 231 项中通过 217 项、跳过 14 项，Deck、Sheet、xtask 的 16、10、20 项均通过。
 
@@ -80,5 +81,7 @@ python scripts/check_docs.py
 ### 跨平台
 
 Linux x86_64 GNU 和 macOS ARM64 均完成三款桌面应用的 `cargo check`，含相同的产品验证特性。Windows 主机在临时目录用 Zig 0.15.2 编译跨平台 C 依赖。Apple 后端构建脚本只在 Apple 主机生成着色器，交叉检查时单独运行该版本的生成逻辑，使用相同 cbindgen、GPUI 源文件和 Metal 源码。此操作只作用于临时构建输出。
+
+LoongArch 的 Rust 1.100.1 目标会传入 `--no-rosegment`，Ubuntu 24.04 交叉工具链的 GNU ld 拒绝该参数。QEMU 作业由交叉 GCC 驱动调用固定 Rust 工具链自带的 LLD。其他架构和原有 LSX 设置保持不变。
 
 未在 Linux、macOS 或信创设备上做本次链接、运行或打包验收。系统输入法候选窗、读屏器朗读、实际多显示器和安装包仍需平台验证。旧版平台证据保留原来的版本范围。

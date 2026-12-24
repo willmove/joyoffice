@@ -206,7 +206,7 @@ impl Element for SheetElement {
             window.set_cursor_style(*cursor, hitbox);
         }
         #[cfg(target_os = "windows")]
-        if let Some(&handle) = cx.global::<crate::desktop::NativeWindows>().2.get(&state.view.window) {
+        if let Some(&handle) = cx.global::<crate::desktop::NativeWindows>().native.get(&state.view.window) {
             crate::grid_tools::sync_resize_cursor(handle, std::mem::take(&mut state.resize_hitboxes), drag_cursor, window, cx);
         }
         for (id, at) in self.a11y_actions.borrow().iter().copied() {
