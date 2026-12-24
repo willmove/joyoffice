@@ -188,6 +188,7 @@ pub struct Desktop {
     pub barriers: Vec<crate::control::Barrier>,
     pub next_barrier: u64,
     pub scroll: (f64, f64),
+    pub ribbon_scroll: ScrollHandle,
     sheet_views: HashMap<(u64, String), RememberedSheetView>,
     pub(crate) pending_view_origin: Option<CellRef>,
     pub geometry: Option<SheetGeometry>,
@@ -421,6 +422,7 @@ impl Desktop {
             barriers: Vec::new(),
             next_barrier: 0,
             scroll: (0.0, 0.0),
+            ribbon_scroll: ScrollHandle::new(),
             sheet_views: HashMap::new(),
             pending_view_origin,
             geometry: None,
@@ -1332,6 +1334,7 @@ impl Desktop {
             .tab_stop(true)
             .px_2()
             .h(px(joyoffice_ui::metrics::CONTROL))
+            .flex_shrink_0()
             .flex()
             .items_center()
             .rounded_md()
@@ -1374,9 +1377,9 @@ impl Render for Desktop {
         let address = self.selection().a1();
         let mode = if self.draft.is_some() { self.label("编辑中", "Editing") } else { self.label("就绪", "Ready") };
         self.advanced_bounds.retain(|id, _| !id.starts_with("ribbon:"));
-        let header = self.render_document_header(cx);
-        let menu = self.render_ribbon_tabs(cx);
-        let tools = self.render_ribbon_tools(cx);
+        let header = self.render_document_header(window, cx);
+        let menu = self.render_ribbon_tabs(window, cx);
+        let tools = self.render_ribbon_tools(window, cx);
         let formula = div()
             .h(px(36.))
             .flex_shrink_0()

@@ -2,6 +2,15 @@ use crate::{ribbon_defaults, ribbon_menus, workflow};
 use joysheet_engine::Session;
 use serde_json::{Value, json};
 
+#[test]
+fn ribbon_scroll_offset_steps_and_clamps_to_both_edges() {
+    assert_eq!(crate::ribbon_widgets::next_ribbon_scroll_offset(0.0, 500.0, true), -220.0);
+    assert_eq!(crate::ribbon_widgets::next_ribbon_scroll_offset(-420.0, 500.0, true), -500.0);
+    assert_eq!(crate::ribbon_widgets::next_ribbon_scroll_offset(-500.0, 500.0, false), -280.0);
+    assert_eq!(crate::ribbon_widgets::next_ribbon_scroll_offset(-120.0, 500.0, false), 0.0);
+    assert_eq!(crate::ribbon_widgets::next_ribbon_scroll_offset(0.0, 0.0, true), 0.0);
+}
+
 fn run_choice(s: &mut Session, menu: &str, id: &str) -> Result<Value, String> {
     let t = ribbon_menus::tools(menu).into_iter().find(|t| t.id == id).ok_or("missing menu choice")?;
     s.execute(t.command, serde_json::from_str(t.params).map_err(|e| e.to_string())?).map_err(|e| e.to_string())

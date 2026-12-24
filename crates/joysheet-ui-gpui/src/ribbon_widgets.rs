@@ -16,6 +16,11 @@ use gpui_kit::{
 use joyoffice_ui::IconName as I;
 use serde_json::{Value, json};
 
+pub(crate) fn next_ribbon_scroll_offset(current: f32, limit: f32, forward: bool) -> f32 {
+    let limit = limit.max(0.0);
+    if forward { (current - 220.0).max(-limit) } else { (current + 220.0).min(0.0) }
+}
+
 impl Desktop {
     pub(crate) fn activate_ribbon_tool(&mut self, tool: Tool, w: &mut Window, cx: &mut Context<Self>) {
         if self.guard_composition(w, cx) {
@@ -451,10 +456,46 @@ impl Desktop {
         let id = ElementId::Name(format!("ribbon-group-{}-{}", self.ribbon_tab, group.en).into());
         joyoffice_ui::ribbon_group(frame, id, title).into_any_element()
     }
-    pub(crate) fn excel_ribbon_tools(&self, cx: &mut Context<Self>) -> AnyElement {
+    fn ribbon_scroll_button(&self, forward: bool, cx: &mut Context<Self>) -> impl IntoElement {
+        let id = if forward { "ribbon-scroll-right" } else { "ribbon-scroll-left" };
+        let label = if forward {
+            self.label("向右滚动功能区", "Scroll ribbon right")
+        } else {
+            self.label("向左滚动功能区", "Scroll ribbon left")
+        };
+        let icon = if forward { I::ChevronRight } else { I::ChevronLeft };
+        let at = f32::from(self.ribbon_scroll.offset().x);
+        let limit = f32::from(self.ribbon_scroll.max_offset().x).abs();
+        let disabled = if forward { limit > 0.0 && at.abs() >= limit - 1.0 } else { at.abs() < 1.0 };
+        div()
+            .relative()
+            .flex_shrink_0()
+            .h_full()
+            .child(
+                Button::new(id)
+                    .ghost()
+                    .w(px(28.))
+                    .h_full()
+                    .p_0()
+                    .icon(crate::ribbon_icons::icon(icon).size(px(16.)))
+                    .accessibility_label(label)
+                    .disabled(disabled)
+                    .on_click(cx.listener(move |s, _, _, cx| {
+                        let current = f32::from(s.ribbon_scroll.offset().x);
+                        let limit = f32::from(s.ribbon_scroll.max_offset().x).abs();
+                        let next = next_ribbon_scroll_offset(current, limit, forward);
+                        s.ribbon_scroll.set_offset(point(px(next), px(0.)));
+                        cx.notify();
+                    })),
+            )
+            .child(self.advanced_probe(id.to_string(), cx))
+    }
+
+    pub(crate) fn excel_ribbon_tools(&self, window: &Window, cx: &mut Context<Self>) -> AnyElement {
         if self.ribbon_collapsed || self.ribbon_tab == 0 {
             return div().into_any_element();
         }
+        let show_scroll_buttons = f32::from(window.viewport_size().width) < 1280.0;
         div()
             .id("ribbon-tools")
             .tab_stop(true)
@@ -466,12 +507,23 @@ impl Desktop {
             .border_color(rgb(self.palette().border))
             .child(
                 div()
-                    .id("ribbon-scroll")
                     .flex()
                     .h_full()
                     .items_center()
-                    .overflow_x_scroll()
-                    .children(ribbon_catalog::groups(self.ribbon_tab).into_iter().map(|g| self.render_ribbon_group(g, cx))),
+                    .when(show_scroll_buttons, |el| el.child(self.ribbon_scroll_button(false, cx)))
+                    .child(
+                        div()
+                            .id("ribbon-scroll")
+                            .flex_1()
+                            .min_w_0()
+                            .flex()
+                            .h_full()
+                            .items_center()
+                            .overflow_x_scroll()
+                            .track_scroll(&self.ribbon_scroll)
+                            .children(ribbon_catalog::groups(self.ribbon_tab).into_iter().map(|g| self.render_ribbon_group(g, cx))),
+                    )
+                    .when(show_scroll_buttons, |el| el.child(self.ribbon_scroll_button(true, cx))),
             )
             .into_any_element()
     }

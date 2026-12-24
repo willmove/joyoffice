@@ -164,8 +164,36 @@ def main():
                         surface.press(cancel)
                         wait(lambda: not surface.find({"cancel-authoring","取消"}, "button"), "font form dismissed",proc)
                     activated = True
+                narrow_check = None
+                if ctrl and width == 740:
+                    view = ctrl.call("ui.inspect")
+                    viewport = view["display"]["viewportWidth"]
+                    bounds = view["advancedBounds"]
+                    language_box = bounds["header:language"]
+                    theme_box = bounds["header:theme"]
+                    assert 0 <= language_box["x"] and language_box["x"] + language_box["width"] <= viewport + 1, language_box
+                    assert theme_box["width"] >= 20 and 0 <= theme_box["x"] and theme_box["x"] + theme_box["width"] <= viewport + 1, theme_box
+                    automate_box = bounds["ribbon-tab:Automate"]
+                    assert 0 <= automate_box["x"] and automate_box["x"] + automate_box["width"] <= viewport + 1, automate_box
+                    left_label = "向左滚动功能区" if lang == "zh" else "Scroll ribbon left"
+                    right_label = "向右滚动功能区" if lang == "zh" else "Scroll ribbon right"
+                    assert surface.find({left_label}, "button"), left_label
+                    assert surface.find({right_label}, "button"), right_label
+                    left_box = bounds["ribbon-scroll-left"]
+                    right_box = bounds["ribbon-scroll-right"]
+                    initial = view["ribbonScroll"]["x"]
+                    maximum = view["ribbonScroll"]["max"]
+                    assert maximum > 0, view["ribbonScroll"]
+                    ctrl.call("ui.click", x=right_box["x"] + right_box["width"] / 2, y=right_box["y"] + right_box["height"] / 2)
+                    wait(lambda: ctrl.call("ui.inspect")["ribbonScroll"]["x"] < initial - 1, "right ribbon arrow scrolls content", proc)
+                    after_right = ctrl.call("ui.inspect")["ribbonScroll"]["x"]
+                    ctrl.call("ui.click", x=left_box["x"] + left_box["width"] / 2, y=left_box["y"] + left_box["height"] / 2)
+                    wait(lambda: ctrl.call("ui.inspect")["ribbonScroll"]["x"] > after_right + 1, "left ribbon arrow scrolls back", proc)
+                    narrow_check = {"languageInViewport": True, "themeInViewport": True, "automateTabInViewport": True, "ribbonScrollMax": maximum,
+                                    "rightOffset": after_right, "leftOffset": ctrl.call("ui.inspect")["ribbonScroll"]["x"]}
                 rows.append({"language":lang,"requestedWidth":width,"actualWidth":actual_width,
-                             "group":g.get("label") or g.get("title"),"keyboardCollapseAndExpand":True,"fontLauncherOpenedAndDismissed":activated})
+                             "group":g.get("label") or g.get("title"),"keyboardCollapseAndExpand":True,"fontLauncherOpenedAndDismissed":activated,
+                             "narrowCheck":narrow_check})
     (out / "report.json").write_text(json.dumps({"product":args.product,"binarySha256":digest(args.binary),
                                                   "cases":rows}, ensure_ascii=False, indent=2) + "\n")
 

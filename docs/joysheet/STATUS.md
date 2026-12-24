@@ -2,6 +2,8 @@
 
 **2026-12-24 · GPUI Kit 1.1.0**　适配异步多窗口、密码框和组合输入提交键。Windows 实窗 13 组原生回归通过，另复测密码框的受保护属性与字号输入。详见[升级与回归](../joyoffice/GPUI-KIT-1.1.0-UPGRADE.md)。
 
+**2026-12-24 · 窄窗口标题栏与功能区滚动**　740px 标题栏保留语言、设置、主题和主要文件操作，命令搜索在窄窗口改为图标，长自动保存文本在紧凑布局隐藏；主题按钮点击区域固定为 22px。窄窗口标签收紧内边距和字号，中英文全部标签可见。功能区使用持久化 `ScrollHandle` 并在窗口宽度小于 1280px 时显示左右滚动按钮，切换标签重置偏移。`cargo xtask check joysheet` 通过（**1,573 通过 / 0 失败 / 1 忽略**，含 `fmt` 与严格 Clippy）。[共享功能区脚本](../../scripts/verify_shared_ribbon.py)在 macOS 27.2.1 实窗验证中英文 1180/740px、语言/主题/`Automate` 边界和箭头往返滚动；真实鼠标点击后偏移按 `0 → -220 → 0` 变化。
+
 **2026-12-24 · macOS 公式输入与自动列宽**　公式语法区的 ASCII 字符通过草稿路径提交，字符串、引号工作表名和结构化引用保留组合输入；组合期间不显示函数补全提示，拼音弯引号在提交时闭合字符串。自动列宽与网格统一每侧 6px 边距，销售样例 `C:G` 使用自动列宽。`cargo xtask check joysheet --validation` 通过（**1,570 通过 / 0 失败 / 1 忽略**，含 `fmt` 与严格 Clippy）。[macOS 原生拼音测试](../../scripts/verify_macos_native_pilots.py)在 macOS 27.2.1 实窗验证原位与公式栏公式、中文系统候选、XLSX 公式及缓存值、新进程重开，均通过。[`smoke-native.py`](../../scripts/joysheet/smoke-native.py)增加带引号中文公式组合态回归；完整冒烟在 macOS 的 `C6` 公式粘贴场景于未修改基线同样失败，该独立剪贴板问题未在本切片修复。
 
 **2026-12-16 · Ubuntu 24.04 x86_64**　X11 实窗复测通过。`verify_linux_desktop.py` 批次 `20261216-100905-36idyc3j` 完成 A1/B1 输入、C1 公式重算（`B1*2 = 14`）、撤销重做、编辑后与重开后 1440×900 `scrot` 窗口截图、保存与新进程重开，CLI `cat --formulas` 与 `check` 读回一致。同一二进制运行 `smoke-native.py`（`target/joysheet-native/20261216-ubuntu-x11`）13 项原生检查与 5 张窗口截图全部通过。物理键鼠、系统输入法、原生文件选择器、硬件 GPU 与完整 M8 原生状态仍开放。[验证记录](../joyoffice/validation/20261215-v050-ubuntu/README.md)

@@ -319,6 +319,8 @@ impl Desktop {
                     self.draft.as_ref().map(|d| json!({"cell":d.cell.a1(),"text":d.text,"inline":d.inline,"doc":d.doc})).unwrap_or(Value::Null);
                 inspect["selection"] = json!(self.selection().a1());
                 inspect["scroll"] = json!({"x":self.scroll.0,"y":self.scroll.1});
+                inspect["ribbonScroll"] =
+                    json!({"x":f32::from(self.ribbon_scroll.offset().x),"max":f32::from(self.ribbon_scroll.max_offset().x).abs()});
                 inspect["visibleColumns"] =
                     json!(self.layout.cols.iter().map(|l| json!({"index":l.index,"start":l.start,"size":l.size})).collect::<Vec<_>>());
                 inspect["visibleRows"] =
