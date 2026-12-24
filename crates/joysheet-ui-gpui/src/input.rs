@@ -4,6 +4,121 @@ use gpui_kit::{prelude::*, *};
 use joysheet_engine::{core::CellRef, display};
 use serde_json::json;
 
+use std::ops::Range;
+
+fn formula_unicode_context(text: &str, caret: usize) -> bool {
+    if !text.starts_with('=') {
+        return true;
+    }
+    let mut quoted = false;
+    let mut sheet_quoted = false;
+    let mut brackets = 0usize;
+    for ch in text.get(..caret).unwrap_or("").chars() {
+        match ch {
+            '"' if !sheet_quoted && brackets == 0 => quoted = !quoted,
+            '\'' if !quoted && brackets == 0 => sheet_quoted = !sheet_quoted,
+            '[' if !quoted && !sheet_quoted => brackets += 1,
+            ']' if !quoted && !sheet_quoted => brackets = brackets.saturating_sub(1),
+            _ => {}
+        }
+    }
+    quoted || sheet_quoted || brackets > 0
+}
+
+fn normalize_formula_closing_quote(text: &mut String) {
+    let Some(last) = text.chars().last() else { return };
+    if !text.starts_with('=') || !matches!(last, '“' | '”') {
+        return;
+    }
+    let start = text.len() - last.len_utf8();
+    let quoted = text.get(..start).unwrap_or("").chars().fold(false, |quoted, ch| if ch == '"' { !quoted } else { quoted });
+    if quoted {
+        text.replace_range(start.., "\"");
+    }
+}
+
+struct FormulaInputHandler {
+    input: Entity<TextareaState>,
+    desktop: WeakEntity<Desktop>,
+    inline: bool,
+    bounds: Bounds<Pixels>,
+}
+
+impl InputHandler for FormulaInputHandler {
+    fn selected_text_range(&mut self, ignore: bool, window: &mut Window, cx: &mut App) -> Option<UTF16Selection> {
+        self.input.update(cx, |input, cx| input.selected_text_range(ignore, window, cx))
+    }
+    fn marked_text_range(&mut self, window: &mut Window, cx: &mut App) -> Option<Range<usize>> {
+        self.input.update(cx, |input, cx| input.marked_text_range(window, cx))
+    }
+    fn text_for_range(&mut self, range: Range<usize>, adjusted: &mut Option<Range<usize>>, window: &mut Window, cx: &mut App) -> Option<String> {
+        self.input.update(cx, |input, cx| input.text_for_range(range, adjusted, window, cx))
+    }
+    fn replace_text_in_range(&mut self, range: Option<Range<usize>>, text: &str, window: &mut Window, cx: &mut App) {
+        self.input.update(cx, |input, cx| input.replace_text_in_range(range, text, window, cx));
+    }
+    fn replace_and_mark_text_in_range(
+        &mut self,
+        range: Option<Range<usize>>,
+        text: &str,
+        selection: Option<Range<usize>>,
+        window: &mut Window,
+        cx: &mut App,
+    ) {
+        self.input.update(cx, |input, cx| input.replace_and_mark_text_in_range(range, text, selection, window, cx));
+    }
+    fn unmark_text(&mut self, window: &mut Window, cx: &mut App) {
+        self.input.update(cx, |input, cx| input.unmark_text(window, cx));
+    }
+    fn paste(&mut self, item: ClipboardItem, window: &mut Window, cx: &mut App) {
+        self.input.update(cx, |input, cx| input.paste(item, window, cx));
+    }
+    fn bounds_for_range(&mut self, range: Range<usize>, window: &mut Window, cx: &mut App) -> Option<Bounds<Pixels>> {
+        self.input.update(cx, |input, cx| input.bounds_for_range(range, self.bounds, window, cx))
+    }
+    fn selection_bounds_for_range(&mut self, range: Range<usize>, window: &mut Window, cx: &mut App) -> Vec<Bounds<Pixels>> {
+        self.input.update(cx, |input, cx| input.selection_bounds_for_range(range, self.bounds, window, cx))
+    }
+    fn character_index_for_point(&mut self, point: Point<Pixels>, window: &mut Window, cx: &mut App) -> Option<usize> {
+        self.input.update(cx, |input, cx| input.character_index_for_point(point, window, cx))
+    }
+    fn set_selected_text_range(&mut self, range: Range<usize>, window: &mut Window, cx: &mut App) {
+        self.input.update(cx, |input, cx| input.set_selected_text_range(range, window, cx));
+    }
+    fn element_bounds(&mut self, _window: &mut Window, _cx: &mut App) -> Option<Bounds<Pixels>> {
+        Some(self.bounds)
+    }
+    fn text_length_utf16(&mut self, window: &mut Window, cx: &mut App) -> Option<usize> {
+        self.input.update(cx, |input, cx| input.text_length_utf16(window, cx))
+    }
+    fn accepts_text_input(&mut self, window: &mut Window, cx: &mut App) -> bool {
+        self.input.update(cx, |input, cx| input.accepts_text_input(window, cx))
+    }
+    fn prefers_ime_for_printable_keys(&mut self, window: &mut Window, cx: &mut App) -> bool {
+        self.accepts_text_input(window, cx) && self.desktop.update(cx, |desktop, cx| desktop.prefer_ime_for_input(self.inline, cx)).unwrap_or(true)
+    }
+    fn text_input_configuration(&mut self, window: &mut Window, cx: &mut App) -> TextInputConfiguration {
+        self.input.update(cx, |input, cx| input.text_input_configuration(window, cx))
+    }
+    fn text_input_editable_range(&mut self, window: &mut Window, cx: &mut App) -> Option<Range<usize>> {
+        self.input.update(cx, |input, cx| input.text_input_editable_range(window, cx))
+    }
+}
+
+pub(crate) fn formula_input_override(input: &Entity<TextareaState>, desktop: WeakEntity<Desktop>, inline: bool) -> impl IntoElement {
+    let input = input.clone();
+    canvas(
+        |_, _, _| (),
+        move |_, (), window, cx| {
+            let focus = input.read(cx).focus_handle(cx).clone();
+            let bounds = input.read(cx).input_bounds();
+            window.handle_input(&focus, FormulaInputHandler { input, desktop, inline, bounds }, cx);
+        },
+    )
+    .w_0()
+    .h_0()
+}
+
 pub(crate) fn set_cell_text(input: &mut TextareaState, text: String, window: &mut Window, cx: &mut Context<TextareaState>) {
     let end = text.len();
     input.set_value(text, window, cx);
@@ -15,6 +130,15 @@ pub(crate) fn set_cell_text(input: &mut TextareaState, text: String, window: &mu
 impl Desktop {
     pub(crate) fn paste_parameters(&mut self) -> serde_json::Value {
         self.clipboard.read_external().map_or_else(|| json!({}), |content| json!({"external":true, "text":content.text, "html":content.html}))
+    }
+
+    pub(crate) fn prefer_ime_for_input(&self, inline: bool, cx: &App) -> bool {
+        let Some(draft) = self.draft.as_ref().filter(|draft| draft.inline == inline) else {
+            return true;
+        };
+        let input = if inline { &self.editor } else { &self.formula };
+        let caret = input.read(cx).selected_range().end.min(draft.text.len());
+        formula_unicode_context(&draft.text, caret)
     }
 
     pub fn composing(&mut self, window: &mut Window, cx: &mut Context<Self>) -> bool {
@@ -222,6 +346,9 @@ impl Desktop {
         }
         if self.committing || self.confirm_close || self.trust_request.is_some() || self.validation_prompt.is_some() {
             return;
+        }
+        if let Some(draft) = self.draft.as_mut() {
+            normalize_formula_closing_quote(&mut draft.text);
         }
         let Some(draft) = self.draft.as_ref() else {
             self.after(after, window, cx);
@@ -662,7 +789,19 @@ impl Desktop {
             cx.stop_propagation();
             return;
         }
-        if self.draft.is_some() {
+        if let Some(draft) = self.draft.as_ref() {
+            let input = if draft.inline { self.editor.clone() } else { self.formula.clone() };
+            let caret = input.read(cx).selected_range().end.min(draft.text.len());
+            if !formula_unicode_context(&draft.text, caret)
+                && !command
+                && !modifiers.control
+                && !modifiers.alt
+                && !modifiers.function
+                && let Some(text) = event.keystroke.key_char.as_ref().filter(|text| text.chars().all(|c| !c.is_control()))
+            {
+                input.update(cx, |input, cx| input.replace_text_in_range(None, text, window, cx));
+                cx.stop_propagation();
+            }
             return;
         }
         if !grid_focus {
@@ -831,5 +970,44 @@ impl Desktop {
         } else {
             Some(crate::formula_feedback::Hint { signature: format!("{} · Tab", names.join("   ")), description: String::new(), active: 0..0 })
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{formula_unicode_context, normalize_formula_closing_quote};
+
+    #[test]
+    fn formula_input_preserves_ime_for_text_but_not_ascii_syntax() {
+        assert!(formula_unicode_context("中文", 0));
+        assert!(!formula_unicode_context("=B", 2));
+        assert!(!formula_unicode_context("=SUM", 4));
+        assert!(formula_unicode_context("=\"B", 2));
+        assert!(formula_unicode_context("='B", 2));
+        assert!(formula_unicode_context("=Table1[B", 8));
+        assert!(formula_unicode_context("=\"中B", 5));
+        assert!(!formula_unicode_context("=\"中\",B", 8));
+        let sheet = "='数据'!B";
+        assert!(!formula_unicode_context(sheet, sheet.len()));
+        let structured = "=Table1[金额]";
+        assert!(!formula_unicode_context(structured, structured.len()));
+        let unicode = "=🦀B";
+        assert!(!formula_unicode_context(unicode, unicode.len()));
+    }
+
+    #[test]
+    fn pinyin_curly_quote_can_close_an_ascii_formula_string() {
+        let mut text = "=\"中文“".to_string();
+        normalize_formula_closing_quote(&mut text);
+        assert_eq!(text, "=\"中文\"");
+        let mut text = "=\"中文”".to_string();
+        normalize_formula_closing_quote(&mut text);
+        assert_eq!(text, "=\"中文\"");
+        let mut unchanged = "=\"中文\"".to_string();
+        normalize_formula_closing_quote(&mut unchanged);
+        assert_eq!(unchanged, "=\"中文\"");
+        let mut ordinary = "中文“".to_string();
+        normalize_formula_closing_quote(&mut ordinary);
+        assert_eq!(ordinary, "中文“");
     }
 }

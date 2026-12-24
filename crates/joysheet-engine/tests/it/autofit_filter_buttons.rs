@@ -121,5 +121,5 @@ fn autofit_measures_each_distinct_text_once_and_quickly_past_the_limit() {
     assert_eq!(calls.iter().filter(|(_, exact)| *exact).count(), 2000);
     assert!(calls.iter().skip(2000).all(|(_, exact)| !exact));
     // The quick measures still size the column.
-    assert_eq!(s.doc().unwrap().wb.active().unwrap().col_width(0), 306.0);
+    assert_eq!(s.doc().unwrap().wb.active().unwrap().col_width(0), 312.0);
 }

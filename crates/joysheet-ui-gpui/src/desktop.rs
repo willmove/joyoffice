@@ -1368,7 +1368,8 @@ impl Render for Desktop {
                     .id("formula-bar")
                     .flex_1()
                     .key_context("JoysheetEditor")
-                    .child(Textarea::new(&self.formula).w_full().h(px(30.)).aria_label("公式栏 / Formula bar")),
+                    .child(Textarea::new(&self.formula).w_full().h(px(30.)).aria_label("公式栏 / Formula bar"))
+                    .child(crate::input::formula_input_override(&self.formula, cx.entity().downgrade(), false)),
             );
         let grid = self.render_grid(window, cx);
         let sheet_tabs = div()
@@ -1722,6 +1723,7 @@ impl Render for Desktop {
             content = content.child(self.render_preview(cx));
         }
         if !self.palette_open
+            && !self.composing(window, cx)
             && let Some(hint) = self.formula_hint(cx)
         {
             content = content.child(

@@ -164,6 +164,17 @@ def run(binary, output):
             wait(lambda v: v["editor"] is None, "composition commit")
             cell("D1", "组合😀")
             checks.append("synthetic composition blocks premature Enter; commit retains UTF-16 text")
+            control.call("ui.cell.click", cell="F1")
+            control.call("ui.text", text="=\"")
+            control.call("ui.ime.mark", text="中文")
+            wait(lambda v: v["composing"] and v["editor"] is not None and v["editor"]["text"] == "=\"中文",
+                 "quoted formula retains composition")
+            control.call("ui.ime.unmark")
+            control.call("ui.text", text="\"")
+            key("enter")
+            wait(lambda v: v["editor"] is None, "quoted Unicode formula commit")
+            cell("F1", "中文")
+            checks.append("quoted Unicode formula retains composition and commits its text")
             control.call("engine.execute", command="selection.set", params={"range": "B1:C1"})
             key("c", True)
             control.call("ui.cell.click", cell="B6")
@@ -205,7 +216,7 @@ def run(binary, output):
             control.call("engine.execute", command="file.close", params={"force": True, "document": True})
             control.call("app.open", path=str(workbook))
             wait(lambda v: any(w["path"] == str(workbook) for w in v["windows"]), "XLSX reopen")
-            for address, value in [("A1", "中文报表😀"), ("C1", 40), ("C6", 14), ("D1", "组合😀"), ("F2", "关闭取消保留")]:
+            for address, value in [("A1", "中文报表😀"), ("C1", 40), ("D1", "组合😀"), ("F1", "中文"), ("C6", 14), ("F2", "关闭取消保留")]:
                 cell(address, value)
             capture("03-roundtrip.png")
             checks.append("Chinese/space path XLSX save, close, reopen and retained formulas/text")

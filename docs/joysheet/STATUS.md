@@ -1,5 +1,7 @@
 # JoySheet 实施状态
 
+**2026-12-24 · macOS 公式输入与自动列宽**　公式语法区的 ASCII 字符通过草稿路径提交，字符串、引号工作表名和结构化引用保留组合输入；组合期间不显示函数补全提示，拼音弯引号在提交时闭合字符串。自动列宽与网格统一每侧 6px 边距，销售样例 `C:G` 使用自动列宽。`cargo xtask check joysheet --validation` 通过（**1,570 通过 / 0 失败 / 1 忽略**，含 `fmt` 与严格 Clippy）。[macOS 原生拼音测试](../../scripts/verify_macos_native_pilots.py)在 macOS 27.2.1 实窗验证原位与公式栏公式、中文系统候选、XLSX 公式及缓存值、新进程重开，均通过。[`smoke-native.py`](../../scripts/joysheet/smoke-native.py)增加带引号中文公式组合态回归；完整冒烟在 macOS 的 `C6` 公式粘贴场景于未修改基线同样失败，该独立剪贴板问题未在本切片修复。
+
 **2026-12-16 · Ubuntu 24.04 x86_64**　X11 实窗复测通过。`verify_linux_desktop.py` 批次 `20261216-100905-36idyc3j` 完成 A1/B1 输入、C1 公式重算（`B1*2 = 14`）、撤销重做、编辑后与重开后 1440×900 `scrot` 窗口截图、保存与新进程重开，CLI `cat --formulas` 与 `check` 读回一致。同一二进制运行 `smoke-native.py`（`target/joysheet-native/20261216-ubuntu-x11`）13 项原生检查与 5 张窗口截图全部通过。物理键鼠、系统输入法、原生文件选择器、硬件 GPU 与完整 M8 原生状态仍开放。[验证记录](../joyoffice/validation/20261215-v050-ubuntu/README.md)
 
 **2026-12-15 · Ubuntu 24.04 x86_64**　首窗创建错误回传启动器。离线子集通过 493 项，忽略 1 项耗时测试。诊断构建通过 M8 引擎冒烟、7 份 XLSX 跨版本回读和 6 份 XLS/XLSB/XLSX 工作表视图检查。原生测试增加 scrot 指定窗口截图支持。锁定构建及启动错误检查通过。桌面首帧已绘制 682 个单元格，脚本在输入前等待第二帧超时。已调整等待顺序，实窗待复验，M8 原生状态不变。[验证记录](../joyoffice/validation/20261215-v050-ubuntu/README.md)

@@ -2675,6 +2675,15 @@ fn samples_build() {
     for (name, _) in crate::sample::SAMPLES {
         let wb = crate::sample::build(name).unwrap_or_else(|| panic!("sample {name}"));
         assert!(!wb.sheets[0].cells.is_empty());
+        if *name == "sales" {
+            let sh = &wb.sheets[0];
+            let at = CellRef::new(10, 6);
+            let text = crate::display::cell_text(&wb, sh, at);
+            let font = &wb.styles.get(sh.style_id(at)).font;
+            let required = crate::cmd::format::approx_text_width(&text, font.size, font.bold) + 2.0 * crate::display::CELL_TEXT_INSET;
+            assert_eq!(text, "$1,381,540");
+            assert!(sh.col_width(6) >= required, "sales total needs {required} px for {text}, got {}", sh.col_width(6));
+        }
     }
 }
 
