@@ -16,11 +16,12 @@
     "target_path": "crates/joyoffice-ui/src/lib.rs",
     "source_sha256": "08e23515fe8a44ea93dda33be7d47554c6c6fc4240f35f2fb27b6339fcd7c5cc",
     "local_changes": "CRLF normalized to LF; 2026-11-11: shared application theme catalog, persistent preset selection and palette projection; preserve document colors and original source identity; 2026-11-18: export the shared Word and Sheet save changes dialog; 2026-11-18: Linux software graphics fallback bootstrap; 2026-11-24: share the Windows path display conversion used by Word and Deck; 2026-12-14: export the shared save conflict dialog for Word, Sheet and Deck; 2026-12-14: export the native document save dialog with a default extension; 2026-12-14: connect shared desktop update settings and notifications. 2026-12-15: defer Linux shutdown after initial window creation fails.",
-    "adapted_sha256": "663b07db2b5bcf7abd931b866992390a1dc6dd2af89b4c0aeca8a6898c46ce52",
+    "adapted_sha256": "c829235ad27b817ff4d782306f36764964855da44081f9fd4dd573c096560f2b",
     "desktop_product_icons": "2026-11-18: embedded native product icons/logos for every product window; portable desktop registration and complete shared artwork source fingerprints; original attribution retained.",
     "roadmap_refactor": "Expose accessible ribbon groups and launcher footers for all three desktops.",
     "l10n": "2026-11-26: shared joyoffice-l10n locale architecture and JoyDeck bilingual UI localization",
-    "gpui_kit_1_1_0": "Await Kit window creation on the UI thread and share accessible search inputs."
+    "gpui_kit_1_1_0": "Await Kit window creation on the UI thread and share accessible search inputs.",
+    "document_tabs": "2026-12-25: export the shared DocumentTabs module for the desktop applications."
   },
   {
     "source_commit": "a973f75d7d58ab8dd5f05b0e3db5f0c53137d57d",
@@ -172,7 +173,7 @@
     "source_path": "apps/joydeck/src/viewer.rs",
     "target_path": "crates/joydeck-ui-gpui/src/viewer.rs",
     "source_sha256": "249104bdece51947664a50fe4b8166f358662e78d0000ed7d0024b10fade5584",
-    "adapted_sha256": "cedd27811f185caaf93c9e8feb36e9473541d4b9e7c241ad9a907edfb6c8758f",
+    "adapted_sha256": "d79621e91c6adb40848c0c894da24bb7d3f3972150f18631b1efc22e78dc9a7d",
     "notes_pane_resize": "2026-12-24: notes pane height state, divider drag gesture registration and fit/canvas height offsets follow the draggable divider.",
     "local_changes": "Reuse asynchronous read-only viewer, generation guards, cancellation, virtual thumbnail rail and bounded cache; adapt to DeckCraft model and shared CPU renderer; R1 branding and aspect fit; upstream validation modules deferred; R1 rustfmt and bounded reader/CPU-renderer/palette/notes adapters as applicable; R2 editable viewer adapter, background save/recovery, command-driven gestures, coordinate anchoring and close guard; rustfmt; R4/R5 scene/content workspace adaptation; R6/R7 adapter additions and repository rustfmt/LF normalization.; R8 native editor, clipboard or product package version adaptation; R9-UI1 native formatting controls and schema-2 validation/history compatibility (see slice evidence); 2026-11-11: shared application theme catalog, persistent preset selection and palette projection; preserve document colors and original source identity Store the selected JoyDeck ribbon tab by command identity.",
     "r9_ui2_adaptation": "Formatting, desktop control and reviewed preservation validation; LF source representation.",
@@ -194,7 +195,8 @@
     "native_save_target": "Bind the native save panel and its callback to the originating document.",
     "roadmap_refactor": "Expose the Home ribbon collapse action through desktop keyboard navigation keys.",
     "l10n": "2026-11-26: shared joyoffice-l10n locale architecture and JoyDeck bilingual UI localization",
-    "gpui_kit_1_1_0": "Publish the active editor after asynchronous window creation."
+    "gpui_kit_1_1_0": "Publish the active editor after asynchronous window creation.",
+    "document_tabs": "2026-12-25: integrate opt-in document tabs and multi-window mode into the viewer session wiring."
   },
   {
     "source_commit": "a973f75d7d58ab8dd5f05b0e3db5f0c53137d57d",
@@ -210,13 +212,14 @@
     "source_path": "crates/joydeck-shell/src/storage.rs",
     "target_path": "crates/joydeck-shell/src/storage.rs",
     "source_sha256": "a13a4e50806f4c4e6b78c75208d11325254ffed035617e56336939f1221c7ebc",
-    "adapted_sha256": "777c4257957711ad3b986747dd22d294b2c0fe80375f3471b8734d9e115027c7",
+    "adapted_sha256": "f1b79a20cf90bbef06e14d93e61794ddc42faefeb493e15769bc24eb43ad1cab",
     "local_changes": "R2 adapt bounded IO/fingerprints and leased revision recovery to encoded JoyDeck v2 packages; recovery indexes read under bound; tests replaced by new-model integration tests; R2 editable viewer adapter, background save/recovery, command-driven gestures, coordinate anchoring and close guard; rustfmt; 2026-11-11: shared application theme catalog, persistent preset selection and palette projection; preserve document colors and original source identity; 2026-12-14: distinguish original-file fingerprint conflicts at both save checks for the desktop dialog",
     "r9_ui2_adaptation": "Selection formatting, native workspace/review/control and migration changes; source fingerprint retained.",
     "cancellable_open": "Stream file fingerprints in bounded, cancellable chunks and allow parsed bytes to supply the expected fingerprint.",
     "concurrent_save": "Serialize in-process publication under the optimistic fingerprint guard and clean up only owned staging files.",
     "powerpoint_file_page": "Read bounded recent-file display metadata while retaining unavailable paths and MRU order.",
-    "l10n": "2026-11-26: shared joyoffice-l10n locale architecture and JoyDeck bilingual UI localization"
+    "l10n": "2026-11-26: shared joyoffice-l10n locale architecture and JoyDeck bilingual UI localization",
+    "document_tabs": "2026-12-25: persist the document-tabs preference."
   },
   {
     "source_commit": "a973f75d7d58ab8dd5f05b0e3db5f0c53137d57d",
@@ -670,14 +673,15 @@
     "source_path": "apps/joydeck/src/chrome.rs",
     "target_path": "crates/joydeck-ui-gpui/src/chrome_nav.rs",
     "source_sha256": "68b6b3800e63f68f65ccab43e81304728295aa7aaa407c3ba4a46408666e6328",
-    "adapted_sha256": "e6cae0f1cfb337b9df16d803d2d656f819552ca2c4051ff9d7a37c1e00c52a73",
+    "adapted_sha256": "d9a2a6e3ac98bec25f1d670a2eeb189583f20f0367b7d699afc115a89c1b6c41",
     "notes_pane_resize": "2026-12-24: draggable notes divider with the row-resize cursor, pane height clamping and the Windows cursor refresh.",
     "local_changes": "R8 native Save As prompt and deferred window update pattern adapted to v2 save jobs; own notes/placeholder/navigation implementation; 2026-11-11: shared application theme catalog, persistent preset selection and palette projection; preserve document colors and original source identity; 2026-12-14: default new files and copies to PPTX and retain explicit JoyDeck saves",
     "r9_ui2_adaptation": "Selection formatting, native workspace/review/control and migration changes; source fingerprint retained.",
     "r9_save_as": "Leave the macOS Save As suggestion extensionless and submit the selected path directly.",
     "shared_document_view": "Separate window selection and state from the shared editor session and preserve revision guards.",
     "native_save_target": "Bind the native save panel and its callback to the originating document.",
-    "l10n": "2026-11-26: shared joyoffice-l10n locale architecture and JoyDeck bilingual UI localization"
+    "l10n": "2026-11-26: shared joyoffice-l10n locale architecture and JoyDeck bilingual UI localization",
+    "document_tabs": "2026-12-25: route document tab selection through the shared tabs state."
   },
   {
     "source_commit": "a973f75d7d58ab8dd5f05b0e3db5f0c53137d57d",
@@ -685,7 +689,7 @@
     "target_path": "crates/joydeck-ui-gpui/src/chrome.rs",
     "source_sha256": "efd229d2bca36c8887fa16026f4946bbe3240cd9ea9b1b9b65c8c83c11933438",
     "local_changes": "R8 per-tab bounded GPUI construction frames follow the old JoyDeck ribbon pattern; split Home into groups and keep intrinsic horizontal scroll width on default MSVC stack.; 2026-11-11: shared application theme catalog, persistent preset selection and palette projection; preserve document colors and original source identity Build the ribbon from typed tab and command routes, with shared GPUI controls and bounded viewport scrolling.",
-    "adapted_sha256": "dbdf73ab23c8ab8b9e4c2f8c99636004142a9856e7dd14e4a164231a33ee0871",
+    "adapted_sha256": "5173b76dc62df98bc7cc0c7b02e593cef2148dc720e6d5c394f4fed86d7602df",
     "r9_ui2_adaptation": "Selection formatting, native workspace/review/control and migration changes; source fingerprint retained.",
     "cancellable_open": "Add an explicit cancel action to the status bar while opening a document.",
     "shared_document_view": "Separate window selection and state from the shared editor session and preserve revision guards.",
@@ -699,6 +703,7 @@
     "desktop_product_icons": "2026-11-18: embedded native product icons/logos for every product window; portable desktop registration and complete shared artwork source fingerprints; original attribution retained.",
     "roadmap_refactor": "Use the shared accessible group with the same compact layout and control ID.",
     "l10n": "2026-11-26: shared joyoffice-l10n locale architecture and JoyDeck bilingual UI localization",
-    "gpui_kit_1_1_0": "Use Kit search controls, font match highlighting and report asynchronous slideshow failures."
+    "gpui_kit_1_1_0": "Use Kit search controls, font match highlighting and report asynchronous slideshow failures.",
+    "document_tabs": "2026-12-25: host the document tab bar in the deck chrome."
   }
 ]

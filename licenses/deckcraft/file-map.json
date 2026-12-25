@@ -2695,7 +2695,7 @@
       "source_path": "crates/ui-egui/src/theme.rs",
       "source_sha256": "d8d6f55195ac5b0c22d49ec313b716fcfab6cb2c08b3c15445b1ed1fcbe97c6a",
       "target_path": "crates/joydeck-ui-gpui/src/chrome.rs",
-      "adapted_sha256": "dbdf73ab23c8ab8b9e4c2f8c99636004142a9856e7dd14e4a164231a33ee0871",
+      "adapted_sha256": "5173b76dc62df98bc7cc0c7b02e593cef2148dc720e6d5c394f4fed86d7602df",
       "changes": [
         "R8: adapt typed media references / object ID and resource remapping / layout and theme tokens to pure engine or GPUI Kit; no egui dependency",
         "rustfmt; bounded transactions, errors and clipboard serialization; original MIT attribution retained",
@@ -2715,13 +2715,14 @@
       "ribbon_collapse_navigation": "2026-11-13: toggle the selected ribbon tab on double-click and retain the tab strip for expanded or collapsed File pages.",
       "desktop_product_icons": "2026-11-18: embedded native product icons/logos for every product window; portable desktop registration and complete shared artwork source fingerprints; original attribution retained.",
       "l10n": "2026-11-26: shared joyoffice-l10n locale architecture and JoyDeck bilingual UI localization",
-      "gpui_kit_1_1_0": "Use Kit search controls, font match highlighting and report asynchronous slideshow failures."
+      "gpui_kit_1_1_0": "Use Kit search controls, font match highlighting and report asynchronous slideshow failures.",
+      "document_tabs": "2026-12-25: host the document tab bar in the deck chrome."
     },
     {
       "source_path": "crates/ui-egui/src/ribbon.rs",
       "source_sha256": "036692f8a885af7b61dfcd7e065f371f46c7db67854c0df9d205c91f35d9049a",
       "target_path": "crates/joydeck-ui-gpui/src/chrome.rs",
-      "adapted_sha256": "dbdf73ab23c8ab8b9e4c2f8c99636004142a9856e7dd14e4a164231a33ee0871",
+      "adapted_sha256": "5173b76dc62df98bc7cc0c7b02e593cef2148dc720e6d5c394f4fed86d7602df",
       "changes": [
         "R8: adapt typed media references / object ID and resource remapping / layout and theme tokens to pure engine or GPUI Kit; no egui dependency",
         "rustfmt; bounded transactions, errors and clipboard serialization; original MIT attribution retained",
@@ -2741,13 +2742,14 @@
       "ribbon_collapse_navigation": "2026-11-13: toggle the selected ribbon tab on double-click and retain the tab strip for expanded or collapsed File pages.",
       "desktop_product_icons": "2026-11-18: embedded native product icons/logos for every product window; portable desktop registration and complete shared artwork source fingerprints; original attribution retained.",
       "l10n": "2026-11-26: shared joyoffice-l10n locale architecture and JoyDeck bilingual UI localization",
-      "gpui_kit_1_1_0": "Use Kit search controls, font match highlighting and report asynchronous slideshow failures."
+      "gpui_kit_1_1_0": "Use Kit search controls, font match highlighting and report asynchronous slideshow failures.",
+      "document_tabs": "2026-12-25: host the document tab bar in the deck chrome."
     },
     {
       "source_path": "crates/ui-egui/src/widgets.rs",
       "source_sha256": "d62cc3cce0436f1118c6486f52c5d90175aeaa79751602a89dbf01aa8d233bf9",
       "target_path": "crates/joydeck-ui-gpui/src/chrome.rs",
-      "adapted_sha256": "dbdf73ab23c8ab8b9e4c2f8c99636004142a9856e7dd14e4a164231a33ee0871",
+      "adapted_sha256": "5173b76dc62df98bc7cc0c7b02e593cef2148dc720e6d5c394f4fed86d7602df",
       "changes": [
         "R8: adapt typed media references / object ID and resource remapping / layout and theme tokens to pure engine or GPUI Kit; no egui dependency",
         "rustfmt; bounded transactions, errors and clipboard serialization; original MIT attribution retained",
@@ -2767,7 +2769,8 @@
       "ribbon_collapse_navigation": "2026-11-13: toggle the selected ribbon tab on double-click and retain the tab strip for expanded or collapsed File pages.",
       "desktop_product_icons": "2026-11-18: embedded native product icons/logos for every product window; portable desktop registration and complete shared artwork source fingerprints; original attribution retained.",
       "l10n": "2026-11-26: shared joyoffice-l10n locale architecture and JoyDeck bilingual UI localization",
-      "gpui_kit_1_1_0": "Use Kit search controls, font match highlighting and report asynchronous slideshow failures."
+      "gpui_kit_1_1_0": "Use Kit search controls, font match highlighting and report asynchronous slideshow failures.",
+      "document_tabs": "2026-12-25: host the document tab bar in the deck chrome."
     },
     {
       "source_path": "crates/metafile/src/bytes.rs",
