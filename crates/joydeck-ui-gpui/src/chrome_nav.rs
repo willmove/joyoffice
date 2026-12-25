@@ -637,8 +637,12 @@ impl Viewer {
                         Ok(None) => {}
                         Err(_) => s.message = s.t("save.dialog_open_failed").into(),
                     }
+                    let was_closing = s.close_after_save;
                     s.close_after_save = false;
                     s.pending_replace = None;
+                    if s.tabbed && was_closing {
+                        cx.emit(tabs::TabRequest::CloseCancelled);
+                    }
                 });
             });
         })

@@ -160,6 +160,14 @@ impl JoyWord {
                 .is_some_and(|r| !r.is_composing())
     }
 
+    fn finish_close(&mut self, cx: &mut Context<Self>) {
+        if self.tabbed {
+            cx.emit(crate::tabs::TabRequest::CloseConfirmed);
+        } else {
+            cx.quit();
+        }
+    }
+
     pub(super) fn request_close(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         if self.inline_markdown() {
             self.close_markdown_object(window, cx);
@@ -199,7 +207,7 @@ impl JoyWord {
             if let Some(r) = self.canvas.reader.as_mut() {
                 r.finish_recovery(false);
             }
-            cx.quit();
+            self.finish_close(cx);
         }
     }
     pub(super) fn discard_pending(&mut self, _: &mut Window, cx: &mut Context<Self>) {
@@ -212,7 +220,7 @@ impl JoyWord {
         self.confirm_discard = false;
         if self.close_pending {
             self.close_pending = false;
-            cx.quit();
+            self.finish_close(cx);
         } else if let Some(change) = self.pending_document.take() {
             self.apply_document_change(change, cx);
         }
@@ -480,21 +488,28 @@ impl JoyWord {
                                     )
                                     .into(),
                             );
-                            if let Some(path) = reader.source_path()
-                                && let Err(error) = v.shell.remember_document(path)
-                            {
-                                v.shell.notice = Some(format!(
-                                    "{} {error}",
-                                    v.shell.tr("文档已保存。", "Document saved.")
-                                ));
+                            if let Some(path) = reader.source_path() {
+                                match v.shell.remember_document(path) {
+                                    Ok(()) if v.tabbed => {
+                                        cx.emit(crate::tabs::TabRequest::PreferencesChanged);
+                                    }
+                                    Ok(()) => {}
+                                    Err(error) => {
+                                        v.shell.notice = Some(format!(
+                                            "{} {error}",
+                                            v.shell.tr("文档已保存。", "Document saved.")
+                                        ));
+                                    }
+                                }
                             }
                             if !reader.is_dirty() && v.confirm_discard {
                                 v.confirm_discard = false;
                                 if v.close_pending {
+                                    v.close_pending = false;
                                     if let Some(r) = v.canvas.reader.as_mut() {
                                         r.finish_recovery(false);
                                     }
-                                    cx.quit();
+                                    v.finish_close(cx);
                                 } else if let Some(change) = v.pending_document.take() {
                                     v.apply_document_change(change, cx);
                                 }

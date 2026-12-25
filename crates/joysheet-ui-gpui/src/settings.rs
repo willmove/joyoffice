@@ -9,7 +9,7 @@ use serde_json::{Value, json};
 impl Desktop {
     pub fn set_options(&mut self, params: &Value, cx: &mut Context<Self>) -> Result<Value, String> {
         let mut prefs = self.preferences.clone();
-        for key in ["dark", "autosave", "formulaBar", "autocomplete", "recovery", "animations"] {
+        for key in ["dark", "autosave", "formulaBar", "autocomplete", "recovery", "animations", "documentTabs"] {
             if let Some(v) = params.get(key) {
                 let on = v.as_bool().ok_or_else(|| format!("{key} must be true or false"))?;
                 match key {
@@ -18,6 +18,7 @@ impl Desktop {
                     "formulaBar" => prefs.formula_bar = on,
                     "autocomplete" => prefs.autocomplete = on,
                     "recovery" => prefs.recovery = on,
+                    "documentTabs" => prefs.document_tabs = on,
                     _ => {
                         if on {
                             return Err("Animated transitions are not available in this build".into());
@@ -48,6 +49,7 @@ impl Desktop {
         self.autosave_revision = None;
         joyoffice_ui::apply_theme(self.preferences.theme_preset(), joyoffice_ui::Brand::Sheet, None, cx);
         joyoffice_ui::apply_locale(self.preferences.ui_locale(), cx);
+        joyoffice_ui::apply_document_tabs(self.preferences.document_tabs, cx);
         cx.set_global(crate::SharedPreferences(self.preferences.clone()));
         cx.notify();
         Ok(json!({
@@ -58,6 +60,7 @@ impl Desktop {
             "autocomplete": self.preferences.autocomplete,
             "recovery": self.preferences.recovery,
             "animations": self.preferences.animations,
+            "documentTabs": self.preferences.document_tabs,
             "language": self.preferences.ui_locale().tag(),
             "languages": joyoffice_ui::UiLocale::ALL.iter().map(|l| l.tag()).collect::<Vec<_>>(),
         }))
@@ -134,6 +137,22 @@ impl Desktop {
                     }
                 });
             })
+        });
+        panel = panel.child({
+            let view = cx.entity().downgrade();
+            joyoffice_ui::document_tabs_options_section(
+                self.preferences.document_tabs,
+                self.locale(),
+                self.palette(),
+                370.0,
+                move |enabled, _, cx| {
+                    let _ = view.update(cx, |this, cx| {
+                        if let Err(error) = this.set_options(&json!({"documentTabs": enabled}), cx) {
+                            this.alert(error);
+                        }
+                    });
+                },
+            )
         });
         panel = panel.child(Button::new("open-recovery").label("恢复其他会话的副本… / Recovery copies…").on_click(cx.listener(|this, _, _, cx| {
             this.daily_group = 21;

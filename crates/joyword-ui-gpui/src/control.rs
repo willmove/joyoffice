@@ -44,17 +44,16 @@ struct Pending {
     reply: mpsc::SyncSender<Value>,
 }
 
-pub(super) fn install(port: u16, view: &gpui::Entity<JoyWord>, w: &Window, cx: &mut App) {
+pub(super) fn install_tabs(port: u16, cx: &mut App) {
     let (tx, rx) = async_channel::bounded(1);
     if let Err(error) = start(port, tx) {
-        view.update(cx, |v, cx| {
-            v.shell.notice = Some(format!("Control: {error}"));
-            cx.notify();
-        });
+        if let Some((_, tabs)) = crate::tabs::WordWindows::active_or_any(cx) {
+            tabs.update(cx, |t, cx| {
+                t.set_control_notice(format!("Control: {error}"), cx);
+            });
+        }
         return;
     }
-    let handle = w.window_handle();
-    let view = view.downgrade();
     cx.spawn(async move |cx| {
         while let Ok(pending) = rx.recv().await {
             let id = pending.request["id"].clone();
@@ -62,16 +61,19 @@ pub(super) fn install(port: u16, view: &gpui::Entity<JoyWord>, w: &Window, cx: &
                 Err("control request expired".into())
             } else {
                 cx.update(|cx| {
+                    let Some((handle, tabs)) = crate::tabs::WordWindows::active_or_any(cx) else {
+                        return Err("window closed".to_string());
+                    };
                     handle
                         .update(cx, |_, w, cx| {
-                            view.update(cx, |v, cx| v.control_request(&pending.request, w, cx))
-                                .map_err(|_| "window closed".to_string())?
+                            tabs.update(cx, |t, cx| t.control_request(&pending.request, w, cx))
                         })
                         .map_err(|_| "window closed".to_string())?
                 })
             };
             let _ = pending.reply.send(reply(id, result));
-            if view.upgrade().is_none() {
+            let has_windows = cx.update(|cx| crate::tabs::WordWindows::active_or_any(cx).is_some());
+            if !has_windows {
                 break;
             }
         }
@@ -193,7 +195,7 @@ fn connection(
 }
 
 impl JoyWord {
-    fn control_request(
+    pub(super) fn control_request(
         &mut self,
         request: &Value,
         w: &mut Window,

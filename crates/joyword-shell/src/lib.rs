@@ -77,6 +77,7 @@ pub struct Shell {
     pub locale: Locale,
     pub dark: bool,
     pub theme: ThemePreset,
+    pub document_tabs: bool,
     pub zoom: u16,
     pub document_number: u32,
     pub notice: Option<String>,
@@ -97,6 +98,7 @@ impl Default for Shell {
                 .map_or(Locale::ZhCn, |p| p.prefs.ui_locale),
             dark: false,
             theme: ThemePreset::VerdantLight,
+            document_tabs: false,
             zoom: 100,
             document_number: 1,
             notice: None,
@@ -127,7 +129,23 @@ impl Shell {
                     self.dark,
                 ));
             self.dark = self.theme.is_dark();
+            self.document_tabs = loaded
+                .prefs
+                .unknown
+                .iter()
+                .find(|(k, _)| k == "window.document_tabs")
+                .is_some_and(|(_, v)| v.eq_ignore_ascii_case("true"));
         }
+    }
+
+    pub fn set_document_tabs(&mut self, enabled: bool) -> Result<(), String> {
+        let previous = self.document_tabs;
+        self.document_tabs = enabled;
+        if let Err(error) = self.persist() {
+            self.document_tabs = previous;
+            return Err(error);
+        }
+        Ok(())
     }
 
     pub fn set_theme(&mut self, theme: ThemePreset) -> Result<(), String> {
@@ -290,10 +308,9 @@ impl Shell {
     fn persist_candidate(&self, mut loaded: Loaded) -> Result<Loaded, String> {
         if let Some(store) = &self.store {
             loaded.prefs.ui_locale = self.locale;
-            loaded
-                .prefs
-                .unknown
-                .retain(|(k, _)| k != "preview.theme" && k != "appearance.theme");
+            loaded.prefs.unknown.retain(|(k, _)| {
+                k != "preview.theme" && k != "appearance.theme" && k != "window.document_tabs"
+            });
             loaded
                 .prefs
                 .unknown
@@ -301,6 +318,10 @@ impl Shell {
             loaded.prefs.unknown.push((
                 "preview.theme".into(),
                 if self.dark { "dark" } else { "light" }.into(),
+            ));
+            loaded.prefs.unknown.push((
+                "window.document_tabs".into(),
+                if self.document_tabs { "true" } else { "false" }.into(),
             ));
             store
                 .save(&loaded)
@@ -318,6 +339,7 @@ mod tests {
             locale: Locale::ZhCn,
             dark: false,
             theme: ThemePreset::VerdantLight,
+            document_tabs: false,
             zoom: 100,
             document_number: 1,
             notice: None,
@@ -542,6 +564,40 @@ mod tests {
                 .unknown
                 .contains(&("preview.theme".into(), "light".into()))
         );
+        Ok(())
+    }
+
+    #[test]
+    fn document_tabs_defaults_off_and_persists_round_trip() -> Result<(), Box<dyn std::error::Error>>
+    {
+        let root = tempfile::tempdir()?;
+        let store = PrefsStore::new(root.path());
+        let mut shell = Shell {
+            preferences: Some(store.load(Locale::ZhCn)),
+            store: Some(store),
+            ..isolated()
+        };
+        shell.reload_appearance();
+        assert!(!shell.document_tabs);
+        shell.set_document_tabs(true)?;
+        assert!(shell.document_tabs);
+        let store2 = PrefsStore::new(root.path());
+        let mut reloaded = Shell {
+            preferences: Some(store2.load(Locale::ZhCn)),
+            store: Some(store2),
+            ..isolated()
+        };
+        reloaded.reload_appearance();
+        assert!(reloaded.document_tabs);
+        reloaded.set_document_tabs(false)?;
+        let store3 = PrefsStore::new(root.path());
+        let mut reloaded_off = Shell {
+            preferences: Some(store3.load(Locale::ZhCn)),
+            store: Some(store3),
+            ..isolated()
+        };
+        reloaded_off.reload_appearance();
+        assert!(!reloaded_off.document_tabs);
         Ok(())
     }
 }

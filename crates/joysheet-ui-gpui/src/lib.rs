@@ -42,6 +42,7 @@ mod ribbon_icons;
 mod ribbon_menus;
 mod ribbon_widgets;
 mod settings;
+mod tabs;
 mod tracing;
 mod validation;
 mod window_tools;
@@ -111,7 +112,7 @@ fn install_worksheet_keys(cx: &mut App) {
 #[derive(Clone, Default)]
 pub struct LaunchOptions {
     pub sample: Option<String>,
-    pub path: Option<String>,
+    pub paths: Vec<String>,
     pub control: Option<u16>,
     pub diagnostics: bool,
 }
@@ -120,21 +121,25 @@ pub fn run(options: LaunchOptions) -> Result<(), String> {
     joyoffice_ui::prepare_desktop_graphics()?;
     outline_text::start();
     let engine = EngineClient::start()?;
-    let pending_password = if let Some(path) = options.path {
-        match engine.execute("file.open", serde_json::json!({"path":path}))?.result {
-            Ok(_) => None,
-            Err(error) if password::needs_password(&path, &error) => {
-                engine.execute("file.new", serde_json::json!({}))?.result?;
-                Some(path)
+    let mut pending_passwords = Vec::new();
+    if !options.paths.is_empty() {
+        for path in options.paths {
+            match engine.execute("file.open", serde_json::json!({"path": path}))?.result {
+                Ok(_) => {}
+                Err(error) if password::needs_password(&path, &error) => {
+                    pending_passwords.push(path);
+                }
+                Err(error) => return Err(error),
             }
-            Err(error) => return Err(error),
+        }
+        if engine.latest().windows.is_empty() {
+            engine.execute("file.new", serde_json::json!({}))?.result?;
         }
     } else {
         engine
             .execute("file.new", options.sample.map(|sample| serde_json::json!({"sample":sample})).unwrap_or_else(|| serde_json::json!({})))?
             .result?;
-        None
-    };
+    }
     let diagnostics = options.diagnostics;
     let log_startup = move |message: &str| {
         if diagnostics {
@@ -168,7 +173,7 @@ pub fn run(options: LaunchOptions) -> Result<(), String> {
         });
         cx.set_global(SharedPreferences(preferences.clone()));
         cx.set_global(OpenRequests(std::sync::Mutex::new(open_requests)));
-        cx.set_global(password::PasswordRequests(pending_password.into_iter().map(|path| (path, false)).collect()));
+        cx.set_global(password::PasswordRequests(pending_passwords.into_iter().map(|path| (path, false)).collect()));
         cx.set_menus([
             Menu::new("File").items([
                 MenuItem::action("New", NewWorkbook),
@@ -186,22 +191,33 @@ pub fn run(options: LaunchOptions) -> Result<(), String> {
         ]);
         joyoffice_ui::apply_theme(preferences.theme_preset(), joyoffice_ui::Brand::Sheet, None, cx);
         joyoffice_ui::apply_locale(preferences.ui_locale(), cx);
+        joyoffice_ui::apply_document_tabs(preferences.document_tabs, cx);
         joyoffice_ui::start_updates(joyoffice_ui::Brand::Sheet, Some(joysheet_platform::config_dir()), cx);
         cx.set_global(desktop::NativeWindows::default());
         cx.set_global(desktop::NativeFocus::default());
         let queue = server.as_ref().map(|s| s.queue.clone()).unwrap_or_default();
         cx.set_global(control::ControlRuntime { _server: server, queue, diagnostics });
-        let id = engine.latest().active_window;
-        desktop::open(engine, id, cx, move |opened, cx| match opened {
-            Ok(()) => {
-                cx.activate(true);
-                log_startup("desktop window initialized");
-            }
-            Err(error) => {
-                startup_failure.set(Some(error));
-                joyoffice_ui::quit_after_startup_failure(cx);
-            }
-        });
+        let initial_ids: Vec<u64> = engine.latest().windows.iter().map(|w| w.window).collect();
+        let batches: Vec<Vec<u64>> = if preferences.document_tabs { vec![initial_ids] } else { initial_ids.into_iter().map(|id| vec![id]).collect() };
+        for (index, batch) in batches.into_iter().enumerate() {
+            let startup_failure = startup_failure.clone();
+            tabs::open_window_for(engine.clone(), batch, cx, move |opened, cx| match opened {
+                Ok(()) => {
+                    cx.activate(true);
+                    if index == 0 {
+                        log_startup("desktop window initialized");
+                    }
+                }
+                Err(error) => {
+                    if index == 0 && cx.windows().is_empty() {
+                        startup_failure.set(Some(error));
+                        joyoffice_ui::quit_after_startup_failure(cx);
+                    } else {
+                        eprintln!("JoySheet window open error: {error}");
+                    }
+                }
+            });
+        }
     });
     failure.take().map_or(Ok(()), Err)
 }

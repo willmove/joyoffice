@@ -323,7 +323,13 @@ impl JoyWord {
         self.shell.zoom = ((preview_width - 68.) * 75. / 612.)
             .floor()
             .clamp(20., 150.) as u16;
-        self.canvas.viewport = (f32::from(size.height) - 90.).max(1.);
+        let chrome_height = 90.
+            + if self.tab_bar_visible {
+                joyoffice_ui::DOCUMENT_TAB_BAR_HEIGHT
+            } else {
+                0.
+            };
+        self.canvas.viewport = (f32::from(size.height) - chrome_height).max(1.);
         self.prepare_canvas(w, cx);
         let mut root = div()
             .size_full()
@@ -336,16 +342,20 @@ impl JoyWord {
             .on_action(cx.listener(|v, _: &SaveAsDocument, w, cx| {
                 v.submit_markdown(Submit::Save(true), w, cx)
             }))
-            .on_action(cx.listener(|v, _: &Quit, w, cx| v.request_close(w, cx)));
+            .when(!self.tabbed, |el| {
+                el.on_action(cx.listener(|v, _: &Quit, w, cx| v.request_close(w, cx)))
+            });
         let Some(d) = &self.markdown else {
             return root;
         };
-        let title = self.document_title();
-        w.set_window_title(&if d.changed && !title.starts_with('*') {
-            format!("* {title}")
-        } else {
-            title
-        });
+        if !self.tabbed {
+            let title = self.document_title();
+            w.set_window_title(&if d.changed && !title.starts_with('*') {
+                format!("* {title}")
+            } else {
+                title
+            });
+        }
         let p = self.palette();
         let tr = |zh, en| self.shell.tr(zh, en);
         let mut bar = div()

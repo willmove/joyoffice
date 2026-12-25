@@ -38,6 +38,7 @@ mod ribbon;
 mod save;
 mod search;
 mod styles;
+mod tabs;
 mod text_accessibility;
 mod view_ribbon;
 use document_view::{DocumentCanvas, DocumentChange, OpenSource};
@@ -48,7 +49,7 @@ use gpui::component::{Disableable, Selectable, Sizable};
 use gpui::prelude::*;
 use gpui::{
     App, Bounds, Context, FocusHandle, KeyBinding, Menu, MenuItem, Render, ScrollHandle,
-    SharedString, Window, WindowBounds, WindowOptions, actions, div, px, rgb, size,
+    SharedString, Window, actions, div, px, rgb, size,
 };
 use gpui_kit as gpui;
 use joyoffice_ui::{Brand, Palette, metrics};
@@ -88,11 +89,16 @@ actions!(
         ToggleLanguage,
         ToggleRibbon,
         DocumentTab,
-        DocumentBackTab
+        DocumentBackTab,
+        CloseTab,
+        NextTab,
+        PreviousTab
     ]
 );
 
 struct JoyWord {
+    tabbed: bool,
+    tab_bar_visible: bool,
     shell: Shell,
     focus: FocusHandle,
     scroll: ScrollHandle,
@@ -185,6 +191,8 @@ impl JoyWord {
         joyoffice_ui::apply_theme(shell.theme, Brand::Word, Some(window), cx);
         joyoffice_ui::apply_locale(shell.locale, cx);
         JoyWord {
+            tabbed: false,
+            tab_bar_visible: false,
             shell,
             focus,
             scroll: ScrollHandle::new(),
@@ -247,6 +255,9 @@ impl JoyWord {
             Ok(()) => {
                 self.shell.notice = None;
                 joyoffice_ui::apply_theme(theme, Brand::Word, Some(window), cx);
+                if self.tabbed {
+                    cx.emit(tabs::TabRequest::ThemeChanged(theme));
+                }
             }
             Err(error) => self.shell.notice = Some(error),
         }
@@ -262,7 +273,29 @@ impl JoyWord {
             Ok(()) => {
                 self.shell.notice = None;
                 joyoffice_ui::apply_locale(locale, cx);
-                window.set_window_title(&self.document_title());
+                if self.tabbed {
+                    cx.emit(tabs::TabRequest::LocaleChanged(locale));
+                } else {
+                    window.set_window_title(&self.document_title());
+                }
+            }
+            Err(error) => self.shell.notice = Some(error),
+        }
+        cx.notify();
+    }
+    fn select_document_tabs(
+        &mut self,
+        enabled: bool,
+        _window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        match self.shell.set_document_tabs(enabled) {
+            Ok(()) => {
+                self.shell.notice = None;
+                joyoffice_ui::apply_document_tabs(enabled, cx);
+                if self.tabbed {
+                    cx.emit(tabs::TabRequest::DocumentTabsChanged(enabled));
+                }
             }
             Err(error) => self.shell.notice = Some(error),
         }
@@ -327,11 +360,15 @@ impl JoyWord {
                 if self.saving {
                     return;
                 }
+                let was_closing = self.close_pending;
                 self.confirm_discard = false;
                 self.replace_confirm = None;
                 self.pending_document = None;
                 self.close_pending = false;
                 window.focus(&self.focus, cx);
+                if self.tabbed && was_closing {
+                    cx.emit(tabs::TabRequest::CloseCancelled);
+                }
                 cx.notify();
                 return;
             }
@@ -376,15 +413,23 @@ impl JoyWord {
                 self.shell.notice = None;
                 if id == "view.theme" {
                     joyoffice_ui::apply_theme(self.shell.theme, Brand::Word, Some(window), cx);
+                    if self.tabbed {
+                        cx.emit(tabs::TabRequest::ThemeChanged(self.shell.theme));
+                    }
                 }
                 if id == "view.language" {
                     joyoffice_ui::apply_locale(self.shell.locale, cx);
+                    if self.tabbed {
+                        cx.emit(tabs::TabRequest::LocaleChanged(self.shell.locale));
+                    }
                 }
                 if id == "file.new" {
                     self.file_page = false;
                     self.begin_open(OpenSource::Blank, cx);
                 }
-                window.set_window_title(&self.document_title());
+                if !self.tabbed {
+                    window.set_window_title(&self.document_title());
+                }
             }
             Err(error) => self.shell.notice = Some(error),
         }
@@ -751,7 +796,9 @@ impl Render for JoyWord {
             self.sync_layout_controls(window, cx);
         }
         self.sync_advanced();
-        window.set_window_title(&self.document_title());
+        if !self.tabbed {
+            window.set_window_title(&self.document_title());
+        }
         if self.confirm_discard && !self.discard_focus.contains_focused(window, cx) {
             window.focus(&self.discard_focus, cx);
         }
@@ -783,18 +830,23 @@ impl Render for JoyWord {
         // A pending save decision owns keyboard and menu actions until resolved.
         if !self.confirm_discard {
             content = content
-                .on_drop(cx.listener(|v, paths: &gpui::ExternalPaths, _, cx| {
-                    if let [path] = paths.paths() {
-                        v.begin_open(OpenSource::File(path.clone()), cx);
-                    } else {
-                        v.shell.notice = Some(
-                            v.shell
-                                .tr("请拖入一个本地文档", "Drop one local document")
-                                .into(),
-                        );
-                        cx.notify();
-                    }
-                }))
+                .when(!self.tabbed, |el| {
+                    el.on_drop(cx.listener(|v, paths: &gpui::ExternalPaths, _, cx| {
+                        if let [path] = paths.paths() {
+                            v.begin_open(OpenSource::File(path.clone()), cx);
+                        } else {
+                            v.shell.notice = Some(
+                                v.shell
+                                    .tr("请拖入一个本地文档", "Drop one local document")
+                                    .into(),
+                            );
+                            cx.notify();
+                        }
+                    }))
+                    .on_action(
+                        cx.listener(|this, _: &Quit, window, cx| this.request_close(window, cx)),
+                    )
+                })
                 .on_action(cx.listener(|v, _: &SearchCommands, w, cx| v.open_command_search(w, cx)))
                 .on_action(cx.listener(|v, _: &InsertLink, w, cx| v.insert_link_form(w, cx)))
                 .on_action(cx.listener(|v, _: &ToggleRibbon, _, cx| {
@@ -836,7 +888,6 @@ impl Render for JoyWord {
                 .on_action(cx.listener(|this, _: &Paste, window, cx| {
                     this.clipboard("edit.paste", window, cx)
                 }))
-                .on_action(cx.listener(|this, _: &Quit, window, cx| this.request_close(window, cx)))
                 .on_key_down(cx.listener(|this, event: &gpui::KeyDownEvent, window, cx| {
                     if this.file_page_visible() && event.keystroke.key == "escape" {
                         if this.confirm_discard {
@@ -1092,20 +1143,20 @@ pub fn try_run() -> Result<(), String> {
     let open_requests = {
         let (send, receive) = async_channel::bounded(16);
         application.on_open_urls(move |urls| {
-            // This editor has one document window. Use the first supported file in a batch.
-            let path = urls.iter().find_map(|value| {
-                let path = url::Url::parse(value).ok()?.to_file_path().ok()?;
-                path.extension()
-                    .is_some_and(|ext| {
-                        ext.eq_ignore_ascii_case("docx")
-                            || ext.eq_ignore_ascii_case("md")
-                            || ext.eq_ignore_ascii_case("markdown")
-                    })
-                    .then_some(path)
-            });
-            if let Some(path) = path
-                && send.try_send(path).is_err()
-            {
+            let paths: Vec<std::path::PathBuf> = urls
+                .iter()
+                .filter_map(|value| {
+                    let path = url::Url::parse(value).ok()?.to_file_path().ok()?;
+                    path.extension()
+                        .is_some_and(|ext| {
+                            ext.eq_ignore_ascii_case("docx")
+                                || ext.eq_ignore_ascii_case("md")
+                                || ext.eq_ignore_ascii_case("markdown")
+                        })
+                        .then_some(path)
+                })
+                .collect();
+            if !paths.is_empty() && send.try_send(paths).is_err() {
                 eprintln!("JoyWord could not queue a macOS document open request");
             }
         });
@@ -1121,6 +1172,7 @@ pub fn try_run() -> Result<(), String> {
                 cx,
             );
             bind_document_keys(cx);
+            tabs::bind_tab_keys(cx);
 
             cx.bind_keys([
                 KeyBinding::new("ctrl-s", SaveDocument, Some("JoyWord")),
@@ -1170,6 +1222,8 @@ pub fn try_run() -> Result<(), String> {
                         MenuItem::action("打开文档…", OpenDocument),
                         MenuItem::action("保存", SaveDocument),
                         MenuItem::action("另存为…", SaveAsDocument),
+                        MenuItem::separator(),
+                        MenuItem::action("关闭标签页", CloseTab),
                         #[cfg(not(target_os = "macos"))]
                         MenuItem::action("退出", Quit),
                     ],
@@ -1205,128 +1259,95 @@ pub fn try_run() -> Result<(), String> {
                     ],
                 },
             ]);
-            let bounds = Bounds::centered(None, size(px(1440.0), px(900.0)), cx);
-            joyoffice_ui::open_window(
-                WindowOptions {
-                    window_bounds: Some(WindowBounds::Windowed(bounds)),
-                    window_min_size: Some(size(px(700.0), px(500.0))),
-                    titlebar: Some(gpui::TitlebarOptions {
-                        title: Some("JoyWord".into()),
-                        ..Default::default()
-                    }),
-                    ..joyoffice_ui::product_window_options(joyoffice_ui::Brand::Word)
-                },
-                cx,
-                move |window, cx| {
-                    let view = cx.new(|cx| JoyWord::new(window, cx));
-                    let close_view = view.downgrade();
-                    window.on_window_should_close(cx, move |window, cx| {
-                        let _ = close_view.update(cx, |this, cx| this.request_close(window, cx));
-                        false
-                    });
-                    view.update(cx, |this, cx| {
-                        this.start_blink(cx);
-                        cx.spawn(async |view, cx| {
-                            let path = cx
-                                .background_executor()
-                                .spawn(async { joyword_shell::legacy_recovery_directory() })
-                                .await;
-                            if let Some(path) = path {
-                                let _ = view.update(cx, |this, cx| {
-                                    this.legacy_recovery = Some(path);
-                                    cx.notify();
-                                });
-                            }
-                        })
-                        .detach();
-                        let focus = this.focus.clone();
-                        this.subscriptions.push(
-                            cx.on_blur(&focus, window, |v, window, cx| {
-                                v.cancel_preedit(window, cx)
-                            }),
-                        );
-                        this.subscriptions.push(cx.observe_window_activation(
-                            window,
-                            |v, window, cx| {
-                                if !window.is_window_active() {
-                                    v.cancel_preedit(window, cx);
-                                }
-                            },
-                        ));
-                    });
-                    let (port, source) = startup_options(std::env::args_os().skip(1));
-                    if let Some(port) = port {
-                        control::install(port, &view, window, cx);
+            let initial_shell = Shell::default();
+            joyoffice_ui::apply_document_tabs(initial_shell.document_tabs, cx);
+            cx.set_global(tabs::WordWindows::default());
+            cx.on_window_closed(|cx, _| {
+                if cx.windows().is_empty() {
+                    cx.quit();
+                }
+            })
+            .detach();
+            let (port, sources) = startup_options(std::env::args_os().skip(1));
+            let batches: Vec<Vec<OpenSource>> = if initial_shell.document_tabs {
+                vec![sources]
+            } else {
+                sources.into_iter().map(|source| vec![source]).collect()
+            };
+            let control_port = std::rc::Rc::new(std::cell::Cell::new(port));
+            #[cfg(target_os = "macos")]
+            listen_for_system_open(cx, open_requests);
+            for (index, batch) in batches.into_iter().enumerate() {
+                let startup_failure = startup_failure.clone();
+                let control_port = control_port.clone();
+                tabs::open_word_window(batch, cx, move |result, cx| match result {
+                    Ok(_) => {
+                        if let Some(port) = control_port.take() {
+                            tabs::install_control(port, cx);
+                        }
+                        cx.activate(true);
                     }
-                    view.update(cx, |this, cx| this.begin_open(source, cx));
-                    #[cfg(target_os = "macos")]
-                    listen_for_system_open(&view, window, cx, open_requests);
-                    view
-                },
-                move |result, cx| match result {
-                    Ok(_) => cx.activate(true),
                     Err(error) => {
-                        startup_failure.set(Some(format!("could not open a window: {error}")));
-                        joyoffice_ui::quit_after_startup_failure(cx);
+                        if index == 0 && cx.windows().is_empty() {
+                            startup_failure.set(Some(format!("could not open a window: {error}")));
+                            joyoffice_ui::quit_after_startup_failure(cx);
+                        } else {
+                            eprintln!("JoyWord could not open a window: {error}");
+                        }
                     }
-                },
-            );
+                });
+            }
         });
     failure.take().map_or(Ok(()), Err)
 }
 
 #[cfg(target_os = "macos")]
-fn listen_for_system_open(
-    view: &gpui::Entity<JoyWord>,
-    window: &Window,
-    cx: &App,
-    requests: async_channel::Receiver<std::path::PathBuf>,
-) {
-    let handle = window.window_handle();
-    let view = view.downgrade();
+fn listen_for_system_open(cx: &App, requests: async_channel::Receiver<Vec<std::path::PathBuf>>) {
     cx.spawn(async move |cx| {
-        while let Ok(path) = requests.recv().await {
-            let opened = cx.update(|cx| {
-                handle.update(cx, |_, window, cx| {
-                    window.activate_window();
-                    cx.activate(true);
-                    view.update(cx, |this, cx| {
-                        if this.saving || this.close_pending {
-                            this.shell.notice = Some(
-                                this.shell.tr(
-                                    "请先完成保存或关闭，再重新打开文档。",
-                                    "Finish saving or closing before retrying the open request.",
-                                ).into(),
-                            );
-                            cx.notify();
-                        } else if this
-                            .canvas
-                            .reader
-                            .as_ref()
-                            .and_then(|reader| reader.source_path())
-                            != Some(path.as_path())
-                        {
-                            this.begin_open(OpenSource::File(path), cx);
-                        }
-                    })
-                })
-            });
-            if !matches!(opened, Ok(Ok(()))) {
-                break;
+        while let Ok(paths) = requests.recv().await {
+            if paths.is_empty() {
+                continue;
             }
+            cx.update(|cx| {
+                if let Some((handle, view)) = tabs::WordWindows::active_or_any(cx) {
+                    let _ = handle.update(cx, |_, window, cx| {
+                        window.activate_window();
+                        cx.activate(true);
+                        view.update(cx, |this, cx| {
+                            this.open_system_files(paths.clone(), window, cx);
+                        });
+                    });
+                } else {
+                    let batches: Vec<Vec<OpenSource>> = if joyoffice_ui::document_tabs_enabled(cx) {
+                        vec![paths.into_iter().map(OpenSource::File).collect()]
+                    } else {
+                        paths
+                            .into_iter()
+                            .map(|path| vec![OpenSource::File(path)])
+                            .collect()
+                    };
+                    for batch in batches {
+                        tabs::open_word_window(batch, cx, |res, cx| {
+                            if res.is_ok() {
+                                cx.activate(true);
+                            }
+                        });
+                    }
+                }
+            });
         }
     })
     .detach();
 }
 
 /// Match the JoyOffice launch convention, including an optional `--` before
-/// a file name that starts with a hyphen.
+/// a file name that starts with a hyphen. Multiple paths open in separate tabs.
 fn startup_options(
     args: impl IntoIterator<Item = std::ffi::OsString>,
-) -> (Option<u16>, OpenSource) {
+) -> (Option<u16>, Vec<OpenSource>) {
     let mut options = true;
     let mut port = None;
-    let mut path = None;
+    let mut paths = Vec::new();
     let mut args = args.into_iter();
     while let Some(arg) = args.next() {
         if options && arg == "--" {
@@ -1336,11 +1357,14 @@ fn startup_options(
                 .next()
                 .and_then(|v| v.to_str()?.parse().ok())
                 .filter(|p| *p != 0);
-        } else if path.is_none() && (!options || !arg.to_string_lossy().starts_with('-')) {
-            path = Some(arg.into());
+        } else if !options || !arg.to_string_lossy().starts_with('-') {
+            paths.push(OpenSource::File(arg.into()));
         }
     }
-    (port, path.map_or(OpenSource::Blank, OpenSource::File))
+    if paths.is_empty() {
+        paths.push(OpenSource::Blank);
+    }
+    (port, paths)
 }
 
 #[cfg(test)]
@@ -1349,21 +1373,42 @@ mod startup_tests {
 
     #[test]
     fn no_file_starts_a_blank_document() {
-        assert!(matches!(startup_options([]), (None, OpenSource::Blank)));
-        assert!(matches!(
-            startup_options(["--control".into(), "12345".into()]),
-            (Some(12345), OpenSource::Blank)
-        ));
+        let (port, sources) = startup_options([]);
+        assert_eq!(port, None);
+        assert!(matches!(sources.as_slice(), [OpenSource::Blank]));
+        let (port, sources) = startup_options(["--control".into(), "12345".into()]);
+        assert_eq!(port, Some(12345));
+        assert!(matches!(sources.as_slice(), [OpenSource::Blank]));
     }
 
     #[test]
     fn explicit_document_and_recovery_paths_take_precedence() {
         for name in ["工作文档.docx", "-恢复.jwr"] {
             let args = ["--control", "12345", "--", name];
+            let (port, sources) = startup_options(args.map(Into::into));
+            assert_eq!(port, Some(12345));
             assert!(matches!(
-                startup_options(args.map(Into::into)),
-                (Some(12345), OpenSource::File(path)) if path == std::path::Path::new(name)
+                sources.as_slice(),
+                [OpenSource::File(path)] if path == std::path::Path::new(name)
             ));
         }
+    }
+
+    #[test]
+    fn multiple_startup_paths_open_in_order() {
+        let args = ["first.docx", "second.docx", "--", "-third.jwr"];
+        let (port, sources) = startup_options(args.map(Into::into));
+        assert_eq!(port, None);
+        assert_eq!(sources.len(), 3);
+        assert!(matches!(
+            sources.as_slice(),
+            [
+                OpenSource::File(a),
+                OpenSource::File(b),
+                OpenSource::File(c),
+            ] if a == std::path::Path::new("first.docx")
+                && b == std::path::Path::new("second.docx")
+                && c == std::path::Path::new("-third.jwr")
+        ));
     }
 }

@@ -847,6 +847,7 @@ impl Desktop {
         }
         self.confirm_close = false;
         self.focus_grid(window, cx);
+        cx.emit(crate::tabs::SheetTabEvent::CloseCancelled);
         cx.notify();
     }
     pub fn render_close_dialog(&self, cx: &mut Context<Self>) -> impl IntoElement + use<> {

@@ -27,18 +27,14 @@ fn main() -> ExitCode {
                 return ExitCode::SUCCESS;
             }
             "--help" | "-h" => {
-                println!("joysheet [workbook.xlsx] [--sample sales|budget|grades] [--control PORT] [--diagnostics]");
+                println!("joysheet [workbook.xlsx ...] [--sample sales|budget|grades] [--control PORT] [--diagnostics]");
                 return ExitCode::SUCCESS;
             }
             _ if arg.starts_with('-') => {
                 eprintln!("unknown option: {arg}");
                 return ExitCode::FAILURE;
             }
-            _ if options.path.is_none() => options.path = Some(arg),
-            _ => {
-                eprintln!("only one workbook path is accepted");
-                return ExitCode::FAILURE;
-            }
+            _ => options.paths.push(arg),
         }
     }
     match joysheet_ui_gpui::run(options) {

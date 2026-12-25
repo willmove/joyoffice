@@ -16,16 +16,35 @@ use std::{
 
 #[derive(Default)]
 pub struct NativeWindows {
-    handles: HashMap<u64, AnyWindowHandle>,
+    pub handles: HashMap<u64, AnyWindowHandle>,
     pub drafts: HashSet<u64>,
     pub native: HashMap<u64, u64>,
-    opening: HashSet<u64>,
+    pub opening: HashSet<u64>,
 }
 impl NativeWindows {
     // All desktop views observe the same engine snapshots. Reserve a window once
     // across them until Kit has either returned a usable handle or failed.
-    fn begin_open(&mut self, id: u64) -> bool {
+    pub fn begin_open(&mut self, id: u64) -> bool {
         !self.handles.contains_key(&id) && self.opening.insert(id)
+    }
+    pub fn finish_open(&mut self, id: u64) {
+        self.opening.remove(&id);
+    }
+    pub fn register(&mut self, id: u64, handle: AnyWindowHandle, native: Option<u64>) {
+        self.opening.remove(&id);
+        self.handles.insert(id, handle);
+        if let Some(native) = native {
+            self.native.insert(id, native);
+        }
+    }
+    pub fn unregister(&mut self, id: u64) {
+        self.opening.remove(&id);
+        self.handles.remove(&id);
+        self.drafts.remove(&id);
+        self.native.remove(&id);
+    }
+    pub fn hosted_or_opening_except(&self, local: &HashSet<u64>) -> HashSet<u64> {
+        self.handles.keys().chain(self.opening.iter()).copied().filter(|id| !local.contains(id)).collect()
     }
 }
 impl Global for NativeWindows {}
@@ -49,59 +68,6 @@ impl NativeFocus {
             self.waiting = snapshot.active_window;
         }
     }
-}
-pub fn open(engine: EngineClient, id: Option<u64>, cx: &mut App, ready: impl FnOnce(Result<(), String>, &mut App) + 'static) {
-    if let Some(id) = id
-        && !cx.update_global::<NativeWindows, _>(|windows, _| windows.begin_open(id))
-    {
-        return;
-    }
-    let options = WindowOptions {
-        window_bounds: Some(WindowBounds::Windowed(Bounds::centered(None, size(px(1440.0), px(900.0)), cx))),
-        titlebar: Some(TitlebarOptions { title: Some("JoySheet".into()), ..Default::default() }),
-        ..joyoffice_ui::product_window_options(joyoffice_ui::Brand::Sheet)
-    };
-    let registry_engine = engine.clone();
-    joyoffice_ui::open_window(
-        options,
-        cx,
-        move |window, cx| cx.new(|cx| Desktop::new(engine, id, window, cx)),
-        move |opened, cx| {
-            if let Some(id) = id {
-                cx.update_global::<NativeWindows, _>(|windows, _| windows.opening.remove(&id));
-            }
-            let (handle, _) = match opened {
-                Ok(opened) => opened,
-                Err(error) => return ready(Err(error), cx),
-            };
-            if let Some(id) = id {
-                // A later engine snapshot can close a view before the UI task runs.
-                if registry_engine.latest().window(id).is_none() {
-                    let _ = handle.update(cx, |_, window, _| window.remove_window());
-                    if registry_engine.latest().windows.is_empty() {
-                        cx.quit();
-                    }
-                    return;
-                }
-                let native = handle
-                    .update(cx, |_, window, _| {
-                        raw_window_handle::HasWindowHandle::window_handle(window).ok().and_then(|h| match h.as_raw() {
-                            raw_window_handle::RawWindowHandle::Win32(w) => Some(w.hwnd.get() as u64),
-                            _ => None,
-                        })
-                    })
-                    .ok()
-                    .flatten();
-                cx.update_global::<NativeWindows, _>(|windows, _| {
-                    windows.handles.insert(id, handle);
-                    if let Some(native) = native {
-                        windows.native.insert(id, native);
-                    }
-                });
-            }
-            ready(Ok(()), cx);
-        },
-    );
 }
 
 #[derive(Clone)]
@@ -260,7 +226,6 @@ pub struct Desktop {
     pub(crate) save_as_pending: bool,
     pub close_focus: FocusHandle,
     pub close_button_bounds: HashMap<&'static str, Bounds<Pixels>>,
-    pub allow_close: bool,
     pub painted_cells: usize,
     pub paint_ms: f64,
     pub frame_samples: Vec<f64>,
@@ -293,24 +258,6 @@ impl Desktop {
         let import_text = cx.new(|cx| TextareaState::new(window, cx));
         let font_picker = crate::font_picker::FontPicker::new(window, cx);
         let mut subscriptions = Vec::new();
-        subscriptions.push(cx.observe_window_activation(window, |this, window, cx| {
-            if !window.is_window_active() {
-                return;
-            }
-            let latest = this.engine.latest();
-            let accept = cx.update_global::<NativeFocus, _>(|focus, _| {
-                focus.observe(&latest);
-                if latest.active_window == this.window_id {
-                    focus.waiting = None;
-                    false
-                } else {
-                    focus.waiting.is_none() && this.snapshot.active_window == latest.active_window
-                }
-            });
-            if accept && let Some(id) = this.window_id {
-                this.issue("__joysheet.nativeActivate", json!({"window":id,"previousActive":latest.active_window}), After::None, cx);
-            }
-        }));
         subscriptions.push(cx.subscribe_in(&editor, window, |this, input, event, window, cx| {
             if matches!(event, TextEvent::Change) {
                 let text = input.read(cx).value().to_string();
@@ -350,18 +297,6 @@ impl Desktop {
         subscriptions.push(cx.subscribe(&function_search, |_, _, _: &TextEvent, cx| cx.notify()));
         subscriptions.push(cx.subscribe(&import_text, |_, _, _: &TextEvent, cx| cx.notify()));
         subscriptions.push(cx.subscribe_in(&font_picker.input, window, |this, _, event, window, cx| this.font_input_event(event, window, cx)));
-        let entity = cx.entity().downgrade();
-        window.on_window_should_close(cx, move |window, cx| {
-            entity
-                .update(cx, |this, cx| {
-                    if this.allow_close {
-                        return true;
-                    }
-                    this.commit(After::Close(false), window, cx);
-                    false
-                })
-                .unwrap_or(true)
-        });
         let updates = engine.subscribe();
         cx.spawn_in(window, async move |this, cx| {
             while updates.recv().await.is_ok() {
@@ -498,7 +433,6 @@ impl Desktop {
             save_as_pending: false,
             close_focus: cx.focus_handle(),
             close_button_bounds: HashMap::new(),
-            allow_close: false,
             painted_cells: 0,
             paint_ms: 0.0,
             frame_samples: Vec::new(),
@@ -725,20 +659,6 @@ impl Desktop {
             }
         }
         let latest = self.engine.latest();
-        let wants_focus = cx.update_global::<NativeFocus, _>(|focus, _| {
-            focus.observe(&latest);
-            if focus.waiting == self.window_id && self.window_id.is_some() {
-                if window.is_window_active() {
-                    focus.waiting = None;
-                } else {
-                    return true;
-                }
-            }
-            false
-        });
-        if wants_focus {
-            window.activate_window();
-        }
         let changed = latest.sequence != self.snapshot.sequence;
         let mut reveal = false;
         if changed {
@@ -747,7 +667,6 @@ impl Desktop {
             let prior_location = self.view().map(|v| (v.doc, v.sheet, v.selection.active));
             let prior_sheet = self.view().and_then(|v| v.sheet().map(|s| (v.doc, s.name.clone(), v.selection.active)));
             let prior_origin = self.visible_origin();
-            let prior_active = self.snapshot.active_window;
             let closed: std::collections::HashSet<_> =
                 self.snapshot.windows.iter().map(|w| w.doc).filter(|id| !latest.windows.iter().any(|w| w.doc == *id)).collect();
             for doc in closed {
@@ -777,9 +696,6 @@ impl Desktop {
                         restored = true;
                     }
                 }
-            }
-            if prior_active != self.snapshot.active_window && self.snapshot.active_window == self.window_id {
-                window.activate_window();
             }
             if let Some(path) = self.view().and_then(|v| v.path.clone()).filter(|path| Some(path) != prior_path.as_ref()) {
                 self.preferences.remember(path);
@@ -999,40 +915,8 @@ impl Desktop {
             if reveal {
                 self.reveal_selection();
             }
-            let title =
-                self.view().map(|v| format!("{}{} — JoySheet", if v.dirty { "● " } else { "" }, v.title)).unwrap_or_else(|| "JoySheet".into());
-            window.set_window_title(&title);
-            for view in &self.snapshot.windows {
-                if cx.global::<NativeWindows>().handles.contains_key(&view.window) {
-                    continue;
-                }
-                let owner = cx.weak_entity();
-                open(self.engine.clone(), Some(view.window), cx, move |opened, cx| {
-                    if let Err(error) = opened {
-                        let _ = owner.update(cx, |s, cx| {
-                            s.alert(error);
-                            cx.notify();
-                        });
-                    }
-                });
-            }
             if self.window_id.is_some_and(|id| self.snapshot.window(id).is_none()) {
-                self.finish_barriers();
-                for capture in self.captures.drain(..) {
-                    capture.call.respond(Err("target window closed before capture".into()));
-                }
-                if let Some(id) = self.window_id {
-                    cx.update_global::<NativeWindows, _>(|windows, _| {
-                        windows.handles.remove(&id);
-                        windows.drafts.remove(&id);
-                        windows.native.remove(&id);
-                    });
-                }
-                self.allow_close = true;
-                window.remove_window();
-                if self.snapshot.windows.is_empty() {
-                    cx.quit();
-                }
+                self.finish_for_close();
                 return;
             }
             cx.notify();
@@ -1056,6 +940,12 @@ impl Desktop {
         self.poll_control(window, cx);
         if self.daily_group == 16 && self.engine.tasks().iter().any(|t| matches!(t.state.as_str(), "running" | "cancelling")) {
             cx.notify();
+        }
+    }
+    pub fn finish_for_close(&mut self) {
+        self.finish_barriers();
+        for capture in self.captures.drain(..) {
+            capture.call.respond(Err("target window closed before capture".into()));
         }
     }
     pub fn reveal_selection(&mut self) {

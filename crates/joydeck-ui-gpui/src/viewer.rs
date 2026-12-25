@@ -50,7 +50,10 @@ actions!(
         SaveAs,
         ToggleRibbon,
         PresentStart,
-        PresentCurrent
+        PresentCurrent,
+        CloseTab,
+        NextTab,
+        PreviousTab
     ]
 );
 #[path = "animation_ui.rs"]
@@ -108,6 +111,9 @@ mod selection_format;
 mod slideshow;
 #[path = "table_ui.rs"]
 mod table_ui;
+#[path = "tabs.rs"]
+mod tabs;
+pub use tabs::DeckTabs;
 #[path = "text_field_ui.rs"]
 mod text_field_ui;
 #[path = "text_layout_ui.rs"]
@@ -118,10 +124,11 @@ mod text_link_ui;
 // Document generation, page, raster width, font environment.
 type ImageKey = (u64, usize, u32, u64);
 pub struct Viewer {
+    pub(super) tabbed: bool,
+    pub(super) tab_bar_visible: bool,
+    pending_source: Option<PathBuf>,
     comparison: Option<joydeck_shell::comparison::Comparison>,
     compare_task: Option<Task<()>>,
-    control: Option<desktop_control::Control>,
-    control_task: Option<Task<()>>,
     recent_paths: Result<Vec<joydeck_shell::storage::RecentFile>, String>,
     recent_task: Option<Task<()>>,
     font_picker: Entity<
@@ -190,7 +197,6 @@ pub struct Viewer {
     canvas_bounds: Bounds<Pixels>,
     zoom_bounds: Bounds<Pixels>,
     drag: Option<editing::Drag>,
-    activation: Option<Subscription>,
     dark: bool,
     theme: joyoffice_ui::ThemePreset,
     locale: joyoffice_ui::UiLocale,
@@ -254,10 +260,11 @@ impl Viewer {
             .searchable(true)
         });
         Self {
+            tabbed: false,
+            tab_bar_visible: false,
+            pending_source: None,
             comparison: None,
             compare_task: None,
-            control: None,
-            control_task: None,
             recent_paths: Ok(vec![]),
             recent_task: None,
             font_picker,
@@ -334,7 +341,6 @@ impl Viewer {
             canvas_bounds: Bounds::default(),
             zoom_bounds: Bounds::default(),
             drag: None,
-            activation: None,
             dark,
             theme: cx.global::<joyoffice_ui::AppliedTheme>().0,
             locale,
@@ -367,11 +373,56 @@ impl Viewer {
             started: Instant::now(),
         }
     }
-    fn open(&mut self, _: &Open, w: &mut Window, cx: &mut Context<Self>) {
+    pub(super) fn document_path(&self) -> Option<&std::path::Path> {
+        self.source.as_deref().or(self.pending_source.as_deref())
+    }
+    pub(super) fn is_untouched_blank(&self) -> bool {
+        !self.loading
+            && !self.is_saving()
+            && self.source.is_none()
+            && self.pending_source.is_none()
+            && self.inline.is_none()
+            && self.editor.as_ref().is_none_or(|e| {
+                !e.session.dirty() && e.session.revision() == 0 && !e.has_other_views()
+            })
+    }
+    pub(super) fn tab_title(&self, locale: joyoffice_ui::UiLocale) -> String {
+        if self.deck.is_none()
+            && let Some(path) = &self.pending_source
+            && let Some(name) = path.file_name()
+        {
+            return name.to_string_lossy().into_owned();
+        }
+        let name = self
+            .deck
+            .as_ref()
+            .map(|d| d.info.name.as_str())
+            .unwrap_or("JoyDeck");
+        if self.source.is_none()
+            && (name == "Untitled.joydeck" || name == "演示文稿1" || name == "Presentation1")
+        {
+            crate::l10n::t(locale, "app.default_presentation").to_owned()
+        } else {
+            name.to_owned()
+        }
+    }
+    pub(super) fn load_in_tab(&mut self, path: PathBuf, cx: &mut Context<Self>) {
+        self.load_path_with_discard(path, false, cx);
+    }
+    pub(super) fn finish_close(&mut self, w: &mut Window, cx: &mut Context<Self>) {
+        if self.tabbed {
+            self.gpu_cache.clear(w);
+            cx.emit(tabs::TabRequest::CloseConfirmed);
+        } else {
+            w.remove_window();
+        }
+    }
+    pub(super) fn open(&mut self, _: &Open, w: &mut Window, cx: &mut Context<Self>) {
+        let tabbed = self.tabbed;
         let receiver = cx.prompt_for_paths(PathPromptOptions {
             files: true,
             directories: false,
-            multiple: false,
+            multiple: tabbed,
             prompt: Some(self.t("msg.open_prompt").into()),
         });
         let window = w.window_handle();
@@ -385,7 +436,11 @@ impl Viewer {
                     }
                     match result {
                         Ok(Ok(Some(paths))) => {
-                            if let Some(path) = paths.into_iter().next() {
+                            if tabbed {
+                                if !paths.is_empty() {
+                                    cx.emit(tabs::TabRequest::OpenPaths(paths));
+                                }
+                            } else if let Some(path) = paths.into_iter().next() {
                                 s.open_path(path, w, cx);
                             }
                         }
@@ -400,6 +455,10 @@ impl Viewer {
         }));
     }
     pub(super) fn open_path(&mut self, path: PathBuf, w: &mut Window, cx: &mut Context<Self>) {
+        if self.tabbed {
+            cx.emit(tabs::TabRequest::OpenPaths(vec![path]));
+            return;
+        }
         if !self.confirm_replace(document_ui::ReplaceDocument::Path(path.clone()), w, cx) {
             self.load(path, cx);
         }
@@ -409,6 +468,7 @@ impl Viewer {
         self.read_request += 1;
         self.read_task = None;
         self.loading = false;
+        self.pending_source = None;
     }
     pub(super) fn start_read(&mut self) -> (u64, joydeck_shell::Cancellation) {
         self.stop_read();
@@ -437,6 +497,7 @@ impl Viewer {
         self.end_inline(cx);
         let revision = self.editor.as_ref().map(|e| e.session.revision());
         let (request, cancel) = self.start_read();
+        self.pending_source = Some(path.clone());
         self.started = Instant::now();
         self.message = self.t("msg.opening_bg").into();
         eprintln!("R6/R7 open_started=true request={request}");
@@ -473,6 +534,7 @@ impl Viewer {
                     return;
                 }
                 s.loading = false;
+                s.pending_source = None;
                 match result {
                     Ok((editor, deck, identity)) => {
                         if revision != s.editor.as_ref().map(|e| e.session.revision())
@@ -632,10 +694,16 @@ impl Viewer {
         };
         let sz = window.viewport_size();
         let inspector = if self.inspector { 264. } else { 0. };
+        let tab_bar = if self.tab_bar_visible {
+            joyoffice_ui::DOCUMENT_TAB_BAR_HEIGHT
+        } else {
+            0.
+        };
         ((f32::from(sz.width) - self.rail_width(window) - 96. - inspector).max(64.)
             / (d.info.width_pt as f32))
             .min(
                 (f32::from(sz.height)
+                    - tab_bar
                     - notes_resize::FIT_CHROME_HEIGHT
                     - notes_resize::fit_chrome(self.notes_visible, self.notes_height))
                 .max(64.)
@@ -800,14 +868,21 @@ impl Render for Viewer {
         self.theme = cx.global::<joyoffice_ui::AppliedTheme>().0;
         self.dark = self.theme.is_dark();
         self.locale = joyoffice_ui::current_locale(cx);
+        let tab_bar = if self.tab_bar_visible {
+            joyoffice_ui::DOCUMENT_TAB_BAR_HEIGHT
+        } else {
+            0.
+        };
         // A shorter window must not squeeze the slide canvas out of the workspace.
-        self.notes_height =
-            notes_resize::clamp_height(self.notes_height, f32::from(window.viewport_size().height));
+        self.notes_height = notes_resize::clamp_height(
+            self.notes_height,
+            (f32::from(window.viewport_size().height) - tab_bar).max(0.),
+        );
         if self.close_ready {
             self.close_ready = false;
-            cx.defer_in(window, |s, w, _| {
+            cx.defer_in(window, |s, w, cx| {
                 if !s.is_saving() && !s.requires_save_prompt() {
-                    w.remove_window();
+                    s.finish_close(w, cx);
                 }
             });
         }
@@ -842,7 +917,9 @@ impl Render for Viewer {
         self.sync_notes(window, cx);
         self.show_recoveries(window, cx);
         let scale = self.scale(window);
-        if let Some(e) = &self.editor {
+        if !self.tabbed
+            && let Some(e) = &self.editor
+        {
             window.set_window_title(&format!(
                 "{}{} - JoyDeck",
                 self.document_name(),
@@ -868,6 +945,7 @@ impl Render for Viewer {
             - if self.inspector { 264. } else { 0. })
         .max(64.);
         let ah = (f32::from(sz.height)
+            - tab_bar
             - notes_resize::WORKSPACE_CHROME_HEIGHT
             - if self.notes_visible {
                 self.notes_height
@@ -1125,8 +1203,24 @@ pub fn bind(cx: &mut App) {
             NewDocument,
             Some("Viewer && !Input && !InlineText"),
         ),
-        KeyBinding::new("ctrl-q", CloseEditor, Some("Viewer")),
-        KeyBinding::new("cmd-q", CloseEditor, Some("Viewer")),
+        KeyBinding::new("ctrl-w", CloseTab, Some("DeckWindow")),
+        KeyBinding::new("cmd-w", CloseTab, Some("DeckWindow")),
+        KeyBinding::new("ctrl-tab", NextTab, Some("DeckWindow")),
+        KeyBinding::new("ctrl-shift-tab", PreviousTab, Some("DeckWindow")),
+        KeyBinding::new("ctrl-pagedown", NextTab, Some("DeckWindow")),
+        KeyBinding::new("ctrl-pageup", PreviousTab, Some("DeckWindow")),
+        KeyBinding::new(
+            "ctrl-n",
+            NewDocument,
+            Some("DeckWindow && !Input && !InlineText"),
+        ),
+        KeyBinding::new(
+            "cmd-n",
+            NewDocument,
+            Some("DeckWindow && !Input && !InlineText"),
+        ),
+        KeyBinding::new("ctrl-o", Open, Some("DeckWindow")),
+        KeyBinding::new("cmd-o", Open, Some("DeckWindow")),
         KeyBinding::new("cmd-o", Open, Some("Viewer")),
         KeyBinding::new("ctrl-k", EditTextLink, Some("Viewer && !Input")),
         KeyBinding::new("cmd-k", EditTextLink, Some("Viewer && !Input")),
@@ -1178,7 +1272,7 @@ pub fn open_window(
     dark: bool,
     dimensions: (f32, f32),
     cx: &mut App,
-    ready: impl FnOnce(joyoffice_ui::WindowResult<Viewer>, &mut App) + 'static,
+    ready: impl FnOnce(joyoffice_ui::WindowResult<DeckTabs>, &mut App) + 'static,
 ) {
     joyoffice_ui::open_window(
         WindowOptions {
@@ -1197,115 +1291,106 @@ pub fn open_window(
         cx,
         move |w, cx| {
             w.set_window_title("JoyDeck");
-            let view = cx.new(|cx| Viewer::new(dark, w, cx));
+            let view = cx.new(|cx| DeckTabs::new(dark, w, cx));
             view.update(cx, |s, cx| {
-                s.install_notes(w, cx);
-                s.install_file_search(w, cx);
-                s.install_font_picker(w, cx);
-                s.refresh_recent(cx);
-                cx.defer_in(w, |s, w, cx| s.focus.focus(w, cx));
                 s.activation = Some(cx.observe_window_activation(w, |s, w, cx| {
                     if w.is_window_active() {
-                        cx.set_global(ActiveEditor {
-                            window: w.window_handle(),
-                            view: cx.entity().downgrade(),
-                        });
+                        tabs::DeckWindows::set_active(
+                            w.window_handle(),
+                            cx.entity().downgrade(),
+                            cx,
+                        );
                     } else {
-                        s.commit_notes(w, cx);
-                        s.end_inline(cx);
-                        if s.drag.take().is_some() {
-                            s.message = s.t("msg.gesture_cancelled_blur").into();
-                            cx.notify();
-                        }
+                        s.on_window_blur(w, cx);
                     }
                 }));
             });
             let weak = view.downgrade();
             w.on_window_should_close(cx, move |w, cx| {
-                weak.update(cx, |s, cx| {
-                    if s.composing()
-                        || s.notes_input
-                            .update(cx, |i, cx| i.marked_text_range(w, cx).is_some())
-                    {
-                        s.message = s.t("msg.finish_ime_short").into();
-                        cx.notify();
-                        return false;
-                    }
-                    s.commit_notes(w, cx);
-                    if s.requires_save_prompt() || s.is_saving() {
-                        s.request_close(&CloseEditor, w, cx);
-                        false
-                    } else {
-                        true
-                    }
-                })
-                .unwrap_or(true)
+                weak.update(cx, |s, cx| s.request_window_close(false, w, cx))
+                    .unwrap_or(true)
             });
             view
         },
         move |result, cx| {
             if let Ok((handle, view)) = &result {
-                cx.set_global(ActiveEditor {
-                    window: *handle,
-                    view: view.downgrade(),
-                });
+                tabs::DeckWindows::register(*handle, view, cx);
             }
             ready(result, cx);
         },
     );
 }
-#[derive(Clone)]
-struct ActiveEditor {
-    window: AnyWindowHandle,
-    view: WeakEntity<Viewer>,
-}
-impl Global for ActiveEditor {}
 
 #[cfg(target_os = "macos")]
-pub fn open_system_document(path: PathBuf, dark: bool, dimensions: (f32, f32), cx: &mut App) {
-    if let Some(active) = cx.try_global::<ActiveEditor>().cloned()
-        && matches!(
-            active.window.update(cx, |_, w, cx| {
+pub fn open_system_documents(
+    paths: Vec<PathBuf>,
+    dark: bool,
+    dimensions: (f32, f32),
+    cx: &mut App,
+) {
+    if paths.is_empty() {
+        return;
+    }
+    if let Some((handle, view)) = tabs::DeckWindows::active_or_any(cx)
+        && handle
+            .update(cx, |_, w, cx| {
                 w.activate_window();
                 cx.activate(true);
-                active.view.update(cx, |s, cx| {
-                    if s.loading || s.source.as_deref() != Some(path.as_path()) {
-                        s.open_path(path.clone(), w, cx);
-                    }
-                })
-            }),
-            Ok(Ok(()))
-        )
+                view.update(cx, |s, cx| s.open_paths(paths.clone(), w, cx));
+            })
+            .is_ok()
     {
         return;
     }
-    open_window(dark, dimensions, cx, move |opened, cx| match opened {
-        Ok((_, view)) => {
-            load_path(&view, path, cx);
-            cx.activate(true);
+    if joyoffice_ui::document_tabs_enabled(cx) {
+        open_window(dark, dimensions, cx, move |opened, cx| match opened {
+            Ok((handle, view)) => {
+                load_paths(&view, handle, paths, cx);
+                cx.activate(true);
+            }
+            Err(error) => eprintln!("JoyDeck could not open a window for the document: {error}"),
+        });
+    } else {
+        for path in paths {
+            open_window(dark, dimensions, cx, move |opened, cx| match opened {
+                Ok((handle, view)) => {
+                    load_paths(&view, handle, vec![path], cx);
+                    cx.activate(true);
+                }
+                Err(error) => {
+                    eprintln!("JoyDeck could not open a window for the document: {error}")
+                }
+            });
         }
-        Err(error) => eprintln!("JoyDeck could not open a window for the document: {error}"),
-    });
+    }
 }
 
 pub fn quit(cx: &mut App) {
-    if let Some(active) = cx.try_global::<ActiveEditor>().cloned() {
-        let _ = active.window.update(cx, |_, w, cx| {
-            active
-                .view
-                .update(cx, |s, cx| s.request_close(&CloseEditor, w, cx))
-        });
-    } else {
+    let windows = tabs::DeckWindows::live_windows(cx);
+    if windows.is_empty() {
         cx.quit();
+        return;
+    }
+    for (handle, view) in windows {
+        let _ = handle.update(cx, |_, w, cx| {
+            view.update(cx, |s, cx| s.request_window_close(true, w, cx));
+        });
     }
 }
-pub fn new_document(view: &Entity<Viewer>, handle: AnyWindowHandle, cx: &mut App) {
+pub fn new_document(view: &Entity<DeckTabs>, handle: AnyWindowHandle, cx: &mut App) {
     let _ = handle.update(cx, |_, w, cx| {
-        view.update(cx, |s, cx| s.new_document(&NewDocument, w, cx))
+        view.update(cx, |s, cx| s.init_blank_initial(w, cx))
     });
 }
-pub fn load_path(view: &Entity<Viewer>, path: PathBuf, cx: &mut App) {
-    view.update(cx, |s, cx| s.load(path, cx));
+pub fn load_paths(
+    view: &Entity<DeckTabs>,
+    handle: AnyWindowHandle,
+    paths: Vec<PathBuf>,
+    cx: &mut App,
+) {
+    let _ = handle.update(cx, |_, w, cx| {
+        view.update(cx, |s, cx| s.open_paths_in_this_window(paths, w, cx))
+    });
 }
 
 struct Raster {
@@ -1385,6 +1470,24 @@ impl Viewer {
                 bind_native_menus(locale, cx);
             }
             Err(error) => self.message = self.tf("save.language_failed", &[("error", &error)]),
+        }
+        cx.notify();
+    }
+
+    pub(super) fn select_document_tabs(
+        &mut self,
+        enabled: bool,
+        _window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        match joydeck_shell::storage::save_document_tabs(
+            &joydeck_shell::editor::recovery_root(),
+            enabled,
+        ) {
+            Ok(()) => {
+                joyoffice_ui::apply_document_tabs(enabled, cx);
+            }
+            Err(error) => self.message = error,
         }
         cx.notify();
     }

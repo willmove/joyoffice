@@ -11,8 +11,10 @@ impl Desktop {
             for id in ids {
                 let id = id.as_u64().ok_or("Invalid window identity")?;
                 let handle = cx.global::<NativeWindows>().native.get(&id).copied().ok_or("A native window is not ready; retry after opening")?;
-                windows.push(id);
-                handles.push(handle);
+                if !handles.contains(&handle) {
+                    windows.push(id);
+                    handles.push(handle);
+                }
             }
             let actual = joysheet_platform::windows::arrange(&handles, mode)?;
             Ok(json!({"mode":mode,"windows":windows.into_iter().zip(actual).map(|(id,info)|json!({"window":id,"native":info})).collect::<Vec<_>>()}))

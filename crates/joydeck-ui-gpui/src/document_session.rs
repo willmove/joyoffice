@@ -446,11 +446,7 @@ impl Viewer {
             cx,
             move |opened, cx| match opened {
                 Ok((_, view)) => view.update(cx, |s, cx| {
-                    s.attach_document(document, Some(selection), false, cx);
-                    s.generation += 1;
-                    s.refresh_pending = true;
-                    s.message = s.t("session.new_view_opened").into();
-                    cx.notify();
+                    s.attach_shared_initial(document, Some(selection), cx);
                 }),
                 Err(error) => {
                     let _ = owner.update(cx, |s, cx| {

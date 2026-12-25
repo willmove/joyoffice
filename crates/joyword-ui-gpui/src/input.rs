@@ -463,6 +463,9 @@ impl JoyWord {
                 }
             }
             "tab" => {
+                if mods.control || mods.alt || mods.platform {
+                    return;
+                }
                 if mods.shift {
                     "text.backTab"
                 } else {

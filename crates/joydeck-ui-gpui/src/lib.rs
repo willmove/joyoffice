@@ -779,8 +779,12 @@ pub fn run(arguments: impl Iterator<Item = String>) -> Result<(), String> {
         eprintln!("JoyDeck language: {error}");
         UiLocale::default()
     });
+    let document_tabs = joydeck_shell::storage::load_document_tabs(&root).unwrap_or_else(|error| {
+        eprintln!("JoyDeck document tabs: {error}");
+        false
+    });
     let mut window_size = (1440., 900.);
-    let mut input = None;
+    let mut inputs = Vec::new();
     let mut sample_workspace = false;
     let mut control_root = None;
     for arg in arguments {
@@ -790,7 +794,7 @@ pub fn run(arguments: impl Iterator<Item = String>) -> Result<(), String> {
             "--sample-workspace" => sample_workspace = true,
             "--help" => {
                 println!(
-                    "JoyDeck [INPUT.pptx|INPUT.joydeck|INPUT.deckcraft] [--dark|--light] [--theme=PRESET] [--lang=LOCALE] [--window-size=WIDTHxHEIGHT] [--control-stdio=AUTHORIZED_ROOT]\nR8 native ribbon editor, save/reopen and recovery. --sample-workspace opens the R0 UI sample."
+                    "JoyDeck [INPUT.pptx|INPUT.joydeck|INPUT.deckcraft ...] [--dark|--light] [--theme=PRESET] [--lang=LOCALE] [--window-size=WIDTHxHEIGHT] [--control-stdio=AUTHORIZED_ROOT]\nR8 native ribbon editor, save/reopen and recovery. --sample-workspace opens the R0 UI sample."
                 );
                 return Ok(());
             }
@@ -823,9 +827,7 @@ pub fn run(arguments: impl Iterator<Item = String>) -> Result<(), String> {
                 }
                 window_size = (width as f32, height as f32);
             }
-            _ if !arg.starts_with('-') && input.is_none() => {
-                input = Some(std::path::PathBuf::from(arg))
-            }
+            _ if !arg.starts_with('-') => inputs.push(std::path::PathBuf::from(arg)),
             _ => return Err(format!("unsupported argument: {arg}; use --help")),
         }
     }
@@ -843,15 +845,20 @@ pub fn run(arguments: impl Iterator<Item = String>) -> Result<(), String> {
         let (send, receive) = async_channel::bounded(16);
         if !sample_workspace {
             application.on_open_urls(move |urls| {
-                let path = urls.iter().find_map(|value| {
-                    let path = url::Url::parse(value).ok()?.to_file_path().ok()?;
-                    path.extension()
-                        .is_some_and(|ext| ext.eq_ignore_ascii_case("pptx"))
-                        .then_some(path)
-                });
-                if let Some(path) = path
-                    && send.try_send(path).is_err()
-                {
+                let paths: Vec<std::path::PathBuf> = urls
+                    .iter()
+                    .filter_map(|value| {
+                        let path = url::Url::parse(value).ok()?.to_file_path().ok()?;
+                        path.extension()
+                            .is_some_and(|ext| {
+                                ext.eq_ignore_ascii_case("pptx")
+                                    || ext.eq_ignore_ascii_case("joydeck")
+                                    || ext.eq_ignore_ascii_case("deckcraft")
+                            })
+                            .then_some(path)
+                    })
+                    .collect();
+                if !paths.is_empty() && send.try_send(paths).is_err() {
                     eprintln!("JoyDeck could not queue a macOS document open request");
                 }
             });
@@ -864,6 +871,7 @@ pub fn run(arguments: impl Iterator<Item = String>) -> Result<(), String> {
             gpui_kit::init(cx);
             apply_theme(theme, None, cx);
             joyoffice_ui::apply_locale(locale, cx);
+            joyoffice_ui::apply_document_tabs(document_tabs, cx);
             if !sample_workspace {
                 joyoffice_ui::start_updates(
                     joyoffice_ui::Brand::Deck,
@@ -898,50 +906,69 @@ pub fn run(arguments: impl Iterator<Item = String>) -> Result<(), String> {
             })
             .detach();
             let window_failure = startup_failure.clone();
+            let opened_once = Rc::new(std::cell::Cell::new(false));
             let finish = move |result: std::result::Result<(), String>, cx: &mut App| match result {
                 Ok(_) => {
-                    eprintln!(
-                        "JoyDeck window opened · GPUI Kit {} / GPUI {}",
-                        joydeck_shell::GPUI_KIT_VERSION,
-                        joydeck_shell::GPUI_VERSION
-                    );
-                    cx.activate(true);
-                    #[cfg(target_os = "macos")]
-                    if !sample_workspace {
-                        cx.spawn(async move |cx| {
-                            while let Ok(path) = open_requests.recv().await {
-                                cx.update(|cx| {
-                                    viewer::open_system_document(path, dark, window_size, cx);
-                                });
-                            }
-                        })
-                        .detach();
+                    if !opened_once.replace(true) {
+                        eprintln!(
+                            "JoyDeck window opened · GPUI Kit {} / GPUI {}",
+                            joydeck_shell::GPUI_KIT_VERSION,
+                            joydeck_shell::GPUI_VERSION
+                        );
                     }
+                    cx.activate(true);
                 }
                 Err(error) => {
-                    *window_failure.borrow_mut() = Some(error);
-                    joyoffice_ui::quit_after_startup_failure(cx);
+                    if cx.windows().is_empty() {
+                        *window_failure.borrow_mut() = Some(error);
+                        joyoffice_ui::quit_after_startup_failure(cx);
+                    } else {
+                        eprintln!("JoyDeck window open error: {error}");
+                    }
                 }
             };
+            #[cfg(target_os = "macos")]
             if !sample_workspace {
-                viewer::open_window(dark, window_size, cx, move |opened, cx| {
-                    let (handle, view) = match opened {
-                        Ok(window) => window,
-                        Err(error) => return finish(Err(error), cx),
-                    };
-                    if let Some(input) = input {
-                        viewer::load_path(&view, input, cx);
-                    } else {
-                        viewer::new_document(&view, handle, cx);
+                cx.spawn(async move |cx| {
+                    while let Ok(paths) = open_requests.recv().await {
+                        cx.update(|cx| {
+                            viewer::open_system_documents(paths, dark, window_size, cx);
+                        });
                     }
-                    if let Some(root) = control_root
-                        && let Err(error) =
-                            viewer::desktop_control::install(&view, handle, root, cx)
-                    {
-                        *startup_failure.borrow_mut() = Some(error);
-                    }
-                    finish(Ok(()), cx);
-                });
+                })
+                .detach();
+            }
+            if !sample_workspace {
+                let control_root = Rc::new(RefCell::new(control_root));
+                let batches: Vec<Vec<std::path::PathBuf>> = if inputs.is_empty() {
+                    vec![Vec::new()]
+                } else if document_tabs {
+                    vec![inputs]
+                } else {
+                    inputs.into_iter().map(|path| vec![path]).collect()
+                };
+                for batch in batches {
+                    let finish = finish.clone();
+                    let control_root = control_root.clone();
+                    let startup_failure = startup_failure.clone();
+                    viewer::open_window(dark, window_size, cx, move |opened, cx| {
+                        let (handle, view) = match opened {
+                            Ok(window) => window,
+                            Err(error) => return finish(Err(error), cx),
+                        };
+                        if !batch.is_empty() {
+                            viewer::load_paths(&view, handle, batch, cx);
+                        } else {
+                            viewer::new_document(&view, handle, cx);
+                        }
+                        if let Some(root) = control_root.borrow_mut().take()
+                            && let Err(error) = viewer::desktop_control::install(root, cx)
+                        {
+                            *startup_failure.borrow_mut() = Some(error);
+                        }
+                        finish(Ok(()), cx);
+                    });
+                }
             } else {
                 joyoffice_ui::open_window(
                     WindowOptions {

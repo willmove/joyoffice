@@ -536,7 +536,11 @@ impl JoyWord {
                 }
                 SidebarAction::Close => {
                     w.focus(&v.focus, cx);
-                    v.begin_document_change(DocumentChange::Close, cx);
+                    if v.tabbed {
+                        v.request_close(w, cx);
+                    } else {
+                        v.begin_document_change(DocumentChange::Close, cx);
+                    }
                 }
             },
         )
@@ -941,6 +945,18 @@ impl JoyWord {
                     352.0,
                     move |locale, w, cx| {
                         let _ = view.update(cx, |v, cx| v.select_locale(locale, w, cx));
+                    },
+                )
+            })
+            .child({
+                let view = cx.entity().downgrade();
+                joyoffice_ui::document_tabs_options_section(
+                    self.shell.document_tabs,
+                    self.shell.locale,
+                    p,
+                    352.0,
+                    move |enabled, w, cx| {
+                        let _ = view.update(cx, |v, cx| v.select_document_tabs(enabled, w, cx));
                     },
                 )
             })

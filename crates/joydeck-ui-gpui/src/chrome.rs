@@ -235,7 +235,9 @@ impl Viewer {
             .flex()
             .items_center()
             .px_3()
-            .when(cfg!(target_os = "macos"), |d| d.pl(px(82.)))
+            .when(cfg!(target_os = "macos") && !self.tab_bar_visible, |d| {
+                d.pl(px(82.))
+            })
             .gap_1()
             .child(joyoffice_ui::product_logo(joyoffice_ui::Brand::Deck, 22.))
             .child(

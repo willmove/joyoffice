@@ -311,7 +311,9 @@ impl Viewer {
             .items_center()
             .gap(px(20.))
             .px(px(20.))
-            .when(cfg!(target_os = "macos"), |d| d.pl(px(90.)))
+            .when(cfg!(target_os = "macos") && !self.tab_bar_visible, |d| {
+                d.pl(px(90.))
+            })
             .child(
                 Icon::new(I::Presentation)
                     .size(px(22.))
@@ -999,6 +1001,18 @@ impl Viewer {
                     let _ = view.update(cx, |s, cx| s.select_locale(locale, w, cx));
                 },
             ))
+            .child({
+                let view = cx.entity().downgrade();
+                joyoffice_ui::document_tabs_options_section(
+                    joyoffice_ui::document_tabs_enabled(cx),
+                    self.locale,
+                    p,
+                    360.0,
+                    move |enabled, w, cx| {
+                        let _ = view.update(cx, |s, cx| s.select_document_tabs(enabled, w, cx));
+                    },
+                )
+            })
             .child(
                 div()
                     .text_size(px(18.))
@@ -1033,9 +1047,21 @@ impl Viewer {
         w: &mut Window,
         cx: &mut Context<Self>,
     ) {
+        if self.tabbed {
+            cx.emit(tabs::TabRequest::NewTemplate(name));
+            return;
+        }
         if self.confirm_replace(document_ui::ReplaceDocument::Template(name), w, cx) {
             return;
         }
+        self.init_template(name, w, cx);
+    }
+    pub(super) fn init_template(
+        &mut self,
+        name: &'static str,
+        w: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
         let result = template_editor_for(name, self.locale, joydeck_shell::editor::recovery_root());
         match result {
             Ok(editor) => {

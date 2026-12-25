@@ -711,7 +711,7 @@ impl Desktop {
                 self.selected_command = None;
                 self.focus_grid(window, cx);
             } else if self.confirm_close {
-                self.confirm_close = false;
+                self.cancel_close(window, cx);
             } else if self.daily_group != 0 && self.draft.is_none() {
                 self.daily_group = 0;
                 self.focus_grid(window, cx);
@@ -783,7 +783,7 @@ impl Desktop {
                 return;
             }
         }
-        if key == "enter" || key == "tab" {
+        if key == "enter" || (key == "tab" && !modifiers.control) {
             if key == "tab" && self.try_complete_formula(window, cx) {
                 cx.stop_propagation();
                 return;

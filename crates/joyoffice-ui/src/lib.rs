@@ -27,6 +27,12 @@ mod save_changes;
 pub use save_changes::{
     open_save_conflict_dialog, save_changes_backdrop, save_changes_panel, save_conflict_status,
 };
+mod document_tabs;
+pub use document_tabs::{
+    AppliedDocumentTabs, DOCUMENT_TAB_BAR_HEIGHT, DocumentTabActions, DocumentTabLabel,
+    DocumentTabs, apply_document_tabs, close_tab_label, document_tab_bar, document_tab_name,
+    document_tabs_enabled, document_tabs_options_section,
+};
 mod save_dialog;
 pub use save_dialog::prompt_for_document_path;
 mod branding;

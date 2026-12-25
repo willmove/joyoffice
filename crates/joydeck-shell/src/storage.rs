@@ -20,6 +20,7 @@ static RECENT_WRITE: Mutex<()> = Mutex::new(());
 static SAVE_PUBLICATION: Mutex<()> = Mutex::new(());
 static APPEARANCE_WRITE: Mutex<()> = Mutex::new(());
 static LANGUAGE_WRITE: Mutex<()> = Mutex::new(());
+static DOCUMENT_TABS_WRITE: Mutex<()> = Mutex::new(());
 
 #[cfg(test)]
 pub(crate) fn test_preference_id() -> u64 {
@@ -96,6 +97,47 @@ pub fn save_locale(root: &Path, locale: joyoffice_l10n::UiLocale) -> Result<()> 
         Err(e) => return Err(e),
     };
     save(&path, &locale.tag().as_bytes().to_vec(), expected).map(|_| ())
+}
+
+/// Application document-tabs preference stored beside `language.v1`.
+/// Defaults to `false` (multi-window / independent instances).
+pub fn load_document_tabs(root: &Path) -> Result<bool> {
+    let file = match File::open(root.join("document-tabs.v1")) {
+        Ok(file) => file,
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Ok(false),
+        Err(e) => return Err(e.to_string()),
+    };
+    let mut value = String::new();
+    file.take(17)
+        .read_to_string(&mut value)
+        .map_err(|e| e.to_string())?;
+    if value.len() > 16 {
+        return Err("document-tabs preference exceeds budget".into());
+    }
+    match value.trim() {
+        "true" => Ok(true),
+        "false" => Ok(false),
+        _ => Err("unsupported document-tabs preference".into()),
+    }
+}
+
+pub fn save_document_tabs(root: &Path, enabled: bool) -> Result<()> {
+    let _writer = DOCUMENT_TABS_WRITE
+        .lock()
+        .map_err(|_| "document-tabs writer unavailable")?;
+    std::fs::create_dir_all(root).map_err(|e| e.to_string())?;
+    let path = root.join("document-tabs.v1");
+    let expected = match fingerprint(&path) {
+        Ok(fp) => Some(fp),
+        Err(_) if !path.exists() => None,
+        Err(e) => return Err(e),
+    };
+    let value = if enabled {
+        b"true".to_vec()
+    } else {
+        b"false".to_vec()
+    };
+    save(&path, &value, expected).map(|_| ())
 }
 #[derive(Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]

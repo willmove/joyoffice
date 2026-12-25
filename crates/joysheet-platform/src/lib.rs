@@ -23,6 +23,7 @@ pub struct Preferences {
     pub autocomplete: bool,
     pub recovery: bool,
     pub animations: bool,
+    pub document_tabs: bool,
 }
 impl Default for Preferences {
     fn default() -> Self {
@@ -37,6 +38,7 @@ impl Default for Preferences {
             autocomplete: true,
             recovery: true,
             animations: false,
+            document_tabs: false,
         }
     }
 }

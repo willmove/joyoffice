@@ -1,47 +1,47 @@
-//! Requests execute on the bound window's single editor, under the GUI busy guards.
+//! Requests execute on the active JoyDeck editor, under the GUI busy guards.
 use super::*;
 pub struct Control {
     dispatcher: joydeck_shell::automation::Dispatcher,
     receive: std::sync::mpsc::Receiver<joydeck_shell::desktop_control::Pending>,
 }
-pub fn install(
-    view: &Entity<Viewer>,
-    handle: AnyWindowHandle,
-    root: PathBuf,
-    cx: &mut App,
-) -> std::result::Result<(), String> {
+pub fn install(root: PathBuf, cx: &mut App) -> std::result::Result<(), String> {
     let dispatcher = joydeck_shell::automation::Dispatcher::new(&root)?;
     let receive = joydeck_shell::desktop_control::listen();
-    handle
-        .update(cx, |_, w, cx| {
-            view.update(cx, |s, cx| {
-                s.control = Some(Control {
-                    dispatcher,
-                    receive,
-                });
-                s.control_task = Some(cx.spawn_in(w, async move |view, cx| {
-                    loop {
-                        cx.background_executor()
-                            .timer(std::time::Duration::from_millis(20))
-                            .await;
-                        if view
-                            .update_in(cx, |s, w, cx| s.poll_control(w, cx))
-                            .is_err()
-                        {
-                            break;
-                        }
+    let mut control = Control {
+        dispatcher,
+        receive,
+    };
+    cx.spawn(async move |cx| {
+        loop {
+            cx.background_executor()
+                .timer(std::time::Duration::from_millis(20))
+                .await;
+            let alive = cx.update(|cx| {
+                let Some((handle, tabs)) = tabs::DeckWindows::active_or_any(cx) else {
+                    return false;
+                };
+                let _ = handle.update(cx, |_, w, cx| {
+                    if let Some(view) = tabs.read(cx).active_view() {
+                        view.update(cx, |s, cx| s.poll_control_with(&mut control, w, cx));
                     }
-                }));
-            })
-        })
-        .map_err(|e| e.to_string())?;
+                });
+                true
+            });
+            if !alive {
+                break;
+            }
+        }
+    })
+    .detach();
     Ok(())
 }
 impl Viewer {
-    fn poll_control(&mut self, w: &mut Window, cx: &mut Context<Self>) {
-        let Some(mut control) = self.control.take() else {
-            return;
-        };
+    pub(super) fn poll_control_with(
+        &mut self,
+        control: &mut Control,
+        w: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
         if let Ok(pending) = control.receive.try_recv() {
             let previous_selection = self.editor.as_ref().map(|e| e.session.selection().clone());
             let previous_model = self.editor.as_ref().map(|e| e.session.model_snapshot());
@@ -89,6 +89,5 @@ impl Viewer {
             }
             cx.notify();
         }
-        self.control = Some(control);
     }
 }

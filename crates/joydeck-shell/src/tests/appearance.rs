@@ -1,4 +1,6 @@
-use crate::storage::{load_locale, load_theme, save_locale, save_theme};
+use crate::storage::{
+    load_document_tabs, load_locale, load_theme, save_document_tabs, save_locale, save_theme,
+};
 use joyoffice_l10n::UiLocale;
 use joyoffice_theme::ThemePreset;
 
@@ -46,6 +48,26 @@ fn language_store_round_trips_and_rejects_unknown_or_oversized_input() -> Result
             std::fs::read_to_string(&path).map_err(|e| e.to_string())?,
             invalid
         );
+    }
+    std::fs::remove_dir_all(root).map_err(|e| e.to_string())
+}
+
+#[test]
+fn document_tabs_store_defaults_off_round_trips_and_rejects_invalid_input() -> Result<(), String> {
+    let root = std::env::temp_dir().join(format!(
+        "joydeck-doc-tabs-{}-{}",
+        std::process::id(),
+        crate::storage::test_preference_id()
+    ));
+    assert!(!load_document_tabs(&root)?);
+    save_document_tabs(&root, true)?;
+    assert!(load_document_tabs(&root)?);
+    save_document_tabs(&root, false)?;
+    assert!(!load_document_tabs(&root)?);
+    let path = root.join("document-tabs.v1");
+    for invalid in ["yes".to_string(), "x".repeat(17)] {
+        std::fs::write(&path, &invalid).map_err(|e| e.to_string())?;
+        assert!(load_document_tabs(&root).is_err());
     }
     std::fs::remove_dir_all(root).map_err(|e| e.to_string())
 }

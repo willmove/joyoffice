@@ -62,3 +62,17 @@ fn locale_preferences_preserve_legacy_tags_and_round_trip() -> Result<(), Box<dy
     }
     Ok(())
 }
+
+#[test]
+fn document_tabs_preference_defaults_off_and_round_trips() -> Result<(), Box<dyn std::error::Error>> {
+    let legacy: Preferences = serde_json::from_str("{\"dark\":false}")?;
+    assert!(!legacy.document_tabs);
+    assert!(!Preferences::default().document_tabs);
+    let mut prefs = Preferences { document_tabs: true, ..Preferences::default() };
+    let restored: Preferences = serde_json::from_slice(&serde_json::to_vec(&prefs)?)?;
+    assert!(restored.document_tabs);
+    prefs.document_tabs = false;
+    let restored_off: Preferences = serde_json::from_slice(&serde_json::to_vec(&prefs)?)?;
+    assert!(!restored_off.document_tabs);
+    Ok(())
+}

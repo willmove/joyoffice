@@ -243,9 +243,16 @@ impl Viewer {
         Ok(changed)
     }
     pub(super) fn new_document(&mut self, _: &NewDocument, w: &mut Window, cx: &mut Context<Self>) {
+        if self.tabbed {
+            cx.emit(tabs::TabRequest::NewDocument);
+            return;
+        }
         if self.confirm_replace(document_ui::ReplaceDocument::New, w, cx) {
             return;
         }
+        self.init_new_document(w, cx);
+    }
+    pub(super) fn init_new_document(&mut self, w: &mut Window, cx: &mut Context<Self>) {
         match joydeck_shell::editor::Editor::new(joydeck_shell::editor::recovery_root()) {
             Ok(editor) => {
                 self.stop_read();
@@ -385,6 +392,9 @@ impl Viewer {
                                 s.close_after_save = false;
                                 s.message
                                     .push_str(crate::l10n::t(locale, "save.dirty_keep_open"));
+                                if s.tabbed {
+                                    cx.emit(tabs::TabRequest::CloseCancelled);
+                                }
                             }
                         }
                     }
@@ -392,8 +402,12 @@ impl Viewer {
                         if let Some(editor) = &mut s.editor {
                             editor.finish_save(None, cx);
                         }
+                        let was_closing = s.close_after_save;
                         s.close_after_save = false;
                         s.pending_replace = None;
+                        if s.tabbed && was_closing {
+                            cx.emit(tabs::TabRequest::CloseCancelled);
+                        }
                         if matches!(e, joydeck_shell::storage::SaveError::Conflict(_)) {
                             s.message = joyoffice_ui::save_conflict_status(s.locale).into();
                             let view = cx.weak_entity();
@@ -442,7 +456,7 @@ impl Viewer {
             return;
         }
         if !self.requires_save_prompt() {
-            w.remove_window();
+            self.finish_close(w, cx);
             return;
         }
         let generation = self.generation;
@@ -450,6 +464,7 @@ impl Viewer {
         let locale = self.locale;
         let weak = cx.entity().downgrade();
         let discard = weak.clone();
+        let cancel = weak.clone();
         let save = weak;
         w.open_dialog(cx, move |dialog, _, _| {
             dialog
@@ -496,7 +511,7 @@ impl Viewer {
                                             if let Some(editor) = s.editor.take() {
                                                 editor.discard(cx);
                                             }
-                                            w.remove_window();
+                                            s.finish_close(w, cx);
                                         });
                                     }
                                 }),
@@ -504,7 +519,17 @@ impl Viewer {
                         .child(
                             Button::new("close-cancel")
                                 .label(crate::l10n::t(locale, "common.cancel"))
-                                .on_click(|_, w, cx| w.close_dialog(cx)),
+                                .on_click({
+                                    let view = cancel.clone();
+                                    move |_, w, cx| {
+                                        w.close_dialog(cx);
+                                        let _ = view.update(cx, |s, cx| {
+                                            if s.tabbed {
+                                                cx.emit(tabs::TabRequest::CloseCancelled);
+                                            }
+                                        });
+                                    }
+                                }),
                         ),
                 )
         });

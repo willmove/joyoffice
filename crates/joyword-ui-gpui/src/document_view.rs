@@ -15,6 +15,7 @@ use std::{
     },
 };
 
+#[derive(Debug)]
 pub(super) enum OpenSource {
     File(PathBuf),
     LegacyRecovery(PathBuf),
@@ -105,6 +106,7 @@ pub(super) struct DocumentCanvas {
     pub(super) raster_task: Option<Task<()>>,
     pub(super) dialog_task: Option<Task<()>>,
     pub(super) loading: bool,
+    pub(super) pending_path: Option<PathBuf>,
     pub(super) scale_key: Option<(u16, u32)>,
     pub(super) dpi: f32,
     pub(super) viewport: f32,
@@ -134,6 +136,7 @@ impl Default for DocumentCanvas {
             raster_task: None,
             dialog_task: None,
             loading: false,
+            pending_path: None,
             scale_key: None,
             dpi: 1.0,
             viewport: 600.0,
@@ -233,6 +236,90 @@ impl DocumentCanvas {
 }
 
 impl JoyWord {
+    pub(super) fn is_dirty(&self) -> bool {
+        self.canvas
+            .reader
+            .as_ref()
+            .is_some_and(|r| r.is_dirty() || r.is_composing())
+            || self.markdown.as_ref().is_some_and(|d| d.changed)
+    }
+    pub(super) fn document_path(&self) -> Option<&std::path::Path> {
+        self.canvas
+            .reader
+            .as_ref()
+            .and_then(|r| r.source_path())
+            .or(self.canvas.pending_path.as_deref())
+    }
+    pub(super) fn is_untouched_blank(&self) -> bool {
+        if self.canvas.loading
+            || self.saving
+            || self.confirm_discard
+            || self.replace_confirm.is_some()
+            || self.markdown.is_some()
+        {
+            return false;
+        }
+        match &self.canvas.reader {
+            None => true,
+            Some(r) => {
+                r.source_path().is_none()
+                    && !r.is_dirty()
+                    && !r.is_composing()
+                    && r.summary.name == "Untitled"
+                    && r.summary.fingerprint == "blank"
+                    && !r.can_undo()
+                    && !r.can_redo()
+            }
+        }
+    }
+    pub(super) fn tab_title(&self) -> String {
+        if let Some(reader) = &self.canvas.reader {
+            if reader.summary.name != "Untitled" {
+                return reader.summary.name.clone();
+            }
+        } else if let Some(path) = &self.canvas.pending_path
+            && let Some(name) = path.file_name()
+        {
+            return name.to_string_lossy().into_owned();
+        } else if self.canvas.loading {
+            return self.shell.tr("正在打开…", "Opening…").to_owned();
+        } else if self.file_page {
+            return "JoyWord".to_owned();
+        }
+        format!(
+            "{} {}",
+            self.shell.tr("未命名", "Untitled"),
+            self.shell.document_number
+        )
+    }
+    pub(super) fn sync_shared_preferences(
+        &mut self,
+        theme: Option<joyoffice_ui::ThemePreset>,
+        locale: Option<joyoffice_ui::UiLocale>,
+        document_tabs: Option<bool>,
+    ) {
+        let number = self.shell.document_number;
+        let zoom = self.shell.zoom;
+        let notice = self.shell.notice.clone();
+        let mut refreshed = Shell::default();
+        refreshed.document_number = number;
+        refreshed.zoom = zoom;
+        refreshed.notice = notice;
+        if let Some(theme) = theme {
+            refreshed.theme = theme;
+            refreshed.dark = theme.is_dark();
+        }
+        if let Some(locale) = locale {
+            refreshed.locale = locale;
+        }
+        if let Some(enabled) = document_tabs {
+            refreshed.document_tabs = enabled;
+        }
+        self.shell = refreshed;
+    }
+    pub(super) fn open_in_tab(&mut self, source: OpenSource, cx: &mut Context<Self>) {
+        self.open_unchecked(source, cx);
+    }
     pub(super) fn document_title(&self) -> String {
         let title = match &self.canvas.reader {
             Some(reader) if reader.summary.name != "Untitled" => {
@@ -256,6 +343,13 @@ impl JoyWord {
         self.canvas.failed.clear();
     }
     pub(super) fn begin_open(&mut self, source: OpenSource, cx: &mut Context<Self>) {
+        if self.tabbed {
+            if self.confirm_discard || self.saving || self.markdown.is_some() {
+                return;
+            }
+            cx.emit(crate::tabs::TabRequest::Open(source));
+            return;
+        }
         self.begin_document_change(DocumentChange::Open(source), cx);
     }
     pub(super) fn begin_document_change(&mut self, change: DocumentChange, cx: &mut Context<Self>) {
@@ -308,6 +402,10 @@ impl JoyWord {
         let cancel = Arc::new(AtomicBool::new(false));
         self.canvas.cancel = cancel.clone();
         self.canvas.loading = true;
+        self.canvas.pending_path = match &source {
+            OpenSource::File(path) => Some(path.clone()),
+            _ => None,
+        };
         self.shell.notice = None;
         let from_legacy = matches!(&source, OpenSource::LegacyRecovery(_));
         let new_page = self.shell.new_page_preset();
@@ -336,11 +434,15 @@ impl JoyWord {
                     return;
                 }
                 this.canvas.loading = false;
+                this.canvas.pending_path = None;
                 perf::sample("open_worker", started, 0);
                 match result {
                     Ok(mut reader) => {
                         if from_legacy {
                             this.legacy_recovery = None;
+                            if this.tabbed {
+                                cx.emit(crate::tabs::TabRequest::LegacyRecoveryUsed);
+                            }
                         }
                         this.shell.apply_session_preferences(&mut reader);
                         if let Some(old) = this.canvas.reader.as_mut() {
@@ -353,11 +455,17 @@ impl JoyWord {
                         } else if let Some(notice) = reader.recovery_notice {
                             this.shell.notice = Some(notice.into());
                         }
-                        if let Some(path) = reader.source_path()
-                            && let Err(error) = this.shell.remember_document(path)
-                            && this.shell.notice.is_none()
-                        {
-                            this.shell.notice = Some(error);
+                        if let Some(path) = reader.source_path() {
+                            match this.shell.remember_document(path) {
+                                Ok(()) if this.tabbed => {
+                                    cx.emit(crate::tabs::TabRequest::PreferencesChanged);
+                                }
+                                Ok(()) => {}
+                                Err(error) if this.shell.notice.is_none() => {
+                                    this.shell.notice = Some(error);
+                                }
+                                Err(_) => {}
+                            }
                         }
                         let Some(epoch) = this.canvas.epoch.checked_add(1) else {
                             this.shell.notice = Some("Document generation exhausted".into());
@@ -388,19 +496,30 @@ impl JoyWord {
         let _ = self.canvas.load_gate.renew(());
         self.canvas.load_task = None;
         self.canvas.loading = false;
+        self.canvas.pending_path = None;
         cx.notify();
     }
     pub(super) fn pick_open(&mut self, cx: &mut Context<Self>) {
         // Same GPUI native dialog entry and receiver handling as the existing JoyWord.
+        let tabbed = self.tabbed;
         let receiver = cx.prompt_for_paths(gpui::PathPromptOptions {
             files: true,
             directories: false,
-            multiple: false,
+            multiple: tabbed,
             prompt: None,
         });
         self.canvas.dialog_task = Some(cx.spawn(async move |view, cx| match receiver.await {
             Ok(Ok(Some(mut paths))) => {
-                if let Some(path) = paths.pop() {
+                if tabbed {
+                    if !paths.is_empty() {
+                        let _ = view.update(cx, |this, cx| {
+                            if this.confirm_discard || this.saving || this.markdown.is_some() {
+                                return;
+                            }
+                            cx.emit(crate::tabs::TabRequest::OpenFiles(paths));
+                        });
+                    }
+                } else if let Some(path) = paths.pop() {
                     let _ = view.update(cx, |this, cx| this.begin_open(OpenSource::File(path), cx));
                 }
             }
