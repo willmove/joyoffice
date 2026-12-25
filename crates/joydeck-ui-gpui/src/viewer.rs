@@ -83,6 +83,8 @@ mod document_ui;
 mod editing;
 #[path = "file_ui.rs"]
 mod file_ui;
+#[path = "format_painter.rs"]
+mod format_painter;
 #[path = "format_ui.rs"]
 mod format_ui;
 #[path = "inline_text.rs"]
@@ -167,6 +169,8 @@ pub struct Viewer {
     notes_loaded: Option<(u64, joydeck_model::SlideId, String)>,
     notes_subscription: Option<Subscription>,
     inspector: bool,
+    /// Armed format painter holding the effective source run and paragraph formatting.
+    painter: Option<format_painter::FormatPainter>,
     content_task: Option<Task<()>>,
     cpu_view: bool,
     scene: Option<(ImageKey, Arc<joydeck_render::scene::Scene>)>,
@@ -301,6 +305,7 @@ impl Viewer {
             notes_loaded: None,
             notes_subscription: None,
             inspector: false,
+            painter: None,
             content_task: None,
             cpu_view: false,
             scene: None,
@@ -645,6 +650,9 @@ impl Viewer {
             self.cancel_inline(cx);
         } else if self.drag.take().is_some() {
             self.message = self.t("msg.gesture_cancelled").into();
+            cx.notify();
+        } else if self.painter.take().is_some() {
+            self.message = self.t("msg.format_painter_cancelled").into();
             cx.notify();
         }
     }

@@ -690,6 +690,10 @@ impl Viewer {
             .unwrap_or_default();
         self.text_input.update(cx, |s, cx| s.set_value(text, w, cx));
         cx.notify();
+        // An armed format painter paints whatever the pointer selects next.
+        if self.painter.is_some() {
+            self.apply_format_painter(w, cx);
+        }
     }
     fn selection_frame(&self) -> Option<Frame> {
         let editor = self.editor.as_ref()?;

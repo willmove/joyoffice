@@ -666,3 +666,50 @@ fn clear_character_format_preserves_actions_and_proofing_through_undo() {
         Some(&cleared)
     );
 }
+
+#[test]
+fn change_case_rewrites_only_the_range_and_keeps_run_formatting() {
+    use joydeck_engine::text::{Case, change_case};
+    use joydeck_model::text::Run;
+
+    let mut body = TextBody::from_text("hello WORLD. ");
+    body.paragraphs[0].runs[0].props.bold = Some(true);
+    let mut again = Run::new("again");
+    again.props.italic = Some(true);
+    body.paragraphs[0].runs.push(again);
+    let text = body.text();
+    assert_eq!(text, "hello WORLD. again");
+    let world = text.find("WORLD").unwrap()..text.find("WORLD").unwrap() + 5;
+    let again_range = text.find("again").unwrap()..text.len();
+
+    // Sentence case inside a sentence lowercases; the word after the period is capitalised.
+    change_case(&mut body, world.clone(), Case::Sentence).unwrap();
+    assert_eq!(body.text(), "hello world. again");
+    change_case(&mut body, again_range.clone(), Case::Sentence).unwrap();
+    assert_eq!(body.text(), "hello world. Again");
+    // Formatting stays with each run.
+    assert_eq!(body.paragraphs[0].runs[0].props.bold, Some(true));
+    assert_eq!(body.paragraphs[0].runs[1].props.italic, Some(true));
+
+    let all = 0..body.text().len();
+    change_case(&mut body, all.clone(), Case::Upper).unwrap();
+    assert_eq!(body.text(), "HELLO WORLD. AGAIN");
+    change_case(&mut body, all.clone(), Case::Title).unwrap();
+    assert_eq!(body.text(), "Hello World. Again");
+    change_case(&mut body, all.clone(), Case::Toggle).unwrap();
+    assert_eq!(body.text(), "hELLO wORLD. aGAIN");
+    change_case(&mut body, all.clone(), Case::Lower).unwrap();
+    assert_eq!(body.text(), "hello world. again");
+
+    // A range that does not fall on a character boundary is rejected and changes nothing.
+    let mut cjk = TextBody::from_text("中文 Abc");
+    let before = cjk.clone();
+    assert_eq!(
+        change_case(&mut cjk, 1..4, Case::Upper).unwrap_err(),
+        "invalid text selection"
+    );
+    assert_eq!(cjk, before);
+    let len = cjk.text().len();
+    change_case(&mut cjk, 0..len, Case::Upper).unwrap();
+    assert_eq!(cjk.text(), "中文 ABC");
+}

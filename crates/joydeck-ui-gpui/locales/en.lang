@@ -1149,6 +1149,12 @@ msg.compat_summary = {total} item(s) total; showing up to the first 200
 msg.empty_headline = Open a presentation to edit, export, or present
 msg.empty_subline = .deckcraft v1  /  PPTX · Local read · Source file untouched
 msg.empty_open_btn = Open Presentation  Ctrl+O
+msg.format_painter_armed = Formatting copied. Click a target to apply; Esc cancels
+msg.format_painter_sticky = Format Painter is locked for repeated use; Esc or click again to finish
+msg.format_painter_cancelled = Format Painter cancelled
+msg.format_painter_no_selection = Select text or an object whose formatting to copy first
+msg.format_painter_unchanged = The target already has the copied formatting
+home.format_painter_hint = Copy the formatting of the selected text or object. Click to apply once, double-click to apply repeatedly; Esc cancels
 
 inline.err_open_doc = Open a presentation first
 inline.err_select_text = Select a text object or table first

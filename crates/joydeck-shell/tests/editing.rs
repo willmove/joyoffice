@@ -971,3 +971,85 @@ fn placeholder_geometry_updates_inherited_slides_but_leaves_local_overrides() {
     assert_eq!(x(&e, 2), x(&e, 1));
     std::fs::remove_dir_all(root).unwrap();
 }
+
+#[test]
+fn slide_reset_clears_every_moved_placeholder_and_leaves_other_objects() {
+    use joydeck_engine::ContentAction::*;
+    use joydeck_model::resolve;
+    let root = work();
+    let path = root.join("slide-reset.pptx");
+    let mut e = Editor::new(root.join("recovery")).unwrap();
+    let placeholders = |e: &Editor| -> Vec<(joydeck_model::ShapeId, f64)> {
+        let p = e.session.model();
+        let slide = &p.slides[0];
+        let ctx = resolve::Ctx::for_slide(p, slide).unwrap();
+        slide
+            .shapes
+            .iter()
+            .filter(|s| s.ph.is_some())
+            .map(|s| (s.id, resolve::xfrm(&ctx, s).x))
+            .collect()
+    };
+    let x = |e: &Editor, id: joydeck_model::ShapeId| {
+        let p = e.session.model();
+        let slide = &p.slides[0];
+        let ctx = resolve::Ctx::for_slide(p, slide).unwrap();
+        resolve::xfrm(&ctx, slide.shape(id).unwrap()).x
+    };
+    let inherited = placeholders(&e);
+    assert!(!inherited.is_empty());
+    for (index, &(id, _)) in inherited.iter().enumerate() {
+        e.session.select(0, vec![id]).unwrap();
+        e.session
+            .execute(Command::Transform {
+                dx: 20. + index as f64 * 10.,
+                dy: 8.,
+                dw: 0.,
+                dh: 0.,
+                rotation: 0.,
+            })
+            .unwrap();
+    }
+    let rect = add_object(&mut e, 100.);
+    for (index, &(id, base)) in inherited.iter().enumerate() {
+        assert!((x(&e, id) - base - 20. - index as f64 * 10.).abs() < 0.001);
+    }
+    // The slide-level reset needs no selection and ignores the inserted rectangle.
+    e.session.select(0, vec![]).unwrap();
+    assert!(
+        e.session
+            .validate(Command::Content {
+                action: ResetSlidePlaceholders
+            })
+            .unwrap()
+    );
+    deck_edit(&mut e, ResetSlidePlaceholders);
+    for &(id, base) in &inherited {
+        assert!((x(&e, id) - base).abs() < 0.001);
+    }
+    assert!((x(&e, rect) - 100.).abs() < 0.001);
+    let cleared = e.session.model_snapshot();
+    assert_eq!(
+        e.session
+            .execute(Command::Content {
+                action: ResetSlidePlaceholders
+            })
+            .unwrap_err(),
+        "no moved placeholders on this slide"
+    );
+    assert!(Arc::ptr_eq(&cleared, &e.session.model_snapshot()));
+    e.session.execute(Command::Undo).unwrap();
+    for (index, &(id, base)) in inherited.iter().enumerate() {
+        assert!((x(&e, id) - base - 20. - index as f64 * 10.).abs() < 0.001);
+    }
+    e.session.execute(Command::Redo).unwrap();
+    for &(id, base) in &inherited {
+        assert!((x(&e, id) - base).abs() < 0.001);
+    }
+    let e = save_and_open(&mut e, &path);
+    for &(id, base) in &inherited {
+        assert!((x(&e, id) - base).abs() < 0.001);
+    }
+    assert!((x(&e, rect) - 100.).abs() < 0.001);
+    std::fs::remove_dir_all(root).unwrap();
+}

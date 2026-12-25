@@ -3,6 +3,7 @@ use joydeck_model::{
     Paragraph, TextBody, edit as ed,
     text::{Run, RunKind},
 };
+use serde::{Deserialize, Serialize};
 use std::ops::Range;
 use unicode_segmentation::UnicodeSegmentation;
 
@@ -134,6 +135,96 @@ pub fn replace(body: &mut TextBody, range: Range<usize>, value: &str) -> Result<
     let mut next = body.clone();
     replace_draft(&mut next, range, value)?;
     *body = next;
+    Ok(())
+}
+
+/// Change Case presets from the Home tab. Each rewrites only the letters inside the range and
+/// keeps every run's own formatting.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "kebab-case")]
+pub enum Case {
+    Sentence,
+    Lower,
+    Upper,
+    Title,
+    Toggle,
+}
+
+fn sentence_end(c: char) -> bool {
+    matches!(
+        c,
+        '.' | '!' | '?' | '。' | '！' | '？' | '‼' | '⁇' | '⁈' | '⁉'
+    )
+}
+
+fn cased(c: char, upper: bool) -> String {
+    if upper {
+        c.to_uppercase().collect()
+    } else {
+        c.to_lowercase().collect()
+    }
+}
+
+/// Rewrite the case of the letters in a half-open byte range. Sentence and word boundaries are
+/// tracked from the paragraph start, so punctuation before the range still counts. Non-text
+/// runs (breaks, fields, equations) are untouched.
+pub fn change_case(body: &mut TextBody, range: Range<usize>, case: Case) -> Result<(), String> {
+    let value = body.text();
+    if range.start > range.end
+        || range.end > value.len()
+        || !value.is_char_boundary(range.start)
+        || !value.is_char_boundary(range.end)
+    {
+        return Err("invalid text selection".into());
+    }
+    let touched = super::formatting::paragraphs(body, range.clone())?;
+    let a = pos(&value, range.start);
+    let b = pos(&value, range.end);
+    for pi in touched {
+        let paragraph = &mut body.paragraphs[pi];
+        let from = if pi == a.0 { a.1 } else { 0 };
+        let to = if pi == b.0 && !range.is_empty() {
+            b.1
+        } else {
+            paragraph.char_len()
+        };
+        let mut cursor = 0usize;
+        let mut pending_start = true;
+        let mut word_start = true;
+        for run in &mut paragraph.runs {
+            if run.kind != RunKind::Text {
+                cursor += run.char_len();
+                pending_start = true;
+                word_start = true;
+                continue;
+            }
+            let mut text = String::with_capacity(run.text.len());
+            for c in run.text.chars() {
+                let selected = cursor >= from && cursor < to;
+                let whitespace = c.is_whitespace();
+                let at_sentence_start = pending_start && !whitespace;
+                if selected {
+                    text.push_str(&match case {
+                        Case::Lower => cased(c, false),
+                        Case::Upper => cased(c, true),
+                        Case::Toggle => cased(c, !c.is_uppercase()),
+                        Case::Title => cased(c, word_start),
+                        Case::Sentence => cased(c, at_sentence_start),
+                    });
+                } else {
+                    text.push(c);
+                }
+                cursor += 1;
+                if sentence_end(c) {
+                    pending_start = true;
+                } else if !whitespace {
+                    pending_start = false;
+                }
+                word_start = !c.is_alphanumeric();
+            }
+            run.text = text;
+        }
+    }
     Ok(())
 }
 

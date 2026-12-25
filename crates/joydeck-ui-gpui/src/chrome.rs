@@ -584,12 +584,22 @@ impl Viewer {
                                     cx.listener(|s, _, w, cx| s.clipboard_copy(false, w, cx)),
                                 ),
                         )
-                        .child(small_unavailable(
-                            locale,
-                            "format-painter",
-                            I::Paintbrush,
-                            t(locale, "home.format_painter"),
-                        )),
+                        .child(
+                            small(
+                                "format-painter",
+                                I::Paintbrush,
+                                t(locale, "home.format_painter"),
+                            )
+                            .disabled(disabled || self.composing())
+                            .selected(self.painter.is_some())
+                            .tooltip(t(locale, "home.format_painter_hint"))
+                            .on_click(cx.listener(
+                                |s, event: &ClickEvent, w, cx| {
+                                    s.toggle_format_painter(event.click_count() == 2, cx);
+                                    s.focus.focus(w, cx);
+                                },
+                            )),
+                        ),
                 ),
         )
     }
@@ -607,12 +617,11 @@ impl Viewer {
                             .disabled(disabled)
                             .on_click(cx.listener(|s, _, w, cx| s.layout_gallery(w, cx))),
                     )
-                    .child(small_unavailable(
-                        locale,
-                        "reset-slide",
-                        I::RotateCw,
-                        t(locale, "home.reset"),
-                    ))
+                    .child(
+                        small("reset-slide", I::RotateCw, t(locale, "home.reset"))
+                            .disabled(disabled || self.composing())
+                            .on_click(cx.listener(|s, _, w, cx| s.reset_slide_placeholders(w, cx))),
+                    )
                     .child(
                         Popover::new("slide-section-menu")
                             .trigger(

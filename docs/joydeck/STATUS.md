@@ -1,5 +1,14 @@
 # JoyDeck 当前状态
 
+## 2026-12-25 JD-305 格式刷、幻灯片重置与更改大小写（feat/joydeck-ui-parity-a）
+
+- 「开始」剪贴板组的**格式刷**由禁用改为可用：单击复制所选文字/对象的有效字符与段落格式后点击目标应用一次；双击进入连续应用；Esc 或再次单击取消。应用走既有 `SetTexts` 事务，单次撤销；仅复制视觉属性（引擎 `formatting::paint_run/paint_para`），保留目标链接、语言与校对语义。混合源格式仅复制一致字段。
+- 「开始」幻灯片组的**重置**由禁用改为可用：新引擎动作 `content.reset-slide-placeholders` 一次清除当前页全部已移动且未锁定占位符的几何覆盖，恢复版式继承；无覆盖时明确拒绝，不产生空撤销；文字、格式与非占位符对象不变。
+- 引擎新增 `text::change_case`（句首/小写/大写/词首/反转五种预设），按 run 原地转换并保留各 run 格式，句界与词界从段首跟踪；非法 UTF-8 边界拒绝且不改原文。Home 功能区大小写按钮接线在后续切片完成。
+- 自动验证：引擎 formatting 2 项、`r9_formatting` 17 项（含 change_case 正反例）、shell `editing` 24 项（含 slide_reset 撤销/重做/保存重开/二次拒绝）、UI 27 项（含中英目录奇偶校验）全部通过；`cargo xtask check joydeck` 全量通过（fmt、`--all-targets` 严格 Clippy、**1,164 通过 / 0 失败**，日志 `artifacts/ui-parity-a/check.log`）；`scripts/joydeck/check_sources.py` 通过（254 现行 / 39 退役，file-map 与 source-map 已登记本次适配）；`scripts/check_docs.py` 通过。
+- Windows x64 实窗冒烟：Debug 构建启动正常，开始页「格式刷」「重置」以可用样式渲染（截图 `artifacts/ui-parity-a/home-ribbon.png`）。格式刷/重置的实窗交互、macOS/Linux 实机与完整 JD-305 范围仍开放。
+- 已知既有问题（非本次引入）：`scripts/check_gates.py` 对 main `1b98ddfb` 引入的 `joydeck-ui-gpui/src/tabs.rs:116`、`joyword-ui-gpui/src/tabs.rs:170` 报 FS 白名单缺口，待人工 FS_ALLOW 决定。
+
 ## 2026-12-24 GPUI Kit 1.1.0
 
 适配异步开窗、共享文稿、演示者窗口和不可变绘图路径。Windows 实窗覆盖画布、放映、演示者窗口与关闭共享视图。详见[升级与回归](../joyoffice/GPUI-KIT-1.1.0-UPGRADE.md)。

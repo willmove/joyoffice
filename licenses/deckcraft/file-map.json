@@ -2695,7 +2695,7 @@
       "source_path": "crates/ui-egui/src/theme.rs",
       "source_sha256": "d8d6f55195ac5b0c22d49ec313b716fcfab6cb2c08b3c15445b1ed1fcbe97c6a",
       "target_path": "crates/joydeck-ui-gpui/src/chrome.rs",
-      "adapted_sha256": "5173b76dc62df98bc7cc0c7b02e593cef2148dc720e6d5c394f4fed86d7602df",
+      "adapted_sha256": "1f856f62f5984bf5b962214861f13a374c5544144960e95ad72ff8b65b74d5b9",
       "changes": [
         "R8: adapt typed media references / object ID and resource remapping / layout and theme tokens to pure engine or GPUI Kit; no egui dependency",
         "rustfmt; bounded transactions, errors and clipboard serialization; original MIT attribution retained",
@@ -2703,7 +2703,8 @@
         "Connect independent windows to the shared document session",
         "2026-11-11: shared application theme catalog, persistent preset selection and palette projection; preserve document colors and original source identity",
         "Use the shared accessible group with the same compact layout and control ID.",
-        "Build the ribbon from typed tab and command routes, with shared GPUI controls and bounded viewport scrolling."
+        "Build the ribbon from typed tab and command routes, with shared GPUI controls and bounded viewport scrolling.",
+        "JD-305: wire format painter, slide placeholder reset and change case into the Home ribbon (2026-12-25)"
       ],
       "r9_ui2_adaptation": "Selection formatting, native workspace/review/control and migration changes; source fingerprint retained.",
       "text_box_layout": "Expose native text-box layout controls on the contextual formatting ribbon.",
@@ -2722,7 +2723,7 @@
       "source_path": "crates/ui-egui/src/ribbon.rs",
       "source_sha256": "036692f8a885af7b61dfcd7e065f371f46c7db67854c0df9d205c91f35d9049a",
       "target_path": "crates/joydeck-ui-gpui/src/chrome.rs",
-      "adapted_sha256": "5173b76dc62df98bc7cc0c7b02e593cef2148dc720e6d5c394f4fed86d7602df",
+      "adapted_sha256": "1f856f62f5984bf5b962214861f13a374c5544144960e95ad72ff8b65b74d5b9",
       "changes": [
         "R8: adapt typed media references / object ID and resource remapping / layout and theme tokens to pure engine or GPUI Kit; no egui dependency",
         "rustfmt; bounded transactions, errors and clipboard serialization; original MIT attribution retained",
@@ -2730,7 +2731,8 @@
         "Connect independent windows to the shared document session",
         "2026-11-11: shared application theme catalog, persistent preset selection and palette projection; preserve document colors and original source identity",
         "Use the shared accessible group with the same compact layout and control ID.",
-        "Build the ribbon from typed tab and command routes, with shared GPUI controls and bounded viewport scrolling."
+        "Build the ribbon from typed tab and command routes, with shared GPUI controls and bounded viewport scrolling.",
+        "JD-305: wire format painter, slide placeholder reset and change case into the Home ribbon (2026-12-25)"
       ],
       "r9_ui2_adaptation": "Selection formatting, native workspace/review/control and migration changes; source fingerprint retained.",
       "text_box_layout": "Expose native text-box layout controls on the contextual formatting ribbon.",
@@ -2749,7 +2751,7 @@
       "source_path": "crates/ui-egui/src/widgets.rs",
       "source_sha256": "d62cc3cce0436f1118c6486f52c5d90175aeaa79751602a89dbf01aa8d233bf9",
       "target_path": "crates/joydeck-ui-gpui/src/chrome.rs",
-      "adapted_sha256": "5173b76dc62df98bc7cc0c7b02e593cef2148dc720e6d5c394f4fed86d7602df",
+      "adapted_sha256": "1f856f62f5984bf5b962214861f13a374c5544144960e95ad72ff8b65b74d5b9",
       "changes": [
         "R8: adapt typed media references / object ID and resource remapping / layout and theme tokens to pure engine or GPUI Kit; no egui dependency",
         "rustfmt; bounded transactions, errors and clipboard serialization; original MIT attribution retained",
@@ -2757,7 +2759,8 @@
         "Connect independent windows to the shared document session",
         "2026-11-11: shared application theme catalog, persistent preset selection and palette projection; preserve document colors and original source identity",
         "Use the shared accessible group with the same compact layout and control ID.",
-        "Build the ribbon from typed tab and command routes, with shared GPUI controls and bounded viewport scrolling."
+        "Build the ribbon from typed tab and command routes, with shared GPUI controls and bounded viewport scrolling.",
+        "JD-305: wire format painter, slide placeholder reset and change case into the Home ribbon (2026-12-25)"
       ],
       "r9_ui2_adaptation": "Selection formatting, native workspace/review/control and migration changes; source fingerprint retained.",
       "text_box_layout": "Expose native text-box layout controls on the contextual formatting ribbon.",

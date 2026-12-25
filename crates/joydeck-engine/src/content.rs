@@ -44,6 +44,10 @@ pub enum ContentAction {
         to_master: bool,
     },
     ResetPlaceholderGeometry,
+    /// Clear the geometry override of every unlocked placeholder on the current slide so the
+    /// slide follows its layout again. Placeholders without an override are left as they are;
+    /// text, formatting and non-placeholder objects never change. Fails when nothing would change.
+    ResetSlidePlaceholders,
     AddAnimation {
         effect: String,
     },
@@ -391,12 +395,38 @@ fn placeholder_geometry(st: &mut EditorSnapshot, promote: Option<bool>) -> Resul
     Ok(())
 }
 
+fn reset_slide_placeholders(st: &mut EditorSnapshot) -> Result<(), String> {
+    let page = st.selection.page;
+    let slide = st.model.slides.get(page).ok_or("no active slide")?;
+    let moved: Vec<ShapeId> = slide
+        .shapes
+        .iter()
+        .filter(|s| {
+            !s.locked && s.ph.is_some() && matches!(s.kind, ShapeKind::Shape) && s.xfrm.is_some()
+        })
+        .map(|s| s.id)
+        .collect();
+    if moved.is_empty() {
+        return Err("no moved placeholders on this slide".into());
+    }
+    let slot = Arc::make_mut(&mut st.model)
+        .slides
+        .get_mut(page)
+        .ok_or("no active slide")?;
+    let slide = Arc::make_mut(slot);
+    for id in moved {
+        slide.shape_mut(id).ok_or("placeholder missing")?.xfrm = None;
+    }
+    Ok(())
+}
+
 fn edit(st: &mut EditorSnapshot, action: &ContentAction) -> Result<(), String> {
     match action {
         ContentAction::ApplyPlaceholderGeometry { to_master } => {
             return placeholder_geometry(st, Some(*to_master));
         }
         ContentAction::ResetPlaceholderGeometry => return placeholder_geometry(st, None),
+        ContentAction::ResetSlidePlaceholders => return reset_slide_placeholders(st),
         ContentAction::AddAnimation { .. }
         | ContentAction::AnimationTiming { .. }
         | ContentAction::MoveAnimation { .. }

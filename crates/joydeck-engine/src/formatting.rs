@@ -171,3 +171,141 @@ pub fn clear_character_format(props: &mut RunProps) {
         ..Default::default()
     };
 }
+
+/// Copy the visual character formatting of a format-painter source onto a target run.
+/// `None` source fields were mixed in the source selection and leave the target unchanged.
+/// Links, hover actions, language and proofing flags belong to the target text and never
+/// travel with the painter.
+pub fn paint_run(target: &mut RunProps, source: &RunProps) {
+    macro_rules! take {
+        ($($field:ident),* $(,)?) => {$({
+            if source.$field.is_some() {
+                target.$field.clone_from(&source.$field);
+            }
+        })*};
+    }
+    take!(
+        font,
+        font_ea,
+        font_cs,
+        font_sym,
+        size,
+        bold,
+        italic,
+        underline,
+        underline_color,
+        strike,
+        baseline,
+        caps,
+        spacing,
+        kern,
+        fill,
+        outline,
+        highlight,
+        shadow,
+        inner_shadow,
+        glow,
+        reflection,
+        soft_edge,
+    );
+}
+
+/// Copy the paragraph formatting of a format-painter source onto a target paragraph.
+/// `None` source fields were mixed in the source selection and leave the target unchanged.
+pub fn paint_para(target: &mut ParaProps, source: &ParaProps) {
+    macro_rules! take {
+        ($($field:ident),* $(,)?) => {$({
+            if source.$field.is_some() {
+                target.$field.clone_from(&source.$field);
+            }
+        })*};
+    }
+    take!(
+        align,
+        margin_left,
+        margin_right,
+        indent,
+        line_spacing,
+        space_before,
+        space_after,
+        bullet,
+        bullet_font,
+        bullet_font_follow_text,
+        bullet_color,
+        bullet_color_follow_text,
+        bullet_size,
+        bullet_size_follow_text,
+        tabs,
+        default_tab,
+        rtl,
+        font_align,
+        east_asian_line_break,
+        latin_line_break,
+        hanging_punct,
+    );
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use joydeck_model::text::{Action, Align, Bullet, Hyperlink, Spacing, Strike};
+
+    #[test]
+    fn painter_copies_visual_run_properties_and_keeps_target_semantics() {
+        let mut source = RunProps {
+            bold: Some(true),
+            size: Some(32.),
+            underline: Some("sng".into()),
+            strike: Some(Strike::Single),
+            ..Default::default()
+        };
+        let mut target = RunProps {
+            italic: Some(true),
+            lang: Some("zh-CN".into()),
+            link: Some(Hyperlink {
+                action: Action::Url {
+                    url: "https://example.org/".into(),
+                },
+                tooltip: String::new(),
+                highlight_click: false,
+                sound: None,
+                stop_sound: false,
+                zoom_return: None,
+            }),
+            ..Default::default()
+        };
+        paint_run(&mut target, &source);
+        assert_eq!(target.bold, Some(true));
+        assert_eq!(target.size, Some(32.));
+        assert_eq!(target.underline.as_deref(), Some("sng"));
+        assert_eq!(target.strike, Some(Strike::Single));
+        // Mixed (`None`) source fields and target semantics both stay untouched.
+        assert_eq!(target.italic, Some(true));
+        assert_eq!(target.lang.as_deref(), Some("zh-CN"));
+        assert!(target.link.is_some());
+        // A resolved `none` is a real value and clears the target's underline.
+        source.underline = Some("none".into());
+        paint_run(&mut target, &source);
+        assert_eq!(target.underline.as_deref(), Some("none"));
+    }
+
+    #[test]
+    fn painter_copies_paragraph_properties_and_honours_mixed_fields() {
+        let source = ParaProps {
+            align: Some(Align::Center),
+            bullet: Some(Bullet::None),
+            line_spacing: Some(Spacing::Pct(1.5)),
+            ..Default::default()
+        };
+        let mut target = ParaProps {
+            indent: Some(24.),
+            bullet: Some(Bullet::Char { char: "•".into() }),
+            ..Default::default()
+        };
+        paint_para(&mut target, &source);
+        assert_eq!(target.align, Some(Align::Center));
+        assert_eq!(target.bullet, Some(Bullet::None));
+        assert_eq!(target.line_spacing, Some(Spacing::Pct(1.5)));
+        assert_eq!(target.indent, Some(24.));
+    }
+}
