@@ -1,8 +1,9 @@
 //! Editing affordances shared by the native ribbon, dialogs and keyboard routes.
+use super::chrome::col;
 use super::*;
 use crate::l10n::{t, tf};
-use gpui_kit::component::{Sizable, button::ButtonVariants, tooltip::Tooltip};
-use joydeck_engine::Command;
+use gpui_kit::component::{Sizable, button::ButtonVariants, popover::Popover, tooltip::Tooltip};
+use joydeck_engine::{Command, text::Case};
 use joydeck_model::{
     edit,
     text::{Align, Bullet, RunProps, Strike, TextBody},
@@ -129,6 +130,92 @@ impl Viewer {
         }
         self.focus.focus(w, cx);
     }
+    /// Apply a Change Case preset to the inline selection (or the whole shape text when the
+    /// caret has no selection), and to every formatted target outside inline editing.
+    pub(super) fn change_case_selection(
+        &mut self,
+        case: Case,
+        w: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        if self.composing() {
+            return;
+        }
+        if let Some(i) = &mut self.inline {
+            let range = if i.draft.selection.is_empty() {
+                0..i.draft.body.byte_len()
+            } else {
+                i.draft.selection.clone()
+            };
+            if let Err(error) = joydeck_engine::text::change_case(&mut i.draft.body, range, case) {
+                self.message = error;
+                cx.notify();
+                return;
+            }
+            self.publish_inline(w, cx);
+        } else {
+            self.format_bodies(
+                |body| {
+                    let _ = joydeck_engine::text::change_case(body, 0..body.byte_len(), case);
+                },
+                w,
+                cx,
+            );
+        }
+        self.focus.focus(w, cx);
+    }
+
+    /// Home tab Change Case popover: the five Word/PowerPoint presets over the current selection.
+    pub(super) fn change_case_picker(
+        &self,
+        disabled: bool,
+        cx: &mut Context<Self>,
+    ) -> impl IntoElement {
+        let locale = self.locale;
+        let label = t(locale, "font.change_case");
+        let view = cx.entity().downgrade();
+        Popover::new("font-case-popup")
+            .trigger(
+                Button::new("font-case")
+                    .ghost()
+                    .xsmall()
+                    .icon(I::CaseSensitive)
+                    .w(px(26.))
+                    .h(px(25.))
+                    .accessibility_label(label)
+                    .tooltip(label)
+                    .disabled(disabled),
+            )
+            .content(move |_, _, cx| {
+                let popup = cx.entity().downgrade();
+                col().gap(px(2.)).children(
+                    [
+                        (Case::Sentence, t(locale, "font.case_sentence")),
+                        (Case::Lower, t(locale, "font.case_lower")),
+                        (Case::Upper, t(locale, "font.case_upper")),
+                        (Case::Title, t(locale, "font.case_title")),
+                        (Case::Toggle, t(locale, "font.case_toggle")),
+                    ]
+                    .into_iter()
+                    .map(|(case, text)| {
+                        let view = view.clone();
+                        let popup = popup.clone();
+                        Button::new(format!("font-case-{text}"))
+                            .ghost()
+                            .xsmall()
+                            .h(px(22.))
+                            .justify_start()
+                            .label(text)
+                            .on_click(move |_, w, cx| {
+                                let _ = popup.update(cx, |p, cx| p.dismiss(w, cx));
+                                let _ =
+                                    view.update(cx, |s, cx| s.change_case_selection(case, w, cx));
+                            })
+                    }),
+                )
+            })
+    }
+
     pub(super) fn run_props(&self) -> RunProps {
         self.formatting().run
     }
@@ -241,12 +328,7 @@ impl Viewer {
                 I::MoveHorizontal,
                 t(locale, "font.char_spacing"),
             ))
-            .child(unavailable_format(
-                locale,
-                "font-case",
-                I::CaseSensitive,
-                t(locale, "font.change_case"),
-            ))
+            .child(self.change_case_picker(disabled, cx))
             .child(unavailable_format(
                 locale,
                 "font-highlight",
