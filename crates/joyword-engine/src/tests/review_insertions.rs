@@ -222,6 +222,28 @@ fn selected_link_can_restore_the_original_address() {
 }
 
 #[test]
+fn tracked_links_keep_the_entire_target_after_reopening() {
+    for target in ["#section_2", "https://example.org/合同?x=1&y=2#条款"] {
+        let mut s = Session::new(Document::from_text(""));
+        run(&mut s, "review.trackChanges", json!({"value":true}));
+        run(
+            &mut s,
+            "insert.link",
+            json!({"url":target, "text":"阅读条款"}),
+        );
+        let mut accepted = reopen(&s);
+        run(&mut accepted, "review.acceptAll", json!({}));
+        let p = accepted.doc.para_at(&position(0, 0)).unwrap();
+        assert_eq!(p.props_at(0).link.as_deref(), Some(target));
+        assert_eq!(text(&accepted), "阅读条款");
+        let mut rejected = reopen(&s);
+        run(&mut rejected, "review.rejectAll", json!({}));
+        assert_eq!(text(&rejected), "");
+        assert_eq!(run(&mut rejected, "review.changes", json!({})), json!([]));
+    }
+}
+
+#[test]
 fn tracked_link_rejects_complex_selection_before_modifying_it() {
     let mut s = Session::new(Document::from_text("上段\n下段"));
     s.sel.anchor = position(0, 0);

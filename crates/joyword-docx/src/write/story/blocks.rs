@@ -19,12 +19,41 @@ impl Writer<'_> {
 
     /// Write a block list. `top` = body level (sections allowed).
     pub fn blocks(&mut self, w: &mut W, bl: &Blocks, rels: &mut PartRels, top: bool, depth: usize) {
+        self.story_blocks(w, bl, rels, top, depth, None);
+    }
+
+    fn story_blocks(
+        &mut self,
+        w: &mut W,
+        bl: &Blocks,
+        rels: &mut PartRels,
+        top: bool,
+        depth: usize,
+        inserted_row: Option<u32>,
+    ) {
         if depth > MAX_DEPTH {
             w.raw("<w:p/>");
             return;
         }
         let plan = crate::write::sdt::plan(bl);
         let toc = if top { written_toc_span(bl) } else { None };
+        // At the end of a story the inserted break precedes a new caption.
+        // WPS otherwise leaves an empty paragraph after Reject All.
+        let caption_break = match bl.as_slice() {
+            [.., prev, last] if inserted_row.is_none() => prev.as_para().and_then(|before| {
+                let caption = last.as_para()?;
+                let ins = caption.mark.ins?;
+                (before.mark.ins.is_none()
+                    && before.mark.del.is_none()
+                    && before.section.is_none()
+                    && caption.props.style.as_deref() == Some("Caption")
+                    && caption.mark.del.is_none()
+                    && !caption.runs.is_empty()
+                    && caption.runs.iter().all(|r| r.props.ins == Some(ins)))
+                .then_some(ins)
+            }),
+            _ => None,
+        };
         // Whether the heading's TOC field was written and still needs its end.
         let mut toc_field_open = false;
         for (i, b) in bl.iter().enumerate() {
@@ -35,7 +64,24 @@ impl Writer<'_> {
             match &**b {
                 Block::Para(p) => {
                     self.inline_controls = plan.inline_in(i);
-                    self.para(w, p, rels, top, depth);
+                    // Word uses the final cell mark as part of a tracked row. Without
+                    // it, rejecting the table can also remove the preceding text.
+                    let mark = if caption_break.is_some() && i + 2 == bl.len() {
+                        caption_break
+                    } else if i + 1 == bl.len() && caption_break.is_some() {
+                        None
+                    } else if i + 1 == bl.len() && p.mark.del.is_none() {
+                        p.mark.ins.or(inserted_row)
+                    } else {
+                        p.mark.ins
+                    };
+                    if mark == p.mark.ins {
+                        self.para(w, p, rels, top, depth);
+                    } else {
+                        let mut projected = p.clone();
+                        projected.mark.ins = mark;
+                        self.para(w, &projected, rels, top, depth);
+                    }
                 }
                 Block::Table(t) => self.table(w, t, rels, depth),
             }
@@ -167,7 +213,7 @@ impl Writer<'_> {
                     .as_ref()
                     .map(|c| self.change_attrs(c.rev));
                 tcpr(w, &c.props, chg.as_ref());
-                self.blocks(w, &c.blocks, rels, false, depth + 1);
+                self.story_blocks(w, &c.blocks, rels, false, depth + 1, r.props.ins);
                 w.close("w:tc");
                 let n = c.controls.close.min(open_cells);
                 for _ in 0..n {
