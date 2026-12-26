@@ -906,11 +906,22 @@ pub(crate) fn layout_para_from(
     if rp.snap_to_grid {
         snap_chars(&mut sh.b, &p.text, &env.grid);
     }
-    // Text on a character grid keeps to its cells.
-    let auto_space = if rp.snap_to_grid && env.grid.chars.is_some() {
+    // Only the strict character grid takes the place of automatic CJK spacing.
+    let auto_space = if rp.snap_to_grid && env.grid.snap_all {
         Vec::new()
     } else {
-        auto_space(&mut sh.b, &p.text, rp.auto_space_de, rp.auto_space_dn)
+        let extra = if rp.snap_to_grid {
+            env.grid.spacing()
+        } else {
+            0.
+        };
+        auto_space(
+            &mut sh.b,
+            &p.text,
+            rp.auto_space_de,
+            rp.auto_space_dn,
+            extra,
+        )
     };
     let mut skip = sh.left.clone();
     skip.extend(sh.bare.iter().cloned());
@@ -982,6 +993,7 @@ pub(crate) fn layout_para_from(
     keep_graphemes_whole(&mut pl);
     break_lines(
         &mut pl,
+        &p.text,
         env,
         mark_style,
         env.label.as_ref().map(|(_, l)| l),

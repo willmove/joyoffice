@@ -477,7 +477,7 @@ mod label_spacing_tests {
             };
         }
         let mark_style = pl.clusters[0].style;
-        break_lines(&mut pl, &env, mark_style, Some(&level), None);
+        break_lines(&mut pl, "", &env, mark_style, Some(&level), None);
         pl.lines
     }
 
