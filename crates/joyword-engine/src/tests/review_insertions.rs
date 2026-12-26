@@ -104,6 +104,95 @@ fn equation() {
     );
 }
 
+fn native_equation(inner: &str, display: bool) -> Session {
+    let math = format!("<m:oMath>{inner}</m:oMath>");
+    let math = if display {
+        format!("<m:oMathPara>{math}</m:oMathPara>")
+    } else {
+        math
+    };
+    let bytes = super::docx_with_styles(
+        &format!(
+            r#"<w:p xmlns:m="http://schemas.openxmlformats.org/officeDocument/2006/math"><w:r><w:t>甲方同意</w:t></w:r>{math}<w:del w:id="3" w:author="甲" w:date="2026-12-26T12:00:00Z"><w:r><w:delText>原条款</w:delText></w:r></w:del><w:r><w:t>。</w:t></w:r></w:p>"#
+        ),
+        "",
+    );
+    Session::new(crate::io::open_bytes("equation.docx", &bytes).unwrap())
+}
+
+fn document_xml(s: &Session) -> String {
+    use std::io::Read;
+    let bytes = crate::io::save_bytes("equation.docx", &s.doc).unwrap();
+    let mut archive = zip::ZipArchive::new(std::io::Cursor::new(bytes)).unwrap();
+    let mut xml = String::new();
+    archive
+        .by_name("word/document.xml")
+        .unwrap()
+        .read_to_string(&mut xml)
+        .unwrap();
+    xml
+}
+
+fn check_equation(s: Session) {
+    let mut pending = reopen(&s);
+    inserted(&mut pending, "native equation");
+    assert_eq!(document_xml(&pending).matches("<w:ins ").count(), 1);
+    for mut test in [s, pending] {
+        run(&mut test, "review.rejectAll", json!({}));
+        assert_eq!(text(&test), ORIGINAL);
+        assert!(!document_xml(&test).contains("<m:oMath"));
+        run(&mut test, "edit.undo", json!({}));
+        run(&mut test, "review.acceptAll", json!({}));
+        assert_eq!(text(&test), "甲方同意x+2。");
+        let xml = document_xml(&test);
+        assert!(xml.contains("<m:oMath"));
+        assert!(!xml.contains("<w:ins "));
+        assert_eq!(text(&reopen(&test)), text(&test));
+    }
+}
+
+const MATH_X: &str = r#"<m:r><w:ins w:id="0" w:author="甲" w:date="2026-12-26T12:00:00Z"><w:rPr><w:rFonts w:ascii="Cambria Math"/></w:rPr><m:t>x</m:t></w:ins></m:r>"#;
+const MATH_PLUS: &str = r#"<m:r><w:ins w:id="1" w:author="甲" w:date="2026-12-26T12:00:00Z"><m:t>+2</m:t></w:ins></m:r>"#;
+const WHOLE_MATH: &str = r#"<w:ins w:id="0" w:author="甲" w:date="2026-12-26T12:00:00Z"><m:r><m:rPr/><w:rPr><w:rFonts w:ascii="Cambria Math"/></w:rPr><m:t>x+2</m:t></m:r></w:ins>"#;
+
+#[test]
+fn native_equation_insertions_are_one_reviewable_object() {
+    for inner in [format!("{MATH_X}{MATH_PLUS}"), WHOLE_MATH.to_owned()] {
+        for display in [false, true] {
+            check_equation(native_equation(&inner, display));
+        }
+    }
+}
+
+#[test]
+fn partial_unrecognised_and_mixed_equation_revisions_remain_opaque() {
+    let word = format!("{MATH_X}{MATH_PLUS}");
+    for inner in [
+        format!("{MATH_X}<m:r><m:t>+2</m:t></m:r>"),
+        format!("{WHOLE_MATH}<m:r><m:t>+2</m:t></m:r>"),
+        word.replacen("甲", "乙", 1),
+        word.replacen("12:00", "12:01", 1),
+        word.replace("<m:t>", "<m:unknown/><m:t>"),
+        word.replace("</w:ins>", "</w:ins><m:t>未修订</m:t>"),
+        format!("{MATH_X}{}", MATH_PLUS.replace("w:ins", "w:del")),
+        WHOLE_MATH.replace("<m:rPr/>", "<m:unknown/>"),
+        WHOLE_MATH.replace("w:date", "w:unsupported"),
+    ] {
+        let mut s = native_equation(&inner, false);
+        let original = document_xml(&s);
+        let original = original
+            .split("<m:oMath>")
+            .nth(1)
+            .unwrap()
+            .split("</m:oMath>")
+            .next()
+            .unwrap();
+        run(&mut s, "review.rejectAll", json!({}));
+        assert!(document_xml(&s).contains(original));
+        assert!(document_xml(&s).contains("<w:ins "));
+    }
+}
+
 #[test]
 fn table() {
     exercise("insert.table", json!({"rows":2,"cols":2}), true);
