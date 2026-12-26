@@ -315,24 +315,43 @@ impl SaveJob {
             if expected.notes.text() != actual.notes.text() {
                 return Err("notes cannot round-trip; save .joydeck instead".into());
             }
-            fn comments_equal(a: &[joydeck_model::Comment], b: &[joydeck_model::Comment]) -> bool {
+            fn comments_equal(
+                a: &[joydeck_model::Comment],
+                b: &[joydeck_model::Comment],
+                ids: &std::collections::BTreeMap<joydeck_model::ShapeId, joydeck_model::ShapeId>,
+                inherited: Option<(joydeck_model::ShapeId, joydeck_model::ShapeId)>,
+            ) -> bool {
                 a.len() == b.len()
                     && a.iter().zip(b).all(|(a, b)| {
-                        a.author == b.author
+                        let old = a.shape.or(inherited.map(|pair| pair.0));
+                        let new = b.shape.or(inherited.map(|pair| pair.1));
+                        let same_target = match (old, new) {
+                            (None, None) => true,
+                            (Some(old), Some(new)) => ids.get(&old) == Some(&new),
+                            _ => false,
+                        };
+                        same_target
+                            && a.author == b.author
                             && a.text == b.text
                             && a.resolved == b.resolved
-                            && comments_equal(&a.replies, &b.replies)
+                            && comments_equal(&a.replies, &b.replies, ids, old.zip(new))
                     })
             }
-            if !comments_equal(&expected.comments, &actual.comments) {
-                return Err("批注或回复不能保真写回此 PPTX；请另存 .joydeck 保留审阅内容".into());
-            }
-            let shape_ids: std::collections::BTreeMap<_, _> = expected
+            let mut shape_ids: std::collections::BTreeMap<_, _> = expected
                 .shapes
                 .iter()
                 .zip(&actual.shapes)
                 .map(|(a, b)| (a.id, b.id))
                 .collect();
+            if extension == "joydeck" {
+                // Native projects also allow nested targets and retain their ids.
+                joydeck_model::walk(&actual.shapes, &mut |shape, _| {
+                    shape_ids.insert(shape.id, shape.id);
+                });
+            }
+            if !comments_equal(&expected.comments, &actual.comments, &shape_ids, None) {
+                return Err("批注、锚点或回复无法保真写回，请另存 .joydeck 保留审阅内容".into());
+            }
             let mut animations = expected.animations.clone();
             for animation in &mut animations {
                 if let Some(id) = shape_ids.get(&animation.shape) {

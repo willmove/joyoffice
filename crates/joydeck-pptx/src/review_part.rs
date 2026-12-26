@@ -4,10 +4,15 @@ use std::collections::HashMap;
 
 use joydeck_model::{Comment, PhType, Placeholder, Shape, ShapeId, Slide, TextBody};
 
+use crate::PptxError;
 use crate::opc::{self, NS_A, NS_P188, NS_R, Package};
 use crate::read::{Imp, Part, dml};
 use crate::write::{Exp, Out, csld, root_open};
 use crate::xml::{A, Doc, El, W};
+
+mod anchor;
+#[cfg(test)]
+mod tests;
 
 const MAX_THREADS: usize = 10_000;
 const MAX_REPLIES: usize = 1000;
@@ -27,7 +32,14 @@ impl<'a> Reader<'a> {
         }
     }
 
-    pub(super) fn attach(&mut self, imp: &mut Imp, part: &Part, slide: &mut Slide) {
+    pub(super) fn attach(
+        &mut self,
+        imp: &mut Imp,
+        part: &Part,
+        slide: &mut Slide,
+        slide_id: u32,
+        ids: &crate::read::shapes::IdCtx,
+    ) {
         let package = imp.pkg;
         if let Some(target) = part.rels.first_of("notesSlide").filter(|rel| !rel.external) {
             let key = opc::norm(&target.target);
@@ -55,16 +67,30 @@ impl<'a> Reader<'a> {
             return;
         }
         let prefer_modern = comments.iter().any(|(_, modern)| *modern);
+        let anchors = anchor::index(&slide.shapes);
         let authors = self
             .authors
             .get_or_insert_with(|| read_authors(package, self.source));
         for (doc, modern) in comments {
             if modern == prefer_modern {
-                slide
-                    .comments
-                    .extend(doc.root.children_named("cm").take(MAX_THREADS).map(|node| {
-                        decode_comment(node, authors, if modern { 12_700.0 } else { 8.0 }, 0)
-                    }));
+                for node in doc
+                    .root
+                    .children_named("cm")
+                    .take(MAX_THREADS.saturating_sub(slide.comments.len()))
+                {
+                    let mut thread =
+                        decode_comment(node, authors, if modern { 12_700.0 } else { 8.0 }, 0);
+                    if modern && let Some(list) = node.child("deMkLst") {
+                        thread.shape = anchor::read(&doc.root, node, list, slide_id, ids, &anchors);
+                        if thread.shape.is_none() {
+                            log::warn!(
+                                "pptx: unsupported or missing drawing comment target in {}",
+                                part.name
+                            );
+                        }
+                    }
+                    slide.comments.push(thread);
+                }
             }
         }
     }
@@ -263,12 +289,15 @@ impl Writer {
         id
     }
 
-    pub(super) fn legacy(&mut self, threads: &[Comment]) -> Vec<u8> {
+    pub(super) fn legacy(&mut self, threads: &[Comment]) -> Result<Vec<u8>, PptxError> {
+        if threads.len() > MAX_THREADS {
+            return Err(PptxError::Unsupported(
+                "comment thread budget exceeded".into(),
+            ));
+        }
         let mut xml = W::new();
         root_open(&mut xml, "p:cmLst", A::new());
-        for comment in threads.iter().take(MAX_THREADS).flat_map(|thread| {
-            std::iter::once(thread).chain(thread.replies.iter().take(MAX_REPLIES))
-        }) {
+        for comment in threads {
             let author_id = self.add_author(comment);
             let author = &mut self.authors[author_id];
             author.last_index += 1;
@@ -284,27 +313,52 @@ impl Writer {
             xml.close("p:cm");
         }
         xml.close("p:cmLst");
-        xml.finish()
+        Ok(xml.finish())
     }
 
-    pub(super) fn modern(&mut self, threads: &[Comment], part: &str) -> Vec<u8> {
+    pub(super) fn modern(
+        &mut self,
+        slide: &Slide,
+        part: &str,
+        slide_id: usize,
+        ids: &HashMap<ShapeId, u32>,
+    ) -> Result<Vec<u8>, PptxError> {
+        let threads = &slide.comments;
+        let anchors = anchor::index(&slide.shapes);
+        if threads.len() > MAX_THREADS {
+            return Err(PptxError::Unsupported(
+                "comment thread budget exceeded".into(),
+            ));
+        }
         let mut xml = W::new();
         xml.open(
             "p188:cmLst",
             A::new()
                 .a("xmlns:p188", NS_P188)
                 .a("xmlns:a", NS_A)
+                .a("xmlns:ac", anchor::DRAWING)
+                .a("xmlns:pc", anchor::POWERPOINT)
                 .a("xmlns:r", NS_R),
         );
-        for (index, thread) in threads.iter().take(MAX_THREADS).enumerate() {
+        for (index, thread) in threads.iter().enumerate() {
             let key = format!("joydeck-comment:{part}:{index}");
             let attrs = self.comment_attrs(thread, &key);
             xml.open("p188:cm", attrs);
-            xml.empty0("p188:unknownAnchor");
+            anchor::write(&mut xml, thread.shape, slide_id, ids, &anchors)?;
             xml.empty("p188:pos", position(thread, 12_700.0));
             if !thread.replies.is_empty() {
                 xml.open0("p188:replyLst");
-                for (index, reply) in thread.replies.iter().take(MAX_REPLIES).enumerate() {
+                // PPTX replies inherit the thread target. Native slide copies
+                // can spell out that same target explicitly.
+                if thread.replies.len() > MAX_REPLIES
+                    || thread.replies.iter().any(|reply| {
+                        (reply.shape.is_some() && reply.shape != thread.shape)
+                            || !reply.replies.is_empty()
+                    })
+                {
+                    return Err(PptxError::Unsupported("PPTX cannot represent these replies or independent reply anchors; save .joydeck instead".into()));
+                }
+                for (index, reply) in thread.replies.iter().enumerate() {
                     xml.open(
                         "p188:reply",
                         self.comment_attrs(reply, &format!("{key}:{index}")),
@@ -318,7 +372,7 @@ impl Writer {
             xml.close("p188:cm");
         }
         xml.close("p188:cmLst");
-        xml.finish()
+        Ok(xml.finish())
     }
 
     fn comment_attrs(&mut self, comment: &Comment, key: &str) -> A {
@@ -330,37 +384,45 @@ impl Writer {
             .o("status", comment.resolved.then_some("resolved"))
     }
 
-    pub(super) fn author_parts(self) -> Option<(Vec<u8>, Vec<u8>)> {
+    pub(super) fn author_part(self, threaded: bool) -> Option<Vec<u8>> {
         if self.authors.is_empty() {
             return None;
         }
-        let mut legacy = W::new();
-        root_open(&mut legacy, "p:cmAuthorLst", A::new());
-        let mut modern = W::new();
-        modern.open("p188:authorLst", A::new().a("xmlns:p188", NS_P188));
-        for (index, author) in self.authors.iter().enumerate() {
-            legacy.empty(
-                "p:cmAuthor",
-                A::new()
-                    .a("id", index)
-                    .a("name", &author.name)
-                    .a("initials", &author.initials)
-                    .a("lastIdx", author.last_index)
-                    .a("clrIdx", index % 8),
-            );
-            modern.empty(
-                "p188:author",
-                A::new()
-                    .a("id", author_guid(&author.name))
-                    .a("name", &author.name)
-                    .a("initials", &author.initials)
-                    .a("userId", "")
-                    .a("providerId", "None"),
-            );
+        let mut xml = W::new();
+        if threaded {
+            xml.open("p188:authorLst", A::new().a("xmlns:p188", NS_P188));
+        } else {
+            root_open(&mut xml, "p:cmAuthorLst", A::new());
         }
-        legacy.close("p:cmAuthorLst");
-        modern.close("p188:authorLst");
-        Some((legacy.finish(), modern.finish()))
+        for (index, author) in self.authors.iter().enumerate() {
+            if !threaded {
+                xml.empty(
+                    "p:cmAuthor",
+                    A::new()
+                        .a("id", index)
+                        .a("name", &author.name)
+                        .a("initials", &author.initials)
+                        .a("lastIdx", author.last_index)
+                        .a("clrIdx", index % 8),
+                );
+            } else {
+                xml.empty(
+                    "p188:author",
+                    A::new()
+                        .a("id", author_guid(&author.name))
+                        .a("name", &author.name)
+                        .a("initials", &author.initials)
+                        .a("userId", "")
+                        .a("providerId", "None"),
+                );
+            }
+        }
+        xml.close(if threaded {
+            "p188:authorLst"
+        } else {
+            "p:cmAuthorLst"
+        });
+        Some(xml.finish())
     }
 }
 

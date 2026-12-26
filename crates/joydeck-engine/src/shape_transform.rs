@@ -1,7 +1,7 @@
 //! Transaction shared by direct frame edits and selection gestures.
 
 use super::{BTreeSet, EditorSnapshot, checked};
-use joydeck_model::{coordinates, resolve};
+use joydeck_model::{ShapeKind, coordinates, resolve};
 use std::sync::Arc;
 
 pub(super) enum Change {
@@ -28,6 +28,7 @@ pub(super) fn apply(
     for value in [dx, dy, a, b, rotation] {
         checked(value)?;
     }
+    let rotation = rotation % 360.;
     if is_selection
         && parameters
             .iter()
@@ -50,6 +51,11 @@ pub(super) fn apply(
                 "selected object is locked"
             }
             .into());
+        }
+        // Graphic frames do not support interactive rotation. Reject the
+        // entire gesture before applying its movement or changing any peer.
+        if rotation != 0. && matches!(shape.kind, ShapeKind::Table(_) | ShapeKind::Chart(_)) {
+            return Err("table and chart rotation is not supported".into());
         }
         selected.push((index, resolve::xfrm(&context, shape)));
     }
