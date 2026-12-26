@@ -46,9 +46,9 @@ design.headerFooter,action,Header and Footer…,crates/engine/src/cmd/design.rs,
 design.hideBackgroundGraphics,action,Hide Background Graphics,crates/engine/src/cmd/design.rs,69,R5,部分实现，本轮子集已验证,CLI/公开格式独立读取通过；桌面子集见记录；完整命令待覆盖,母版图形显隐,evidence/R4-R5/README.md
 design.ideas,query,Design Ideas,crates/engine/src/cmd/ideas.rs,16,R5,待分类,待验证,,
 design.slideSize,action,Slide Size,crates/engine/src/cmd/design.rs,70,R5,部分实现，本轮子集已验证,CLI/公开格式独立读取通过；桌面子集见记录；完整命令待覆盖,页面尺寸（不缩放对象）,evidence/R4-R5/README.md
-design.theme,action,Themes,crates/engine/src/cmd/design.rs,36,R5,待分类,待验证,,
-design.themes,query,Theme Gallery,crates/engine/src/cmd/design.rs,46,R5,待分类,待验证,,
-design.variant,action,Variants,crates/engine/src/cmd/design.rs,56,R5,待分类,待验证,,
+design.theme,action,Themes,crates/engine/src/cmd/design.rs,36,R5,内置主题已接入,应用内置主题通过,设计 / 主题,docs/joyoffice/validation/20261226-061/README.md
+design.themes,query,Theme Gallery,crates/engine/src/cmd/design.rs,46,R5,内置图库已接入,图库来源已核对。旧查询协议待验,设计 / 主题,docs/joyoffice/validation/20261226-061/README.md
+design.variant,action,Variants,crates/engine/src/cmd/design.rs,56,R5,变体已接入,变体应用通过,设计 / 变体,docs/joyoffice/validation/20261226-061/README.md
 design.variants,query,Variant Gallery,crates/engine/src/cmd/design.rs,57,R5,待分类,待验证,,
 document.inspect,query,Inspect Presentation,crates/engine/src/cmd/inspect.rs,13,R5,待分类,待验证,,
 draw.inkToShape,action,Ink to Shape,crates/engine/src/cmd/shape.rs,50,R5,待分类,待验证,,
@@ -317,12 +317,12 @@ text.selectAll,noundo,Select All Text,crates/engine/src/cmd/text.rs,121,R3,待�
 text.selectParagraph,noundo,Select Paragraph,crates/engine/src/cmd/text.rs,123,R3,待分类,待验证,,
 text.selectWord,noundo,Select Word,crates/engine/src/cmd/text.rs,122,R3,待分类,待验证,,
 text.set,action,Set Text,crates/engine/src/cmd/text.rs,124,R3,待分类,待验证,,
-transition.applyAll,action,Apply To All,crates/engine/src/cmd/transition.rs,42,R7,待分类,待验证,,
-transition.list,query,Transition Gallery,crates/engine/src/cmd/transition.rs,43,R7,待分类,待验证,,
-transition.options,action,Effect Options,crates/engine/src/cmd/transition.rs,23,R7,待分类,待验证,,
-transition.set,action,Transition,crates/engine/src/cmd/transition.rs,14,R7,待分类,待验证,,
-transition.sound,action,Sound,crates/engine/src/cmd/transition.rs,33,R7,待分类,待验证,,
-transition.timing,action,Timing,crates/engine/src/cmd/transition.rs,24,R7,待分类,待验证,,
+transition.applyAll,action,Apply To All,crates/engine/src/cmd/transition.rs,42,R7,应用全部已接入,四页定时换片和撤销重做通过,切换 / 应用全部,docs/joyoffice/validation/20261226-061/README.md
+transition.list,query,Transition Gallery,crates/engine/src/cmd/transition.rs,43,R7,效果图库已接入,图库来源已核对。旧查询协议待验,切换 / 更多,docs/joyoffice/validation/20261226-061/README.md
+transition.options,action,Effect Options,crates/engine/src/cmd/transition.rs,23,R7,效果选项已接入,推进方向参数通过,切换 / 效果选项,docs/joyoffice/validation/20261226-061/README.md
+transition.set,action,Transition,crates/engine/src/cmd/transition.rs,14,R7,效果选择已接入,设置推进效果通过,切换 / 切换效果,docs/joyoffice/validation/20261226-061/README.md
+transition.sound,action,Sound,crates/engine/src/cmd/transition.rs,33,R7,待实现,待验证,切换 / 声音,docs/joyoffice/validation/20261226-061/README.md
+transition.timing,action,Timing,crates/engine/src/cmd/transition.rs,24,R7,持续时间及换片条件已接入,定时换片和跨页累计时间通过,切换 / 计时,docs/joyoffice/validation/20261226-061/README.md
 view.closeMaster,noundo,Close Master View,crates/engine/src/cmd/design.rs,125,R5,待分类,待验证,,
 view.handoutMaster,action,Handout Master,crates/engine/src/cmd/design.rs,89,R5,待分类,待验证,,
 view.notesMaster,action,Notes Master,crates/engine/src/cmd/design.rs,107,R5,待分类,待验证,,

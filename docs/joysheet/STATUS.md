@@ -1,5 +1,9 @@
 # JoySheet 实施状态
 
+## 2026-12-27 联合复核
+
+0.6.1 已验证[财务公式](validation/20261226-financial.md)、[地区格式](validation/20261226-regional-formats.md)、[文档属性与 Windows 实窗保存](../joyoffice/validation/20261226-061/README.md)。以 Excel 为数值和格式参照，WPS 差异单列。macOS C6 仍需同机复测。
+
 **2026-12-24 · GPUI Kit 1.1.0**　适配异步多窗口、密码框和组合输入提交键。Windows 实窗 13 组原生回归通过，另复测密码框的受保护属性与字号输入。详见[升级与回归](../joyoffice/GPUI-KIT-1.1.0-UPGRADE.md)。
 
 **2026-12-24 · 窄窗口标题栏与功能区滚动**　740px 标题栏保留语言、设置、主题和主要文件操作，命令搜索在窄窗口改为图标，长自动保存文本在紧凑布局隐藏；主题按钮点击区域固定为 22px。窄窗口标签收紧内边距和字号，中英文全部标签可见。功能区使用持久化 `ScrollHandle` 并在窗口宽度小于 1280px 时显示左右滚动按钮，切换标签重置偏移。`cargo xtask check joysheet` 通过（**1,573 通过 / 0 失败 / 1 忽略**，含 `fmt` 与严格 Clippy）。[共享功能区脚本](../../scripts/verify_shared_ribbon.py)在 macOS 27.2.1 实窗验证中英文 1180/740px、语言/主题/`Automate` 边界和箭头往返滚动；真实鼠标点击后偏移按 `0 → -220 → 0` 变化。

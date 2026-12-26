@@ -36,4 +36,4 @@ python scripts/check_gates.py
 python scripts/check_docs.py
 ```
 
-内存测试不读写操作系统剪贴板。Windows 实屏、第三方软件、macOS、Linux 和 Wayland 的系统剪贴板行为不在这些自动用例的证明范围内。
+内存测试不读写操作系统剪贴板。另在 Windows x64 上用两个独立 JoyDeck 进程，通过系统剪贴板将原位文字粘贴到空白画布。两个文字片段、粗体和网页链接通过 PPTX 保存与独立 XML 核对，指向源页的动作未跨进程传播。[集成记录](../../../joyoffice/validation/20261226-061/README.md) 说明操作步骤。第三方软件、macOS、Linux 和 Wayland 的系统剪贴板行为仍待验证。
