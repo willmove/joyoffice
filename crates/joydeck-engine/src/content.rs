@@ -44,6 +44,10 @@ pub enum ContentAction {
         to_master: bool,
     },
     ResetPlaceholderGeometry,
+    /// Clear the geometry override of every unlocked placeholder on the current slide so the
+    /// slide follows its layout again. Placeholders without an override are left as they are;
+    /// text, formatting and non-placeholder objects never change. Fails when nothing would change.
+    ResetSlidePlaceholders,
     AddAnimation {
         effect: String,
     },
@@ -391,12 +395,55 @@ fn placeholder_geometry(st: &mut EditorSnapshot, promote: Option<bool>) -> Resul
     Ok(())
 }
 
+fn reset_slide_placeholders(st: &mut EditorSnapshot) -> Result<(), String> {
+    let page = st.selection.page;
+    let slide = st.model.slides.get(page).ok_or("no active slide")?;
+    let ctx = resolve::Ctx::for_slide(&st.model, slide).ok_or("missing placeholder context")?;
+    // A locally positioned placeholder in an imported deck can have no matching
+    // layout/master geometry. Clearing it would substitute the renderer's fallback.
+    let mut moved = Vec::new();
+    let mut missing = false;
+    for (index, shape) in slide.shapes.iter().enumerate() {
+        if shape.locked
+            || shape.ph.is_none()
+            || !matches!(shape.kind, ShapeKind::Shape)
+            || shape.xfrm.is_none()
+        {
+            continue;
+        }
+        let (layout, master) = resolve::parents(&ctx, shape);
+        if [layout, master]
+            .into_iter()
+            .flatten()
+            .any(|s| s.xfrm.is_some())
+        {
+            moved.push(index);
+        } else {
+            missing = true;
+        }
+    }
+    if moved.is_empty() {
+        return Err(if missing {
+            "missing parent placeholder geometry"
+        } else {
+            "no moved placeholders on this slide"
+        }
+        .into());
+    }
+    let slide = Arc::make_mut(&mut Arc::make_mut(&mut st.model).slides[page]);
+    for index in moved {
+        slide.shapes[index].xfrm = None;
+    }
+    Ok(())
+}
+
 fn edit(st: &mut EditorSnapshot, action: &ContentAction) -> Result<(), String> {
     match action {
         ContentAction::ApplyPlaceholderGeometry { to_master } => {
             return placeholder_geometry(st, Some(*to_master));
         }
         ContentAction::ResetPlaceholderGeometry => return placeholder_geometry(st, None),
+        ContentAction::ResetSlidePlaceholders => return reset_slide_placeholders(st),
         ContentAction::AddAnimation { .. }
         | ContentAction::AnimationTiming { .. }
         | ContentAction::MoveAnimation { .. }

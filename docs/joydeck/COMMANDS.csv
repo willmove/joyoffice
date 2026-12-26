@@ -96,7 +96,7 @@ format.autofit,action,Autofit,crates/engine/src/cmd/format.rs,244,R3,已接入�
 format.bold,action,Bold,crates/engine/src/cmd/format.rs,43,R3,基础字符格式已接入；完整字体与复杂文字行为未验收,待验证,开始 / 字体 / 原位文字,docs/joydeck/evidence/R8/README.md; docs/joydeck/UI-PARITY.md
 format.bullets,action,Bullets,crates/engine/src/cmd/format.rs,168,R3,基础段落格式已接入；完整列表/复杂文字行为未验收,待验证,开始 / 段落,docs/joydeck/evidence/R8/README.md; docs/joydeck/UI-PARITY.md
 format.caps,action,Caps,crates/engine/src/cmd/format.rs,107,R3,待分类,待验证,,
-format.case,action,Change Case,crates/engine/src/cmd/format.rs,98,R3,待分类,待验证,,
+format.case,action,Change Case,crates/engine/src/cmd/format.rs,98,R3,五种大小写预设已接入；Windows 实测选区小写,Unicode 选区和双格式重开通过,开始 / 字体 / 更改大小写,docs/joydeck/evidence/R3-HOME-EDITING/README.md
 format.clear,action,Clear All Formatting,crates/engine/src/cmd/format.rs,117,R3,基础字符格式已接入；完整字体与复杂文字行为未验收,待验证,开始 / 字体 / 原位文字,docs/joydeck/evidence/R8/README.md; docs/joydeck/UI-PARITY.md
 format.color,action,Font Color,crates/engine/src/cmd/format.rs,69,R3,基础字符格式已接入；完整字体与复杂文字行为未验收,待验证,开始 / 字体 / 原位文字,docs/joydeck/evidence/R8/README.md; docs/joydeck/UI-PARITY.md
 format.columns,action,Columns,crates/engine/src/cmd/format.rs,235,R3,已接入预设栏数、自定义栏数、栏间距及列顺序,macOS 桌面保存和 PPTX / JoyDeck v2 独立读回,形状格式 / 分栏,docs/joydeck/evidence/R3-TEXT-LAYOUT/README.md
@@ -114,8 +114,8 @@ format.lineSpacing,action,Line Spacing,crates/engine/src/cmd/format.rs,188,R3,�
 format.margins,action,Text Box Margins,crates/engine/src/cmd/format.rs,246,R3,已接入四侧边距与混合选区的局部更新,macOS 桌面保存和 PPTX / JoyDeck v2 独立读回,形状格式 / 文字边距,docs/joydeck/evidence/R3-TEXT-LAYOUT/README.md
 format.numbering,action,Numbering,crates/engine/src/cmd/format.rs,177,R3,基础段落格式已接入；完整列表/复杂文字行为未验收,待验证,开始 / 段落,docs/joydeck/evidence/R8/README.md; docs/joydeck/UI-PARITY.md
 format.outdent,action,Decrease List Level,crates/engine/src/cmd/format.rs,187,R3,基础段落格式已接入；完整列表/复杂文字行为未验收,待验证,开始 / 段落,docs/joydeck/evidence/R8/README.md; docs/joydeck/UI-PARITY.md
-format.painter,noundo,Format Painter,crates/engine/src/cmd/format.rs,255,R3,待分类,待验证,,
-format.painterApply,action,Paste Formatting,crates/engine/src/cmd/format.rs,256,R3,待分类,待验证,,
+format.painter,noundo,Format Painter,crates/engine/src/cmd/format.rs,255,R3,已实测单次与连续复制、Esc 取消,混合字符与段落属性回归通过,开始 / 剪贴板 / 格式刷,docs/joydeck/evidence/R3-HOME-EDITING/README.md
+format.painterApply,action,Paste Formatting,crates/engine/src/cmd/format.rs,256,R3,已实测左键单元格、拖选文字和右键隔离,目标、连续模式、撤销与双格式重开通过,画布 / 左键或拖选,docs/joydeck/evidence/R3-HOME-EDITING/README.md
 format.paragraph,action,Paragraph…,crates/engine/src/cmd/format.rs,197,R3,待分类,待验证,,
 format.paragraphDialog,action,Paragraph…,crates/engine/src/cmd/format.rs,207,R3,待分类,待验证,,
 format.rtl,action,Right-to-Left Text Direction,crates/engine/src/cmd/format.rs,155,R3,待分类,待验证,,
@@ -263,7 +263,7 @@ slide.next,noundo,Next Slide,crates/engine/src/cmd/slide.rs,36,R2/R5,待分类,�
 slide.notes,action,Notes,crates/engine/src/cmd/slide.rs,45,R2/R5,直接编辑基础备注已接入；完整备注页等未验收,待验证,底部备注 / 视图,docs/joydeck/evidence/R8/README.md; docs/joydeck/UI-PARITY.md
 slide.previous,noundo,Previous Slide,crates/engine/src/cmd/slide.rs,37,R2/R5,待分类,待验证,,
 slide.rename,action,Rename Slide,crates/engine/src/cmd/slide.rs,54,R2/R5,待分类,待验证,,
-slide.reset,action,Reset,crates/engine/src/cmd/slide.rs,44,R2/R5,待分类,待验证,,
+slide.reset,action,Reset,crates/engine/src/cmd/slide.rs,44,R2/R5,已实测当前页可继承的未锁定文字形状占位符几何重置,无父级、锁定、撤销重做和 PPTX 重开通过,开始 / 幻灯片 / 重置,docs/joydeck/evidence/R3-HOME-EDITING/README.md
 slide.reuse,action,Reuse Slides…,crates/engine/src/cmd/reuse.rs,30,R2/R5,待分类,待验证,,
 slide.reuseList,query,List Slides to Reuse,crates/engine/src/cmd/reuse.rs,21,R2/R5,待分类,待验证,,
 slide.selectRange,noundo,Select Slide Range,crates/engine/src/cmd/slide.rs,40,R2/R5,待分类,待验证,,

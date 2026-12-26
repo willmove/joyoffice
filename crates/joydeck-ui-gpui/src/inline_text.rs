@@ -301,7 +301,7 @@ impl Viewer {
         }
         cx.notify();
     }
-    fn preview_inline(&mut self, cx: &mut Context<Self>) {
+    pub(super) fn preview_inline(&mut self, cx: &mut Context<Self>) {
         let Some(i) = &mut self.inline else { return };
         let Some(e) = &self.editor else { return };
         let mut model = e.session.model().clone();
@@ -568,10 +568,31 @@ impl Viewer {
         true
     }
 
-    pub(super) fn finish_inline_pointer(&mut self) {
-        if let Some(i) = &mut self.inline {
-            i.pointer_selecting = false;
-        }
+    /// A caret move or an unrelated ribbon mouse-up cannot consume the painter.
+    pub(super) fn finish_inline_pointer(&mut self) -> bool {
+        self.inline.as_mut().is_some_and(|i| {
+            std::mem::take(&mut i.pointer_selecting) && !i.draft.selection.is_empty()
+        })
+    }
+
+    pub(super) fn select_paint_range(
+        &mut self,
+        start: Point<Pixels>,
+        end: Point<Pixels>,
+        scale: f32,
+    ) -> bool {
+        let (Some((a, _)), Some((b, affinity))) =
+            (self.inline_hit(start, scale), self.inline_hit(end, scale))
+        else {
+            return false;
+        };
+        let Some(i) = &mut self.inline else {
+            return false;
+        };
+        i.draft.move_to(a, false);
+        i.draft.move_to(b, true);
+        i.affinity = affinity;
+        !i.draft.selection.is_empty()
     }
 
     pub(super) fn inline_move(
@@ -831,6 +852,7 @@ impl Viewer {
         let value = i.draft.body.text();
         let at = i.draft.cursor();
         match key {
+            "escape" if self.painter.is_some() => self.cancel_format_painter(cx),
             "escape" => self.end_inline(cx),
             "a" if command => {
                 i.draft.typing_props = None;

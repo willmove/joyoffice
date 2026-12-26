@@ -1,5 +1,22 @@
 # JoyDeck 当前状态
 
+## 2026-12-26 JD-305 / JD-500 开始页编辑复验
+
+PR #171 合并前复审：词首大小写使用 Unicode 词边界并处理希腊语词尾小写；格式刷正确处理项目符号随文字变化和显式属性的互斥关系。覆盖跨 run、混合来源、撤销及两种文件格式的自动回归。[复审记录](evidence/R3-HOME-EDITING/README.md#合并前复审)
+
+格式刷按左键命中的对象、单元格或拖选文字提交，右键选择不应用。连续模式在目标格式相同时仍保持，失败时保留错误。混合属性判断覆盖全部复制字段。大小写转换跟踪 UTF-8 光标和选区，拒绝超预算结果。整页重置只清除有可继承几何的未锁定形状占位符覆盖。Windows x64 Debug 已操作并独立读回 PPTX，详见[复验记录](evidence/R3-HOME-EDITING/README.md)。其他平台实窗及完整父任务仍开放。
+
+标签页路径解析移回各产品已有的文件访问层，保留路径解析失败时按原路径比较的行为。文件系统门禁已通过，未扩大白名单。
+
+## 2026-12-25 JD-305 格式刷、幻灯片重置与更改大小写（feat/joydeck-ui-parity-a）
+
+- 「开始」剪贴板组的**格式刷**由禁用改为可用：单击复制所选文字/对象的有效字符与段落格式后点击目标应用一次；双击进入连续应用；Esc 或再次单击取消。应用走既有 `SetTexts` 事务，单次撤销；仅复制视觉属性（引擎 `formatting::paint_run/paint_para`），保留目标链接、语言与校对语义。混合源格式仅复制一致字段。
+- 「开始」幻灯片组的**重置**由禁用改为可用：新引擎动作 `content.reset-slide-placeholders` 一次清除当前页全部已移动且未锁定占位符的几何覆盖，恢复版式继承；无覆盖时明确拒绝，不产生空撤销；文字、格式与非占位符对象不变。
+- 引擎新增 `text::change_case`（句首/小写/大写/词首/反转五种预设），按 run 原地转换并保留各 run 格式，句界与词界从段首跟踪；非法 UTF-8 边界拒绝且不改原文。「开始」字体组的**更改大小写（Aa）**按钮已由禁用接线为弹出五预设菜单：选区为空时作用于整个文本对象，原位编辑中只改选中文段并走既有草稿/撤销路径。
+- 自动验证：引擎 formatting 2 项、`r9_formatting` 17 项（含 change_case 正反例）、shell `editing` 24 项（含 slide_reset 撤销/重做/保存重开/二次拒绝）、UI 27 项（含中英目录奇偶校验）全部通过；`cargo xtask check joydeck` 全量通过（fmt、`--all-targets` 严格 Clippy、**1,164 通过 / 0 失败**，日志 `artifacts/ui-parity-a/check.log`）；`scripts/joydeck/check_sources.py` 通过（254 现行 / 39 退役，file-map 与 source-map 已登记本次适配）；`scripts/check_docs.py` 通过。
+- Windows x64 实窗冒烟：Debug 构建启动正常，开始页「格式刷」「重置」以可用样式渲染（截图 `artifacts/ui-parity-a/home-ribbon.png`）。格式刷/重置的实窗交互、macOS/Linux 实机与完整 JD-305 范围仍开放。
+- 已知既有问题（非本次引入）：`scripts/check_gates.py` 对 main `1b98ddfb` 引入的 `joydeck-ui-gpui/src/tabs.rs:116`、`joyword-ui-gpui/src/tabs.rs:170` 报 FS 白名单缺口。12 月 26 日已修复，见上方复验记录。
+
 ## 2026-12-24 GPUI Kit 1.1.0
 
 适配异步开窗、共享文稿、演示者窗口和不可变绘图路径。Windows 实窗覆盖画布、放映、演示者窗口与关闭共享视图。详见[升级与回归](../joyoffice/GPUI-KIT-1.1.0-UPGRADE.md)。

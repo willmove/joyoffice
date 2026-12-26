@@ -666,3 +666,329 @@ fn clear_character_format_preserves_actions_and_proofing_through_undo() {
         Some(&cleared)
     );
 }
+
+#[test]
+fn change_case_rewrites_only_the_range_and_keeps_run_formatting() {
+    use joydeck_engine::text::{Case, change_case};
+    use joydeck_model::text::Run;
+
+    let mut body = TextBody::from_text("hello WORLD. ");
+    body.paragraphs[0].runs[0].props.bold = Some(true);
+    let mut again = Run::new("again");
+    again.props.italic = Some(true);
+    body.paragraphs[0].runs.push(again);
+    let text = body.text();
+    assert_eq!(text, "hello WORLD. again");
+    let world = text.find("WORLD").unwrap()..text.find("WORLD").unwrap() + 5;
+    let again_range = text.find("again").unwrap()..text.len();
+
+    // Sentence case inside a sentence lowercases; the word after the period is capitalised.
+    change_case(&mut body, world.clone(), Case::Sentence).unwrap();
+    assert_eq!(body.text(), "hello world. again");
+    change_case(&mut body, again_range.clone(), Case::Sentence).unwrap();
+    assert_eq!(body.text(), "hello world. Again");
+    // Formatting stays with each run.
+    assert_eq!(body.paragraphs[0].runs[0].props.bold, Some(true));
+    assert_eq!(body.paragraphs[0].runs[1].props.italic, Some(true));
+
+    let all = 0..body.text().len();
+    change_case(&mut body, all.clone(), Case::Upper).unwrap();
+    assert_eq!(body.text(), "HELLO WORLD. AGAIN");
+    change_case(&mut body, all.clone(), Case::Title).unwrap();
+    assert_eq!(body.text(), "Hello World. Again");
+    change_case(&mut body, all.clone(), Case::Toggle).unwrap();
+    assert_eq!(body.text(), "hELLO wORLD. aGAIN");
+    change_case(&mut body, all.clone(), Case::Lower).unwrap();
+    assert_eq!(body.text(), "hello world. again");
+
+    // A range that does not fall on a character boundary is rejected and changes nothing.
+    let mut cjk = TextBody::from_text("中文 Abc");
+    let before = cjk.clone();
+    assert_eq!(
+        change_case(&mut cjk, 1..4, Case::Upper).unwrap_err(),
+        "invalid text selection"
+    );
+    assert_eq!(cjk, before);
+    let len = cjk.text().len();
+    change_case(&mut cjk, 0..len, Case::Upper).unwrap();
+    assert_eq!(cjk.text(), "中文 ABC");
+}
+
+#[test]
+fn change_case_remaps_utf8_selection_and_caret_across_runs() {
+    use joydeck_engine::text::{self, Case};
+    use joydeck_model::text::{Run, RunKind};
+    for (before, case, after) in [
+        ("İ", Case::Lower, "i\u{307}"),
+        ("ı", Case::Upper, "I"),
+        ("Kx", Case::Lower, "kx"),
+        ("ﬃ", Case::Upper, "FFI"),
+    ] {
+        let mut draft = Draft::new(TextBody::from_text(&format!("中{before}尾")));
+        draft.selection = 3..3 + before.len();
+        draft.reversed = true;
+        draft.change_case(case).unwrap();
+        let value = draft.body.text();
+        assert_eq!(value, format!("中{after}尾"));
+        assert_eq!(&value[draft.selection.clone()], after);
+        assert_eq!(draft.cursor(), 3);
+        assert_eq!(
+            text::to_utf16(&value, draft.selection.clone()),
+            1..1 + after.encode_utf16().count()
+        );
+        assert_eq!(
+            text::pos(&value, draft.selection.end),
+            (0, 1 + after.chars().count())
+        );
+
+        let mut caret = Draft::new(TextBody::from_text(&format!("{before}文")));
+        caret.move_to(before.len(), false);
+        caret.change_case(case).unwrap();
+        assert_eq!(caret.selection, after.len()..after.len());
+        assert_eq!(caret.body.text(), format!("{after}文"));
+    }
+    let mut b = TextBody::from_text("Qİ\nİ");
+    let mut field = Run::new("KEEP");
+    field.kind = RunKind::Field {
+        field: "other".into(),
+    };
+    b.paragraphs[0].runs.push(field.clone());
+    b.paragraphs[1].runs.push(Run::new("END"));
+    let mut draft = Draft::new(b);
+    draft.selection = 1..draft.body.byte_len() - 3;
+    draft.change_case(Case::Lower).unwrap();
+    assert_eq!(draft.body.paragraphs[0].runs[1], field);
+    assert_eq!(draft.body.text(), "Qi\u{307}KEEP\ni\u{307}END");
+    assert_eq!(
+        &draft.body.text()[draft.selection.clone()],
+        "i\u{307}KEEP\ni\u{307}"
+    );
+}
+
+#[test]
+fn change_case_empty_range_is_inert_and_expansion_over_budget_is_atomic() {
+    use joydeck_engine::text::{Case, change_case};
+    let mut b = TextBody::from_text("abcDe");
+    change_case(&mut b, 1..1, Case::Upper).unwrap();
+    assert_eq!(b.text(), "abcDe");
+    let mut draft = Draft::new(TextBody::from_text(&"İ".repeat(22000)));
+    let before = draft.clone();
+    assert_eq!(
+        draft.change_case(Case::Lower).unwrap_err(),
+        "text body exceeds editing budget"
+    );
+    assert_eq!(draft.body, before.body);
+    assert_eq!(draft.selection, before.selection);
+}
+
+#[test]
+fn painter_skips_nonuniform_effects_and_paragraph_attributes_across_targets() {
+    use joydeck_engine::formatting::{paint_para, paint_run, summarize};
+    use joydeck_model::text::{Caps, ParaProps, Run, RunProps};
+    let summary =
+        |body: &TextBody| summarize(body, None, |_, r| r.clone(), |p| p.props.clone()).unwrap();
+    let mut a = TextBody::from_text("A");
+    let first = &mut a.paragraphs[0];
+    first.runs[0].props.caps = Some(Caps::All);
+    first.runs[0].props.bold = Some(true);
+    first.runs[0].props.kern = Some(3.);
+    first.props.bullet_font = Some("Arial".into());
+    first.props.default_tab = Some(24.);
+    let mut b = a.clone();
+    let mut other = Run::new("B");
+    other.props.caps = Some(Caps::None);
+    other.props.bold = Some(true);
+    b.paragraphs[0].runs.push(other);
+    b.paragraphs[0].props.bullet_font = Some("Calibri".into());
+    b.paragraphs[0].props.default_tab = None;
+    let mut source = summary(&a);
+    source.add(summary(&b));
+    for name in ["caps", "kern", "bullet_font", "default_tab"] {
+        assert!(source.mixed.contains(name));
+    }
+    let mut run = RunProps {
+        caps: Some(Caps::Small),
+        kern: Some(6.),
+        ..Default::default()
+    };
+    let mut para = ParaProps {
+        bullet_font: Some("Symbol".into()),
+        default_tab: Some(8.),
+        ..Default::default()
+    };
+    paint_run(&mut run, &source.run);
+    paint_para(&mut para, &source.para);
+    assert_eq!(run.caps, Some(Caps::Small));
+    assert_eq!(run.kern, Some(6.));
+    assert_eq!(run.bold, Some(true));
+    assert_eq!(para.bullet_font.as_deref(), Some("Symbol"));
+    assert_eq!(para.default_tab, Some(8.));
+}
+
+#[test]
+fn slide_reset_preserves_locked_and_unresolvable_local_geometry() {
+    use joydeck_engine::ContentAction::ResetSlidePlaceholders;
+    use joydeck_model::{Xfrm, resolve};
+    use std::sync::Arc;
+    let mut p = Presentation::default();
+    let local = Xfrm::new(30., 50., 82., 20.);
+    let slide = Arc::make_mut(&mut p.slides[0]);
+    for shape in &mut slide.shapes {
+        shape.xfrm = Some(local);
+    }
+    slide.shapes[0].locked = true;
+    let locked = slide.shapes[0].id;
+    let moved = slide.shapes[1].id;
+    let mut orphan = slide.shapes[1].clone();
+    orphan.id = ShapeId(10001);
+    orphan.ph.as_mut().unwrap().kind = joydeck_model::PhType::Header;
+    let orphan_id = orphan.id;
+    slide.shapes.push(orphan);
+    let mut session = Session::new(p.clone(), original_bindings(&p), true);
+    let reset = || Command::Content {
+        action: ResetSlidePlaceholders,
+    };
+    assert!(session.execute(reset()).unwrap());
+    let slide = &session.model().slides[0];
+    assert_eq!(slide.shape(locked).unwrap().xfrm, Some(local));
+    assert_eq!(slide.shape(moved).unwrap().xfrm, None);
+    let ctx = resolve::Ctx::for_slide(session.model(), slide).unwrap();
+    assert_eq!(resolve::xfrm(&ctx, slide.shape(orphan_id).unwrap()), local);
+    let revision = session.revision();
+    assert_eq!(
+        session.execute(reset()).unwrap_err(),
+        "missing parent placeholder geometry"
+    );
+    assert_eq!(session.revision(), revision);
+    session.execute(Command::Undo).unwrap();
+    assert_eq!(session.model(), &p);
+
+    let master = Arc::make_mut(&mut p.masters[0]);
+    for s in &mut master.shapes {
+        s.xfrm = None;
+    }
+    for layout in &mut master.layouts {
+        for s in &mut layout.shapes {
+            s.xfrm = None;
+        }
+    }
+    let mut missing = Session::new(p.clone(), original_bindings(&p), true);
+    assert!(missing.execute(reset()).is_err());
+    assert_eq!(missing.model(), &p);
+    assert!(!missing.can_undo());
+}
+
+#[test]
+fn title_case_respects_unicode_words_and_run_boundaries() {
+    use joydeck_engine::text::{Case, change_case};
+    use joydeck_model::text::Run;
+    let mut body = TextBody::from_text("e");
+    body.paragraphs[0]
+        .runs
+        .push(Run::new("\u{301}CLAIR DON'T 12HELLO"));
+    let len = body.byte_len();
+    change_case(&mut body, 0..len, Case::Title).unwrap();
+    assert_eq!(body.text(), "E\u{301}clair Don't 12hello");
+
+    // The selection starts inside a word, and an intervening field is a word boundary.
+    use joydeck_model::text::RunKind;
+    let mut body = TextBody::from_text("ONE");
+    let mut field = Run::new("field");
+    field.kind = RunKind::Field {
+        field: "test".into(),
+    };
+    body.paragraphs[0]
+        .runs
+        .extend([field.clone(), Run::new("TWO")]);
+    let len = body.byte_len();
+    change_case(&mut body, 1..len, Case::Title).unwrap();
+    assert_eq!(body.text(), "OnefieldTwo");
+    assert_eq!(body.paragraphs[0].runs[1], field);
+}
+
+#[test]
+fn painter_copies_bullet_follow_text_without_retaining_explicit_overrides() {
+    use joydeck_engine::formatting::paint_para;
+    use joydeck_model::{ColorRef, Rgba, text::ParaProps};
+    let red = ColorRef::rgb(Rgba::rgb(255, 0, 0));
+    let source = ParaProps {
+        bullet_font_follow_text: Some(true),
+        bullet_color_follow_text: Some(true),
+        bullet_size_follow_text: Some(true),
+        ..Default::default()
+    };
+    let mut target = ParaProps {
+        bullet_font: Some("Arial".into()),
+        bullet_color: Some(red.clone()),
+        bullet_size: Some(1.5),
+        ..Default::default()
+    };
+    paint_para(&mut target, &source);
+    assert_eq!(target.bullet_font, None);
+    assert_eq!(target.bullet_color, None);
+    assert_eq!(target.bullet_size, None);
+    assert_eq!(target.bullet_font_follow_text, Some(true));
+    assert_eq!(target.bullet_color_follow_text, Some(true));
+    assert_eq!(target.bullet_size_follow_text, Some(true));
+
+    let mut target = source;
+    let explicit = ParaProps {
+        bullet_font: Some("Arial".into()),
+        bullet_color: Some(red.clone()),
+        bullet_size: Some(1.5),
+        ..Default::default()
+    };
+    paint_para(&mut target, &explicit);
+    assert_eq!(target.bullet_font.as_deref(), Some("Arial"));
+    assert_eq!(target.bullet_color, Some(red));
+    assert_eq!(target.bullet_size, Some(1.5));
+    assert_eq!(target.bullet_font_follow_text, None);
+    assert_eq!(target.bullet_color_follow_text, None);
+    assert_eq!(target.bullet_size_follow_text, None);
+}
+
+#[test]
+fn painter_preserves_mixed_bullet_follow_and_explicit_values() {
+    use joydeck_engine::formatting::{paint_para, summarize};
+    use joydeck_model::{ColorRef, Rgba};
+    let mut body = TextBody::from_text("first\nsecond");
+    let red = ColorRef::rgb(Rgba::rgb(255, 0, 0));
+    body.paragraphs[0].props.bullet_font = Some("Arial".into());
+    body.paragraphs[0].props.bullet_color = Some(red.clone());
+    body.paragraphs[0].props.bullet_size = Some(1.5);
+    body.paragraphs[1].props.bullet_font_follow_text = Some(true);
+    body.paragraphs[1].props.bullet_color_follow_text = Some(true);
+    body.paragraphs[1].props.bullet_size_follow_text = Some(true);
+    let summary = summarize(&body, None, |_, run| run.clone(), |p| p.props.clone()).unwrap();
+    let mut target = body.paragraphs[0].props.clone();
+    let before = target.clone();
+    paint_para(&mut target, &summary.para);
+    assert_eq!(target, before);
+}
+
+#[test]
+fn case_conversion_observes_greek_final_sigma_across_runs_and_selection() {
+    use joydeck_engine::text::{Case, change_case};
+    use joydeck_model::text::Run;
+    let original = "ΟΣ ΟΣΤ ΟΣ\u{301}";
+    let mut body = TextBody::from_text("Ο");
+    body.paragraphs[0]
+        .runs
+        .extend([Run::new("Σ ΟΣ"), Run::new("Τ ΟΣ\u{301}")]);
+    let len = body.byte_len();
+    change_case(&mut body, 0..len, Case::Lower).unwrap();
+    assert_eq!(body.text(), original.to_lowercase());
+    for text in ["İΟΣ", "ΟΣ'Α", "ΟΣ!", "AΣ\u{301}"] {
+        let mut body = TextBody::from_text(text);
+        let len = body.byte_len();
+        change_case(&mut body, 0..len, Case::Lower).unwrap();
+        assert_eq!(body.text(), text.to_lowercase());
+    }
+
+    let mut body = TextBody::from_text("ΟΣ");
+    change_case(&mut body, "Ο".len().."ΟΣ".len(), Case::Lower).unwrap();
+    assert_eq!(body.text(), "Ος");
+    let len = body.byte_len();
+    change_case(&mut body, 0..len, Case::Toggle).unwrap();
+    assert_eq!(body.text(), "οΣ");
+}

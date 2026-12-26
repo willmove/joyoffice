@@ -112,8 +112,7 @@ pub struct DeckTabs {
 }
 
 fn canonical_path(path: &Path) -> PathBuf {
-    joydeck_shell::editor::canonical_source(path)
-        .unwrap_or_else(|| std::fs::canonicalize(path).unwrap_or_else(|_| path.to_path_buf()))
+    joydeck_shell::editor::canonical_source(path).unwrap_or_else(|| path.to_path_buf())
 }
 
 pub(super) fn supported_deck_path(path: &Path) -> bool {

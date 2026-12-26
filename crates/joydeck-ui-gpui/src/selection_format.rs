@@ -14,7 +14,12 @@ impl Viewer {
         if let Some(inline) = &self.inline {
             return vec![inline.target.clone()];
         }
-        if let Some((shape, row, col)) = self.cell {
+        if let Some((shape, row, col)) = self.cell
+            && self
+                .editor
+                .as_ref()
+                .is_some_and(|e| e.session.selection().shapes == [shape])
+        {
             return vec![TextTarget::Cell { shape, row, col }];
         }
         if let Some((shape, range)) = self.cell_range

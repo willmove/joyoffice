@@ -3,6 +3,101 @@ use crate::text;
 use joydeck_model::{Paragraph, RunProps, TextBody, text::ParaProps};
 use std::{collections::BTreeSet, ops::Range};
 
+// Keep comparison and copying in lockstep. In particular, never take a mixed
+// property from the first run. Links, language and proofing stay with the target.
+macro_rules! visual_fields {
+    ($props:ty, $common:ident, $vis:vis $paint:ident, $($field:ident),+ $(,)?) => {
+        fn $common(target: &mut $props, source: &$props, mixed: &mut BTreeSet<&'static str>) {
+            $(
+                if target.$field != source.$field {
+                    target.$field = None;
+                    mixed.insert(stringify!($field));
+                }
+            )+
+        }
+
+        /// Apply only resolved, uniform visual properties to the target.
+        $vis fn $paint(target: &mut $props, source: &$props) {
+            $(
+                if source.$field.is_some() {
+                    target.$field.clone_from(&source.$field);
+                }
+            )+
+        }
+    };
+}
+
+visual_fields!(
+    RunProps,
+    common_run,
+    pub paint_run,
+    font,
+    font_ea,
+    font_cs,
+    font_sym,
+    size,
+    bold,
+    italic,
+    underline,
+    underline_color,
+    strike,
+    baseline,
+    caps,
+    spacing,
+    kern,
+    fill,
+    outline,
+    highlight,
+    shadow,
+    inner_shadow,
+    glow,
+    reflection,
+    soft_edge,
+);
+visual_fields!(
+    ParaProps,
+    common_para,
+    paint_para_fields,
+    align,
+    margin_left,
+    margin_right,
+    indent,
+    line_spacing,
+    space_before,
+    space_after,
+    bullet,
+    bullet_font,
+    bullet_font_follow_text,
+    bullet_color,
+    bullet_color_follow_text,
+    bullet_size,
+    bullet_size_follow_text,
+    tabs,
+    default_tab,
+    rtl,
+    font_align,
+    east_asian_line_break,
+    latin_line_break,
+    hanging_punct,
+);
+
+/// Apply uniform paragraph formatting, including mutually exclusive bullet options.
+pub fn paint_para(target: &mut ParaProps, source: &ParaProps) {
+    paint_para_fields(target, source);
+    macro_rules! bullet_choice {
+        ($value:ident, $follow:ident) => {
+            if source.$value.is_some() {
+                target.$follow = None;
+            } else if source.$follow == Some(true) {
+                target.$value = None;
+            }
+        };
+    }
+    bullet_choice!(bullet_font, bullet_font_follow_text);
+    bullet_choice!(bullet_color, bullet_color_follow_text);
+    bullet_choice!(bullet_size, bullet_size_follow_text);
+}
+
 #[derive(Clone, Debug, Default)]
 pub struct Summary {
     pub run: RunProps,
@@ -27,17 +122,7 @@ impl Summary {
         if self.runs == 0 {
             self.run = value;
         } else {
-            macro_rules! common {
-                ($($field:ident),*) => {$({
-                    if self.run.$field != value.$field {
-                        self.run.$field = None;
-                        self.mixed.insert(stringify!($field));
-                    }
-                })*};
-            }
-            common!(
-                font, font_ea, size, bold, italic, underline, fill, strike, baseline, spacing
-            );
+            common_run(&mut self.run, &value, &mut self.mixed);
         }
         self.runs += 1;
     }
@@ -45,25 +130,7 @@ impl Summary {
         if self.paragraphs == 0 {
             self.para = value;
         } else {
-            macro_rules! common {
-                ($($field:ident),*) => {$({
-                    if self.para.$field != value.$field {
-                        self.para.$field = None;
-                        self.mixed.insert(stringify!($field));
-                    }
-                })*};
-            }
-            common!(
-                align,
-                margin_left,
-                margin_right,
-                indent,
-                line_spacing,
-                space_before,
-                space_after,
-                bullet,
-                rtl
-            );
+            common_para(&mut self.para, &value, &mut self.mixed);
         }
         self.paragraphs += 1;
     }
@@ -170,4 +237,69 @@ pub fn clear_character_format(props: &mut RunProps) {
         no_proof: props.no_proof,
         ..Default::default()
     };
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use joydeck_model::text::{Action, Align, Bullet, Hyperlink, Spacing, Strike};
+
+    #[test]
+    fn painter_copies_visual_run_properties_and_keeps_target_semantics() {
+        let mut source = RunProps {
+            bold: Some(true),
+            size: Some(32.),
+            underline: Some("sng".into()),
+            strike: Some(Strike::Single),
+            ..Default::default()
+        };
+        let mut target = RunProps {
+            italic: Some(true),
+            lang: Some("zh-CN".into()),
+            link: Some(Hyperlink {
+                action: Action::Url {
+                    url: "https://example.org/".into(),
+                },
+                tooltip: String::new(),
+                highlight_click: false,
+                sound: None,
+                stop_sound: false,
+                zoom_return: None,
+            }),
+            ..Default::default()
+        };
+        paint_run(&mut target, &source);
+        assert_eq!(target.bold, Some(true));
+        assert_eq!(target.size, Some(32.));
+        assert_eq!(target.underline.as_deref(), Some("sng"));
+        assert_eq!(target.strike, Some(Strike::Single));
+        // Mixed (`None`) source fields and target semantics both stay untouched.
+        assert_eq!(target.italic, Some(true));
+        assert_eq!(target.lang.as_deref(), Some("zh-CN"));
+        assert!(target.link.is_some());
+        // A resolved `none` is a real value and clears the target's underline.
+        source.underline = Some("none".into());
+        paint_run(&mut target, &source);
+        assert_eq!(target.underline.as_deref(), Some("none"));
+    }
+
+    #[test]
+    fn painter_copies_paragraph_properties_and_honours_mixed_fields() {
+        let source = ParaProps {
+            align: Some(Align::Center),
+            bullet: Some(Bullet::None),
+            line_spacing: Some(Spacing::Pct(1.5)),
+            ..Default::default()
+        };
+        let mut target = ParaProps {
+            indent: Some(24.),
+            bullet: Some(Bullet::Char { char: "•".into() }),
+            ..Default::default()
+        };
+        paint_para(&mut target, &source);
+        assert_eq!(target.align, Some(Align::Center));
+        assert_eq!(target.bullet, Some(Bullet::None));
+        assert_eq!(target.line_spacing, Some(Spacing::Pct(1.5)));
+        assert_eq!(target.indent, Some(24.));
+    }
 }

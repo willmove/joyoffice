@@ -3,6 +3,7 @@ use joydeck_model::{
     Paragraph, TextBody, edit as ed,
     text::{Run, RunKind},
 };
+use serde::{Deserialize, Serialize};
 use std::ops::Range;
 use unicode_segmentation::UnicodeSegmentation;
 
@@ -137,6 +138,157 @@ pub fn replace(body: &mut TextBody, range: Range<usize>, value: &str) -> Result<
     Ok(())
 }
 
+/// Change Case presets from the Home tab. Each rewrites only the letters inside the range and
+/// keeps every run's own formatting.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "kebab-case")]
+pub enum Case {
+    Sentence,
+    Lower,
+    Upper,
+    Title,
+    Toggle,
+}
+
+fn sentence_end(c: char) -> bool {
+    matches!(
+        c,
+        '.' | '!' | '?' | '。' | '！' | '？' | '‼' | '⁇' | '⁈' | '⁉'
+    )
+}
+
+// Adjacent text runs share Unicode context. Fields and breaks bound that context.
+fn case_boundaries(paragraph: &Paragraph, case: Case) -> (Vec<usize>, Vec<usize>) {
+    fn collect(
+        segment: &str,
+        base: usize,
+        case: Case,
+        words: &mut Vec<usize>,
+        final_sigmas: &mut Vec<usize>,
+    ) {
+        if case == Case::Title {
+            words.extend(
+                segment
+                    .unicode_word_indices()
+                    .map(|(index, _)| base + index),
+            );
+        }
+        // Rust's string lowercase implements Unicode's contextual final sigma rule.
+        // Align it with per-character mappings so the original run formatting survives.
+        if segment.contains('Σ') && case != Case::Upper {
+            let lowercase = segment.to_lowercase();
+            let mut mapped = lowercase.chars();
+            for (index, c) in segment.char_indices() {
+                let first = mapped.next();
+                if c == 'Σ' && first == Some('ς') {
+                    final_sigmas.push(base + index);
+                }
+                for _ in c.to_lowercase().skip(1) {
+                    let _ = mapped.next();
+                }
+            }
+        }
+    }
+    let (mut words, mut sigmas) = (Vec::new(), Vec::new());
+    let mut segment = String::new();
+    let mut segment_start = 0;
+    let mut offset = 0;
+    for run in &paragraph.runs {
+        if run.kind == RunKind::Text {
+            if segment.is_empty() {
+                segment_start = offset;
+            }
+            segment.push_str(&run.text);
+        } else {
+            collect(&segment, segment_start, case, &mut words, &mut sigmas);
+            segment.clear();
+        }
+        offset += run.content().len();
+    }
+    collect(&segment, segment_start, case, &mut words, &mut sigmas);
+    (words, sigmas)
+}
+
+/// Change letters in a half-open UTF-8 range. An empty range changes nothing.
+pub fn change_case(body: &mut TextBody, range: Range<usize>, case: Case) -> Result<(), String> {
+    rewrite_case(body, range, case, None).map(|_| ())
+}
+
+// When the command applies to a whole body at a caret, track the caret as
+// well. Unicode case mappings may expand or contract even a single letter.
+fn rewrite_case(
+    body: &mut TextBody,
+    range: Range<usize>,
+    case: Case,
+    caret: Option<usize>,
+) -> Result<usize, String> {
+    let value = body.text();
+    let at = caret.unwrap_or(range.end);
+    if value.get(range.clone()).is_none() || !value.is_char_boundary(at) {
+        return Err("invalid text selection".into());
+    }
+    if range.is_empty() {
+        return Ok(at);
+    }
+    let mut next = body.clone();
+    let mut offset = 0;
+    let mut mapped = at;
+    for paragraph in &mut next.paragraphs {
+        let mut sentence = true;
+        let paragraph_start = offset;
+        let (word_starts, final_sigmas) = case_boundaries(paragraph, case);
+        for run in &mut paragraph.runs {
+            if run.kind != RunKind::Text {
+                offset += run.content().len();
+                sentence = true;
+                continue;
+            }
+            let mut text = String::with_capacity(run.text.len());
+            for c in run.text.chars() {
+                let before = text.len();
+                if range.contains(&offset) {
+                    let upper = match case {
+                        Case::Lower => false,
+                        Case::Upper => true,
+                        Case::Toggle => !c.is_uppercase(),
+                        Case::Title => word_starts
+                            .binary_search(&(offset - paragraph_start))
+                            .is_ok(),
+                        Case::Sentence => sentence,
+                    };
+                    if upper {
+                        text.extend(c.to_uppercase());
+                    } else if c == 'Σ'
+                        && final_sigmas
+                            .binary_search(&(offset - paragraph_start))
+                            .is_ok()
+                    {
+                        text.push('ς');
+                    } else {
+                        text.extend(c.to_lowercase());
+                    }
+                    if offset < at {
+                        mapped = mapped - c.len_utf8() + (text.len() - before);
+                    }
+                } else {
+                    text.push(c);
+                }
+                offset += c.len_utf8();
+                if sentence_end(c) {
+                    sentence = true;
+                } else if c.is_alphanumeric() {
+                    sentence = false;
+                }
+            }
+            run.text = text;
+        }
+        offset += 1; // inter-paragraph newline
+    }
+    validate(&next)?;
+    *body = next;
+    Ok(mapped)
+}
+
 fn replace_draft(body: &mut TextBody, range: Range<usize>, value: &str) -> Result<(), String> {
     let text = body.text();
     if range.start > range.end
@@ -191,6 +343,33 @@ impl Draft {
             before: None,
         }
     }
+    /// The ribbon applies to the whole body at a caret, otherwise only to
+    /// the selection. Preserve the active end and re-snap native boundaries.
+    pub fn change_case(&mut self, case: Case) -> Result<(), String> {
+        if self.marked.is_some() {
+            return Err("cannot change case during composition".into());
+        }
+        let caret = self.selection.is_empty();
+        let range = if caret {
+            0..self.body.byte_len()
+        } else {
+            self.selection.clone()
+        };
+        let end = rewrite_case(
+            &mut self.body,
+            range,
+            case,
+            caret.then_some(self.selection.start),
+        )?;
+        let range = if caret {
+            end..end
+        } else {
+            self.selection.start..end
+        };
+        self.selection = self.editable_range(&self.body.text(), range);
+        Ok(())
+    }
+
     pub fn cursor(&self) -> usize {
         if self.reversed {
             self.selection.start

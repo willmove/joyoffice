@@ -1,8 +1,12 @@
 //! Editing affordances shared by the native ribbon, dialogs and keyboard routes.
+use super::chrome::col;
 use super::*;
 use crate::l10n::{t, tf};
-use gpui_kit::component::{Sizable, button::ButtonVariants, tooltip::Tooltip};
-use joydeck_engine::Command;
+use gpui_kit::component::{Sizable, button::ButtonVariants, popover::Popover, tooltip::Tooltip};
+use joydeck_engine::{
+    Command,
+    text::{Case, Draft},
+};
 use joydeck_model::{
     edit,
     text::{Align, Bullet, RunProps, Strike, TextBody},
@@ -61,35 +65,76 @@ impl Viewer {
         w: &mut Window,
         cx: &mut Context<Self>,
     ) {
-        if self.loading || self.composing() {
-            return;
+        if let Err(error) = self.try_format_drafts(
+            |draft| {
+                f(&mut draft.body);
+                Ok(())
+            },
+            w,
+            cx,
+        ) {
+            self.message = error;
+            cx.notify();
         }
-        if let Some(i) = &mut self.inline {
-            f(&mut i.draft.body);
-            self.publish_inline(w, cx);
-            return;
+    }
+
+    /// Stage all targets before publishing. A rejected command must leave the
+    /// inline draft, selection and document in agreement.
+    pub(super) fn try_format_drafts(
+        &mut self,
+        edit: impl Fn(&mut Draft) -> Result<(), String>,
+        w: &mut Window,
+        cx: &mut Context<Self>,
+    ) -> Result<bool, String> {
+        if self.loading {
+            return Err(self.t("edit.err_loading").into());
         }
-        let Some(e) = &self.editor else { return };
+        if self.composing() {
+            return Err(self.t("edit.err_ime").into());
+        }
+        if let Some(i) = &self.inline {
+            let mut draft = i.draft.clone();
+            edit(&mut draft)?;
+            let command = Command::SetText {
+                target: i.target.clone(),
+                body: Box::new(draft.body.clone()),
+            };
+            let inline = self.inline.take();
+            let previous_image = self.image.clone();
+            let result = self.try_dispatch(command, w, cx);
+            self.inline = inline;
+            let changed = result?;
+            if let Some(i) = &mut self.inline {
+                i.draft = draft;
+            }
+            self.image = previous_image;
+            self.preview_inline(cx);
+            w.notify_text_input_changed(&self.focus);
+            return Ok(changed);
+        }
+        let e = self
+            .editor
+            .as_ref()
+            .ok_or_else(|| self.t("inline.err_open_doc").to_owned())?;
         let mut edits = vec![];
         for target in self.format_targets() {
-            let mut body = match joydeck_engine::text_body(e.session.model(), self.page, &target) {
-                Ok(body) => body,
-                Err(error) => {
-                    self.message = error;
-                    cx.notify();
-                    return;
-                }
-            };
+            let mut body = joydeck_engine::text_body(e.session.model(), self.page, &target)?;
             if body.paragraphs.is_empty() {
                 body.paragraphs.push(Default::default());
             }
-            f(&mut body);
-            edits.push(joydeck_engine::TextEdit { target, body });
+            let mut draft = Draft::new(body);
+            edit(&mut draft)?;
+            edits.push(joydeck_engine::TextEdit {
+                target,
+                body: draft.body,
+            });
         }
-        if !edits.is_empty() {
-            self.dispatch(Command::SetTexts { edits }, w, cx);
+        if edits.is_empty() {
+            return Err(self.t("inline.err_select_text").into());
         }
+        self.try_dispatch(Command::SetTexts { edits }, w, cx)
     }
+
     pub(super) fn format_paras(
         &mut self,
         f: impl Fn(&mut joydeck_model::text::ParaProps),
@@ -129,6 +174,72 @@ impl Viewer {
         }
         self.focus.focus(w, cx);
     }
+    /// Apply a Change Case preset to the inline selection (or the whole shape text when the
+    /// caret has no selection), and to every formatted target outside inline editing.
+    pub(super) fn change_case_selection(
+        &mut self,
+        case: Case,
+        w: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        if let Err(error) = self.try_format_drafts(|draft| draft.change_case(case), w, cx) {
+            self.message = error;
+            cx.notify();
+        }
+        self.focus.focus(w, cx);
+    }
+
+    /// Home tab Change Case popover: the five Word/PowerPoint presets over the current selection.
+    pub(super) fn change_case_picker(
+        &self,
+        disabled: bool,
+        cx: &mut Context<Self>,
+    ) -> impl IntoElement {
+        let locale = self.locale;
+        let label = t(locale, "font.change_case");
+        let view = cx.entity().downgrade();
+        Popover::new("font-case-popup")
+            .trigger(
+                Button::new("font-case")
+                    .ghost()
+                    .xsmall()
+                    .icon(I::CaseSensitive)
+                    .w(px(26.))
+                    .h(px(25.))
+                    .accessibility_label(label)
+                    .tooltip(label)
+                    .disabled(disabled),
+            )
+            .content(move |_, _, cx| {
+                let popup = cx.entity().downgrade();
+                col().gap(px(2.)).children(
+                    [
+                        (Case::Sentence, t(locale, "font.case_sentence")),
+                        (Case::Lower, t(locale, "font.case_lower")),
+                        (Case::Upper, t(locale, "font.case_upper")),
+                        (Case::Title, t(locale, "font.case_title")),
+                        (Case::Toggle, t(locale, "font.case_toggle")),
+                    ]
+                    .into_iter()
+                    .map(|(case, text)| {
+                        let view = view.clone();
+                        let popup = popup.clone();
+                        Button::new(format!("font-case-{text}"))
+                            .ghost()
+                            .xsmall()
+                            .h(px(22.))
+                            .justify_start()
+                            .label(text)
+                            .on_click(move |_, w, cx| {
+                                let _ = popup.update(cx, |p, cx| p.dismiss(w, cx));
+                                let _ =
+                                    view.update(cx, |s, cx| s.change_case_selection(case, w, cx));
+                            })
+                    }),
+                )
+            })
+    }
+
     pub(super) fn run_props(&self) -> RunProps {
         self.formatting().run
     }
@@ -241,12 +352,7 @@ impl Viewer {
                 I::MoveHorizontal,
                 t(locale, "font.char_spacing"),
             ))
-            .child(unavailable_format(
-                locale,
-                "font-case",
-                I::CaseSensitive,
-                t(locale, "font.change_case"),
-            ))
+            .child(self.change_case_picker(disabled, cx))
             .child(unavailable_format(
                 locale,
                 "font-highlight",
