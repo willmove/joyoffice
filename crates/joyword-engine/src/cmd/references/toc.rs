@@ -138,15 +138,35 @@ fn toc_entries(s: &Session, f: &FieldCode) -> Vec<TocEntry> {
     // Every numbered paragraph advances the list counters, so an entry carries the number its
     // heading shows (`1.1`), followed by the level's separator, as Word writes it.
     let mut counters = Counters::default();
+    let mut joined = None;
     for path in s.doc.para_paths(StoryRef::Body) {
         let Some(p) = s.doc.para(StoryRef::Body, &path) else {
             continue;
         };
+        // Read the same text as Accept All, without resolving the document's revisions.
+        // Empty deleted paragraphs disappear before list counters advance. A deleted
+        // paragraph mark joins a non-empty paragraph to the next in the same container.
+        let continuation = joined.as_ref().is_some_and(|end| path <= *end);
+        if p.mark.del.is_some() && p.run_ranges().all(|(_, c)| c.del.is_some()) {
+            continue;
+        }
+        let mut end = path.clone();
+        while !continuation
+            && s.doc
+                .para(StoryRef::Body, &end)
+                .is_some_and(|p| p.mark.del.is_some())
+            && crate::cmd::has_next_para(s, StoryRef::Body, &end)
+        {
+            end = end.with_last(end.last() + 1);
+        }
+        if end != path {
+            joined = Some(end.clone());
+        }
         let number = p
             .props
             .numbering
             .or_else(|| s.doc.styles.resolve_para(&p.props).numbering)
-            .filter(|n| n.num != 0)
+            .filter(|n| !continuation && n.num != 0)
             .and_then(|n| counters.next_label(&s.doc.numbering, n.num, n.level))
             .filter(|(label, def)| {
                 !label.is_empty() && !matches!(def.format, NumFormat::Bullet | NumFormat::None)
@@ -193,12 +213,18 @@ fn toc_entries(s: &Session, f: &FieldCode) -> Vec<TocEntry> {
             })?;
             (a..=b).contains(&l).then_some(l)
         });
-        if let Some(l) = by_style
-            .or(by_outline)
-            .or(if hidden { None } else { by_heading })
+        if !continuation
+            && let Some(l) = by_style
+                .or(by_outline)
+                .or(if hidden { None } else { by_heading })
         {
-            let t = p
-                .plain_text()
+            let mut title = p.final_text();
+            for i in path.last() + 1..=end.last() {
+                if let Some(tail) = s.doc.para(StoryRef::Body, &path.with_last(i)) {
+                    title.push_str(&tail.final_text());
+                }
+            }
+            let t = title
                 .replace(['\u{000C}', '\n', '\t'], " ")
                 .trim()
                 .to_string();
@@ -213,10 +239,13 @@ fn toc_entries(s: &Session, f: &FieldCode) -> Vec<TocEntry> {
             }
         }
         if let Some(id) = &tc {
-            for off in p.object_offsets() {
-                let Some(InlineObject::Field { instr, .. }) = p.object_at(off) else {
+            for (off, obj) in p.objects_with_offsets() {
+                let InlineObject::Field { instr, .. } = obj else {
                     continue;
                 };
+                if p.props_at(off + OBJ.len_utf8()).del.is_some() {
+                    continue;
+                }
                 let c = FieldCode::parse(instr);
                 if c.name != "TC" {
                     continue;

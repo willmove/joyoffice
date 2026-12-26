@@ -152,7 +152,8 @@ impl Writer<'_> {
                 .fmt_change
                 .as_ref()
                 .map(|c| self.change_attrs(c.rev));
-            trpr(w, &r.props, chg.as_ref());
+            let ins = r.props.ins.map(|rev| self.change_attrs(rev));
+            trpr(w, &r.props, ins.as_ref(), chg.as_ref());
             let mut open_cells = 0u32;
             for c in &r.cells {
                 for ctl in &c.controls.open {

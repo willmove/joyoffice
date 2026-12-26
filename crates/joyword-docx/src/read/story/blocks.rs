@@ -454,6 +454,9 @@ impl Reader<'_> {
                 controls: row_controls,
             };
             row.props.exceptions = tr.child("w:tblPrEx").map(|e| Box::new(self.pc.tblpr(e)));
+            if let Some(ins) = tr.child("w:trPr").and_then(|p| p.child("w:ins")) {
+                row.props.ins = Some(self.revision(RevisionKind::Insert, ins));
+            }
             if let Some(ch) = tr.child("w:trPr").and_then(|p| p.child("w:trPrChange")) {
                 let old = ch.child("w:trPr").map(trpr).unwrap_or_default();
                 row.props.fmt_change =
