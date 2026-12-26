@@ -1,16 +1,21 @@
 //! Document-local link references on data received from the system clipboard.
 use crate::{
-    Command, media_refs,
-    transfer::{MAX_GROUP_DEPTH, PASTE_OFFSET, Transfer},
+    Command, media_refs, text, text_resources,
+    transfer::{self, MAX_GROUP_DEPTH, PASTE_OFFSET, Resource, Transfer},
 };
 use joydeck_model::{
     Presentation, Shape, ShapeKind, TextBody, Xfrm,
     text::{Action, Hyperlink, RunProps, safe_url},
 };
+use serde::{Deserialize, Serialize};
 use std::collections::BTreeSet;
 
 /// Insert an external formatted fragment as a new canvas text box in one transaction.
-pub fn text_box(mut body: TextBody) -> Command {
+pub fn text_box(body: TextBody) -> Command {
+    text_box_with_resources(body, vec![])
+}
+
+fn text_box_with_resources(mut body: TextBody, media: Vec<Resource>) -> Command {
     for paragraph in &mut body.paragraphs {
         paragraph
             .def_props
@@ -33,7 +38,7 @@ pub fn text_box(mut body: TextBody) -> Command {
                 text_box: true,
                 ..Default::default()
             }],
-            media: vec![],
+            media,
         }),
     }
 }
@@ -122,15 +127,19 @@ impl LinkScope<'_> {
     }
 }
 
-/// Scope a rich text fragment to a verified open document. The text clipboard
-/// does not transport media bytes, so unresolved picture formatting cannot be pasted.
-pub fn scope_text(body: &mut TextBody, document: Option<&Presentation>) -> Result<bool, String> {
+fn scope_links(body: &mut TextBody, document: Option<&Presentation>) -> bool {
     let mut scope = LinkScope {
         document,
         transfer_media: false,
         adjusted: false,
     };
     scope.text(body);
+    scope.adjusted
+}
+
+/// Scope a fragment without portable media to a verified open document.
+pub fn scope_text(body: &mut TextBody, document: Option<&Presentation>) -> Result<bool, String> {
+    let adjusted = scope_links(body, document);
     let mut missing = false;
     media_refs::visit::text(body, &mut |id| {
         missing |= !document.is_some_and(|doc| doc.media(*id).is_some());
@@ -138,7 +147,117 @@ pub fn scope_text(body: &mut TextBody, document: Option<&Presentation>) -> Resul
     if missing {
         return Err("此富文字引用源文稿的图片。可在源文稿内粘贴，或复制整个对象以携带图片".into());
     }
-    Ok(scope.adjusted)
+    Ok(adjusted)
+}
+
+/// Version 1 text metadata. Older copies have no document token or embedded
+/// images. A numeric slide/media id alone cannot establish document identity.
+#[derive(Deserialize, Serialize)]
+pub struct TextFragment {
+    #[serde(rename = "joydeck-text")]
+    version: u32,
+    #[serde(default)]
+    document: Option<[u8; 16]>,
+    pub body: TextBody,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    images: Vec<Resource>,
+}
+
+impl TextFragment {
+    pub const MAX_METADATA: usize = 1024 * 1024;
+
+    pub fn external(body: TextBody) -> Self {
+        Self {
+            version: 1,
+            document: None,
+            body,
+            images: vec![],
+        }
+    }
+
+    pub fn capture(
+        body: TextBody,
+        model: &Presentation,
+        token: Option<[u8; 16]>,
+    ) -> Result<Self, String> {
+        // Keep local actions for another view of this document. Only transfer
+        // embedded images that remain referenced after scoping foreign links.
+        let mut portable = body.clone();
+        scope_links(&mut portable, None);
+        let images = text_resources::capture(model, &portable)?;
+        if images.iter().map(|image| image.data.len()).sum::<usize>() > Self::MAX_METADATA {
+            return Err("富文字图片超过剪贴板上限，请复制整个对象".into());
+        }
+        Ok(Self {
+            version: 1,
+            document: token,
+            body,
+            images,
+        })
+    }
+
+    pub fn supported(&self) -> bool {
+        self.version == 1
+    }
+
+    /// A matching token grants access only to references still live in the
+    /// destination. Foreign image resources must exactly cover the fragment.
+    pub fn prepare(
+        mut self,
+        model: &Presentation,
+        local: Option<[u8; 16]>,
+    ) -> Result<PreparedText, String> {
+        if !self.supported() || self.body.is_empty() {
+            return Err("剪贴板富文字不可用".into());
+        }
+        text::validate(&self.body)?;
+        let same_document = self.document.is_some() && self.document == local;
+        let adjusted = if same_document {
+            // Undo followed by a different edit can reuse a media id even
+            // within the same session. Never substitute new bytes silently.
+            if self.images.iter().any(|image| {
+                !model.media(image.id).is_some_and(|item| {
+                    item.link.is_none()
+                        && item.content_type == image.content_type
+                        && item.data.as_ref() == &image.data
+                })
+            }) {
+                return Err("原文稿图片已更改，请重新复制".into());
+            }
+            self.images.clear();
+            scope_text(&mut self.body, Some(model))?
+        } else if self.images.is_empty() {
+            scope_text(&mut self.body, None)?
+        } else {
+            let adjusted = scope_links(&mut self.body, None);
+            text_resources::validate(&self.body, &self.images)?;
+            adjusted
+        };
+        Ok(PreparedText {
+            body: self.body,
+            images: self.images,
+            adjusted,
+        })
+    }
+}
+
+pub struct PreparedText {
+    pub body: TextBody,
+    pub images: Vec<Resource>,
+    pub adjusted: bool,
+}
+
+impl PreparedText {
+    pub fn on_canvas(self, model: &Presentation) -> Result<Command, String> {
+        let resources = if self.images.is_empty() {
+            // Local pictures and sounds use the same remapping and byte-based
+            // deduplication path as object paste.
+            transfer::capture_resources(model, text_resources::refs(&self.body))?
+        } else {
+            self.images
+        };
+        Ok(text_box_with_resources(self.body, resources))
+    }
 }
 
 /// Object transfers carry their own media and the engine remaps it at insertion.
@@ -163,13 +282,7 @@ pub fn scope_objects(transfer: &mut Transfer, document: Option<&Presentation>) -
 /// verified source document. Do not strip or silently retarget user content.
 pub(crate) fn validate_foreign_text_links(body: &TextBody) -> Result<(), String> {
     let mut checked = body.clone();
-    let mut scope = LinkScope {
-        document: None,
-        transfer_media: false,
-        adjusted: false,
-    };
-    scope.text(&mut checked);
-    if scope.adjusted {
+    if scope_links(&mut checked, None) {
         return Err(
             "incoming text has unsafe or document-local links; scope them before paste".into(),
         );

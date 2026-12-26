@@ -94,6 +94,13 @@ pub struct DocProps {
     pub company: String,
     pub keywords: String,
     pub description: String,
+    /// Original W3CDTF values. Encoding a copy must not change their time zone or precision.
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub created: String,
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub modified: String,
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub last_modified_by: String,
 }
 
 /// One phonetic (furigana) run of a string item (`<rPh>`): the reading `text` and the range of the

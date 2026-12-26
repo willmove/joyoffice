@@ -16,6 +16,7 @@ const MIN_LINE_WIDTH: f32 = 1.0;
 /// are broken in, from one to the next.
 struct Breaker<'e> {
     level: Option<&'e Level>,
+    text: &'e str,
     rp: joyword_model::resolve::ResolvedPara,
     mark_style: u32,
     exclusions: &'e [Exclusion],
@@ -154,18 +155,22 @@ fn mirrored_exclusions(exclusions: &[Exclusion], width: f32) -> Vec<Exclusion> {
 /// the list label. Fills `pl.lines`, `pl.height` and the label's position.
 pub(super) fn break_lines(
     pl: &mut ParaLayout,
+    text: &str,
     env: &ParaEnv,
     mark_style: u32,
     level: Option<&Level>,
     frame_start: Option<usize>,
 ) {
-    let width = env.width.max(MIN_LINE_WIDTH);
+    let width = env
+        .grid
+        .text_width(env.width, pl.rp.snap_to_grid)
+        .max(MIN_LINE_WIDTH);
     let mirrored = pl
         .rp
         .bidi
         .then(|| mirrored_exclusions(env.exclusions, width));
     let exclusions = mirrored.as_deref().unwrap_or(env.exclusions);
-    let mut bk = Breaker::new(pl, (env, exclusions), mark_style, level);
+    let mut bk = Breaker::new(pl, text, (env, exclusions), mark_style, level);
     // A linked frame can begin inside a line at this width. Use the original
     // source offset so fields, bidirectional runs and grapheme hit positions survive.
     let boundary = frame_start.and_then(|byte| {
@@ -191,12 +196,16 @@ pub(super) fn break_lines(
 impl<'e> Breaker<'e> {
     fn new(
         pl: &ParaLayout,
+        text: &'e str,
         (env, exclusions): (&'e ParaEnv<'e>, &'e [Exclusion]),
         mark_style: u32,
         level: Option<&'e Level>,
     ) -> Self {
         let rp = pl.rp.clone();
-        let width = env.width.max(MIN_LINE_WIDTH);
+        let width = env
+            .grid
+            .text_width(env.width, rp.snap_to_grid)
+            .max(MIN_LINE_WIDTH);
         let settings = &env.doc.settings;
         let est_h = pl
             .styles
@@ -213,6 +222,7 @@ impl<'e> Breaker<'e> {
             .max(1.0);
         Breaker {
             level,
+            text,
             mark_style,
             exclusions,
             n: pl.clusters.len(),
@@ -598,6 +608,28 @@ impl<'e> Breaker<'e> {
         ex
     }
 
+    /// Both Word and WPS place a fixed-height CJK text line's baseline at 80%
+    /// of its height, with or without a document grid. Leave lines containing
+    /// inline pictures, equations and ruby to their object metrics.
+    fn fixed_cjk_baseline(&self, pl: &ParaLayout, (c0, c1): (usize, usize)) -> bool {
+        if !matches!(self.rp.line_spacing, LineSpacing::Exactly(_)) {
+            return false;
+        }
+        let mut cjk = false;
+        for c in pl.clusters.get(c0..c1).into_iter().flatten() {
+            if c.obj_h > 0.0 || c.obj_d > 0.0 {
+                return false;
+            }
+            if !cjk && c.kind == ClKind::Text {
+                cjk = self
+                    .text
+                    .get(c.start..c.end)
+                    .is_some_and(|s| s.chars().any(super::is_east_asian));
+            }
+        }
+        cjk
+    }
+
     /// The line's height, baseline and text extent.
     fn measure(&self, pl: &ParaLayout, range: (usize, usize)) -> Measure {
         let rp = &self.rp;
@@ -654,6 +686,8 @@ impl<'e> Breaker<'e> {
         let baseline = if centred {
             let up = asc.max(obj_asc);
             self.top + ((height - up - desc) / 2.0).max(0.0) + up
+        } else if self.fixed_cjk_baseline(pl, range) {
+            self.top + height * 0.8
         } else {
             self.top
                 + baseline_offset(rp.line_spacing, asc, height, desc)

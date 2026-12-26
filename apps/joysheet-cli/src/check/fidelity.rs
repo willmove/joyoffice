@@ -39,6 +39,10 @@ pub fn round_trip(wb: &Workbook, source: &[u8], opts: &Options) -> RoundTrip {
         Ok((b, _)) => b,
         Err(e) => return RoundTrip { error: Some(format!("reading the written file failed: {e}")), categories: vec![package.done()] },
     };
+    if wb.props != back.props {
+        // Keep the existing report schema and never print private metadata.
+        package.push(|| "document properties changed".into());
+    }
     let mut categories = diff_workbooks(wb, &back, opts);
     categories.push(package.done());
     RoundTrip { error: None, categories }

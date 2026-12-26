@@ -1,6 +1,6 @@
 use super::{
     CmdError, CmdResult, InlineObject, Paragraph, Pos, Selection, Session, StoryRef, Value,
-    fmt_revisions, json, p, pos_json, sel_result,
+    fmt_revisions, insertions, json, p, pos_json, sel_result,
 };
 
 /// Accept or reject the tracked formatting and text of `from..to` in one paragraph (not its mark).
@@ -43,7 +43,8 @@ fn resolve_runs(
 }
 
 /// Accept or reject a revision range in one paragraph; `mark` includes its paragraph mark (and
-/// the section break on it), `props` the paragraph's own formatting change.
+/// the section break on it), `props` the paragraph's own formatting change. Returns
+/// whether removing a caption requires renumbering the remaining SEQ fields.
 fn resolve_para(
     s: &mut Session,
     story: StoryRef,
@@ -51,11 +52,11 @@ fn resolve_para(
     (from, to): (usize, usize),
     (mark, props): (bool, bool),
     accept: bool,
-) -> Result<(), CmdError> {
+) -> Result<bool, CmdError> {
     let para = s.doc.para_mut(story, path)?;
     resolve_runs(para, from, to, props, accept)?;
     if !mark {
-        return Ok(());
+        return Ok(false);
     }
     if para.mark.fmt_change.is_some()
         || para
@@ -71,7 +72,18 @@ fn resolve_para(
     }
     let (ins, del) = (para.mark.ins, para.mark.del);
     if ins.is_none() && del.is_none() {
-        return Ok(());
+        return Ok(false);
+    }
+    // A caption creates a whole paragraph, including when appended at story end
+    // or placed before a table. There may be no following paragraph to join.
+    if !accept
+        && ins.is_some()
+        && para.is_empty()
+        && para.section.is_none()
+        && para.props.style.as_deref() == Some("Caption")
+    {
+        s.doc.remove_block(story, path)?;
+        return Ok(true);
     }
     // An inserted paragraph mark that is rejected, or a deleted one that is accepted, goes away:
     // the next paragraph joins this one (the split is undone). A paragraph left empty goes away
@@ -81,13 +93,13 @@ fn resolve_para(
         && (crate::cmd::remove_empty_para(s, story, path)?
             || crate::cmd::join_next_para(s, story, path)?)
     {
-        return Ok(());
+        return Ok(false);
     }
     let para = s.doc.para_mut(story, path)?;
     para.mark.ins = None;
     para.mark.del = None;
     para.touch();
-    Ok(())
+    Ok(false)
 }
 
 /// Accept or reject the changes of the table cell `path` is in: the table's, its row's and the
@@ -149,6 +161,14 @@ impl Change {
 /// the paragraph's end to the start of the next paragraph (or the end itself when none follows).
 fn mark_change(s: &Session, story: StoryRef, path: &joyword_model::Path) -> Option<Change> {
     let p = s.doc.para(story, path)?;
+    if let Some(rev) = p.mark.ins
+        && s.doc
+            .table(story, &path.with_last(path.last() + 1))
+            .and_then(insertions::whole_table)
+            == Some(rev)
+    {
+        return None; // the split is reviewed together with the table
+    }
     let kind = run_kind(&s.doc, p.mark.ins, p.mark.del);
     if kind.is_empty() {
         return None;
@@ -212,6 +232,7 @@ pub fn move_changes(s: &Session) -> Vec<(Pos, String, bool)> {
 /// Accept or reject the tracked text and paragraph marks of the top-level paragraphs in a block
 /// list that is not a story (a note separator).
 fn resolve_loose_blocks(blocks: &mut joyword_model::Blocks, accept: bool) -> Result<(), CmdError> {
+    insertions::resolve_rows(blocks, accept, 0);
     for b in blocks.iter_mut() {
         let joyword_model::Block::Para(p) = std::sync::Arc::make_mut(b) else {
             continue;
@@ -235,13 +256,16 @@ fn resolve_loose_blocks(blocks: &mut joyword_model::Blocks, accept: bool) -> Res
 }
 
 fn resolve_all(s: &mut Session, accept: bool) -> CmdResult {
+    let before = insertions::referenced_notes(&s.doc);
+    let mut renumber = false;
     let stories: Vec<StoryRef> = std::iter::once(StoryRef::Body)
         .chain(s.doc.parts.keys().map(|k| StoryRef::Part(*k)))
         .collect();
     for st in stories {
+        insertions::resolve_rows(s.doc.story_mut(st)?, accept, 0);
         for path in s.doc.para_paths(st).into_iter().rev() {
             let len = s.doc.para(st, &path).map(|p| p.len()).unwrap_or(0);
-            resolve_para(s, st, &path, (0, len), (true, true), accept)?;
+            renumber |= resolve_para(s, st, &path, (0, len), (true, true), accept)?;
         }
     }
     // Tables, rows, cells and sections.
@@ -268,6 +292,10 @@ fn resolve_all(s: &mut Session, accept: bool) -> CmdResult {
         }
     }
     s.doc.revisions.clear();
+    insertions::remove_detached_notes(&mut s.doc, before);
+    if renumber {
+        crate::cmd::references::update_seq(s)?;
+    }
     s.clamp_selection();
     sel_result(s)
 }
@@ -283,7 +311,14 @@ pub(super) fn resolve_all_then(s: &mut Session, v: &Value, accept: bool) -> CmdR
 
 /// Accept or Reject at the selection; with `next`, the next change is selected afterwards.
 pub(super) fn resolve_sel_then(s: &mut Session, v: &Value, accept: bool) -> CmdResult {
-    resolve_sel(s, accept, p::bool(v, "next") == Some(true))
+    if let Some(at) = insertions::note_anchor(s) {
+        s.sel = Selection::caret(at);
+    }
+    let before = insertions::referenced_notes(&s.doc);
+    resolve_sel(s, accept, p::bool(v, "next") == Some(true))?;
+    insertions::remove_detached_notes(&mut s.doc, before);
+    s.clamp_selection();
+    sel_result(s)
 }
 
 /// The span of the tracked change around `off` in `p`: its run, joined across the comment anchors
@@ -369,7 +404,9 @@ fn resolve_sel(s: &mut Session, accept: bool, next: bool) -> CmdResult {
                 (a.clone(), a)
             }
             None => {
-                if resolve_cell(s, a.story, &a.path, accept)? {
+                if insertions::resolve_at_cell(s, &a, accept)?
+                    || resolve_cell(s, a.story, &a.path, accept)?
+                {
                     return if next {
                         select_next_unresolved(s)
                     } else {
@@ -384,20 +421,32 @@ fn resolve_sel(s: &mut Session, accept: bool, next: bool) -> CmdResult {
     };
     // Moves with an end in the range: their other ends go with them.
     let moves = crate::cmd::moves::names_in(s, &a, &b, caret_mark.as_ref());
+    let mut renumber = false;
     for path in s.doc.paths_between(&a, &b).into_iter().rev() {
         let len = s.doc.para(a.story, &path).map(|p| p.len()).unwrap_or(0);
         let from = if path == a.path { a.off } else { 0 };
         let to = if path == b.path { b.off } else { len };
         // A paragraph's mark is in the selection when the selection goes on past it.
-        let mark = path != b.path || caret_mark.as_ref() == Some(&path);
+        let mark = path != b.path
+            || caret_mark.as_ref() == Some(&path)
+            || (from == 0
+                && to == len
+                && s.doc.para(a.story, &path).is_some_and(|p| {
+                    p.mark.ins.is_some()
+                        && p.props.style.as_deref() == Some("Caption")
+                        && p.runs.iter().all(|r| r.props.ins == p.mark.ins)
+                }));
         let props =
             (ranged && (path != b.path || to > from)) || caret_props.as_ref() == Some(&path);
-        resolve_para(s, a.story, &path, (from, to), (mark, props), accept)?;
+        renumber |= resolve_para(s, a.story, &path, (from, to), (mark, props), accept)?;
         if ranged {
             resolve_cell(s, a.story, &path, accept)?;
         }
     }
     crate::cmd::moves::resolve(s, &moves, accept)?;
+    if renumber {
+        crate::cmd::references::update_seq(s)?;
+    }
     s.sel = Selection::caret(a);
     s.clamp_selection();
     if next {
@@ -409,6 +458,7 @@ fn resolve_sel(s: &mut Session, accept: bool, next: bool) -> CmdResult {
 
 fn changes(s: &Session) -> Vec<Change> {
     let mut out: Vec<Change> = Vec::new();
+    let mut inserted_tables = std::collections::BTreeSet::new();
     let mk = |path: &joyword_model::Path, off| Pos {
         story: StoryRef::Body,
         path: path.clone(),
@@ -425,6 +475,21 @@ fn changes(s: &Session) -> Vec<Change> {
         {
             let row = t.rows.get(r);
             let cell = row.and_then(|x| x.cells.get(c));
+            if c == 0
+                && let Some(rev) = row.and_then(|row| row.props.ins)
+                && !inserted_tables.contains(&tp)
+            {
+                if r == 0 && insertions::whole_table(t).is_some() {
+                    inserted_tables.insert(tp);
+                }
+                out.push(Change {
+                    a: mk(&path, 0),
+                    b: mk(&path, 0),
+                    kind: "insert",
+                    rev: Some(rev),
+                    props: Vec::new(),
+                });
+            }
             let found = [
                 (r == 0 && c == 0)
                     .then(|| {
