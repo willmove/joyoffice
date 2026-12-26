@@ -20,3 +20,12 @@
 - [界面测试](../../../../crates/joydeck-ui-gpui/src/format_painter.rs)覆盖表格目标核对、单次与连续模式、命令失败后重试、选区边界和非目标段落。右键、连续刷、拖选和取消另见上方实窗记录。
 - [会话测试](../../../../crates/joydeck-shell/tests/editing.rs)覆盖变长转换后的局部格式、相同内容不追加历史、撤销重做及 PPTX 和原生 `.joydeck` 重开。整页重置另有 PPTX 回归。
 - 混合属性、超预算失败、无父级占位符与原生格式读回由自动测试覆盖。实窗范围限于本次 Windows Debug PPTX 场景。未验收 macOS、Linux、发布包、完整 JD-305 或 JD-500。
+
+## 合并前复审
+
+2026-12-26，在 PR #171 复审时，新增 Unicode 词边界与希腊语词尾西格玛处理，覆盖组合字符、撇号、跨 run、字段边界和局部选区。格式刷同步处理项目符号跟随文字与显式字号、字体和颜色的互斥关系，混合源保留目标设置。新增会话回归覆盖这三项设置的撤销、重做及 PPTX / `.joydeck` 保存重开。
+
+Windows x64 Debug 构建 SHA-256 为 `ab04da12abc7f11dbe7eb8436cac62530c17f64e2e31b6b3fe2462782dcab2a6`。实窗中将 `éCLAIR DON'T` 转为 `Éclair Don't`，将 `ΟΣ ΟΣΤ ΟΣ` 转为 `ος οστ ος`。从跟随文字的蓝色项目符号复制格式到原有红色显式项目符号，目标项目符号随文字变蓝；单步撤销恢复红色，重做再次变蓝。[保存后截图](14-audit-saved.jpg) · [退出并重开截图](15-audit-reopen.jpg)。python-pptx 独立读回两处文字，并确认目标段落包含 `buClrTx`、`buSzTx`、`buFontTx` 且不含显式项目符号颜色、字号或字体。
+
+本次 `cargo xtask check joydeck` 共 1,177 通过、1 忽略，并通过 fmt、严格 Clippy、文档和来源指纹检查。实窗范围为 Windows x64 Debug。
+

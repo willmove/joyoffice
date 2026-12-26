@@ -231,7 +231,7 @@
     "target_path": "crates/joydeck-engine/src/text.rs",
     "source_sha256": "0f5c0c5ba05a35a5f064271e1c3efd1bdf7afb959a8634b865206d9f1ed13de3",
     "local_changes": "Extract checked UTF-16/grapheme helpers; adapt composition draft to DeckCraft TextBody/edit; preserve rich runs/paragraphs, bounded drafts, no IO.",
-    "adapted_sha256": "d81d02e8094c9fde3e808488303526540d42a3523698be25549ccd2938db9eba",
+    "adapted_sha256": "ae30726fa41f37c9b8f20472dd6209ccdd0cd23d5679bffa7da4b1c56fd7b0e3",
     "r9_ui2_adaptation": "Selection formatting, native workspace/review/control and migration changes; source fingerprint retained.",
     "native_text_ranges": "Protect committed graphemes, normalize native composition offsets and project input range geometry.",
     "ime_lifecycle": "Treat repeated empty preedit as an idempotent reset of the original body and selection.",
@@ -241,7 +241,7 @@
     "changes": [
       "JD-305: wire format painter, slide placeholder reset and change case into the Home ribbon (2026-12-25)"
     ],
-    "home_editing_review": "2026-12-26: Remap selection and caret after Unicode case conversion and reject oversized results atomically."
+    "home_editing_review": "2026-12-26: Remap selection and caret after Unicode case conversion and reject oversized results atomically. Use Unicode word boundaries and contextual final sigma across text runs."
   },
   {
     "source_commit": "a973f75d7d58ab8dd5f05b0e3db5f0c53137d57d",

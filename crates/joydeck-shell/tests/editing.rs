@@ -1120,3 +1120,65 @@ fn painted_unicode_selection_survives_undo_and_both_save_formats() {
     }
     std::fs::remove_dir_all(root).unwrap();
 }
+
+#[test]
+fn painted_bullet_follow_text_roundtrips_and_undoes() {
+    use joydeck_engine::{TextTarget, formatting};
+    use joydeck_model::{
+        ColorRef, Rgba, TextBody,
+        text::{Bullet, ParaProps},
+    };
+    let root = work();
+    for ext in ["pptx", "joydeck"] {
+        let path = root.join(format!("bullet-follow.{ext}"));
+        let mut editor = Editor::new(root.join(format!("recovery-{ext}"))).unwrap();
+        let title = editor.session.model().slides[0].shapes[0].id;
+        let target = TextTarget::Shape { shape: title };
+        let mut body = TextBody::from_text("item");
+        body.paragraphs[0].props = ParaProps {
+            bullet: Some(Bullet::Char { char: "•".into() }),
+            bullet_font: Some("Arial".into()),
+            bullet_color: Some(ColorRef::rgb(Rgba::rgb(255, 0, 0))),
+            bullet_size: Some(1.5),
+            ..Default::default()
+        };
+        editor
+            .session
+            .execute(Command::SetText {
+                target: target.clone(),
+                body: Box::new(body.clone()),
+            })
+            .unwrap();
+        let source = ParaProps {
+            bullet_font_follow_text: Some(true),
+            bullet_color_follow_text: Some(true),
+            bullet_size_follow_text: Some(true),
+            ..Default::default()
+        };
+        formatting::paint_para(&mut body.paragraphs[0].props, &source);
+        editor
+            .session
+            .execute(Command::SetText {
+                target: target.clone(),
+                body: Box::new(body),
+            })
+            .unwrap();
+        editor.session.execute(Command::Undo).unwrap();
+        let old = joydeck_engine::text_body(editor.session.model(), 0, &target).unwrap();
+        assert_eq!(
+            old.paragraphs[0].props.bullet_font.as_deref(),
+            Some("Arial")
+        );
+        editor.session.execute(Command::Redo).unwrap();
+        let reopened = save_and_open(&mut editor, &path);
+        let body = joydeck_engine::text_body(reopened.session.model(), 0, &target).unwrap();
+        let para = &body.paragraphs[0].props;
+        assert_eq!(para.bullet_font, None);
+        assert_eq!(para.bullet_color, None);
+        assert_eq!(para.bullet_size, None);
+        assert_eq!(para.bullet_font_follow_text, Some(true));
+        assert_eq!(para.bullet_color_follow_text, Some(true));
+        assert_eq!(para.bullet_size_follow_text, Some(true));
+    }
+    std::fs::remove_dir_all(root).unwrap();
+}

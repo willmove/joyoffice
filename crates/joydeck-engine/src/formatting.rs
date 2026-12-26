@@ -6,7 +6,7 @@ use std::{collections::BTreeSet, ops::Range};
 // Keep comparison and copying in lockstep. In particular, never take a mixed
 // property from the first run. Links, language and proofing stay with the target.
 macro_rules! visual_fields {
-    ($props:ty, $common:ident, $paint:ident, $($field:ident),+ $(,)?) => {
+    ($props:ty, $common:ident, $vis:vis $paint:ident, $($field:ident),+ $(,)?) => {
         fn $common(target: &mut $props, source: &$props, mixed: &mut BTreeSet<&'static str>) {
             $(
                 if target.$field != source.$field {
@@ -17,7 +17,7 @@ macro_rules! visual_fields {
         }
 
         /// Apply only resolved, uniform visual properties to the target.
-        pub fn $paint(target: &mut $props, source: &$props) {
+        $vis fn $paint(target: &mut $props, source: &$props) {
             $(
                 if source.$field.is_some() {
                     target.$field.clone_from(&source.$field);
@@ -30,7 +30,7 @@ macro_rules! visual_fields {
 visual_fields!(
     RunProps,
     common_run,
-    paint_run,
+    pub paint_run,
     font,
     font_ea,
     font_cs,
@@ -57,7 +57,7 @@ visual_fields!(
 visual_fields!(
     ParaProps,
     common_para,
-    paint_para,
+    paint_para_fields,
     align,
     margin_left,
     margin_right,
@@ -80,6 +80,23 @@ visual_fields!(
     latin_line_break,
     hanging_punct,
 );
+
+/// Apply uniform paragraph formatting, including mutually exclusive bullet options.
+pub fn paint_para(target: &mut ParaProps, source: &ParaProps) {
+    paint_para_fields(target, source);
+    macro_rules! bullet_choice {
+        ($value:ident, $follow:ident) => {
+            if source.$value.is_some() {
+                target.$follow = None;
+            } else if source.$follow == Some(true) {
+                target.$value = None;
+            }
+        };
+    }
+    bullet_choice!(bullet_font, bullet_font_follow_text);
+    bullet_choice!(bullet_color, bullet_color_follow_text);
+    bullet_choice!(bullet_size, bullet_size_follow_text);
+}
 
 #[derive(Clone, Debug, Default)]
 pub struct Summary {

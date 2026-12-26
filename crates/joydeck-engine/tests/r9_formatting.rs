@@ -877,3 +877,118 @@ fn slide_reset_preserves_locked_and_unresolvable_local_geometry() {
     assert_eq!(missing.model(), &p);
     assert!(!missing.can_undo());
 }
+
+#[test]
+fn title_case_respects_unicode_words_and_run_boundaries() {
+    use joydeck_engine::text::{Case, change_case};
+    use joydeck_model::text::Run;
+    let mut body = TextBody::from_text("e");
+    body.paragraphs[0]
+        .runs
+        .push(Run::new("\u{301}CLAIR DON'T 12HELLO"));
+    let len = body.byte_len();
+    change_case(&mut body, 0..len, Case::Title).unwrap();
+    assert_eq!(body.text(), "E\u{301}clair Don't 12hello");
+
+    // The selection starts inside a word, and an intervening field is a word boundary.
+    use joydeck_model::text::RunKind;
+    let mut body = TextBody::from_text("ONE");
+    let mut field = Run::new("field");
+    field.kind = RunKind::Field {
+        field: "test".into(),
+    };
+    body.paragraphs[0]
+        .runs
+        .extend([field.clone(), Run::new("TWO")]);
+    let len = body.byte_len();
+    change_case(&mut body, 1..len, Case::Title).unwrap();
+    assert_eq!(body.text(), "OnefieldTwo");
+    assert_eq!(body.paragraphs[0].runs[1], field);
+}
+
+#[test]
+fn painter_copies_bullet_follow_text_without_retaining_explicit_overrides() {
+    use joydeck_engine::formatting::paint_para;
+    use joydeck_model::{ColorRef, Rgba, text::ParaProps};
+    let red = ColorRef::rgb(Rgba::rgb(255, 0, 0));
+    let source = ParaProps {
+        bullet_font_follow_text: Some(true),
+        bullet_color_follow_text: Some(true),
+        bullet_size_follow_text: Some(true),
+        ..Default::default()
+    };
+    let mut target = ParaProps {
+        bullet_font: Some("Arial".into()),
+        bullet_color: Some(red.clone()),
+        bullet_size: Some(1.5),
+        ..Default::default()
+    };
+    paint_para(&mut target, &source);
+    assert_eq!(target.bullet_font, None);
+    assert_eq!(target.bullet_color, None);
+    assert_eq!(target.bullet_size, None);
+    assert_eq!(target.bullet_font_follow_text, Some(true));
+    assert_eq!(target.bullet_color_follow_text, Some(true));
+    assert_eq!(target.bullet_size_follow_text, Some(true));
+
+    let mut target = source;
+    let explicit = ParaProps {
+        bullet_font: Some("Arial".into()),
+        bullet_color: Some(red.clone()),
+        bullet_size: Some(1.5),
+        ..Default::default()
+    };
+    paint_para(&mut target, &explicit);
+    assert_eq!(target.bullet_font.as_deref(), Some("Arial"));
+    assert_eq!(target.bullet_color, Some(red));
+    assert_eq!(target.bullet_size, Some(1.5));
+    assert_eq!(target.bullet_font_follow_text, None);
+    assert_eq!(target.bullet_color_follow_text, None);
+    assert_eq!(target.bullet_size_follow_text, None);
+}
+
+#[test]
+fn painter_preserves_mixed_bullet_follow_and_explicit_values() {
+    use joydeck_engine::formatting::{paint_para, summarize};
+    use joydeck_model::{ColorRef, Rgba};
+    let mut body = TextBody::from_text("first\nsecond");
+    let red = ColorRef::rgb(Rgba::rgb(255, 0, 0));
+    body.paragraphs[0].props.bullet_font = Some("Arial".into());
+    body.paragraphs[0].props.bullet_color = Some(red.clone());
+    body.paragraphs[0].props.bullet_size = Some(1.5);
+    body.paragraphs[1].props.bullet_font_follow_text = Some(true);
+    body.paragraphs[1].props.bullet_color_follow_text = Some(true);
+    body.paragraphs[1].props.bullet_size_follow_text = Some(true);
+    let summary = summarize(&body, None, |_, run| run.clone(), |p| p.props.clone()).unwrap();
+    let mut target = body.paragraphs[0].props.clone();
+    let before = target.clone();
+    paint_para(&mut target, &summary.para);
+    assert_eq!(target, before);
+}
+
+#[test]
+fn case_conversion_observes_greek_final_sigma_across_runs_and_selection() {
+    use joydeck_engine::text::{Case, change_case};
+    use joydeck_model::text::Run;
+    let original = "ΟΣ ΟΣΤ ΟΣ\u{301}";
+    let mut body = TextBody::from_text("Ο");
+    body.paragraphs[0]
+        .runs
+        .extend([Run::new("Σ ΟΣ"), Run::new("Τ ΟΣ\u{301}")]);
+    let len = body.byte_len();
+    change_case(&mut body, 0..len, Case::Lower).unwrap();
+    assert_eq!(body.text(), original.to_lowercase());
+    for text in ["İΟΣ", "ΟΣ'Α", "ΟΣ!", "AΣ\u{301}"] {
+        let mut body = TextBody::from_text(text);
+        let len = body.byte_len();
+        change_case(&mut body, 0..len, Case::Lower).unwrap();
+        assert_eq!(body.text(), text.to_lowercase());
+    }
+
+    let mut body = TextBody::from_text("ΟΣ");
+    change_case(&mut body, "Ο".len().."ΟΣ".len(), Case::Lower).unwrap();
+    assert_eq!(body.text(), "Ος");
+    let len = body.byte_len();
+    change_case(&mut body, 0..len, Case::Toggle).unwrap();
+    assert_eq!(body.text(), "οΣ");
+}

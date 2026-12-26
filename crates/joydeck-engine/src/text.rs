@@ -157,6 +157,58 @@ fn sentence_end(c: char) -> bool {
     )
 }
 
+// Adjacent text runs share Unicode context. Fields and breaks bound that context.
+fn case_boundaries(paragraph: &Paragraph, case: Case) -> (Vec<usize>, Vec<usize>) {
+    fn collect(
+        segment: &str,
+        base: usize,
+        case: Case,
+        words: &mut Vec<usize>,
+        final_sigmas: &mut Vec<usize>,
+    ) {
+        if case == Case::Title {
+            words.extend(
+                segment
+                    .unicode_word_indices()
+                    .map(|(index, _)| base + index),
+            );
+        }
+        // Rust's string lowercase implements Unicode's contextual final sigma rule.
+        // Align it with per-character mappings so the original run formatting survives.
+        if segment.contains('Σ') && case != Case::Upper {
+            let lowercase = segment.to_lowercase();
+            let mut mapped = lowercase.chars();
+            for (index, c) in segment.char_indices() {
+                let first = mapped.next();
+                if c == 'Σ' && first == Some('ς') {
+                    final_sigmas.push(base + index);
+                }
+                for _ in c.to_lowercase().skip(1) {
+                    let _ = mapped.next();
+                }
+            }
+        }
+    }
+    let (mut words, mut sigmas) = (Vec::new(), Vec::new());
+    let mut segment = String::new();
+    let mut segment_start = 0;
+    let mut offset = 0;
+    for run in &paragraph.runs {
+        if run.kind == RunKind::Text {
+            if segment.is_empty() {
+                segment_start = offset;
+            }
+            segment.push_str(&run.text);
+        } else {
+            collect(&segment, segment_start, case, &mut words, &mut sigmas);
+            segment.clear();
+        }
+        offset += run.content().len();
+    }
+    collect(&segment, segment_start, case, &mut words, &mut sigmas);
+    (words, sigmas)
+}
+
 /// Change letters in a half-open UTF-8 range. An empty range changes nothing.
 pub fn change_case(body: &mut TextBody, range: Range<usize>, case: Case) -> Result<(), String> {
     rewrite_case(body, range, case, None).map(|_| ())
@@ -183,12 +235,12 @@ fn rewrite_case(
     let mut mapped = at;
     for paragraph in &mut next.paragraphs {
         let mut sentence = true;
-        let mut word = true;
+        let paragraph_start = offset;
+        let (word_starts, final_sigmas) = case_boundaries(paragraph, case);
         for run in &mut paragraph.runs {
             if run.kind != RunKind::Text {
                 offset += run.content().len();
                 sentence = true;
-                word = true;
                 continue;
             }
             let mut text = String::with_capacity(run.text.len());
@@ -199,11 +251,19 @@ fn rewrite_case(
                         Case::Lower => false,
                         Case::Upper => true,
                         Case::Toggle => !c.is_uppercase(),
-                        Case::Title => word,
+                        Case::Title => word_starts
+                            .binary_search(&(offset - paragraph_start))
+                            .is_ok(),
                         Case::Sentence => sentence,
                     };
                     if upper {
                         text.extend(c.to_uppercase());
+                    } else if c == 'Σ'
+                        && final_sigmas
+                            .binary_search(&(offset - paragraph_start))
+                            .is_ok()
+                    {
+                        text.push('ς');
                     } else {
                         text.extend(c.to_lowercase());
                     }
@@ -219,7 +279,6 @@ fn rewrite_case(
                 } else if c.is_alphanumeric() {
                     sentence = false;
                 }
-                word = !c.is_alphanumeric();
             }
             run.text = text;
         }
