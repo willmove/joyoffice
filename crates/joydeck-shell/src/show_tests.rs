@@ -240,3 +240,131 @@ fn automatic_hold_begins_after_transition_and_final_animation() {
     p.advance(0.002).unwrap();
     assert!(p.state.ended);
 }
+
+fn timed_slides(count: usize, hold_ms: u32) -> joydeck_model::Presentation {
+    let mut model = joydeck_model::Presentation::default();
+    let template = model.slides[0].as_ref().clone();
+    model.slides = (0..count)
+        .map(|i| {
+            let mut slide = template.clone();
+            slide.id = joydeck_model::SlideId(100 + i as u32);
+            slide.transition = Some(joydeck_model::Transition {
+                kind: "none".into(),
+                advance_after_ms: Some(hold_ms),
+                ..Default::default()
+            });
+            Arc::new(slide)
+        })
+        .collect();
+    model
+}
+
+#[test]
+fn long_tick_matches_substeps_and_stops_at_end() -> Result<(), String> {
+    let model = Arc::new(timed_slides(4, 2000));
+    for (n, dt) in [(1, 4.5), (6, 0.75), (9, 0.5), (270, 1. / 60.)] {
+        let mut p = Player::new(model.clone(), None, None)?;
+        for _ in 0..n {
+            p.advance(dt)?;
+        }
+        assert_eq!((p.previous, p.state.slide), (Some(1), 2));
+        assert!((p.slide_elapsed - 0.5).abs() < 1e-9);
+        p.navigate("pause", None)?;
+        p.advance(20.)?;
+        assert!((p.total - 4.5).abs() < 1e-9);
+        p.navigate("pause", None)?;
+        p.advance(4.)?;
+        assert!(p.state.ended && p.state.slide == 3);
+        assert!((p.total - 8.).abs() < 1e-9);
+        assert!((p.slide_elapsed - 2.).abs() < 1e-9);
+    }
+    Ok(())
+}
+
+#[test]
+fn long_tick_observes_transitions_animation_steps_and_disabled_timings() -> Result<(), String> {
+    let mut model = timed_slides(3, 500);
+    let middle = Arc::make_mut(&mut model.slides[1]);
+    let transition = middle.transition.as_mut().ok_or("missing transition")?;
+    transition.kind = "fade".into();
+    transition.duration_ms = 750;
+    for start in [joydeck_model::AnimStart::AfterPrevious, Default::default()] {
+        middle.animations.push(Animation {
+            shape: middle.shapes[0].id,
+            start,
+            duration_ms: 250,
+            ..Default::default()
+        });
+    }
+    let mut p = Player::new(Arc::new(model.clone()), None, None)?;
+    p.advance(2.125)?;
+    assert_eq!((p.state.slide, p.state.step, p.elapsed), (1, 1, 0.125));
+    assert!(p.state.playing);
+    p.advance(0.75)?;
+    assert_eq!((p.state.slide, p.slide_elapsed), (2, 0.125));
+    model.show.use_timings = false;
+    let mut p = Player::new(Arc::new(model), None, None)?;
+    p.advance(10.)?;
+    assert_eq!((p.state.slide, p.slide_elapsed), (0, 10.));
+    Ok(())
+}
+
+#[test]
+fn trigger_and_main_run_in_parallel_before_automatic_hold() -> Result<(), String> {
+    let mut model = timed_slides(2, 500);
+    let first = Arc::make_mut(&mut model.slides[0]);
+    let id = first.shapes[0].id;
+    first.animations.push(Animation {
+        shape: id,
+        start: joydeck_model::AnimStart::AfterPrevious,
+        duration_ms: 250,
+        ..Default::default()
+    });
+    first.animations.push(Animation {
+        shape: first.shapes[1].id,
+        trigger: Some(id),
+        duration_ms: 1000,
+        ..Default::default()
+    });
+    let mut p = Player::new(Arc::new(model), None, None)?;
+    let timeline = joydeck_anim::ShowState::timeline(&p.model, 0);
+    let hit = joydeck_anim::HitShape {
+        id,
+        parent: None,
+        is_group: false,
+        link: None,
+        under_pointer: true,
+    };
+    p.state
+        .click(&p.model, &timeline, &[hit], &|_| true, 0., None);
+    assert!(p.state.trigger_playing());
+    p.advance(0.375)?;
+    p.navigate("pause", None)?;
+    p.advance(3.)?;
+    p.navigate("pause", None)?;
+    p.advance(1.25)?;
+    assert_eq!((p.state.slide, p.slide_elapsed, p.total), (1, 0.125, 1.625));
+    Ok(())
+}
+
+#[test]
+fn loop_skips_hidden_slides_and_zero_duration_cycle_is_bounded() -> Result<(), String> {
+    let mut model = timed_slides(3, 500);
+    model.show.loop_until_esc = true;
+    Arc::make_mut(&mut model.slides[1]).hidden = true;
+    let mut p = Player::new(Arc::new(model), None, None)?;
+    p.advance(3.75)?;
+    assert_eq!(
+        (p.previous, p.state.slide, p.slide_elapsed),
+        (Some(0), 2, 0.25)
+    );
+    let mut model = timed_slides(2, 0);
+    model.show.loop_until_esc = true;
+    let mut p = Player::new(Arc::new(model), None, None)?;
+    assert!(
+        p.advance(1.)
+            .is_err_and(|message| message.contains("zero-duration"))
+    );
+    assert!(p.paused);
+    Ok(())
+}

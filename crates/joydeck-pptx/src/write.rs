@@ -52,8 +52,7 @@ const CT_COMMENTS: &str =
     "application/vnd.openxmlformats-officedocument.presentationml.comments+xml";
 const CT_AUTHORS: &str =
     "application/vnd.openxmlformats-officedocument.presentationml.commentAuthors+xml";
-/// Modern threaded comments (read by PowerPoint 2021+ and DeckCraft; the flattened legacy
-/// part next to it serves older readers).
+/// Modern threaded comments.
 pub(crate) const CT_COMMENTS_MODERN: &str = "application/vnd.ms-powerpoint.comments+xml";
 const CT_AUTHORS_MODERN: &str = "application/vnd.ms-powerpoint.authors+xml";
 const RT_COMMENTS_MODERN: &str =
@@ -707,6 +706,13 @@ pub(super) fn assemble(p: &Presentation, main_ct: &str) -> Result<PackageOut, Pp
 
     let mut review = crate::review_part::Writer::default();
     let mut n_comments = 0u32;
+    // PowerPoint imports both parts as independent threads. Use the legacy
+    // format only for decks containing plain, unresolved slide comments.
+    let threaded = p
+        .slides
+        .iter()
+        .flat_map(|s| &s.comments)
+        .any(|c| c.shape.is_some() || c.resolved || !c.replies.is_empty());
 
     // Slides.
     let mut slide_rids = vec![];
@@ -729,29 +735,32 @@ pub(super) fn assemble(p: &Presentation, main_ct: &str) -> Result<PackageOut, Pp
             x.pkg.xml_part(&nname, CT_NOTES, xml);
             x.pkg.rels(&nname, &no.rels);
         }
-        let mut comment_rel = None;
+        let mut modern_comment = None;
         if !s.comments.is_empty() {
             n_comments += 1;
-            let cname = format!("ppt/comments/comment{n_comments}.xml");
-            so.rels
-                .add("comments", &opc::relative(&sname, &cname), false);
-            x.pkg
-                .xml_part(&cname, CT_COMMENTS, review.legacy(&s.comments));
-            // The modern threaded part next to the flattened legacy one (issue #70):
-            // PowerPoint 2021+ and DeckCraft read replies and resolved state from it,
-            // older readers keep the legacy part.
-            let mname = format!("ppt/comments/modernComment{n_comments}.xml");
-            let rid = so
-                .rels
-                .add(RT_COMMENTS_MODERN, &opc::relative(&sname, &mname), false);
+            if threaded {
+                let name = format!("ppt/comments/modernComment{n_comments}.xml");
+                let rid = so
+                    .rels
+                    .add(RT_COMMENTS_MODERN, &opc::relative(&sname, &name), false);
+                modern_comment = Some((rid, name));
+            } else {
+                let name = format!("ppt/comments/comment{n_comments}.xml");
+                so.rels
+                    .add("comments", &opc::relative(&sname, &name), false);
+                x.pkg
+                    .xml_part(&name, CT_COMMENTS, review.legacy(&s.comments)?);
+            }
+        }
+        let comment_rel = modern_comment.as_ref().map(|(rid, _)| rid.as_str());
+        let (xml, ids) = slide_xml(&mut x, &mut so, s, comment_rel);
+        if let Some((_, mname)) = modern_comment {
             x.pkg.xml_part(
                 &mname,
                 CT_COMMENTS_MODERN,
-                review.modern(&s.comments, &cname),
+                review.modern(s, &mname, 256 + i, &ids.map)?,
             );
-            comment_rel = Some(rid);
         }
-        let xml = slide_xml(&mut x, &mut so, s, comment_rel.as_deref());
         x.pkg.xml_part(&sname, CT_SLIDE, xml);
         x.pkg.rels(&sname, &so.rels);
         slide_rids.push(pres.rels.add(
@@ -760,11 +769,16 @@ pub(super) fn assemble(p: &Presentation, main_ct: &str) -> Result<PackageOut, Pp
             false,
         ));
     }
-    if let Some((legacy, modern)) = review.author_parts() {
-        x.pkg.xml_part("ppt/commentAuthors.xml", CT_AUTHORS, legacy);
-        pres.rels.add("commentAuthors", "commentAuthors.xml", false);
-        x.pkg.xml_part("ppt/authors.xml", CT_AUTHORS_MODERN, modern);
-        pres.rels.add(RT_AUTHORS_MODERN, "authors.xml", false);
+    if let Some(authors) = review.author_part(threaded) {
+        if threaded {
+            x.pkg
+                .xml_part("ppt/authors.xml", CT_AUTHORS_MODERN, authors);
+            pres.rels.add(RT_AUTHORS_MODERN, "authors.xml", false);
+        } else {
+            x.pkg
+                .xml_part("ppt/commentAuthors.xml", CT_AUTHORS, authors);
+            pres.rels.add("commentAuthors", "commentAuthors.xml", false);
+        }
     }
 
     // Presentation-level parts.
@@ -858,7 +872,12 @@ pub(super) fn canonical_timing(s: &Slide) -> Result<Option<crate::xml::El>, crat
     Ok(Some(crate::xml::parse(&w.finish())?.root))
 }
 
-fn slide_xml(x: &mut Exp, o: &mut Out, s: &Slide, comment_rel: Option<&str>) -> Vec<u8> {
+fn slide_xml(
+    x: &mut Exp,
+    o: &mut Out,
+    s: &Slide,
+    comment_rel: Option<&str>,
+) -> (Vec<u8>, shapes::IdMap) {
     let mut w = W::new();
     root_open(
         &mut w,
@@ -885,7 +904,7 @@ fn slide_xml(x: &mut Exp, o: &mut Out, s: &Slide, comment_rel: Option<&str>) -> 
     }
     slide_ext_list(&mut w, s.raw_ext.as_deref(), comment_rel);
     w.close("p:sld");
-    w.finish()
+    (w.finish(), ids)
 }
 
 /// Sections with every slide in exactly one section, in slide order.
