@@ -249,7 +249,7 @@
     "target_path": "crates/joydeck-ui-gpui/src/inline_text.rs",
     "source_sha256": "e6caa4311e30aaa39f91b1da6d328e8bba46ae9afcf4a890e44e43278e5ef4f4",
     "local_changes": "Adapt EntityInputHandler, selection/clipboard/composition routing to new pure engine; consume shared CPU text/table layout for all geometry; add bounded text metadata/TSV and notes Textarea flow from apps/joydeck/src/chrome.rs.; R8 native editor, clipboard or product package version adaptation; R9-UI1 native formatting controls and schema-2 validation/history compatibility (see slice evidence); JD-307 route Linux rich clipboard reads through the active compositor",
-    "adapted_sha256": "d8f059d07bf4e212f1206b1a167a6c5c3b5b651d7d4628fcdf5ffe35bba77230",
+    "adapted_sha256": "fe3e99e7d205335d9d9353ce956f061a27cf51202ef479f7e56be44c89fc285c",
     "additional_sources": [
       {
         "source_path": "apps/joydeck/src/chrome.rs",
@@ -266,7 +266,8 @@
     "dynamic_text_fields": "Support atomic dynamic text fields, native authoring, and separate rendered/source offsets.",
     "safety_integration": "Respect native character-input priority and consume hidden-only rich paste without deleting the selected text (R3 local integration).",
     "l10n": "2026-11-26: shared joyoffice-l10n locale architecture and JoyDeck bilingual UI localization",
-    "home_editing_review": "2026-12-26: Route completed selections and Escape to the painter and refresh the staged draft."
+    "home_editing_review": "2026-12-26: Route completed selections and Escape to the painter and refresh the staged draft.",
+    "internal_text_clipboard": "Read bounded styled fragments on the canvas and in text editing; keep the local document scope and import embedded image resources atomically."
   },
   {
     "source_commit": "a973f75d7d58ab8dd5f05b0e3db5f0c53137d57d",
