@@ -1,9 +1,10 @@
 //! Rendering a value with a parsed section.
 
 use joysheet_core::DateSystem;
-use joysheet_core::date::{MONTHS, WEEKDAYS, datetime_from_serial, max_serial};
+use joysheet_core::date::{datetime_from_serial, max_serial};
 
 use crate::decimal::{decimal_digits, fixed, fixed_from_digits, format_general_fit};
+use crate::locale::Locale;
 use crate::parse::{DatePart, Section, Tok};
 
 /// Text being built plus the first repeat-fill position.
@@ -80,8 +81,6 @@ pub(crate) fn render_date(sec: &Section, v: f64, sys: DateSystem) -> Option<Out>
     let second = (ms / 1000) % 60;
     let milli = ms % 1000;
     let pad = |n: i64, w: u8| if w >= 2 { format!("{:0w$}", n, w = w.min(20) as usize) } else { n.to_string() };
-    let month_name = MONTHS.get((dt.month as usize).wrapping_sub(1)).copied().unwrap_or("");
-    let day_name = WEEKDAYS.get(dt.weekday as usize).copied().unwrap_or("");
     let mut out = Out::default();
     for t in &sec.toks {
         match t {
@@ -96,15 +95,13 @@ pub(crate) fn render_date(sec: &Section, v: f64, sys: DateSystem) -> Option<Out>
                     }
                     DatePart::Month(n) => match n {
                         1 | 2 => pad(dt.month as i64, n),
-                        3 => month_name.chars().take(3).collect(),
-                        5 => month_name.chars().take(1).collect(),
-                        _ => month_name.to_string(),
+                        _ => sec.locale.month(dt.month, n),
                     },
                     DatePart::Day(n) => match n {
                         1 | 2 => pad(dt.day as i64, n),
-                        3 => day_name.chars().take(3).collect(),
-                        _ => day_name.to_string(),
+                        _ => sec.locale.weekday(dt.weekday, n == 3, false),
                     },
+                    DatePart::Weekday(n) => sec.locale.weekday(dt.weekday, n == 3, true),
                     DatePart::Hour(n) => {
                         let h = if ampm {
                             let h = hour % 12;
@@ -127,8 +124,8 @@ pub(crate) fn render_date(sec: &Section, v: f64, sys: DateSystem) -> Option<Out>
                     DatePart::ElapsedH(n) => pad(total_ms / 3_600_000, n),
                     DatePart::ElapsedM(n) => pad(total_ms / 60_000, n),
                     DatePart::ElapsedS(n) => pad(total_ms / 1000, n),
-                    DatePart::AmPm => (if hour >= 12 { "PM" } else { "AM" }).to_string(),
-                    DatePart::AP(a, p) => (if hour >= 12 { p } else { a }).to_string(),
+                    DatePart::AP(a, p) if sec.locale == Locale::Untagged => (if hour >= 12 { p } else { a }).to_string(),
+                    DatePart::AmPm | DatePart::AP(..) => sec.locale.meridiem(hour >= 12).to_string(),
                 };
                 out.push(&s);
             }

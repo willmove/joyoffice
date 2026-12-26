@@ -1,6 +1,7 @@
 //! Format code parsing: sections, bracket tags and tokens.
 
 use crate::FormatColor;
+use crate::locale::Locale;
 
 /// At most this many sections are honoured (`pos;neg;zero;text`); extra ones are ignored.
 const MAX_SECTIONS: usize = 4;
@@ -11,6 +12,8 @@ pub(crate) enum DatePart {
     Month(u8),
     Minute(u8),
     Day(u8),
+    /// East Asian weekday tokens `aaa` and `aaaa`.
+    Weekday(u8),
     Hour(u8),
     Second(u8),
     /// `.0`, `.00`, `.000` after seconds.
@@ -25,7 +28,7 @@ pub(crate) enum DatePart {
 
 impl DatePart {
     pub(crate) fn is_calendar(self) -> bool {
-        matches!(self, DatePart::Year(_) | DatePart::Month(_) | DatePart::Day(_))
+        matches!(self, DatePart::Year(_) | DatePart::Month(_) | DatePart::Day(_) | DatePart::Weekday(_))
     }
 }
 
@@ -109,6 +112,7 @@ pub(crate) enum SecKind {
 #[derive(Clone, Debug, PartialEq)]
 pub(crate) struct Section {
     pub toks: Vec<Tok>,
+    pub locale: Locale,
     pub color: Option<FormatColor>,
     pub cond: Option<Cond>,
     pub kind: SecKind,
@@ -203,7 +207,7 @@ fn push_lit(toks: &mut Vec<Tok>, s: &str) {
 }
 
 fn is_currency_char(c: char) -> bool {
-    matches!(c, '$' | '€' | '£' | '¥' | '₹' | '₩' | '₽' | '¢' | '₪' | '₫' | '฿')
+    matches!(c, '$' | '€' | '£' | '¥' | '￥' | '₹' | '₩' | '₽' | '¢' | '₪' | '₫' | '฿')
 }
 
 fn parse_color(lc: &str) -> Option<FormatColor> {
@@ -248,6 +252,7 @@ fn parse_cond(s: &str) -> Option<Cond> {
 
 struct Raw {
     toks: Vec<Tok>,
+    locale: Locale,
     color: Option<FormatColor>,
     cond: Option<Cond>,
     currency: bool,
@@ -255,12 +260,12 @@ struct Raw {
 
 fn tokenize(src: &str) -> Raw {
     let cs: Vec<char> = src.chars().collect();
-    let mut raw = Raw { toks: Vec::new(), color: None, cond: None, currency: false };
-    let toks = &mut raw.toks;
+    let mut raw = Raw { toks: Vec::new(), locale: Locale::Untagged, color: None, cond: None, currency: false };
     // With no `]` at or after a `[`, that `[` is a literal; checking this once keeps the scan linear.
     let last_close = cs.iter().rposition(|&c| c == ']');
     let mut i = 0usize;
     while let Some(&c) = cs.get(i) {
+        let toks = &mut raw.toks;
         match c {
             '"' => {
                 let mut s = String::new();
@@ -306,7 +311,7 @@ fn tokenize(src: &str) -> Raw {
                 let close = if last_close.is_some_and(|l| l > i) { cs.get(i + 1..).and_then(|r| r.iter().position(|&d| d == ']')) } else { None };
                 if let Some(p) = close {
                     let content: String = cs.get(i + 1..i + 1 + p).unwrap_or(&[]).iter().collect();
-                    bracket(&mut raw_parts(toks, &mut raw.color, &mut raw.cond, &mut raw.currency), &content);
+                    bracket(&mut raw, &content);
                     i += p + 2;
                 } else {
                     push_lit(toks, "[");
@@ -356,6 +361,12 @@ fn tokenize(src: &str) -> Raw {
                 i += 3;
                 continue;
             }
+            'A' | 'a' if starts_with_ci(&cs, i, "aaa") => {
+                let width = if starts_with_ci(&cs, i, "aaaa") { 4 } else { 3 };
+                toks.push(Tok::Date(DatePart::Weekday(width)));
+                i += usize::from(width);
+                continue;
+            }
             'y' | 'Y' | 'm' | 'M' | 'd' | 'D' | 'h' | 'H' | 's' | 'S' | 'e' | 'E' => {
                 let lc = c.to_ascii_lowercase();
                 let mut n = 0usize;
@@ -386,35 +397,29 @@ fn tokenize(src: &str) -> Raw {
     raw
 }
 
-struct RawParts<'a> {
-    toks: &'a mut Vec<Tok>,
-    color: &'a mut Option<FormatColor>,
-    cond: &'a mut Option<Cond>,
-    currency: &'a mut bool,
-}
-
-fn raw_parts<'a>(toks: &'a mut Vec<Tok>, color: &'a mut Option<FormatColor>, cond: &'a mut Option<Cond>, currency: &'a mut bool) -> RawParts<'a> {
-    RawParts { toks, color, cond, currency }
-}
-
 /// Handles the content of a `[...]` tag.
-fn bracket(p: &mut RawParts<'_>, content: &str) {
+fn bracket(p: &mut Raw, content: &str) {
     let lc = content.trim().to_ascii_lowercase();
     if let Some(color) = parse_color(&lc) {
-        *p.color = Some(color);
+        p.color = Some(color);
         return;
     }
     if lc.starts_with(['<', '>', '=']) {
         if let Some(c) = parse_cond(&lc) {
-            *p.cond = Some(c);
+            p.cond = Some(c);
         }
         return;
     }
     if let Some(body) = content.strip_prefix('$') {
-        let sym = body.split('-').next().unwrap_or("");
+        // Split only once so a tag like zh-CN remains intact. Preserve the
+        // currency's case and exact Unicode spelling, including fullwidth ￥.
+        let (sym, tag) = body.split_once('-').unwrap_or((body, ""));
+        if let Some(locale) = Locale::parse(&tag.to_ascii_lowercase()) {
+            p.locale = locale;
+        }
         if !sym.is_empty() {
-            *p.currency = true;
-            push_lit(p.toks, sym);
+            p.currency = true;
+            push_lit(&mut p.toks, sym);
         }
         return;
     }
@@ -430,7 +435,7 @@ fn bracket(p: &mut RawParts<'_>, content: &str) {
             _ => DatePart::ElapsedS(n),
         }));
     }
-    // Anything else ([DBNum1], [natural], locale tags…) is ignored.
+    // Anything else ([DBNum1], [natural]…) is ignored.
 }
 
 fn date_part(t: &Tok) -> Option<DatePart> {
@@ -438,11 +443,12 @@ fn date_part(t: &Tok) -> Option<DatePart> {
 }
 
 fn analyze(raw: Raw) -> Section {
-    let Raw { mut toks, color, cond, currency } = raw;
+    let Raw { mut toks, color, cond, currency, locale } = raw;
     let is_date = toks.iter().any(|t| matches!(t, Tok::Date(_)));
     let has_general = toks.iter().any(|t| matches!(t, Tok::General));
     let mut sec = Section {
         toks: Vec::new(),
+        locale,
         color,
         cond,
         kind: SecKind::Number,
