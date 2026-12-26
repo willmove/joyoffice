@@ -679,17 +679,27 @@ fn tblpr_inner(w: &mut W, t: &TableProps) {
 }
 
 /// `w:trPr` (when the row has any), with a tracked change last as for [`tblpr`].
-pub fn trpr(w: &mut W, r: &RowProps, change: Option<&ChangeAttrs>) {
+pub fn trpr(w: &mut W, r: &RowProps, ins: Option<&ChangeAttrs>, change: Option<&ChangeAttrs>) {
     if let Some(x) = &r.exceptions {
         tblprex(w, x);
     }
     let change = change.zip(r.fmt_change.as_ref());
     let gaps = r.grid_before > 0 || r.grid_after > 0 || r.w_before.is_some() || r.w_after.is_some();
-    if r.height.is_none() && !r.header && !r.cant_split && !gaps && change.is_none() {
+    if r.height.is_none()
+        && !r.header
+        && !r.cant_split
+        && !gaps
+        && ins.is_none()
+        && change.is_none()
+    {
         return;
     }
     w.open("w:trPr", &[]);
     trpr_inner(w, r);
+    if let Some(a) = ins {
+        open_change(w, "w:ins", a);
+        w.close("w:ins");
+    }
     if let Some((a, ch)) = change {
         change_el(w, "w:trPrChange", "w:trPr", a, |w| trpr_inner(w, &ch.old));
     }
