@@ -144,44 +144,11 @@ impl Reader<'_> {
             "w:smartTag" | "w:customXml" | "w:dir" | "w:bdo" => {
                 self.read_inline_children(sc, pb, k, rels, ctx, depth + 1)
             }
-            "m:oMath" => {
-                let mut props = self.run_props_none(ctx);
-                let mut math = crate::read::math::read_omath(k, Default::default());
-                if let Some(c) = crate::read::math::lift_color(&mut math) {
-                    props.color = Some(TextColor::Rgb(c));
-                }
-                let linear = joyword_model::math::to_linear(&math.nodes);
-                self.emit_obj(
-                    sc,
-                    pb,
-                    InlineObject::Equation {
-                        linear,
-                        display: false,
-                        math,
-                    },
-                    &props,
-                );
-            }
+            "m:oMath" => self.read_equation(sc, pb, k, ctx, None),
             "m:oMathPara" => {
-                let props = self.run_props_none(ctx);
                 let jc = crate::read::math::para_jc(k);
                 for m in k.children("m:oMath") {
-                    let mut math = crate::read::math::read_omath(m, jc);
-                    let mut props = props.clone();
-                    if let Some(c) = crate::read::math::lift_color(&mut math) {
-                        props.color = Some(TextColor::Rgb(c));
-                    }
-                    let linear = joyword_model::math::to_linear(&math.nodes);
-                    self.emit_obj(
-                        sc,
-                        pb,
-                        InlineObject::Equation {
-                            linear,
-                            display: true,
-                            math,
-                        },
-                        &props,
-                    );
+                    self.read_equation(sc, pb, m, ctx, Some(jc));
                 }
             }
             "mc:AlternateContent" => {
@@ -202,6 +169,42 @@ impl Reader<'_> {
             }
             _ => {}
         }
+    }
+
+    fn read_equation(
+        &mut self,
+        sc: &mut StoryCtx,
+        pb: &mut PB,
+        e: &El,
+        ctx: &RunCtx,
+        display: Option<joyword_model::math::MathJc>,
+    ) {
+        use crate::read::math::{inserted_equation, lift_color, read_omath};
+        let mut props = self.run_props_none(ctx);
+        let jc = display.unwrap_or_default();
+        let mut math = if props.ins.is_none()
+            && props.del.is_none()
+            && let Some((marker, candidate)) = inserted_equation(e, jc)
+        {
+            props.ins = Some(self.revision(RevisionKind::Insert, marker));
+            candidate
+        } else {
+            read_omath(e, jc)
+        };
+        if let Some(c) = lift_color(&mut math) {
+            props.color = Some(TextColor::Rgb(c));
+        }
+        let linear = joyword_model::math::to_linear(&math.nodes);
+        self.emit_obj(
+            sc,
+            pb,
+            InlineObject::Equation {
+                linear,
+                display: display.is_some(),
+                math,
+            },
+            &props,
+        );
     }
 
     fn run_props(&mut self, rpr: &El, ctx: &RunCtx) -> CharProps {

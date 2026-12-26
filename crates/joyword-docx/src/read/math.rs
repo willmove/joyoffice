@@ -7,7 +7,101 @@ use joyword_model::math::{
 use joyword_model::props::Rgb;
 use joyword_model::symbol_fonts;
 
-use crate::xml::El;
+use crate::xml::{El, Node};
+
+/// Word may move a whole equation's insertion inside each m:r, assigning
+/// distinct ids. WPS puts the insertion immediately inside m:oMath. Lift only
+/// complete, uniform insertions. Partial, mixed and unsupported trees keep their
+/// original OMML, including the inner revision markup.
+pub(super) fn inserted_equation(e: &El, jc: MathJc) -> Option<(&El, Math)> {
+    let first = e.els().next()?;
+    let run_level = first.name == "m:r";
+    let marker = if run_level {
+        first.child("w:ins")?
+    } else {
+        first
+    };
+    if marker.name != "w:ins" {
+        return None;
+    }
+    let author = marker.attr("w:author")?;
+    let date = marker.attr("w:date")?;
+    if author.trim().is_empty() || date.trim().is_empty() {
+        return None;
+    }
+    let uniform = |ins: &El| {
+        if ins.name != "w:ins"
+            || ins.attr("w:author") != Some(author)
+            || ins.attr("w:date") != Some(date)
+            || ins
+                .attrs
+                .iter()
+                .any(|(key, _)| !matches!(key.as_str(), "w:id" | "w:author" | "w:date"))
+            || ins.els().next().is_none()
+            || (run_level && ins.child("m:t").is_none())
+        {
+            return false;
+        }
+        // Check depth, attributes and unsupported children before cloning.
+        ins.kids.iter().all(|node| match node {
+            Node::Text(t) => t.trim().is_empty(),
+            Node::El(k) => {
+                (!run_level || matches!(k.name.as_str(), "m:rPr" | "w:rPr" | "m:t"))
+                    && crate::write::supported_equation(k)
+            }
+            _ => false,
+        })
+    };
+    let strip = |parent: &El| -> Option<Vec<Node>> {
+        let mut out = Vec::new();
+        let mut found = false;
+        for node in &parent.kids {
+            match node {
+                Node::Text(t) if t.trim().is_empty() => out.push(node.clone()),
+                Node::El(pr)
+                    if run_level
+                        && matches!(pr.name.as_str(), "m:rPr" | "w:rPr")
+                        && crate::write::supported_equation(pr) =>
+                {
+                    out.push(node.clone())
+                }
+                Node::El(ins) if uniform(ins) => {
+                    found = true;
+                    out.extend(ins.kids.iter().cloned());
+                }
+                _ => return None,
+            }
+        }
+        found.then_some(out)
+    };
+    let kids = if run_level {
+        let mut runs = Vec::new();
+        for node in &e.kids {
+            match node {
+                Node::Text(t) if t.trim().is_empty() => runs.push(node.clone()),
+                Node::El(r) if r.name == "m:r" => runs.push(Node::El(El {
+                    name: r.name.clone(),
+                    attrs: r.attrs.clone(),
+                    kids: strip(r)?,
+                })),
+                _ => return None,
+            }
+        }
+        runs
+    } else {
+        strip(e)?
+    };
+    let cleaned = El {
+        name: e.name.clone(),
+        attrs: e.attrs.clone(),
+        kids,
+    };
+    if !crate::write::supported_equation(&cleaned) {
+        return None;
+    }
+    let math = read_omath(&cleaned, jc);
+    (!math.nodes.is_empty()).then_some((marker, math))
+}
 
 /// An `m:oMath` element as an equation (structure plus its source XML).
 pub fn read_omath(e: &El, jc: MathJc) -> Math {
