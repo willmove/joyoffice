@@ -12,6 +12,7 @@ use joyoffice_ui::{
     Brand, DocumentTabActions, DocumentTabLabel, DocumentTabs, Palette, ThemePreset, UiLocale,
     apply_document_tabs, display_path, document_tab_bar, document_tabs_enabled,
 };
+use joyword_shell::storage::canonical_or_raw;
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 
@@ -164,10 +165,6 @@ pub(crate) struct WordTabs {
     theme: ThemePreset,
     locale: UiLocale,
     _activation: Subscription,
-}
-
-fn canonical_or_raw(path: &Path) -> PathBuf {
-    std::fs::canonicalize(path).unwrap_or_else(|_| path.to_path_buf())
 }
 
 fn clone_source(source: &OpenSource) -> OpenSource {

@@ -173,7 +173,7 @@
     "source_path": "apps/joydeck/src/viewer.rs",
     "target_path": "crates/joydeck-ui-gpui/src/viewer.rs",
     "source_sha256": "249104bdece51947664a50fe4b8166f358662e78d0000ed7d0024b10fade5584",
-    "adapted_sha256": "441a13993b03bcfce6a2722ffef02b2a0f5a365c64083a4b8f7a775e62b7a689",
+    "adapted_sha256": "883fcb84fe431ccac2cc765ee02090ffff30ec9f241aeb04e5d387cc55a42721",
     "notes_pane_resize": "2026-12-24: notes pane height state, divider drag gesture registration and fit/canvas height offsets follow the draggable divider.",
     "local_changes": "Reuse asynchronous read-only viewer, generation guards, cancellation, virtual thumbnail rail and bounded cache; adapt to DeckCraft model and shared CPU renderer; R1 branding and aspect fit; upstream validation modules deferred; R1 rustfmt and bounded reader/CPU-renderer/palette/notes adapters as applicable; R2 editable viewer adapter, background save/recovery, command-driven gestures, coordinate anchoring and close guard; rustfmt; R4/R5 scene/content workspace adaptation; R6/R7 adapter additions and repository rustfmt/LF normalization.; R8 native editor, clipboard or product package version adaptation; R9-UI1 native formatting controls and schema-2 validation/history compatibility (see slice evidence); 2026-11-11: shared application theme catalog, persistent preset selection and palette projection; preserve document colors and original source identity Store the selected JoyDeck ribbon tab by command identity.",
     "r9_ui2_adaptation": "Formatting, desktop control and reviewed preservation validation; LF source representation.",
@@ -199,7 +199,8 @@
     "document_tabs": "2026-12-25: integrate opt-in document tabs and multi-window mode into the viewer session wiring.",
     "changes": [
       "JD-305: wire format painter, slide placeholder reset and change case into the Home ribbon (2026-12-25)"
-    ]
+    ],
+    "home_editing_review": "2026-12-26: Cancel the armed format painter before closing inline editing."
   },
   {
     "source_commit": "a973f75d7d58ab8dd5f05b0e3db5f0c53137d57d",
@@ -230,7 +231,7 @@
     "target_path": "crates/joydeck-engine/src/text.rs",
     "source_sha256": "0f5c0c5ba05a35a5f064271e1c3efd1bdf7afb959a8634b865206d9f1ed13de3",
     "local_changes": "Extract checked UTF-16/grapheme helpers; adapt composition draft to DeckCraft TextBody/edit; preserve rich runs/paragraphs, bounded drafts, no IO.",
-    "adapted_sha256": "96638c9a2cbdc395ad8a01d51b2212ede51241b57e69dcd146ff22df8ed66c46",
+    "adapted_sha256": "d81d02e8094c9fde3e808488303526540d42a3523698be25549ccd2938db9eba",
     "r9_ui2_adaptation": "Selection formatting, native workspace/review/control and migration changes; source fingerprint retained.",
     "native_text_ranges": "Protect committed graphemes, normalize native composition offsets and project input range geometry.",
     "ime_lifecycle": "Treat repeated empty preedit as an idempotent reset of the original body and selection.",
@@ -239,7 +240,8 @@
     "stage2_rich_text": "Use JoyDeck run offsets and splicing, protect fields and equations, and stage bounded replacements before publishing.",
     "changes": [
       "JD-305: wire format painter, slide placeholder reset and change case into the Home ribbon (2026-12-25)"
-    ]
+    ],
+    "home_editing_review": "2026-12-26: Remap selection and caret after Unicode case conversion and reject oversized results atomically."
   },
   {
     "source_commit": "a973f75d7d58ab8dd5f05b0e3db5f0c53137d57d",
@@ -247,7 +249,7 @@
     "target_path": "crates/joydeck-ui-gpui/src/inline_text.rs",
     "source_sha256": "e6caa4311e30aaa39f91b1da6d328e8bba46ae9afcf4a890e44e43278e5ef4f4",
     "local_changes": "Adapt EntityInputHandler, selection/clipboard/composition routing to new pure engine; consume shared CPU text/table layout for all geometry; add bounded text metadata/TSV and notes Textarea flow from apps/joydeck/src/chrome.rs.; R8 native editor, clipboard or product package version adaptation; R9-UI1 native formatting controls and schema-2 validation/history compatibility (see slice evidence); JD-307 route Linux rich clipboard reads through the active compositor",
-    "adapted_sha256": "8c3cce3377322a595b3d2137138e4b9538c8e029307b3e481b24c2db338daebf",
+    "adapted_sha256": "d8f059d07bf4e212f1206b1a167a6c5c3b5b651d7d4628fcdf5ffe35bba77230",
     "additional_sources": [
       {
         "source_path": "apps/joydeck/src/chrome.rs",
@@ -263,7 +265,8 @@
     "ime_lifecycle": "Stage native composition commits until mouse-down dispatch, and normalize platform cancellation callbacks.",
     "dynamic_text_fields": "Support atomic dynamic text fields, native authoring, and separate rendered/source offsets.",
     "safety_integration": "Respect native character-input priority and consume hidden-only rich paste without deleting the selected text (R3 local integration).",
-    "l10n": "2026-11-26: shared joyoffice-l10n locale architecture and JoyDeck bilingual UI localization"
+    "l10n": "2026-11-26: shared joyoffice-l10n locale architecture and JoyDeck bilingual UI localization",
+    "home_editing_review": "2026-12-26: Route completed selections and Escape to the painter and refresh the staged draft."
   },
   {
     "source_commit": "a973f75d7d58ab8dd5f05b0e3db5f0c53137d57d",
@@ -687,7 +690,7 @@
     "shared_document_view": "Separate window selection and state from the shared editor session and preserve revision guards.",
     "native_save_target": "Bind the native save panel and its callback to the originating document.",
     "l10n": "2026-11-26: shared joyoffice-l10n locale architecture and JoyDeck bilingual UI localization",
-    "document_tabs": "2026-12-25: route document tab selection through the shared tabs state."
+    "document_tabs": "2026-12-25: notify the tab host when Save As is cancelled during tab close."
   },
   {
     "source_commit": "a973f75d7d58ab8dd5f05b0e3db5f0c53137d57d",
@@ -710,7 +713,7 @@
     "roadmap_refactor": "Use the shared accessible group with the same compact layout and control ID.",
     "l10n": "2026-11-26: shared joyoffice-l10n locale architecture and JoyDeck bilingual UI localization",
     "gpui_kit_1_1_0": "Use Kit search controls, font match highlighting and report asynchronous slideshow failures.",
-    "document_tabs": "2026-12-25: host the document tab bar in the deck chrome.",
+    "document_tabs": "2026-12-25: omit the macOS window-control inset in the title bar when the tab bar supplies it.",
     "changes": [
       "JD-305: wire format painter, slide placeholder reset and change case into the Home ribbon (2026-12-25)"
     ]

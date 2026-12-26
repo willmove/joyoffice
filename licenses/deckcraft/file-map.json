@@ -2717,7 +2717,7 @@
       "desktop_product_icons": "2026-11-18: embedded native product icons/logos for every product window; portable desktop registration and complete shared artwork source fingerprints; original attribution retained.",
       "l10n": "2026-11-26: shared joyoffice-l10n locale architecture and JoyDeck bilingual UI localization",
       "gpui_kit_1_1_0": "Use Kit search controls, font match highlighting and report asynchronous slideshow failures.",
-      "document_tabs": "2026-12-25: host the document tab bar in the deck chrome."
+      "document_tabs": "2026-12-25: omit the macOS window-control inset in the title bar when the tab bar supplies it."
     },
     {
       "source_path": "crates/ui-egui/src/ribbon.rs",
@@ -2745,7 +2745,7 @@
       "desktop_product_icons": "2026-11-18: embedded native product icons/logos for every product window; portable desktop registration and complete shared artwork source fingerprints; original attribution retained.",
       "l10n": "2026-11-26: shared joyoffice-l10n locale architecture and JoyDeck bilingual UI localization",
       "gpui_kit_1_1_0": "Use Kit search controls, font match highlighting and report asynchronous slideshow failures.",
-      "document_tabs": "2026-12-25: host the document tab bar in the deck chrome."
+      "document_tabs": "2026-12-25: omit the macOS window-control inset in the title bar when the tab bar supplies it."
     },
     {
       "source_path": "crates/ui-egui/src/widgets.rs",
@@ -2773,7 +2773,7 @@
       "desktop_product_icons": "2026-11-18: embedded native product icons/logos for every product window; portable desktop registration and complete shared artwork source fingerprints; original attribution retained.",
       "l10n": "2026-11-26: shared joyoffice-l10n locale architecture and JoyDeck bilingual UI localization",
       "gpui_kit_1_1_0": "Use Kit search controls, font match highlighting and report asynchronous slideshow failures.",
-      "document_tabs": "2026-12-25: host the document tab bar in the deck chrome."
+      "document_tabs": "2026-12-25: omit the macOS window-control inset in the title bar when the tab bar supplies it."
     },
     {
       "source_path": "crates/metafile/src/bytes.rs",

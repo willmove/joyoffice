@@ -398,24 +398,41 @@ fn placeholder_geometry(st: &mut EditorSnapshot, promote: Option<bool>) -> Resul
 fn reset_slide_placeholders(st: &mut EditorSnapshot) -> Result<(), String> {
     let page = st.selection.page;
     let slide = st.model.slides.get(page).ok_or("no active slide")?;
-    let moved: Vec<ShapeId> = slide
-        .shapes
-        .iter()
-        .filter(|s| {
-            !s.locked && s.ph.is_some() && matches!(s.kind, ShapeKind::Shape) && s.xfrm.is_some()
-        })
-        .map(|s| s.id)
-        .collect();
-    if moved.is_empty() {
-        return Err("no moved placeholders on this slide".into());
+    let ctx = resolve::Ctx::for_slide(&st.model, slide).ok_or("missing placeholder context")?;
+    // A locally positioned placeholder in an imported deck can have no matching
+    // layout/master geometry. Clearing it would substitute the renderer's fallback.
+    let mut moved = Vec::new();
+    let mut missing = false;
+    for (index, shape) in slide.shapes.iter().enumerate() {
+        if shape.locked
+            || shape.ph.is_none()
+            || !matches!(shape.kind, ShapeKind::Shape)
+            || shape.xfrm.is_none()
+        {
+            continue;
+        }
+        let (layout, master) = resolve::parents(&ctx, shape);
+        if [layout, master]
+            .into_iter()
+            .flatten()
+            .any(|s| s.xfrm.is_some())
+        {
+            moved.push(index);
+        } else {
+            missing = true;
+        }
     }
-    let slot = Arc::make_mut(&mut st.model)
-        .slides
-        .get_mut(page)
-        .ok_or("no active slide")?;
-    let slide = Arc::make_mut(slot);
-    for id in moved {
-        slide.shape_mut(id).ok_or("placeholder missing")?.xfrm = None;
+    if moved.is_empty() {
+        return Err(if missing {
+            "missing parent placeholder geometry"
+        } else {
+            "no moved placeholders on this slide"
+        }
+        .into());
+    }
+    let slide = Arc::make_mut(&mut Arc::make_mut(&mut st.model).slides[page]);
+    for index in moved {
+        slide.shapes[index].xfrm = None;
     }
     Ok(())
 }

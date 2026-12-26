@@ -713,3 +713,167 @@ fn change_case_rewrites_only_the_range_and_keeps_run_formatting() {
     change_case(&mut cjk, 0..len, Case::Upper).unwrap();
     assert_eq!(cjk.text(), "中文 ABC");
 }
+
+#[test]
+fn change_case_remaps_utf8_selection_and_caret_across_runs() {
+    use joydeck_engine::text::{self, Case};
+    use joydeck_model::text::{Run, RunKind};
+    for (before, case, after) in [
+        ("İ", Case::Lower, "i\u{307}"),
+        ("ı", Case::Upper, "I"),
+        ("Kx", Case::Lower, "kx"),
+        ("ﬃ", Case::Upper, "FFI"),
+    ] {
+        let mut draft = Draft::new(TextBody::from_text(&format!("中{before}尾")));
+        draft.selection = 3..3 + before.len();
+        draft.reversed = true;
+        draft.change_case(case).unwrap();
+        let value = draft.body.text();
+        assert_eq!(value, format!("中{after}尾"));
+        assert_eq!(&value[draft.selection.clone()], after);
+        assert_eq!(draft.cursor(), 3);
+        assert_eq!(
+            text::to_utf16(&value, draft.selection.clone()),
+            1..1 + after.encode_utf16().count()
+        );
+        assert_eq!(
+            text::pos(&value, draft.selection.end),
+            (0, 1 + after.chars().count())
+        );
+
+        let mut caret = Draft::new(TextBody::from_text(&format!("{before}文")));
+        caret.move_to(before.len(), false);
+        caret.change_case(case).unwrap();
+        assert_eq!(caret.selection, after.len()..after.len());
+        assert_eq!(caret.body.text(), format!("{after}文"));
+    }
+    let mut b = TextBody::from_text("Qİ\nİ");
+    let mut field = Run::new("KEEP");
+    field.kind = RunKind::Field {
+        field: "other".into(),
+    };
+    b.paragraphs[0].runs.push(field.clone());
+    b.paragraphs[1].runs.push(Run::new("END"));
+    let mut draft = Draft::new(b);
+    draft.selection = 1..draft.body.byte_len() - 3;
+    draft.change_case(Case::Lower).unwrap();
+    assert_eq!(draft.body.paragraphs[0].runs[1], field);
+    assert_eq!(draft.body.text(), "Qi\u{307}KEEP\ni\u{307}END");
+    assert_eq!(
+        &draft.body.text()[draft.selection.clone()],
+        "i\u{307}KEEP\ni\u{307}"
+    );
+}
+
+#[test]
+fn change_case_empty_range_is_inert_and_expansion_over_budget_is_atomic() {
+    use joydeck_engine::text::{Case, change_case};
+    let mut b = TextBody::from_text("abcDe");
+    change_case(&mut b, 1..1, Case::Upper).unwrap();
+    assert_eq!(b.text(), "abcDe");
+    let mut draft = Draft::new(TextBody::from_text(&"İ".repeat(22000)));
+    let before = draft.clone();
+    assert_eq!(
+        draft.change_case(Case::Lower).unwrap_err(),
+        "text body exceeds editing budget"
+    );
+    assert_eq!(draft.body, before.body);
+    assert_eq!(draft.selection, before.selection);
+}
+
+#[test]
+fn painter_skips_nonuniform_effects_and_paragraph_attributes_across_targets() {
+    use joydeck_engine::formatting::{paint_para, paint_run, summarize};
+    use joydeck_model::text::{Caps, ParaProps, Run, RunProps};
+    let summary =
+        |body: &TextBody| summarize(body, None, |_, r| r.clone(), |p| p.props.clone()).unwrap();
+    let mut a = TextBody::from_text("A");
+    let first = &mut a.paragraphs[0];
+    first.runs[0].props.caps = Some(Caps::All);
+    first.runs[0].props.bold = Some(true);
+    first.runs[0].props.kern = Some(3.);
+    first.props.bullet_font = Some("Arial".into());
+    first.props.default_tab = Some(24.);
+    let mut b = a.clone();
+    let mut other = Run::new("B");
+    other.props.caps = Some(Caps::None);
+    other.props.bold = Some(true);
+    b.paragraphs[0].runs.push(other);
+    b.paragraphs[0].props.bullet_font = Some("Calibri".into());
+    b.paragraphs[0].props.default_tab = None;
+    let mut source = summary(&a);
+    source.add(summary(&b));
+    for name in ["caps", "kern", "bullet_font", "default_tab"] {
+        assert!(source.mixed.contains(name));
+    }
+    let mut run = RunProps {
+        caps: Some(Caps::Small),
+        kern: Some(6.),
+        ..Default::default()
+    };
+    let mut para = ParaProps {
+        bullet_font: Some("Symbol".into()),
+        default_tab: Some(8.),
+        ..Default::default()
+    };
+    paint_run(&mut run, &source.run);
+    paint_para(&mut para, &source.para);
+    assert_eq!(run.caps, Some(Caps::Small));
+    assert_eq!(run.kern, Some(6.));
+    assert_eq!(run.bold, Some(true));
+    assert_eq!(para.bullet_font.as_deref(), Some("Symbol"));
+    assert_eq!(para.default_tab, Some(8.));
+}
+
+#[test]
+fn slide_reset_preserves_locked_and_unresolvable_local_geometry() {
+    use joydeck_engine::ContentAction::ResetSlidePlaceholders;
+    use joydeck_model::{Xfrm, resolve};
+    use std::sync::Arc;
+    let mut p = Presentation::default();
+    let local = Xfrm::new(30., 50., 82., 20.);
+    let slide = Arc::make_mut(&mut p.slides[0]);
+    for shape in &mut slide.shapes {
+        shape.xfrm = Some(local);
+    }
+    slide.shapes[0].locked = true;
+    let locked = slide.shapes[0].id;
+    let moved = slide.shapes[1].id;
+    let mut orphan = slide.shapes[1].clone();
+    orphan.id = ShapeId(10001);
+    orphan.ph.as_mut().unwrap().kind = joydeck_model::PhType::Header;
+    let orphan_id = orphan.id;
+    slide.shapes.push(orphan);
+    let mut session = Session::new(p.clone(), original_bindings(&p), true);
+    let reset = || Command::Content {
+        action: ResetSlidePlaceholders,
+    };
+    assert!(session.execute(reset()).unwrap());
+    let slide = &session.model().slides[0];
+    assert_eq!(slide.shape(locked).unwrap().xfrm, Some(local));
+    assert_eq!(slide.shape(moved).unwrap().xfrm, None);
+    let ctx = resolve::Ctx::for_slide(session.model(), slide).unwrap();
+    assert_eq!(resolve::xfrm(&ctx, slide.shape(orphan_id).unwrap()), local);
+    let revision = session.revision();
+    assert_eq!(
+        session.execute(reset()).unwrap_err(),
+        "missing parent placeholder geometry"
+    );
+    assert_eq!(session.revision(), revision);
+    session.execute(Command::Undo).unwrap();
+    assert_eq!(session.model(), &p);
+
+    let master = Arc::make_mut(&mut p.masters[0]);
+    for s in &mut master.shapes {
+        s.xfrm = None;
+    }
+    for layout in &mut master.layouts {
+        for s in &mut layout.shapes {
+            s.xfrm = None;
+        }
+    }
+    let mut missing = Session::new(p.clone(), original_bindings(&p), true);
+    assert!(missing.execute(reset()).is_err());
+    assert_eq!(missing.model(), &p);
+    assert!(!missing.can_undo());
+}

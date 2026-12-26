@@ -646,13 +646,12 @@ impl Viewer {
             self.close_file_page(w, cx);
         } else if self.loading {
             self.cancel_read(cx);
+        } else if self.painter.is_some() && !self.composing() {
+            self.cancel_format_painter(cx);
         } else if self.inline.is_some() {
             self.cancel_inline(cx);
         } else if self.drag.take().is_some() {
             self.message = self.t("msg.gesture_cancelled").into();
-            cx.notify();
-        } else if self.painter.take().is_some() {
-            self.message = self.t("msg.format_painter_cancelled").into();
             cx.notify();
         }
     }

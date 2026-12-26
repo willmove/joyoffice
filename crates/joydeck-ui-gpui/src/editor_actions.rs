@@ -8,6 +8,7 @@ mod pointer_geometry;
 use pointer_geometry::{Frame, GRIPS, ROTATION_OFFSET, Transform, grip};
 
 enum Gesture {
+    Paint(joydeck_engine::TextTarget),
     Marquee {
         extend: bool,
     },
@@ -690,10 +691,6 @@ impl Viewer {
             .unwrap_or_default();
         self.text_input.update(cx, |s, cx| s.set_value(text, w, cx));
         cx.notify();
-        // An armed format painter paints whatever the pointer selects next.
-        if self.painter.is_some() {
-            self.apply_format_painter(w, cx);
-        }
     }
     fn selection_frame(&self) -> Option<Frame> {
         let editor = self.editor.as_ref()?;
@@ -762,6 +759,7 @@ impl Viewer {
         }
         self.focus.focus(w, cx);
         self.commit_notes(w, cx);
+        self.drag = None;
         self.end_inline(cx);
         let Some(e) = &self.editor else { return };
         let p = e.session.model();
@@ -821,7 +819,9 @@ impl Viewer {
         };
         let point = page_point(event.position, self.canvas_bounds, scale);
         let scale_f64 = f64::from(scale);
-        if let Some((preset, transform, adj)) = self.selected_callout() {
+        if self.painter.is_none()
+            && let Some((preset, transform, adj)) = self.selected_callout()
+        {
             let world = transform.affine();
             if let Some((i, tip)) = preset
                 .vertices(transform.w, transform.h, adj)
@@ -847,7 +847,8 @@ impl Viewer {
                 return;
             }
         }
-        if let Some(frame) = self.selection_frame()
+        if self.painter.is_none()
+            && let Some(frame) = self.selection_frame()
             && let Some(kind) = frame.handle(point, scale_f64)
         {
             self.start_drag(event, scale, Gesture::Transform { frame, kind }, cx);
@@ -861,12 +862,19 @@ impl Viewer {
             .find(|shape| pointer_geometry::hits(&ctx, shape, point, 3. / scale_f64))
             .map(|s| s.id);
         if let Some(id) = id {
-            let extend_cell = event.modifiers.shift
+            let painting = self.painter.is_some();
+            let extend_cell = !painting
+                && event.modifiers.shift
                 && (self.cell.is_some_and(|(shape, _, _)| shape == id)
                     || self.cell_range.is_some_and(|(shape, _)| shape == id));
             let prior_cell = self.cell;
             let prior_range = self.cell_range;
-            if (event.modifiers.shift && !extend_cell)
+            let table = slide
+                .shape(id)
+                .is_some_and(|s| matches!(s.kind, joydeck_model::ShapeKind::Table(_)));
+            if painting {
+                self.select_object(id, false, w, cx);
+            } else if (event.modifiers.shift && !extend_cell)
                 || !e.session.selection().shapes.contains(&id)
             {
                 self.select_object(id, event.modifiers.shift, w, cx);
@@ -909,6 +917,14 @@ impl Viewer {
                         return;
                     }
                 }
+            }
+            if painting {
+                // Only an explicit left-button hit can paint. Never fall back
+                // from a missed cell to the entire table.
+                if let Some(target) = super::format_painter::pointer_target(id, table, self.cell) {
+                    self.start_drag(event, scale, Gesture::Paint(target), cx);
+                }
+                return;
             }
             let empty_placeholder = self
                 .editor
@@ -993,7 +1009,15 @@ impl Viewer {
     }
 
     fn pointer_up(&mut self, event: &MouseUpEvent, w: &mut Window, cx: &mut Context<Self>) {
-        self.finish_inline_pointer();
+        if self.finish_inline_pointer()
+            && self.painter.is_some()
+            && w.is_window_active()
+            && !self.composing()
+            && !self.loading
+        {
+            self.apply_format_painter(w, cx);
+            return;
+        }
         let Some(drag) = self.drag.take() else { return };
         cx.stop_propagation();
         cx.notify();
@@ -1003,6 +1027,18 @@ impl Viewer {
         let distance = event.position - drag.start;
         let moved = f32::from(distance.x).hypot(f32::from(distance.y)) >= 4.;
         match drag.gesture {
+            Gesture::Paint(target) => {
+                if self.painter.is_none() || self.format_targets() != [target] {
+                    return;
+                }
+                if moved {
+                    self.begin_selected_text(w, cx);
+                    if !self.select_paint_range(drag.start, event.position, drag.scale) {
+                        return;
+                    }
+                }
+                self.apply_format_painter(w, cx);
+            }
             Gesture::Marquee { extend } => {
                 let mut ids = if extend {
                     let Some(editor) = &self.editor else { return };
@@ -1110,7 +1146,7 @@ impl Viewer {
                 Gesture::Transform { frame, kind } => {
                     Some(frame.preview(kind, drag.delta(drag.current), drag.shift))
                 }
-                Gesture::Marquee { .. } | Gesture::Callout { .. } => {
+                Gesture::Paint(_) | Gesture::Marquee { .. } | Gesture::Callout { .. } => {
                     self.selection_frame().map(|frame| frame.bounds)
                 }
             },

@@ -47,6 +47,11 @@ use std::fs::{self, File};
 use std::io::{self, Read, Seek, SeekFrom, Write};
 use std::path::{Path, PathBuf};
 
+/// Best-effort path matching for open tabs. Never use this fallback to authorize a write.
+pub fn canonical_or_raw(path: &Path) -> PathBuf {
+    fs::canonicalize(path).unwrap_or_else(|_| path.to_path_buf())
+}
+
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum SaveCopyStage {
     Prepare,
@@ -347,6 +352,15 @@ pub(crate) fn sync_directory(_: &Path) -> io::Result<()> {
 #[allow(clippy::unwrap_used, reason = "Test setup and assertions")]
 mod migration_tests {
     use super::*;
+    #[test]
+    fn tab_identity_resolves_existing_paths_and_preserves_missing_paths() {
+        let dir = tempfile::tempdir().unwrap();
+        let here = dir.path().join(".");
+        assert_eq!(canonical_or_raw(&here), fs::canonicalize(&here).unwrap());
+        let missing = dir.path().join("missing.docx");
+        assert_eq!(canonical_or_raw(&missing), missing);
+    }
+
     #[test]
     fn copy_failures_before_publication_never_create_the_destination() {
         let doc = joyword_docx::read(crate::reader::WELCOME).unwrap();

@@ -157,75 +157,77 @@ fn sentence_end(c: char) -> bool {
     )
 }
 
-fn cased(c: char, upper: bool) -> String {
-    if upper {
-        c.to_uppercase().collect()
-    } else {
-        c.to_lowercase().collect()
-    }
+/// Change letters in a half-open UTF-8 range. An empty range changes nothing.
+pub fn change_case(body: &mut TextBody, range: Range<usize>, case: Case) -> Result<(), String> {
+    rewrite_case(body, range, case, None).map(|_| ())
 }
 
-/// Rewrite the case of the letters in a half-open byte range. Sentence and word boundaries are
-/// tracked from the paragraph start, so punctuation before the range still counts. Non-text
-/// runs (breaks, fields, equations) are untouched.
-pub fn change_case(body: &mut TextBody, range: Range<usize>, case: Case) -> Result<(), String> {
+// When the command applies to a whole body at a caret, track the caret as
+// well. Unicode case mappings may expand or contract even a single letter.
+fn rewrite_case(
+    body: &mut TextBody,
+    range: Range<usize>,
+    case: Case,
+    caret: Option<usize>,
+) -> Result<usize, String> {
     let value = body.text();
-    if range.start > range.end
-        || range.end > value.len()
-        || !value.is_char_boundary(range.start)
-        || !value.is_char_boundary(range.end)
-    {
+    let at = caret.unwrap_or(range.end);
+    if value.get(range.clone()).is_none() || !value.is_char_boundary(at) {
         return Err("invalid text selection".into());
     }
-    let touched = super::formatting::paragraphs(body, range.clone())?;
-    let a = pos(&value, range.start);
-    let b = pos(&value, range.end);
-    for pi in touched {
-        let paragraph = &mut body.paragraphs[pi];
-        let from = if pi == a.0 { a.1 } else { 0 };
-        let to = if pi == b.0 && !range.is_empty() {
-            b.1
-        } else {
-            paragraph.char_len()
-        };
-        let mut cursor = 0usize;
-        let mut pending_start = true;
-        let mut word_start = true;
+    if range.is_empty() {
+        return Ok(at);
+    }
+    let mut next = body.clone();
+    let mut offset = 0;
+    let mut mapped = at;
+    for paragraph in &mut next.paragraphs {
+        let mut sentence = true;
+        let mut word = true;
         for run in &mut paragraph.runs {
             if run.kind != RunKind::Text {
-                cursor += run.char_len();
-                pending_start = true;
-                word_start = true;
+                offset += run.content().len();
+                sentence = true;
+                word = true;
                 continue;
             }
             let mut text = String::with_capacity(run.text.len());
             for c in run.text.chars() {
-                let selected = cursor >= from && cursor < to;
-                let whitespace = c.is_whitespace();
-                let at_sentence_start = pending_start && !whitespace;
-                if selected {
-                    text.push_str(&match case {
-                        Case::Lower => cased(c, false),
-                        Case::Upper => cased(c, true),
-                        Case::Toggle => cased(c, !c.is_uppercase()),
-                        Case::Title => cased(c, word_start),
-                        Case::Sentence => cased(c, at_sentence_start),
-                    });
+                let before = text.len();
+                if range.contains(&offset) {
+                    let upper = match case {
+                        Case::Lower => false,
+                        Case::Upper => true,
+                        Case::Toggle => !c.is_uppercase(),
+                        Case::Title => word,
+                        Case::Sentence => sentence,
+                    };
+                    if upper {
+                        text.extend(c.to_uppercase());
+                    } else {
+                        text.extend(c.to_lowercase());
+                    }
+                    if offset < at {
+                        mapped = mapped - c.len_utf8() + (text.len() - before);
+                    }
                 } else {
                     text.push(c);
                 }
-                cursor += 1;
+                offset += c.len_utf8();
                 if sentence_end(c) {
-                    pending_start = true;
-                } else if !whitespace {
-                    pending_start = false;
+                    sentence = true;
+                } else if c.is_alphanumeric() {
+                    sentence = false;
                 }
-                word_start = !c.is_alphanumeric();
+                word = !c.is_alphanumeric();
             }
             run.text = text;
         }
+        offset += 1; // inter-paragraph newline
     }
-    Ok(())
+    validate(&next)?;
+    *body = next;
+    Ok(mapped)
 }
 
 fn replace_draft(body: &mut TextBody, range: Range<usize>, value: &str) -> Result<(), String> {
@@ -282,6 +284,33 @@ impl Draft {
             before: None,
         }
     }
+    /// The ribbon applies to the whole body at a caret, otherwise only to
+    /// the selection. Preserve the active end and re-snap native boundaries.
+    pub fn change_case(&mut self, case: Case) -> Result<(), String> {
+        if self.marked.is_some() {
+            return Err("cannot change case during composition".into());
+        }
+        let caret = self.selection.is_empty();
+        let range = if caret {
+            0..self.body.byte_len()
+        } else {
+            self.selection.clone()
+        };
+        let end = rewrite_case(
+            &mut self.body,
+            range,
+            case,
+            caret.then_some(self.selection.start),
+        )?;
+        let range = if caret {
+            end..end
+        } else {
+            self.selection.start..end
+        };
+        self.selection = self.editable_range(&self.body.text(), range);
+        Ok(())
+    }
+
     pub fn cursor(&self) -> usize {
         if self.reversed {
             self.selection.start

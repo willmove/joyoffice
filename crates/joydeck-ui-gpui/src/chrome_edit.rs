@@ -3,7 +3,10 @@ use super::chrome::col;
 use super::*;
 use crate::l10n::{t, tf};
 use gpui_kit::component::{Sizable, button::ButtonVariants, popover::Popover, tooltip::Tooltip};
-use joydeck_engine::{Command, text::Case};
+use joydeck_engine::{
+    Command,
+    text::{Case, Draft},
+};
 use joydeck_model::{
     edit,
     text::{Align, Bullet, RunProps, Strike, TextBody},
@@ -62,35 +65,76 @@ impl Viewer {
         w: &mut Window,
         cx: &mut Context<Self>,
     ) {
-        if self.loading || self.composing() {
-            return;
+        if let Err(error) = self.try_format_drafts(
+            |draft| {
+                f(&mut draft.body);
+                Ok(())
+            },
+            w,
+            cx,
+        ) {
+            self.message = error;
+            cx.notify();
         }
-        if let Some(i) = &mut self.inline {
-            f(&mut i.draft.body);
-            self.publish_inline(w, cx);
-            return;
+    }
+
+    /// Stage all targets before publishing. A rejected command must leave the
+    /// inline draft, selection and document in agreement.
+    pub(super) fn try_format_drafts(
+        &mut self,
+        edit: impl Fn(&mut Draft) -> Result<(), String>,
+        w: &mut Window,
+        cx: &mut Context<Self>,
+    ) -> Result<bool, String> {
+        if self.loading {
+            return Err(self.t("edit.err_loading").into());
         }
-        let Some(e) = &self.editor else { return };
+        if self.composing() {
+            return Err(self.t("edit.err_ime").into());
+        }
+        if let Some(i) = &self.inline {
+            let mut draft = i.draft.clone();
+            edit(&mut draft)?;
+            let command = Command::SetText {
+                target: i.target.clone(),
+                body: Box::new(draft.body.clone()),
+            };
+            let inline = self.inline.take();
+            let previous_image = self.image.clone();
+            let result = self.try_dispatch(command, w, cx);
+            self.inline = inline;
+            let changed = result?;
+            if let Some(i) = &mut self.inline {
+                i.draft = draft;
+            }
+            self.image = previous_image;
+            self.preview_inline(cx);
+            w.notify_text_input_changed(&self.focus);
+            return Ok(changed);
+        }
+        let e = self
+            .editor
+            .as_ref()
+            .ok_or_else(|| self.t("inline.err_open_doc").to_owned())?;
         let mut edits = vec![];
         for target in self.format_targets() {
-            let mut body = match joydeck_engine::text_body(e.session.model(), self.page, &target) {
-                Ok(body) => body,
-                Err(error) => {
-                    self.message = error;
-                    cx.notify();
-                    return;
-                }
-            };
+            let mut body = joydeck_engine::text_body(e.session.model(), self.page, &target)?;
             if body.paragraphs.is_empty() {
                 body.paragraphs.push(Default::default());
             }
-            f(&mut body);
-            edits.push(joydeck_engine::TextEdit { target, body });
+            let mut draft = Draft::new(body);
+            edit(&mut draft)?;
+            edits.push(joydeck_engine::TextEdit {
+                target,
+                body: draft.body,
+            });
         }
-        if !edits.is_empty() {
-            self.dispatch(Command::SetTexts { edits }, w, cx);
+        if edits.is_empty() {
+            return Err(self.t("inline.err_select_text").into());
         }
+        self.try_dispatch(Command::SetTexts { edits }, w, cx)
     }
+
     pub(super) fn format_paras(
         &mut self,
         f: impl Fn(&mut joydeck_model::text::ParaProps),
@@ -138,29 +182,9 @@ impl Viewer {
         w: &mut Window,
         cx: &mut Context<Self>,
     ) {
-        if self.composing() {
-            return;
-        }
-        if let Some(i) = &mut self.inline {
-            let range = if i.draft.selection.is_empty() {
-                0..i.draft.body.byte_len()
-            } else {
-                i.draft.selection.clone()
-            };
-            if let Err(error) = joydeck_engine::text::change_case(&mut i.draft.body, range, case) {
-                self.message = error;
-                cx.notify();
-                return;
-            }
-            self.publish_inline(w, cx);
-        } else {
-            self.format_bodies(
-                |body| {
-                    let _ = joydeck_engine::text::change_case(body, 0..body.byte_len(), case);
-                },
-                w,
-                cx,
-            );
+        if let Err(error) = self.try_format_drafts(|draft| draft.change_case(case), w, cx) {
+            self.message = error;
+            cx.notify();
         }
         self.focus.focus(w, cx);
     }

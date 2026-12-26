@@ -1053,3 +1053,70 @@ fn slide_reset_clears_every_moved_placeholder_and_leaves_other_objects() {
     assert!((x(&e, rect) - 100.).abs() < 0.001);
     std::fs::remove_dir_all(root).unwrap();
 }
+
+#[test]
+fn painted_unicode_selection_survives_undo_and_both_save_formats() {
+    use joydeck_engine::{
+        TextEdit, TextTarget, formatting,
+        text::{Case, Draft},
+    };
+    use joydeck_model::{RunProps, TextBody};
+    let root = work();
+    for ext in ["pptx", "joydeck"] {
+        let path = root.join(format!("painted.{ext}"));
+        let mut editor = Editor::new(root.join(format!("recovery-{ext}"))).unwrap();
+        let title = editor.session.model().slides[0].shapes[0].id;
+        let target = TextTarget::Shape { shape: title };
+        let original = TextBody::from_text("AİKZ");
+        editor
+            .session
+            .execute(Command::SetText {
+                target: target.clone(),
+                body: Box::new(original.clone()),
+            })
+            .unwrap();
+        let mut draft = Draft::new(original.clone());
+        draft.selection = 1.."AİK".len();
+        draft.change_case(Case::Lower).unwrap();
+        let props = RunProps {
+            bold: Some(true),
+            size: Some(25.),
+            ..Default::default()
+        };
+        formatting::format_resolved(
+            &mut draft.body,
+            Some(draft.selection),
+            |_, _, r| r.clone(),
+            |r, _| formatting::paint_run(r, &props),
+        )
+        .unwrap();
+        let cmd = Command::SetTexts {
+            edits: vec![TextEdit {
+                target: target.clone(),
+                body: draft.body,
+            }],
+        };
+        assert!(editor.session.execute(cmd.clone()).unwrap());
+        assert!(!editor.session.execute(cmd).unwrap());
+        editor.session.execute(Command::Undo).unwrap();
+        assert_eq!(
+            joydeck_engine::text_body(editor.session.model(), 0, &target).unwrap(),
+            original
+        );
+        editor.session.execute(Command::Redo).unwrap();
+        let reopened = save_and_open(&mut editor, &path);
+        let body = reopened.session.model().slides[0].shapes[0]
+            .text
+            .as_ref()
+            .unwrap();
+        assert_eq!(body.text(), "Ai\u{307}kZ");
+        let runs = &body.paragraphs[0].runs;
+        assert_eq!(runs.len(), 3);
+        assert_eq!(runs[1].text, "i\u{307}k");
+        assert_eq!(runs[1].props.bold, Some(true));
+        assert_eq!(runs[1].props.size, Some(25.));
+        assert_ne!(runs[0].props.bold, Some(true));
+        assert_ne!(runs[2].props.bold, Some(true));
+    }
+    std::fs::remove_dir_all(root).unwrap();
+}

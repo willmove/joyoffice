@@ -3,6 +3,84 @@ use crate::text;
 use joydeck_model::{Paragraph, RunProps, TextBody, text::ParaProps};
 use std::{collections::BTreeSet, ops::Range};
 
+// Keep comparison and copying in lockstep. In particular, never take a mixed
+// property from the first run. Links, language and proofing stay with the target.
+macro_rules! visual_fields {
+    ($props:ty, $common:ident, $paint:ident, $($field:ident),+ $(,)?) => {
+        fn $common(target: &mut $props, source: &$props, mixed: &mut BTreeSet<&'static str>) {
+            $(
+                if target.$field != source.$field {
+                    target.$field = None;
+                    mixed.insert(stringify!($field));
+                }
+            )+
+        }
+
+        /// Apply only resolved, uniform visual properties to the target.
+        pub fn $paint(target: &mut $props, source: &$props) {
+            $(
+                if source.$field.is_some() {
+                    target.$field.clone_from(&source.$field);
+                }
+            )+
+        }
+    };
+}
+
+visual_fields!(
+    RunProps,
+    common_run,
+    paint_run,
+    font,
+    font_ea,
+    font_cs,
+    font_sym,
+    size,
+    bold,
+    italic,
+    underline,
+    underline_color,
+    strike,
+    baseline,
+    caps,
+    spacing,
+    kern,
+    fill,
+    outline,
+    highlight,
+    shadow,
+    inner_shadow,
+    glow,
+    reflection,
+    soft_edge,
+);
+visual_fields!(
+    ParaProps,
+    common_para,
+    paint_para,
+    align,
+    margin_left,
+    margin_right,
+    indent,
+    line_spacing,
+    space_before,
+    space_after,
+    bullet,
+    bullet_font,
+    bullet_font_follow_text,
+    bullet_color,
+    bullet_color_follow_text,
+    bullet_size,
+    bullet_size_follow_text,
+    tabs,
+    default_tab,
+    rtl,
+    font_align,
+    east_asian_line_break,
+    latin_line_break,
+    hanging_punct,
+);
+
 #[derive(Clone, Debug, Default)]
 pub struct Summary {
     pub run: RunProps,
@@ -27,17 +105,7 @@ impl Summary {
         if self.runs == 0 {
             self.run = value;
         } else {
-            macro_rules! common {
-                ($($field:ident),*) => {$({
-                    if self.run.$field != value.$field {
-                        self.run.$field = None;
-                        self.mixed.insert(stringify!($field));
-                    }
-                })*};
-            }
-            common!(
-                font, font_ea, size, bold, italic, underline, fill, strike, baseline, spacing
-            );
+            common_run(&mut self.run, &value, &mut self.mixed);
         }
         self.runs += 1;
     }
@@ -45,25 +113,7 @@ impl Summary {
         if self.paragraphs == 0 {
             self.para = value;
         } else {
-            macro_rules! common {
-                ($($field:ident),*) => {$({
-                    if self.para.$field != value.$field {
-                        self.para.$field = None;
-                        self.mixed.insert(stringify!($field));
-                    }
-                })*};
-            }
-            common!(
-                align,
-                margin_left,
-                margin_right,
-                indent,
-                line_spacing,
-                space_before,
-                space_after,
-                bullet,
-                rtl
-            );
+            common_para(&mut self.para, &value, &mut self.mixed);
         }
         self.paragraphs += 1;
     }
@@ -170,79 +220,6 @@ pub fn clear_character_format(props: &mut RunProps) {
         no_proof: props.no_proof,
         ..Default::default()
     };
-}
-
-/// Copy the visual character formatting of a format-painter source onto a target run.
-/// `None` source fields were mixed in the source selection and leave the target unchanged.
-/// Links, hover actions, language and proofing flags belong to the target text and never
-/// travel with the painter.
-pub fn paint_run(target: &mut RunProps, source: &RunProps) {
-    macro_rules! take {
-        ($($field:ident),* $(,)?) => {$({
-            if source.$field.is_some() {
-                target.$field.clone_from(&source.$field);
-            }
-        })*};
-    }
-    take!(
-        font,
-        font_ea,
-        font_cs,
-        font_sym,
-        size,
-        bold,
-        italic,
-        underline,
-        underline_color,
-        strike,
-        baseline,
-        caps,
-        spacing,
-        kern,
-        fill,
-        outline,
-        highlight,
-        shadow,
-        inner_shadow,
-        glow,
-        reflection,
-        soft_edge,
-    );
-}
-
-/// Copy the paragraph formatting of a format-painter source onto a target paragraph.
-/// `None` source fields were mixed in the source selection and leave the target unchanged.
-pub fn paint_para(target: &mut ParaProps, source: &ParaProps) {
-    macro_rules! take {
-        ($($field:ident),* $(,)?) => {$({
-            if source.$field.is_some() {
-                target.$field.clone_from(&source.$field);
-            }
-        })*};
-    }
-    take!(
-        align,
-        margin_left,
-        margin_right,
-        indent,
-        line_spacing,
-        space_before,
-        space_after,
-        bullet,
-        bullet_font,
-        bullet_font_follow_text,
-        bullet_color,
-        bullet_color_follow_text,
-        bullet_size,
-        bullet_size_follow_text,
-        tabs,
-        default_tab,
-        rtl,
-        font_align,
-        east_asian_line_break,
-        latin_line_break,
-        hanging_punct,
-    );
 }
 
 #[cfg(test)]

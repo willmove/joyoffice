@@ -398,6 +398,8 @@ impl Viewer {
         let Some(editor) = ViewEditor::attach(document.clone(), selection, cx) else {
             return;
         };
+        self.painter = None;
+        self.drag = None;
         self.source.clone_from(&editor.source);
         self.pending_save_path = Some(save_path(editor.source.as_deref()));
         if let Some(previous) = self.editor.replace(editor)
