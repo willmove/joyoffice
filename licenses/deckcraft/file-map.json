@@ -2117,7 +2117,7 @@
       "source_path": "crates/pptx/src/read.rs",
       "source_sha256": "db5e0ece9be0db36fedf36fbd6efa95d9536be8060cce414b28ee94e298640ff",
       "target_path": "crates/joydeck-pptx/src/read.rs",
-      "adapted_sha256": "4068fcde4f7c1133232b3ca9492f64c568e0c850a3f7fb9280cbf4de6634a5fa",
+      "adapted_sha256": "4db98bd419ffb2d077afe6b00f8f70937fda0fd5b07a6a3e6739d0c98b82f3fe",
       "changes": [
         "namespace and dependency alignment",
         "test assertion scope",
@@ -2130,7 +2130,8 @@
         "Use ordered, typed presentation references, shared media members and the dedicated notes and review reader.",
         "Read slide, notes, and handout masters, layout inheritance, and background and color mappings through the master part codec.",
         "Move DrawingML table style regions and the ChartEx reader to JoyOffice codecs.",
-        "Route shape geometry, rich text, diagrams and Office 3-D payloads through the DrawingML exchange codecs."
+        "Route shape geometry, rich text, diagrams and Office 3-D payloads through the DrawingML exchange codecs.",
+        "Pass the package slide and drawing ids to the modern comment reader."
       ],
       "r9_ui2_adaptation": "Selection formatting, native workspace/review/control and migration changes; source fingerprint retained.",
       "safety_integration": "Retain header flag and automatic date format in footer summaries without changing per-slide shapes (d28049dc)."
@@ -2182,7 +2183,7 @@
       "source_path": "crates/pptx/src/write/shapes.rs",
       "source_sha256": "386f88a4a3ca7b7b1434028d1360f17ff16af7c0eca4b75cb5e73a38e7aced1a",
       "target_path": "crates/joydeck-pptx/src/write/shapes.rs",
-      "adapted_sha256": "15cd445de2dd0508839f49d81ddfa801a0fefd1903868f8447c9b494edcafde2",
+      "adapted_sha256": "700c1283062b7e6d2f179ec5ff2c51719dff7b7bc226dadeb284d91f50d1db4a",
       "changes": [
         "namespace and dependency alignment",
         "test assertion scope",
@@ -2193,7 +2194,8 @@
         "Use the shared first-party DrawingML table codec.",
         "Use the independent ChartEx writer for the extended chart branch.",
         "Route shape geometry, rich text, diagrams and Office 3-D payloads through the DrawingML exchange codecs.",
-        "Route media relationship and extension serialization through the shared media part codec."
+        "Route media relationship and extension serialization through the shared media part codec.",
+        "Preserve existing rotation and flips when serializing graphic frames."
       ]
     },
     {
@@ -2229,7 +2231,7 @@
       "source_path": "crates/pptx/src/write.rs",
       "source_sha256": "ca721cabd36b0853a69a1f2e69cf02211100fe1b4f499ced1c066a3321a92e65",
       "target_path": "crates/joydeck-pptx/src/write.rs",
-      "adapted_sha256": "c0a300fe43693e1c820e5f0df78b3570a0edfbc8796951a26b99c6dc7bb586da",
+      "adapted_sha256": "7c04f39fe8628b6b1381b50c322ae96a8103abf9e9e7682849f65bee2414b3d3",
       "changes": [
         "namespace and dependency alignment",
         "test assertion scope",
@@ -2241,7 +2243,8 @@
         "Build the master, layout, and theme relationship graph through the master part codec.",
         "Write the ChartEx style pair, retained chart sidecars and new editable workbooks through one relationship list.",
         "Route shape geometry, rich text, diagrams and Office 3-D payloads through the DrawingML exchange codecs.",
-        "Route object effects and their timing nodes through the PresentationML sequence codec."
+        "Route object effects and their timing nodes through the PresentationML sequence codec.",
+        "Use one comment representation per presentation and share the actual slide shape id mapping with the thread writer."
       ],
       "dynamic_text_fields": "Support atomic dynamic text fields, native authoring, and separate rendered/source offsets."
     },

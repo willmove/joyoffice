@@ -641,8 +641,8 @@ fn read_slides(
             .first_of("slideLayout")
             .and_then(|r| layout_by_part.get(&opc::norm(&r.target)).copied())
             .unwrap_or(fallback_layout);
-        let mut slide = read_slide(imp, &part, doc, *id, layout);
-        review.attach(imp, &part, &mut slide);
+        let (mut slide, ids) = read_slide(imp, &part, doc, *id, layout);
+        review.attach(imp, &part, &mut slide, *file_id, &ids);
         file_slide_ids.insert(*file_id, *id);
         p.slides.push(Arc::new(slide));
     }
@@ -996,7 +996,13 @@ fn walk_shapes_mut(
     }
 }
 
-fn read_slide(imp: &mut Imp, part: &Part, doc: &Doc, id: SlideId, layout: LayoutId) -> Slide {
+fn read_slide(
+    imp: &mut Imp,
+    part: &Part,
+    doc: &Doc,
+    id: SlideId,
+    layout: LayoutId,
+) -> (Slide, shapes::IdCtx) {
     let root = &doc.root;
     let mut s = Slide {
         id,
@@ -1027,7 +1033,7 @@ fn read_slide(imp: &mut Imp, part: &Part, doc: &Doc, id: SlideId, layout: Layout
         timing::media_settings(t, &ctx, &mut s.shapes);
     }
     s.raw_ext = extensions(part, root);
-    s
+    (s, ctx)
 }
 
 pub(super) fn extensions(part: &Part, root: &El) -> Option<String> {
