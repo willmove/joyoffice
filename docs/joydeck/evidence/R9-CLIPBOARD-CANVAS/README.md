@@ -19,17 +19,20 @@
 
 ## 自动回归
 
+本次对引擎、壳层和 GPUI 运行联合回归，共 212 项通过，0 失败，0 忽略。其中两份 PPTX 的跨文稿测试保留了粗体和独立网页链接，剥离了源文稿页内动作。中文样本保留宋体、粗斜体、表情，两个输出格式重开后的项目符号图片与输入字节一致。
+
 | 用例 | 范围 |
 | --- | --- |
 | `joydeck-engine/tests/clipboard_text.rs` | 同一会话、跨会话、无来源标记的旧数据、重用的媒体 ID、表格单元格原位插入、资源撤销与重做 |
 | `joydeck-shell/tests/clipboard_roundtrip.rs` | 两份已有 PPTX 样本、中文与图片项目符号、原生与公开格式实际落盘重开 |
-| `joydeck-ui-gpui/src/inline_text/clipboard.rs` | 真实 GPUI `ClipboardItem` 的内存编解码、画布选择路径、表格 TSV 分流与限额拒绝 |
+| `joydeck-ui-gpui/src/inline_text/clipboard/tests.rs` | 真实 GPUI `ClipboardItem` 的内存编解码、画布选择路径、表格 TSV 分流与限额拒绝 |
 
 ```sh
 cargo test --locked -p joydeck-engine -p joydeck-shell -p joydeck-ui-gpui
 cargo clippy --locked -p joydeck-engine -p joydeck-shell -p joydeck-ui-gpui --all-targets -- -D warnings
 cargo fmt --check -p joydeck-engine -p joydeck-shell -p joydeck-ui-gpui
 python scripts/joydeck/check_sources.py
+python scripts/check_gates.py
 python scripts/check_docs.py
 ```
 

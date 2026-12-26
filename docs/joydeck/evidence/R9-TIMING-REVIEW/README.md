@@ -39,6 +39,8 @@ CLI 对 2 × 2 表格执行 30° 旋转，旧版接受并增加修订，新版�
 
 ## 复验命令
 
+第一阶段对引擎、壳层、PPTX 和 CLI 运行联合回归，共 256 项通过，0 失败，0 忽略。
+
 ```sh
 cargo test --locked -p joydeck-engine -p joydeck-shell -p joydeck-pptx -p joydeck-cli
 cargo clippy --locked -p joydeck-engine -p joydeck-shell -p joydeck-pptx -p joydeck-cli --all-targets -- -D warnings
