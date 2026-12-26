@@ -258,8 +258,9 @@ pub(super) fn field(s: &mut Session, v: &Value) -> CmdResult {
         return Err(CmdError::Params("bad field code".into()));
     }
     let result = p::str(v, "result").unwrap_or("").to_string();
-    let props = s.typing_props();
+    let mut props = s.typing_props();
     let at = delete_selection(s)?;
+    crate::cmd::mark_insertion(s, &mut props, true);
     let end = s.doc.insert_object(
         &at,
         InlineObject::Field {
