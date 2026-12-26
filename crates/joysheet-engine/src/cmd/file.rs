@@ -152,6 +152,14 @@ fn store_save_view(d: &mut DocState, p: &Json) -> Result<()> {
     Ok(())
 }
 
+/// UTC, independent of both the workbook date system and the operating system's locale.
+fn save_time() -> Option<String> {
+    let seconds = (joysheet_core::date::unix_now_ms()? / 1000.) as i64;
+    let (y, m, d) = joysheet_core::date::civil_from_days(seconds.div_euclid(86400));
+    let t = seconds.rem_euclid(86400);
+    Some(format!("{y:04}-{m:02}-{d:02}T{:02}:{:02}:{:02}Z", t / 3600, t / 60 % 60, t % 60))
+}
+
 fn save(s: &mut Session, p: &Json) -> Result<Json> {
     let path = match str_param(p, "path").map(str::to_string).or_else(|| s.active().and_then(|d| d.path.clone())) {
         Some(p) => p,
@@ -172,14 +180,31 @@ fn save(s: &mut Session, p: &Json) -> Result<Json> {
             return Err(EngineError::Other("目标工作簿已打开，请另存副本。 Destination already open. Save a copy instead.".into()));
         }
     }
+    let modifier = s.prefs.user_name.trim().to_owned();
     let d = s.doc_mut()?;
     let original = owns_path(d, &path);
     store_save_view(d, p)?;
     // The document's own file keeps the format its content had when opened; any other path
     // goes by its extension. Relative paths to linked workbooks are rewritten for the new folder.
     let kind = crate::io::FileKind::from_path(&path).or(d.content_kind.filter(|_| d.path.as_deref() == Some(path.as_str())));
-    let rebased = crate::io::source_dir(&path).and_then(|f| joysheet_xlsx::rebase_links(&d.wb, &f));
-    let wb = rebased.as_ref().unwrap_or(&d.wb);
+    let mut output = crate::io::source_dir(&path).and_then(|f| joysheet_xlsx::rebase_links(&d.wb, &f));
+    // Only an explicit save stamps the workbook. Exports, recovery snapshots and
+    // file.saveBytes must remain deterministic. Stage the change until publication succeeds.
+    let stamp = matches!(kind, Some(crate::io::FileKind::Xlsx)) && (!original || d.is_dirty());
+    if stamp {
+        let props = &mut output.get_or_insert_with(|| (*d.wb).clone()).props;
+        if let Some(now) = save_time() {
+            if props.created.is_empty() && d.saved.props.created.is_empty() && d.path.is_none() && d.trust == crate::Trust::Local {
+                props.created.clone_from(&now);
+            } else if props.created.is_empty() {
+                // Undo may take us back to a snapshot made before the first save.
+                props.created.clone_from(&d.saved.props.created);
+            }
+            props.modified = now;
+        }
+        props.last_modified_by = modifier;
+    }
+    let wb = output.as_ref().unwrap_or(&d.wb);
     let bytes = match kind {
         Some(kind) => crate::io::save_bytes_as(wb, &path, kind)?,
         None => crate::io::save_bytes(wb, &path)?,
@@ -197,6 +222,9 @@ fn save(s: &mut Session, p: &Json) -> Result<Json> {
         // before the `saved` snapshot, or the workbook would read as dirty the moment it was
         // saved; and only when it changes, so an ordinary Save does not clone the workbook.
         let file = crate::io::source_path(&path);
+        if stamp && let Some(written) = output {
+            std::sync::Arc::make_mut(&mut d.wb).props = written.props;
+        }
         if d.wb.source_path != file {
             std::sync::Arc::make_mut(&mut d.wb).source_path = file;
         }
