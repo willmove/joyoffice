@@ -387,3 +387,26 @@ fn responsive_residual_fit_reports_the_projected_trend() {
     assert!((result.forecast(1.0) - 85.482_047_096_397_82).abs() < 1e-9);
     assert!((result.forecast(2.0) - 86.056_652_634_352_99).abs() < 1e-9);
 }
+
+#[test]
+fn subsecond_serials_do_not_drift_off_the_forecast_grid() {
+    for sys in [DateSystem::D1900, DateSystem::D1904] {
+        let step = 0.25 / 86400.;
+        let mut times = (0..10_000).map(|i| 45_000. + f64::from(i) * step).collect::<Vec<_>>();
+        let grid = Timeline::detect(&times, sys).unwrap();
+        let next = 45_000. + 10_000. * step;
+        assert!((grid.steps_after_last(next).unwrap() - 1.).abs() < 5e-6);
+        assert!((grid.after_last(1).unwrap() - next).abs() < 2e-11);
+        times[100] += step / 100.;
+        assert!(Timeline::detect(&times, sys).is_none());
+    }
+}
+
+#[test]
+fn duplicate_timestamp_medians_do_not_overflow() {
+    let options = Options { aggregate: Aggregate::Median, ..Options::default() };
+    let values = col(&[1e308, 1e308, 2., 4.]);
+    let timeline = col(&[1., 1., 2., 2.]);
+    let result = series(&values, &timeline, &options, DateSystem::D1900).unwrap();
+    assert_eq!(result.y, [1e308, 3.]);
+}

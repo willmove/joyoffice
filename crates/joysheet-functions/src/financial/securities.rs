@@ -133,7 +133,7 @@ fn disc_frac(sys: DateSystem, s: f64, m: f64, b: u32) -> R<f64> {
 
 pub(super) fn disc(a: &[Arg], c: &mut dyn Ctx) -> R<Value> {
     let (s, m, pr, red, b) = disc_args(a)?;
-    num_val((1.0 - pr / red) / disc_frac(c.date_system(), s, m, b)?)
+    num_val((red - pr) / red / disc_frac(c.date_system(), s, m, b)?)
 }
 
 pub(super) fn pricedisc(a: &[Arg], c: &mut dyn Ctx) -> R<Value> {
@@ -143,7 +143,7 @@ pub(super) fn pricedisc(a: &[Arg], c: &mut dyn Ctx) -> R<Value> {
 
 pub(super) fn yielddisc(a: &[Arg], c: &mut dyn Ctx) -> R<Value> {
     let (s, m, pr, red, b) = disc_args(a)?;
-    num_val((red / pr - 1.0) / disc_frac(c.date_system(), s, m, b)?)
+    num_val((red - pr) / pr / disc_frac(c.date_system(), s, m, b)?)
 }
 
 pub(super) fn intrate(a: &[Arg], c: &mut dyn Ctx) -> R<Value> {
@@ -193,16 +193,16 @@ pub(super) fn tbilleq(a: &[Arg], c: &mut dyn Ctx) -> R<Value> {
     if dsm <= 182.0 {
         return num_val(365.0 * d / (360.0 - d * dsm));
     }
-    let price = 100.0 * (1.0 - d * dsm / 360.0);
-    if price <= 0.0 {
+    let discount = d * dsm / 360.0;
+    if discount >= 1.0 {
         return Err(CellError::Num);
     }
+    // Rationalize the positive quadratic root. Computing 100/price - 1
+    // and then subtracting t from the square root loses near-par yields.
+    let premium = discount / (1.0 - discount);
     let t = dsm / 365.0;
-    let disc = t * t - (2.0 * t - 1.0) * (1.0 - 100.0 / price);
-    if disc < 0.0 {
-        return Err(CellError::Num);
-    }
-    num_val((-t + disc.sqrt()) / (t - 0.5))
+    let disc = t * t + (2.0 * t - 1.0) * premium;
+    num_val(2.0 * premium / (disc.sqrt() + t))
 }
 
 /// settlement, maturity, issue, rate, value, [basis].

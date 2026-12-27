@@ -32,16 +32,29 @@ impl CalendarPoint {
 impl Axis {
     fn infer(times: impl Iterator<Item = f64> + Clone, sys: DateSystem) -> Option<Self> {
         let first = times.clone().next()?;
-        let mut gaps = times.clone().zip(times.clone().skip(1)).map(|(early, late)| late - early);
-        let unit = gaps.clone().reduce(f64::min)?;
-        if unit.is_finite()
-            && unit > 0.0
-            && gaps.all(|gap| {
-                let units = gap / unit;
-                (units - units.round()).abs() <= STEP_TOLERANCE
-            })
-        {
-            return Some(Self::Linear { t0: first, step: unit });
+        let gaps = times.clone().zip(times.clone().skip(1));
+        let unit = gaps.clone().map(|(early, late)| late - early).reduce(f64::min)?;
+        if unit.is_finite() && unit > 0.0 {
+            // At modern date serials the ULP of an endpoint can be significant
+            // relative to a subsecond gap. Bound that tolerance by 0.01% of a
+            // step, and use the full span to avoid drifting off the grid.
+            let mut ticks = 0.0;
+            let mut last = first;
+            for (early, late) in gaps {
+                let gap = late - early;
+                let count = (gap / unit).round();
+                let error = 2.0 * f64::EPSILON * early.abs().max(late.abs()) * (count + 1.0);
+                let tolerance = (unit * STEP_TOLERANCE).max(error.min(unit * 1e-4));
+                if !count.is_finite() || (gap - count * unit).abs() > tolerance {
+                    return Self::calendar(times, sys);
+                }
+                ticks += count;
+                last = late;
+            }
+            let step = (last - first) / ticks;
+            if step.is_finite() && step > 0.0 {
+                return Some(Self::Linear { t0: first, step });
+            }
         }
         Self::calendar(times, sys)
     }
@@ -204,7 +217,7 @@ impl Tally {
                 let (lower, upper_middle, _) = self.median.select_nth_unstable_by(count / 2, f64::total_cmp);
                 let median = if count.is_multiple_of(2) {
                     let lower_middle = lower.iter().copied().max_by(f64::total_cmp)?;
-                    (lower_middle + *upper_middle) / 2.0
+                    lower_middle.midpoint(*upper_middle)
                 } else {
                     *upper_middle
                 };
