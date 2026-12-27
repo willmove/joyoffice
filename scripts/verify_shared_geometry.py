@@ -14,7 +14,7 @@ import xml.etree.ElementTree as ET
 from zipfile import ZipFile, ZIP_DEFLATED
 
 from native_pilot_support import DeckControl, app, digest, port, wait, word_request
-from verify_save_changes import word_keys
+from verify_save_changes import save_and_close_word
 
 ROOT = Path(__file__).resolve().parents[1]
 A = "http://schemas.openxmlformats.org/drawingml/2006/main"
@@ -312,15 +312,13 @@ def desktop_word(binary, source, out, capture=None):
             )
         if capture:
             capture(proc, out / "edited.png")
-        send = word_keys(proc)
-        for keypress in ("new", "enter", "enter"):
-            send(keypress)
+        save_and_close_word(proc)
 
         def written():
             with ZipFile(working) as z:
                 return b"Checked " in z.read("word/document.xml")
 
-        wait(written, "Word commits edited copy", proc)
+        assert written(), "Word commits edited copy"
     with app(binary, launch, out, config, "word-reopened.log") as proc:
         assert wait(inspect, "Word reopens curves", proc)["text"] == "Checked " + text
         if capture:

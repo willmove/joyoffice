@@ -1,0 +1,1151 @@
+{
+  "word": {
+    "inputMethod": {
+      "passed": true,
+      "method": "com.sogou.ime.ng.fcitx5.uos",
+      "binarySha256": "535c459ec5774401859f4a3bd6c914a7918ddab22e01dd8ef4679ba3ae4097ec",
+      "preedit": "server",
+      "temporaryModeToggle": "Shift_L",
+      "fileSha256": "7141f30907446a3703bb79cc25814c8fa57e7569e284b653d9b315ab8d1eadbc",
+      "candidateSha256": "02b3cc10438158d69bc27b511326af3aa5dcf0b1ce0ed43ba034e7c85b8f40a2",
+      "restoredMode": true
+    },
+    "windowModes": {
+      "False": [
+        "Alpha.docx — JoyWord",
+        "Beta.docx — JoyWord"
+      ],
+      "True": [
+        "Beta.docx — JoyWord"
+      ],
+      "saved": {
+        "Alpha.docx": "3a26cb09a52a3e531e9f37c36f7d7cf18fa89489770008de87a91e69bc60200b",
+        "Beta.docx": "e0e9f0dbe5a4a4b2d5059fb213065221858d9f41a302fd9aeb3237ed86b8cfaf"
+      },
+      "reopened": [
+        "Beta.docx — JoyWord",
+        "Alpha.docx — JoyWord"
+      ]
+    },
+    "markdown": {
+      "savedSha256": "6831535fa1409abf04148fa65ad4dafeb71c638e3a5806dbf8e846fcdda3d480",
+      "savedText": "# UOS\n\nEquation $x+7$ here.\n\n```mermaid\nflowchart LR\n  A --> C\n```\n\nend\n",
+      "screenshots": {
+        "changed": "c1dd6cb748eb162d78b0e6806f1a477335a0ee95d1e4dc58d03043325619a658",
+        "diagram": "06ec340d629c1e21b835e8187e194844c245d0d41e6472d9b4e620d7f2317d74",
+        "diagram2": "475e2b3d1f62b1555086d9d0f0ee807cf6ad72ad041361b1008db5806cbfaa65",
+        "diagramRedo": "475e2b3d1f62b1555086d9d0f0ee807cf6ad72ad041361b1008db5806cbfaa65",
+        "diagramUndo": "333f83ca86dbce039a7adbed930cdad8079663f9820e5d376ed03fc0398d1213",
+        "formula": "b7b45198d333b607e6cb01505bc6e3228de02aade43123b737c328910b0a8e1d",
+        "initial": "3d679cda429ee36a74a9cd249cb288e111b82722925390fcfc4ac51f6e4a2a2e",
+        "raw": "2627f31f5169029869c5299d7e79361e6a3057f71653fe37e91396bd41e0c3c7",
+        "redo": "c1dd6cb748eb162d78b0e6806f1a477335a0ee95d1e4dc58d03043325619a658",
+        "reopen": "2bbd2354baa298862416d30aaaea3b09673f288e20a0b3f1a811956612d1b5d2",
+        "undo": "fa31d8ccb0891093ae5837aa5c39460ccf76fa933e8bb46e5318cfc5ae60a708"
+      }
+    },
+    "sections-basic": {
+      "binarySha256": "535c459ec5774401859f4a3bd6c914a7918ddab22e01dd8ef4679ba3ae4097ec",
+      "sourceSha256": "d0a9577c2b99b671f5fc3da912bbb9be209689bd345ae7f9a8fd4b2a13cdf3a4",
+      "sections": 70,
+      "nativePatches": [
+        {
+          "action": "text.insert",
+          "firstPage": 35,
+          "lastPage": 35,
+          "pageCount": 69
+        },
+        {
+          "action": "edit.undo",
+          "firstPage": 35,
+          "lastPage": 35,
+          "pageCount": 69
+        },
+        {
+          "action": "edit.redo",
+          "firstPage": 35,
+          "lastPage": 35,
+          "pageCount": 69
+        }
+      ],
+      "savedAndReopened": true,
+      "sourceUnchanged": true,
+      "savedNestedAndFloatingTable": true
+    },
+    "sections2": {
+      "binarySha256": "535c459ec5774401859f4a3bd6c914a7918ddab22e01dd8ef4679ba3ae4097ec",
+      "sourceSha256": "ba4c0b36b64d8bcd741ed3c2cdcbb77548a38b00d780b32853e72920951f81bd",
+      "sections": 70,
+      "nativePatches": [
+        {
+          "action": "text.insert",
+          "firstPage": 1,
+          "lastPage": 75,
+          "pageCount": 75,
+          "distantPagesDisplayed": [
+            1,
+            23,
+            43,
+            68
+          ]
+        },
+        {
+          "action": "edit.undo",
+          "firstPage": 1,
+          "lastPage": 75,
+          "pageCount": 69,
+          "distantPagesDisplayed": [
+            1,
+            23,
+            37,
+            62
+          ]
+        },
+        {
+          "action": "edit.redo",
+          "firstPage": 1,
+          "lastPage": 75,
+          "pageCount": 75,
+          "distantPagesDisplayed": [
+            1,
+            23,
+            43,
+            68
+          ]
+        }
+      ],
+      "savedAndReopened": true,
+      "sourceUnchanged": true,
+      "savedNestedAndFloatingTable": true,
+      "distantFieldValues": {
+        "original": {
+          "0": {
+            "physicalPage": 1,
+            "PAGE": 1,
+            "NUMPAGES": 69,
+            "SECTION": 1,
+            "SECTIONPAGES": 1
+          },
+          "22": {
+            "physicalPage": 23,
+            "PAGE": 23,
+            "NUMPAGES": 69,
+            "SECTION": 23,
+            "SECTIONPAGES": 1
+          },
+          "37": {
+            "physicalPage": 37,
+            "PAGE": 37,
+            "NUMPAGES": 69,
+            "SECTION": 38,
+            "SECTIONPAGES": 1
+          },
+          "62": {
+            "physicalPage": 62,
+            "PAGE": 30,
+            "NUMPAGES": 69,
+            "SECTION": 63,
+            "SECTIONPAGES": 1
+          }
+        },
+        "saved": {
+          "0": {
+            "physicalPage": 1,
+            "PAGE": 1,
+            "NUMPAGES": 75,
+            "SECTION": 1,
+            "SECTIONPAGES": 1
+          },
+          "22": {
+            "physicalPage": 23,
+            "PAGE": 23,
+            "NUMPAGES": 75,
+            "SECTION": 23,
+            "SECTIONPAGES": 1
+          },
+          "37": {
+            "physicalPage": 43,
+            "PAGE": 43,
+            "NUMPAGES": 75,
+            "SECTION": 38,
+            "SECTIONPAGES": 1
+          },
+          "62": {
+            "physicalPage": 68,
+            "PAGE": 30,
+            "NUMPAGES": 75,
+            "SECTION": 63,
+            "SECTIONPAGES": 1
+          }
+        }
+      },
+      "matchingPrintedPages": 75,
+      "crossVersion": {
+        "cliSha256": {
+          "baseline": "2742ce8aa7d8db1f1a9770c5ba27ac98298b9769153e89df9aad4fcef835af16",
+          "candidate": "9865c110648ad14c718507fdd327c7b8f8aef2440be5b63b59451ef7fe6e362b"
+        },
+        "writerReaderPairs": [
+          [
+            "baseline",
+            "baseline"
+          ],
+          [
+            "baseline",
+            "candidate"
+          ],
+          [
+            "candidate",
+            "baseline"
+          ],
+          [
+            "candidate",
+            "candidate"
+          ]
+        ],
+        "pageCount": 75,
+        "savedCopyUnchanged": true
+      }
+    },
+    "drawing": {
+      "binarySha256": "535c459ec5774401859f4a3bd6c914a7918ddab22e01dd8ef4679ba3ae4097ec",
+      "originalSha256": "74cafe493e16512d19f5bc6308b7f6f54845a1762a8166bdb7f55b2ed58f4dc2",
+      "chapters": 70,
+      "initialPages": 70,
+      "nativeEdits": [
+        [
+          "text.insert",
+          77,
+          35,
+          77
+        ],
+        [
+          "edit.undo",
+          70,
+          35,
+          77
+        ],
+        [
+          "edit.redo",
+          77,
+          35,
+          77
+        ]
+      ],
+      "reopenedPages": 77,
+      "rasterizedPages": 77,
+      "crossVersion": {
+        "cliSha256": {
+          "baseline": "2742ce8aa7d8db1f1a9770c5ba27ac98298b9769153e89df9aad4fcef835af16",
+          "candidate": "9865c110648ad14c718507fdd327c7b8f8aef2440be5b63b59451ef7fe6e362b"
+        },
+        "writerReaderPairs": [
+          [
+            "baseline",
+            "baseline"
+          ],
+          [
+            "baseline",
+            "candidate"
+          ],
+          [
+            "candidate",
+            "baseline"
+          ],
+          [
+            "candidate",
+            "candidate"
+          ]
+        ],
+        "pageCount": 77,
+        "savedCopyUnchanged": true
+      },
+      "endnoteDestinations": [
+        35,
+        35,
+        69,
+        69
+      ],
+      "linkedFramePages": 2,
+      "originalUnchanged": true
+    },
+    "fields": {
+      "structuredContentByWriter": {
+        "original": {
+          "numberedParagraphs": 36,
+          "numberRestartsAtNine": 1,
+          "nestedTables": 2,
+          "threeLineDropCaps": 1,
+          "textFrames": 1
+        },
+        "native": {
+          "numberedParagraphs": 36,
+          "numberRestartsAtNine": 1,
+          "nestedTables": 2,
+          "threeLineDropCaps": 1,
+          "textFrames": 1
+        },
+        "baseline": {
+          "numberedParagraphs": 36,
+          "numberRestartsAtNine": 1,
+          "nestedTables": 2,
+          "threeLineDropCaps": 1,
+          "textFrames": 1
+        },
+        "candidate": {
+          "numberedParagraphs": 36,
+          "numberRestartsAtNine": 1,
+          "nestedTables": 2,
+          "threeLineDropCaps": 1,
+          "textFrames": 1
+        }
+      },
+      "sourceSha256": "198ca03f5c02ee96c235357b8b4e20ab27ebd6cfeb137eba1f5eca96507df063",
+      "nativePatches": [
+        {
+          "action": "text.insert",
+          "firstPage": 3,
+          "lastPage": 71,
+          "pages": 71,
+          "displayedPages": [
+            3,
+            67,
+            68,
+            70,
+            71
+          ]
+        },
+        {
+          "action": "edit.undo",
+          "firstPage": 3,
+          "lastPage": 71,
+          "pages": 68,
+          "displayedPages": [
+            3,
+            65,
+            67,
+            68
+          ]
+        },
+        {
+          "action": "edit.redo",
+          "firstPage": 3,
+          "lastPage": 71,
+          "pages": 71,
+          "displayedPages": [
+            3,
+            67,
+            68,
+            70,
+            71
+          ]
+        }
+      ],
+      "savedAndReopened": true,
+      "crossVersion": {
+        "cliSha256": {
+          "baseline": "2742ce8aa7d8db1f1a9770c5ba27ac98298b9769153e89df9aad4fcef835af16",
+          "candidate": "9865c110648ad14c718507fdd327c7b8f8aef2440be5b63b59451ef7fe6e362b"
+        },
+        "writerReaderPairs": [
+          [
+            "baseline",
+            "baseline"
+          ],
+          [
+            "baseline",
+            "candidate"
+          ],
+          [
+            "candidate",
+            "baseline"
+          ],
+          [
+            "candidate",
+            "candidate"
+          ]
+        ],
+        "pageCount": 71,
+        "savedCopyUnchanged": true
+      }
+    },
+    "settings": {
+      "enabledNewDocumentWindowCount": 1,
+      "disabledNewDocumentWindowCount": 2,
+      "windowImageSHA256": {
+        "enabled": "5b6440d0759990216dbbbdb31ec0fd2d846dcbba0b314d95135ed930414926b6",
+        "new": "9ee5918c45bfc065b3793a3533fd718b4f9ecf23acbff1492a004e1611bbb42c",
+        "off": "7cb6ba4c87680db44014671d99c6ed42615a2ad347ae2b464ae31a134b23950f",
+        "windows": "2c2c7818209e9f940f6bf04ea91823b4b95878b34c0961e8d4a92878da483b9f"
+      }
+    },
+    "desktopRegression": {
+      "status": "passed",
+      "binarySha256": "535c459ec5774401859f4a3bd6c914a7918ddab22e01dd8ef4679ba3ae4097ec",
+      "noDisplay": "passed",
+      "savedSha256": "01a926818173d0762685e379f5b6e29164d5d470e4684123f232819720c63f68"
+    },
+    "dualTabRecovery": {
+      "binarySha256": "535c459ec5774401859f4a3bd6c914a7918ddab22e01dd8ef4679ba3ae4097ec",
+      "oneWindowTwoTabs": true,
+      "termination": "SIGKILL",
+      "waitAfterEditsSeconds": 65,
+      "snapshotSha256": [
+        "ad393cdc5c66cb627e74bf47829a8bb52a69df1528c333b36afdfc8c152a49cb",
+        "b4c33ad73bce043b92ee6f311525cd6e6892f50698882ea8610aab0734f7e2a0"
+      ],
+      "restoreMethod": "GPUI Recover latest twice, document.inspect (last paragraph)",
+      "restored": {
+        "Alpha": "451",
+        "Beta": "732"
+      },
+      "originalsUnchanged": true,
+      "sourceSha256": {
+        "Alpha": "3dce6f7195984d56872361d299c6fd23f7526609ef8a0fd3c97ba75810901c45",
+        "Beta": "3dce6f7195984d56872361d299c6fd23f7526609ef8a0fd3c97ba75810901c45"
+      },
+      "autosaveMinutes": 1,
+      "restoreOrder": [
+        "Alpha",
+        "Beta"
+      ]
+    },
+    "twoWindowRecovery": {
+      "binarySha256": "535c459ec5774401859f4a3bd6c914a7918ddab22e01dd8ef4679ba3ae4097ec",
+      "twoIndependentWindows": true,
+      "termination": "SIGKILL",
+      "waitAfterEditsSeconds": 65,
+      "snapshotSha256": [
+        "a3a76ddb79b7220ded8f42fc4f4e7fcf22723fe3ec03a0ca2990f911316a6226",
+        "aafa3b1f1b48c97c426e0f2bde5c96ce167e4cc4dd05e166fac70158dd3942f8"
+      ],
+      "restoreMethod": "GPUI Recover latest twice, document.inspect (last paragraph)",
+      "restored": {
+        "Alpha": "451",
+        "Beta": "732"
+      },
+      "originalsUnchanged": true,
+      "sourceSha256": {
+        "Alpha": "3dce6f7195984d56872361d299c6fd23f7526609ef8a0fd3c97ba75810901c45",
+        "Beta": "3dce6f7195984d56872361d299c6fd23f7526609ef8a0fd3c97ba75810901c45"
+      },
+      "autosaveMinutes": 1,
+      "restoreOrder": [
+        "Beta",
+        "Alpha"
+      ]
+    }
+  },
+  "deck": {
+    "inputMethod": {
+      "passed": true,
+      "method": "com.sogou.ime.ng.fcitx5.uos",
+      "binarySha256": "17c8b82199070a35b683b5ea868b977c21f0be87e3632e4a8faf52c58c0f516d",
+      "preedit": "server",
+      "temporaryModeToggle": "Shift_L",
+      "fileSha256": "6a26c4c40dd3c65f765f06e57b5d5a5d72e9e95c2bb76005755339ad8bae656d",
+      "candidateSha256": "4502250659e2a938d7dae88826ca42a537d8398b7ea22d41abe96462c8b5e1d1",
+      "restoredMode": true
+    },
+    "windowModes": {
+      "False": [
+        "Alpha.pptx - JoyDeck",
+        "Beta.pptx - JoyDeck"
+      ],
+      "True": [
+        "Beta.pptx - JoyDeck"
+      ],
+      "saved": {
+        "Alpha.pptx": "d3719421da6f95a64f1616385310e8115afc009397f8dc70ef3036115482cd8e",
+        "Beta.pptx": "1545c8beb60033e49140bf9dd0438f9b6540f43a343519faee9d0e9a0a8c2901"
+      },
+      "reopened": [
+        "Beta.pptx - JoyDeck",
+        "Alpha.pptx - JoyDeck"
+      ]
+    },
+    "ribbon": {
+      "initial": "de7c8f524d06e093d37d610fbb449989c1c986565e2fdff037c5f26d0308f065",
+      "insert": "3e807775beec34035e9f487d6efdfc18c76396563f048ed3e98dd0a3d4acd00c",
+      "insertEnd": "3e807775beec34035e9f487d6efdfc18c76396563f048ed3e98dd0a3d4acd00c",
+      "record": "1b45909777b30e060ef52d93152c1eb3afcf91e3d547a3ebec82e77ba25e38ea",
+      "recordEnd": "1b45909777b30e060ef52d93152c1eb3afcf91e3d547a3ebec82e77ba25e38ea"
+    },
+    "externalClipboardSavedSha256": "a868f8618882eb70c5d54278887b4a28f040121228b625e3b79d96b04fc70905",
+    "gpu64": {
+      "adapter": "AMD Radeon 890M (RADV GFX1150)",
+      "backend": "Vulkan",
+      "columns": [
+        "pixelsOver0",
+        "pixelsOver1",
+        "pixelsOver4",
+        "pixelsOver16",
+        "maximumChannelDifference"
+      ],
+      "cpuManifestSha256": "04c43864d6760bbed4555acc00d5a869ccb7affd73fcdf4be1d2cb0e4af5ab0a",
+      "missingSources": {
+        "frames": 48,
+        "maximumChannelDifference": 0
+      },
+      "size": [
+        64,
+        36
+      ],
+      "type": "IntegratedGpu",
+      "frameCount": 925,
+      "identical": 903,
+      "maxChannelDifference": 1
+    },
+    "gpu193": {
+      "adapter": "AMD Radeon 890M (RADV GFX1150)",
+      "backend": "Vulkan",
+      "columns": [
+        "pixelsOver0",
+        "pixelsOver1",
+        "pixelsOver4",
+        "pixelsOver16",
+        "maximumChannelDifference"
+      ],
+      "cpuManifestSha256": "a615c2f1ac5bf0b69f6d781660dc80964087ea79b4c32db7a2017e5ba11e6fab",
+      "missingSources": {
+        "frames": 48,
+        "maximumChannelDifference": 1
+      },
+      "size": [
+        193,
+        109
+      ],
+      "type": "IntegratedGpu",
+      "frameCount": 925,
+      "identical": 704,
+      "maxChannelDifference": 1
+    },
+    "settings": {
+      "enabledNewDocumentWindowCount": 1,
+      "disabledNewDocumentWindowCount": 2,
+      "windowImageSHA256": {
+        "enabled": "3bd464428f3b0342024ce794d5074b3a46959e55779a9627d95463a9a21d2e6d",
+        "new": "eb0c5aec72c536811b0cf354e7394b44b6ca334d117a6709dd14e16f1c78e78a",
+        "off": "faa490f1b7ef7ac7d49926b017626119c50958380500f3e98bd90fff2624b6bc",
+        "windows": "e2b878e3962672df5c9142fec0f3c11ed3a30e1cc27d315c4812d8884969a02d"
+      }
+    },
+    "showDefault": {
+      "sourceSha256": "4f8c514d37030575fe293f84534850928ee1cd02a3c90016cfd7a47dc106c117",
+      "binarySha256": "075d5ed79c1d93e20d0392a450c2beca7389288121f8de9ccc65277c4241cb3e",
+      "modes": {
+        "auto": {
+          "backend": "Vulkan / AMD Radeon 890M (RADV GFX1150)",
+          "slides": {
+            "fade": {
+              "referenceMean": [
+                117,
+                59,
+                116
+              ],
+              "outlyingSamples": 0,
+              "samples": 3864,
+              "pausedSeconds": 2.454702406,
+              "firstColor": [
+                204,
+                34,
+                17
+              ],
+              "pausedColor": [
+                117,
+                59,
+                116
+              ],
+              "settledColor": [
+                35,
+                82,
+                208
+              ],
+              "screenshots": {
+                "paused": "b16c210d9df38adc49d7eff0a1ca9f00cbdf08f0fb66787456eb099dfa5b4768",
+                "end": "41a78e82fe9d2418050f26a70bc46be247fedda5fe94b1b7d2b8061873b7980b"
+              },
+              "pixels": [
+                1376,
+                774
+              ],
+              "preparation": {
+                "frames": 93,
+                "medianMs": 41.32,
+                "p95Ms": 45.33
+              }
+            },
+            "checker": {
+              "referenceMean": [
+                25.46,
+                85.87,
+                66.32
+              ],
+              "outlyingSamples": 0,
+              "samples": 3864,
+              "pausedSeconds": 2.4462097710000004,
+              "firstColor": [
+                35,
+                82,
+                208
+              ],
+              "pausedColor": [
+                25.37,
+                85.53,
+                66.16
+              ],
+              "settledColor": [
+                51,
+                192,
+                68
+              ],
+              "screenshots": {
+                "paused": "615f4f73b636444faf739d179b6c4f8a67d4795b62f35e192c9ba5d9be9d1076",
+                "end": "f77c14a1158f088d0bd00be59c2f25393c22980df0a5b635cf64f8277c9cdf6f"
+              },
+              "pixels": [
+                1376,
+                774
+              ],
+              "preparation": {
+                "frames": 82,
+                "medianMs": 47.31,
+                "p95Ms": 63.87
+              }
+            }
+          }
+        },
+        "cpu": {
+          "backend": "CPU",
+          "slides": {
+            "fade": {
+              "referenceMean": [
+                112,
+                60,
+                121
+              ],
+              "outlyingSamples": 0,
+              "samples": 3864,
+              "pausedSeconds": 2.5467896780000014,
+              "firstColor": [
+                204,
+                34,
+                17
+              ],
+              "pausedColor": [
+                112,
+                60,
+                121
+              ],
+              "settledColor": [
+                35,
+                82,
+                208
+              ],
+              "screenshots": {
+                "paused": "e679e9e46ebe21d4c3e9dd87dcc09acfe5e1693e2c9eef7cb44b97bd58b1204f",
+                "end": "41a78e82fe9d2418050f26a70bc46be247fedda5fe94b1b7d2b8061873b7980b"
+              },
+              "pixels": [
+                1376,
+                774
+              ],
+              "preparation": {
+                "frames": 58,
+                "medianMs": 77.91,
+                "p95Ms": 85.85
+              }
+            },
+            "checker": {
+              "referenceMean": [
+                35.76,
+                131.48,
+                56.98
+              ],
+              "outlyingSamples": 1,
+              "samples": 3864,
+              "pausedSeconds": 2.851946935999999,
+              "firstColor": [
+                35,
+                82,
+                208
+              ],
+              "pausedColor": [
+                35.48,
+                130.41,
+                56.57
+              ],
+              "settledColor": [
+                51,
+                192,
+                68
+              ],
+              "screenshots": {
+                "paused": "ea56223de022bf4d52a24bb73aa0c6ff0305495cdb3cac1f03b211a2f2016aa1",
+                "end": "f77c14a1158f088d0bd00be59c2f25393c22980df0a5b635cf64f8277c9cdf6f"
+              },
+              "pixels": [
+                1376,
+                774
+              ],
+              "preparation": {
+                "frames": 18,
+                "medianMs": 237.76,
+                "p95Ms": 638.4
+              }
+            }
+          }
+        }
+      },
+      "exchange": {
+        "cliSha256": {
+          "baseline": "4e0cf9fcc7f3f3589bb5b2dd466db50afa84e4413df53ccdfc4b21a83a1a4739",
+          "candidate": "468564080fcf4b2ab1cdfd3ab1693e5412ac55be8c02cf8408fc201e7893056f"
+        },
+        "halfTimeFramesByWriterAndReader": {
+          "baseline-baseline": [
+            "493ea22394870762137a5004ab71288518a2f6240474ca0fc1c5b4be5bd84751",
+            "a0b939c3e802de8cb1fe7c94939ca789734641319773719b2f908af285d078bf"
+          ],
+          "baseline-candidate": [
+            "493ea22394870762137a5004ab71288518a2f6240474ca0fc1c5b4be5bd84751",
+            "a0b939c3e802de8cb1fe7c94939ca789734641319773719b2f908af285d078bf"
+          ],
+          "candidate-baseline": [
+            "493ea22394870762137a5004ab71288518a2f6240474ca0fc1c5b4be5bd84751",
+            "a0b939c3e802de8cb1fe7c94939ca789734641319773719b2f908af285d078bf"
+          ],
+          "candidate-candidate": [
+            "493ea22394870762137a5004ab71288518a2f6240474ca0fc1c5b4be5bd84751",
+            "a0b939c3e802de8cb1fe7c94939ca789734641319773719b2f908af285d078bf"
+          ]
+        }
+      }
+    },
+    "showTravel": {
+      "sourceSha256": "34189366ed6c8f36a3f18471da1b2d93a5a634e25859ee0616500fcc4a06713c",
+      "binarySha256": "075d5ed79c1d93e20d0392a450c2beca7389288121f8de9ccc65277c4241cb3e",
+      "modes": {
+        "auto": {
+          "backend": "Vulkan / AMD Radeon 890M (RADV GFX1150)",
+          "slides": {
+            "push": {
+              "referenceMean": [
+                149.68,
+                49.43,
+                78.39
+              ],
+              "outlyingSamples": 0,
+              "samples": 3864,
+              "pausedSeconds": 1.9481828109999997,
+              "firstColor": [
+                204,
+                34,
+                17
+              ],
+              "pausedColor": [
+                149.68,
+                49.43,
+                78.39
+              ],
+              "settledColor": [
+                35,
+                82,
+                208
+              ],
+              "screenshots": {
+                "paused": "37783fa2242aa60e44f4421ea3f283b3cf05ab1f2b96801dcebd9aa3c2bd286a",
+                "end": "0418bec547532ca165ecc12f29265682faff771a97b5c50575446578b6226eeb"
+              },
+              "pixels": [
+                1376,
+                774
+              ],
+              "preparation": {
+                "frames": 93,
+                "medianMs": 44.95,
+                "p95Ms": 51.85
+              }
+            },
+            "cover": {
+              "referenceMean": [
+                38.22,
+                104.12,
+                179.85
+              ],
+              "outlyingSamples": 0,
+              "samples": 3864,
+              "pausedSeconds": 1.152819107,
+              "firstColor": [
+                35,
+                82,
+                208
+              ],
+              "pausedColor": [
+                38.22,
+                104.12,
+                179.85
+              ],
+              "settledColor": [
+                51,
+                192,
+                68
+              ],
+              "screenshots": {
+                "paused": "97d6bba787f14b8d15b6e1538eeef2f9abb972601c7257b38f75ae5369aefc7c",
+                "end": "f77c14a1158f088d0bd00be59c2f25393c22980df0a5b635cf64f8277c9cdf6f"
+              },
+              "pixels": [
+                1376,
+                774
+              ],
+              "preparation": {
+                "frames": 88,
+                "medianMs": 44.86,
+                "p95Ms": 57.83
+              }
+            }
+          }
+        },
+        "cpu": {
+          "backend": "CPU",
+          "slides": {
+            "push": {
+              "referenceMean": [
+                113.46,
+                59.71,
+                119.32
+              ],
+              "outlyingSamples": 0,
+              "samples": 3864,
+              "pausedSeconds": 2.4754457199999993,
+              "firstColor": [
+                204,
+                34,
+                17
+              ],
+              "pausedColor": [
+                113.46,
+                59.71,
+                119.32
+              ],
+              "settledColor": [
+                35,
+                82,
+                208
+              ],
+              "screenshots": {
+                "paused": "3e12387943aec76d02cf4885e8ef4843d49daf9a1b06122fb4c67b2491f9a2ee",
+                "end": "41a78e82fe9d2418050f26a70bc46be247fedda5fe94b1b7d2b8061873b7980b"
+              },
+              "pixels": [
+                1376,
+                774
+              ],
+              "preparation": {
+                "frames": 12,
+                "medianMs": 381.17,
+                "p95Ms": 430.81
+              }
+            },
+            "cover": {
+              "referenceMean": [
+                38.9,
+                108.85,
+                173.83
+              ],
+              "outlyingSamples": 0,
+              "samples": 3864,
+              "pausedSeconds": 1.2395510840000001,
+              "firstColor": [
+                35,
+                82,
+                208
+              ],
+              "pausedColor": [
+                38.9,
+                108.85,
+                173.83
+              ],
+              "settledColor": [
+                51,
+                192,
+                68
+              ],
+              "screenshots": {
+                "paused": "dd1198c4f42aace06fa32fd48ea10448756f4698e17ec84667098e516641bc0b",
+                "end": "f77c14a1158f088d0bd00be59c2f25393c22980df0a5b635cf64f8277c9cdf6f"
+              },
+              "pixels": [
+                1376,
+                774
+              ],
+              "preparation": {
+                "frames": 36,
+                "medianMs": 59.81,
+                "p95Ms": 390.72
+              }
+            }
+          }
+        }
+      },
+      "automaticWindow": {
+        "durationMs": 1600,
+        "holdMs": 767,
+        "lastObservedPushProgress": 0.97894016,
+        "observedFromKeyDispatchSeconds": 2.57
+      },
+      "exchange": {
+        "cliSha256": {
+          "baseline": "4e0cf9fcc7f3f3589bb5b2dd466db50afa84e4413df53ccdfc4b21a83a1a4739",
+          "candidate": "468564080fcf4b2ab1cdfd3ab1693e5412ac55be8c02cf8408fc201e7893056f"
+        },
+        "halfTimeFramesByWriterAndReader": {
+          "baseline-baseline": [
+            "005ab451c83e2f2116a7d23d87f859b2a547c0e10dcf41c83370d5a50d3ee0c3",
+            "07b1c8e71ce2b06caf3fb9faf68d2cb3deab37bd8303fa3054394d966b003355"
+          ],
+          "baseline-candidate": [
+            "005ab451c83e2f2116a7d23d87f859b2a547c0e10dcf41c83370d5a50d3ee0c3",
+            "07b1c8e71ce2b06caf3fb9faf68d2cb3deab37bd8303fa3054394d966b003355"
+          ],
+          "candidate-baseline": [
+            "005ab451c83e2f2116a7d23d87f859b2a547c0e10dcf41c83370d5a50d3ee0c3",
+            "07b1c8e71ce2b06caf3fb9faf68d2cb3deab37bd8303fa3054394d966b003355"
+          ],
+          "candidate-candidate": [
+            "005ab451c83e2f2116a7d23d87f859b2a547c0e10dcf41c83370d5a50d3ee0c3",
+            "07b1c8e71ce2b06caf3fb9faf68d2cb3deab37bd8303fa3054394d966b003355"
+          ]
+        }
+      }
+    },
+    "desktopRegression": {
+      "status": "passed",
+      "binarySha256": "075d5ed79c1d93e20d0392a450c2beca7389288121f8de9ccc65277c4241cb3e",
+      "noDisplay": "passed",
+      "savedSha256": "ded962dc94ec7e7c6d8d9497688c30913525cef9cacfee9c1bdbe0cb23b1c562"
+    },
+    "dualTabRecovery": {
+      "binarySha256": "075d5ed79c1d93e20d0392a450c2beca7389288121f8de9ccc65277c4241cb3e",
+      "oneWindowTwoTabs": true,
+      "termination": "SIGKILL",
+      "waitAfterEditsSeconds": 7,
+      "snapshotSha256": [
+        "311ad96040de698a493a339104673262cc6e1f3e59e0e3a41109b3e58819624d",
+        "6a7641846aebbb227e471f215dc5cd63171b7b321cd3679bae35c31e1247123c"
+      ],
+      "restoreMethod": "joydeck-cli recovery-list, recover, inspect (slide 1 notes)",
+      "restored": {
+        "Alpha": "451",
+        "Beta": "732"
+      },
+      "originalsUnchanged": true,
+      "sourceSha256": {
+        "Alpha": "d6f81497635b517ae63c071f987d3da57449072939630456303871474950e691",
+        "Beta": "d6f81497635b517ae63c071f987d3da57449072939630456303871474950e691"
+      },
+      "cliSha256": "468564080fcf4b2ab1cdfd3ab1693e5412ac55be8c02cf8408fc201e7893056f",
+      "restoredFilesSha256": {
+        "Alpha": "4924e159e022b97a3c7ed80f3930fe88d8f0660d854de695c47d89b85dbc55aa",
+        "Beta": "30712cb2b9613df702f2fb2338bfd87c0a7c5e6032df8d2790db3663a618fd9a"
+      },
+      "guiRecovery": {
+        "via": "File > Info > Recover unsaved presentations",
+        "notes": [
+          "451",
+          "732"
+        ],
+        "windowSha256": [
+          "1807b46221d2db7049593260f97aa0c8ca18611e9974ac652b7ec5e1220878ab",
+          "1807b46221d2db7049593260f97aa0c8ca18611e9974ac652b7ec5e1220878ab"
+        ]
+      }
+    },
+    "twoWindowRecovery": {
+      "binarySha256": "075d5ed79c1d93e20d0392a450c2beca7389288121f8de9ccc65277c4241cb3e",
+      "twoIndependentWindows": true,
+      "termination": "SIGKILL",
+      "waitAfterEditsSeconds": 7,
+      "snapshotSha256": [
+        "311ad96040de698a493a339104673262cc6e1f3e59e0e3a41109b3e58819624d",
+        "6a7641846aebbb227e471f215dc5cd63171b7b321cd3679bae35c31e1247123c"
+      ],
+      "restoreMethod": "joydeck-cli recovery-list, recover, inspect (slide 1 notes)",
+      "restored": {
+        "Alpha": "451",
+        "Beta": "732"
+      },
+      "originalsUnchanged": true,
+      "sourceSha256": {
+        "Alpha": "d6f81497635b517ae63c071f987d3da57449072939630456303871474950e691",
+        "Beta": "d6f81497635b517ae63c071f987d3da57449072939630456303871474950e691"
+      },
+      "cliSha256": "468564080fcf4b2ab1cdfd3ab1693e5412ac55be8c02cf8408fc201e7893056f",
+      "restoredFilesSha256": {
+        "Alpha": "4924e159e022b97a3c7ed80f3930fe88d8f0660d854de695c47d89b85dbc55aa",
+        "Beta": "30712cb2b9613df702f2fb2338bfd87c0a7c5e6032df8d2790db3663a618fd9a"
+      },
+      "guiRecovery": {
+        "via": "File > Info > Recover unsaved presentations",
+        "notes": [
+          "451",
+          "732"
+        ],
+        "windowSha256": [
+          "1807b46221d2db7049593260f97aa0c8ca18611e9974ac652b7ec5e1220878ab",
+          "1807b46221d2db7049593260f97aa0c8ca18611e9974ac652b7ec5e1220878ab"
+        ]
+      }
+    }
+  },
+  "sheet": {
+    "inputMethod": {
+      "passed": true,
+      "method": "com.sogou.ime.ng.fcitx5.uos",
+      "binarySha256": "daace50f1a1a99733d56c203b07bb42a996b089ecf3582eb95e50d2ba0da24f2",
+      "preedit": "server",
+      "temporaryModeToggle": "Shift_L",
+      "fileSha256": "e61df0c366ca4849c564df799926a6fbe813b9c4cb7b6ae2e4a8ac5d86c27f28",
+      "candidateSha256": "dcfc319127d8d867208d1cae92616756199bde3e822cd1f5e9206a0e708d913f",
+      "restoredMode": true
+    },
+    "windowModes": {
+      "False": [
+        "Alpha.xlsx — JoySheet",
+        "Beta.xlsx — JoySheet"
+      ],
+      "True": [
+        "Beta.xlsx — JoySheet"
+      ],
+      "saved": {
+        "Alpha.xlsx": "12f9e1e885fa5301615c691a796e7d47c2bad1dcb91976acae5cbd5d6a165ebb",
+        "Beta.xlsx": "f320ec219b355a9a4b839e55cb856302863207c655b29217b804b47fb271fae9"
+      },
+      "reopened": [
+        "Beta.xlsx — JoySheet",
+        "Alpha.xlsx — JoySheet"
+      ]
+    },
+    "externalClipboardSavedSha256": "f3646d524e97f5d2beca9face860ac640465996bcb5c6a91591bbad0390ef8fa",
+    "nativeSmoke": [
+      "Linux GPU capability is accurate; unsupported request rejects without output",
+      "native sales window, charts and window screenshot",
+      "Unicode/emoji, pointer/text input and dependent formula recalculation",
+      "platform keyboard undo and redo",
+      "synthetic composition survives Enter, Shift+Enter and Tab and retains UTF-16 text",
+      "quoted Unicode formula retains composition and commits its text",
+      "system clipboard and relative formula references",
+      "registered function completion and calculation",
+      "freeze, zoom and real formatting form",
+      "cancelled close retains unsaved edits",
+      "Chinese/space path XLSX save, close, reopen and retained formulas/text",
+      "XLSX LF/CRLF/blank lines and wrap style survive double-click/Enter/Tab/Shift navigation and F2/Escape without dirtying",
+      "inline and formula-bar edits append at the caret and preserve line breaks and full style",
+      "multiline text and imported cell styles survive XLSX save/close/reopen"
+    ],
+    "openReplacement": {
+      "sha256": "23b033ee2b04e1a8b9791e941cc8dc78a13a44da1b6c4bea7e0281995987abd2",
+      "checks": [
+        {
+          "tabs": true,
+          "fromDoc": 1,
+          "toDoc": 2,
+          "stillOpen": true,
+          "C1": 14
+        },
+        {
+          "tabs": true,
+          "fromDoc": 1,
+          "toDoc": 2,
+          "stillOpen": true,
+          "C1": 14
+        },
+        {
+          "tabs": true,
+          "fromDoc": 1,
+          "toDoc": 2,
+          "stillOpen": true,
+          "C1": 14
+        },
+        {
+          "tabs": false,
+          "fromDoc": 1,
+          "toDoc": 2,
+          "stillOpen": true,
+          "C1": 14
+        },
+        {
+          "tabs": false,
+          "fromDoc": 1,
+          "toDoc": 2,
+          "stillOpen": true,
+          "C1": 14
+        },
+        {
+          "tabs": false,
+          "fromDoc": 1,
+          "toDoc": 2,
+          "stillOpen": true,
+          "C1": 14
+        }
+      ]
+    },
+    "settings": {
+      "enabledNewDocumentWindowCount": 1,
+      "disabledNewDocumentWindowCount": 2,
+      "windowImageSHA256": {
+        "enabled": "2fd839f6179bfcf68b2c5d7b72cc9c60a0d84151400dc58535f4f1f6f8e91732",
+        "new": "b420aa1ff74981cdb9b2cf1c43c3d8d136ad90c51c60527eabd48d123e46fc00",
+        "off": "76603624becdb13e4b014573c2a42539c61b3d11688c9a21bf351cac7c9eef12",
+        "windows": "511ed66d18c71cf8a28cc884c239603943ca1f108e6cb1d1d80d8a1a098ac1bf"
+      }
+    },
+    "desktopRegression": {
+      "status": "passed",
+      "binarySha256": "23b033ee2b04e1a8b9791e941cc8dc78a13a44da1b6c4bea7e0281995987abd2",
+      "noDisplay": "passed",
+      "savedSha256": "3044bb5689c90171a76cd6c9c906a4fe36a2edbf0ee51b56ba7f8d1624bd429a"
+    },
+    "dualTabRecovery": {
+      "binarySha256": "23b033ee2b04e1a8b9791e941cc8dc78a13a44da1b6c4bea7e0281995987abd2",
+      "oneWindowTwoTabs": true,
+      "termination": "SIGKILL",
+      "waitAfterEditsSeconds": 8,
+      "snapshotSha256": [
+        "8828b355484a897018a784d175a2cb008f453e42d65232d458829ca0bf49e2c4",
+        "aa4a4be015ae9ae2b731e551a0c962cbc7c3274c5cea07c19190e7933b59edf2"
+      ],
+      "restoreMethod": "GPUI ui.recovery.list, ui.recovery.restore, cell.get (A1 and B1)",
+      "restored": {
+        "Alpha": 451.0,
+        "Beta": 732.0
+      },
+      "originalsUnchanged": true,
+      "sourceSha256": {
+        "Alpha": "b3fdc0e0bf29265614088a808e8fe42b4046b6ed8712274878d3a1c9ae298754",
+        "Beta": "f3288c376b840949c80212a9d4fffbf4a0f9a3e37f3e3e1fb572a9d8cbdbeb48"
+      }
+    },
+    "twoWindowRecovery": {
+      "binarySha256": "23b033ee2b04e1a8b9791e941cc8dc78a13a44da1b6c4bea7e0281995987abd2",
+      "twoIndependentWindows": true,
+      "termination": "SIGKILL",
+      "waitAfterEditsSeconds": 8,
+      "snapshotSha256": [
+        "66669dea59a094c26ab2d488c1ef80aec2194f1a4660603ca6939dd3aa8d2602",
+        "c2e9bfdaabb587f3b334cb5bc5e482de812efadb58073d69fdde1615b3f6f52c"
+      ],
+      "restoreMethod": "GPUI ui.recovery.list, ui.recovery.restore, cell.get (A1 and B1)",
+      "restored": {
+        "Alpha": 451.0,
+        "Beta": 732.0
+      },
+      "originalsUnchanged": true,
+      "sourceSha256": {
+        "Alpha": "375c86781c3efd6fcd1ec5d8ebf2f582008190710915b1bb4cc84bae2a436b60",
+        "Beta": "4223e76605acec6edf77b7160048d26fecebee7b636ea5f0636d10c7aedb2dd8"
+      }
+    }
+  }
+}

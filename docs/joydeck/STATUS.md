@@ -8,6 +8,10 @@
 
 [macOS arm64 实测](../joyoffice/validation/20261227-macos/README.md)覆盖发布包标签页、异常退出恢复、跨进程表格与图片剪贴板、六个深色上下文页、820 点宽窗口、R6/R7 和三种 PDF 版式。开发构建另验系统拼音备注。JD-806 已开始，固定场景下从桌面命令到 WindowServer 呈现的 p95 为 78.83 ms。尚缺显存、大文稿和多机数据。[命令清单](COMMANDS.csv)补记 13 个延期项，仍有 226 个待分类。
 
+## 2026-12-27 UOS 25 实机复核
+
+[0.6.1 验证记录](../joyoffice/validation/20261227-061-uos/README.md) 已补跑 R1 至 R7，含先前缺 Pillow 和 python-pptx 的 R6/R7。X11 窗口通过搜狗中文备注、外部 HTML / RTF 粘贴和双文稿隔离保存重开。双标签和双窗口进程强制结束后，界面和 CLI 均已分别恢复两份备注。已将 [插入和录制](UI-PARITY.md) 11 个禁用入口逐项登记。JD-806 转为进行中，已有正式包 X Present 采样及两组 Vulkan 转场对照。物理输入、多屏、其他硬件和完整性能预算仍待验证。
+
 ## 2026-12-27 联合复核
 
 0.6.1 已核对[定时换片、批注与旋转](evidence/R9-TIMING-REVIEW/README.md)和[富文字跨文稿粘贴](evidence/R9-CLIPBOARD-CANVAS/README.md)。[Windows 集成验证](../joyoffice/validation/20261226-061/README.md) 包括 PowerPoint、WPS 输出重开和独立进程真实剪贴板。JD-505、JD-603 改列进行中，当前 98 项为完成 41、进行中 53、已实现待验收 4、待开始 0。

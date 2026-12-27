@@ -13,6 +13,7 @@ import zipfile
 
 from native_pilot_support import ROOT, SheetControl, app, digest, port, wait, word_request
 from probe_native_ime import run, x11_selection_owner
+from verify_save_changes import save_and_close_word
 
 
 class Input:
@@ -88,19 +89,13 @@ def word(binary, out, method, sogou_shift=False):
         wait(lambda: inspect()["text"] == initial,"undo",p)
         key.key("ctrl+y")
         wait(lambda: inspect()["text"] == expected,"redo",p)
-        key.key("ctrl+n")
+        key.key("ctrl+w")
         time.sleep(.2)
         key.key("Escape")
         wait(lambda: inspect()["text"] == expected, "focus returned to the edited document", p)
-        key.key("ctrl+n")
-        time.sleep(.25)
-        key.key("Return")
-        time.sleep(.25)
-        key.key("Return")
-        def saved():
-            with zipfile.ZipFile(source) as z:
-                return "中文" in "".join(ET.fromstring(z.read("word/document.xml")).itertext())
-        wait(saved,"DOCX XML readback",p)
+        save_and_close_word(p)
+        with zipfile.ZipFile(source) as z:
+            assert "中文" in "".join(ET.fromstring(z.read("word/document.xml")).itertext())
     with app(binary,args,out,env,"reopen.log") as p:
         wait(lambda: (inspect() or {}).get("text") == expected,"reopened Word",p)
     return source

@@ -146,7 +146,7 @@ def verify_desktop(binary, dictionary, out, words=("teh", "tests", "tset"),
                    ordered=EXPECTED["teh"], replacement="the", locale="nl"):
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
     from native_pilot_support import app, port, wait, word_request
-    from verify_save_changes import word_keys
+    from verify_save_changes import save_and_close_word
     from verify_shared_ribbon import NativeWindow
 
     out.mkdir()
@@ -201,17 +201,14 @@ def verify_desktop(binary, dictionary, out, words=("teh", "tests", "tset"),
         assert inspect()["text"] == initial
         edit("edit.redo")
         assert inspect()["text"] == corrected
-        key = word_keys(proc)
-        key("new")
-        key("enter")
-        key("enter")
+        save_and_close_word(proc)
 
         def saved():
             with ZipFile(working) as archive:
                 body = ET.fromstring(archive.read("word/document.xml"))
             return [t.text for t in body.findall(".//{*}t")] == [replacement, *words[1:]]
 
-        wait(saved, "corrected DOCX written", proc)
+        assert saved(), "corrected DOCX written"
     with app(binary, args, out, env, "reopen.log") as proc:
         assert wait(inspect, "corrected copy reopened", proc)["text"] == corrected
     assert sha(source) == original

@@ -13,7 +13,7 @@ def equal(_formula, actual, expected):
     return float(actual) == float(expected)
 
 
-def file_contract(source, writers):
+def file_contract(source, writers, *, both_current=False):
     def inspect(path):
         with ZipFile(path) as package:
             sheet = ET.fromstring(package.read("xl/worksheets/sheet1.xml"))
@@ -32,7 +32,11 @@ def file_contract(source, writers):
     current, current_name = inspect(writers["candidate"])
     assert original == current and previous.keys() == original.keys()
     changed = sum(mode != previous[cell] for cell, mode in original.items())
-    assert changed and old_name is None and name == current_name == "XFComplementsMapperExtRef"
+    assert name == current_name == "XFComplementsMapperExtRef"
+    if both_current:
+        assert changed == 0 and old_name == name
+    else:
+        assert changed and old_name is None
     return {"typeFormulas": len(original), "previousWriterChangedEntryModes": changed,
             "candidateWriterChangedEntryModes": 0, "checkboxMapper": current_name}
 

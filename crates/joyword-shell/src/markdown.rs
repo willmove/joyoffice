@@ -585,6 +585,54 @@ mod tests {
         Ok(())
     }
 
+    #[test]
+    fn markdown_lossy_formatting_blocks_writes_until_undo() -> Result<(), Box<dyn std::error::Error>>
+    {
+        let dir = tempfile::tempdir()?;
+        let original = dir.path().join("original.md");
+        let copy = dir.path().join("copy.md");
+        let raw = b"\xef\xbb\xbf<!--keep-->\r\n\r\nplain text\r\n";
+        std::fs::write(&original, raw)?;
+        let cancel = AtomicBool::new(false);
+        for (command, params) in [
+            (
+                "format.font",
+                json!({"name":"Source Serif 4","eastAsia":"SimSun"}),
+            ),
+            ("format.size", json!({"size":18})),
+            ("format.color", json!({"color":"BF0000"})),
+            ("format.underline", json!({})),
+            ("para.align", json!({"value":"center"})),
+        ] {
+            let mut reader = Reader::open(&original, &cancel)?;
+            reader.edit_command("select.all", &json!({}))?;
+            reader.edit_command(command, &params)?;
+            assert!(reader.markdown_requires_review(), "{command}");
+            for (path, new_file) in [(&original, false), (&copy, true)] {
+                let Err(reason) = reader.save_job(path.clone(), new_file) else {
+                    return Err(format!("{command} allowed lossy Markdown save").into());
+                };
+                assert!(
+                    reason.contains("Review and apply Markdown"),
+                    "{command}: {reason}"
+                );
+            }
+            assert_eq!(std::fs::read(&original)?, raw);
+            assert!(!copy.exists());
+            assert!(
+                reader
+                    .save_job(dir.path().join("formatted.docx"), true)
+                    .is_ok()
+            );
+            reader.edit_command("edit.undo", &json!({}))?;
+            assert!(!reader.markdown_requires_review(), "{command}");
+            reader.save_job(copy.clone(), true)?.run()?;
+            assert_eq!(std::fs::read(&copy)?, raw);
+            std::fs::remove_file(&copy)?;
+        }
+        Ok(())
+    }
+
     fn select(r: &mut Reader, i: usize, range: std::ops::Range<usize>) {
         use joyword_engine::doc::{Pos, StoryRef};
         let path = r.engine().doc.para_paths(StoryRef::Body)[i].clone();

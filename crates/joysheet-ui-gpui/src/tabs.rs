@@ -318,6 +318,14 @@ impl SheetTabs {
         if latest.sequence == self.snapshot.sequence {
             return;
         }
+        // The host and its desktops subscribe independently. If the host wakes
+        // first, let the old desktop deliver the open result before dropping it.
+        // Keep our old sequence so the next sync retries the replacement.
+        if self.tabs.iter().any(|(_, tab)| {
+            latest.window(tab.window_id).is_none() && tab.desktop.read(cx).barriers.iter().any(crate::control::Barrier::awaiting_open)
+        }) {
+            return;
+        }
         let prior_active_tab = self.tabs.active();
         let prior_engine_active = self.snapshot.active_window;
         self.snapshot = latest;

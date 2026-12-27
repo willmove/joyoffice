@@ -1,0 +1,620 @@
+{
+  "releases": {
+    "0.6.0": {
+      "joyword": {
+        "tag": "joyword-v0.6.0",
+        "assetsSHA256": {
+          "joyword-0.6.0-linux-aarch64-release.deb": "7de98df33f6d97ca1fbf3db329ca8768e3b88823bad62809a370285875913c6b",
+          "joyword-0.6.0-linux-aarch64-release.deb.sha256": "a702cc1ec6cd85a1dd836eb24c1076f0012308deba57b9674d00feb9b2288706",
+          "joyword-0.6.0-linux-aarch64-release.rpm": "e27ffea09e55a95da0f2a271ad9278bd92e67c301672309328e7bcc245c0bfc2",
+          "joyword-0.6.0-linux-aarch64-release.rpm.sha256": "98e1573ce98dfea8282d6d994e7ad7f6e543acc740aeba80ec1a2aac2d678c5c",
+          "joyword-0.6.0-linux-aarch64-release.tar.gz": "5f282568d7787eecd60233abf69266f73aa402f9c35c646222558391eb1b4dac",
+          "joyword-0.6.0-linux-aarch64-release.tar.gz.sha256": "205a1e5fbd1bf347996ba47eb1ec919d8d3b65bac174dbf8f4f4fdaa9ccd96fb",
+          "joyword-0.6.0-linux-aarch64-release.zip": "ef6ae887cde793b9b13d854b33822e0bc6896d3988b68beaff40829810e25f46",
+          "joyword-0.6.0-linux-aarch64-release.zip.sha256": "73cc235042c35ed2d0d9fb269e9a012f63267e6a34da8400dba505557c612d4d",
+          "joyword-0.6.0-linux-x86_64-release.deb": "4b072d81860f18a5293b2919ba145c2a9999bb67c51b05f6f6a245ca36956454",
+          "joyword-0.6.0-linux-x86_64-release.deb.sha256": "610e5c1d28f004dc53b48dc558d864de4eac9e95b3c9d6b1570e0144add9fbcd",
+          "joyword-0.6.0-linux-x86_64-release.rpm": "2e1b72e7bf9314b506df1759a06fcb8ff121e3ce45706017343dc087c1029218",
+          "joyword-0.6.0-linux-x86_64-release.rpm.sha256": "89b6c4cee4581c339e3bb1d7d60376138503935f8fac9b3e690599419133a47f",
+          "joyword-0.6.0-linux-x86_64-release.tar.gz": "7203cf438a92b56228aebe6d704c42df839872b308c89b0f6fe5f680327cbaad",
+          "joyword-0.6.0-linux-x86_64-release.tar.gz.sha256": "cd60b1890ecff74f74cf4b537bfc3b833428546c5a0a89f1ef6f551b9ad5678c",
+          "joyword-0.6.0-linux-x86_64-release.zip": "923e668590894338ab470da753c7ba22490847655a71dd3e85d9c71a37d77a4c",
+          "joyword-0.6.0-linux-x86_64-release.zip.sha256": "fe8650bf56c1d56748c112217ae0356f2adcafd0ee35448f4dd1d51c2ce89c26",
+          "joyword-0.6.0-macos-aarch64-release.dmg": "eef906e83fc2ade1ef7e8e05c1723e03e43e5d07947f726c6d1599abc47e51fc",
+          "joyword-0.6.0-macos-aarch64-release.dmg.sha256": "dff3c52a720c68ab0520126017e51a918c19d69aeebf2c626768f572db7a733d",
+          "joyword-0.6.0-macos-aarch64-release.zip": "2a6cd59466c2207a94d5eca5a740eb0c1b7f6cff7996052dc582c4e9d75875d7",
+          "joyword-0.6.0-macos-aarch64-release.zip.sha256": "0f9ce5816a7305848b3e9961f457c77e8249fead716aa9201be6ca860cd35712",
+          "joyword-0.6.0-macos-x86_64-release.dmg": "c49cea85eddafd286d105fed09dd32ab449fc9dd2f5e5ffe6fe085b31c5a428e",
+          "joyword-0.6.0-macos-x86_64-release.dmg.sha256": "10afc2f439b58ab24891c67a4e0ac6bc746510817e2aaafbdc97fffc865c0b4e",
+          "joyword-0.6.0-macos-x86_64-release.zip": "d6ca78fb83b344dbf9f85f76f657400c64dff83ee9db291b912aa036106c79a9",
+          "joyword-0.6.0-macos-x86_64-release.zip.sha256": "2648208faff193ebe9aaf3f6c67717853f25e946a9e11d98fc0c6c5f0a8a0601",
+          "joyword-0.6.0-windows-aarch64-release-setup.exe": "b442ca6e850eefa92474d9ce9200fc264430dbe6996d6e0cbf43368583c17eaa",
+          "joyword-0.6.0-windows-aarch64-release-setup.exe.sha256": "f9ff9f72548583259ea38fdf78fa73ed3d8087d2680998f32d68f8396bf8ef78",
+          "joyword-0.6.0-windows-aarch64-release.zip": "983fd7386a031a92e3c07aff6f6a1a9084806159a77142511f1b99dc43c79cbe",
+          "joyword-0.6.0-windows-aarch64-release.zip.sha256": "46b83cb95e32b75f63d6ac302b02baf4441ba93429dfcfcaafbb5ae5bca9bc3c",
+          "joyword-0.6.0-windows-x86_64-release-setup.exe": "03af014e484ff4031cd8ea719a5568d7f1e8d196f7a8e88b28796d7076e7c46c",
+          "joyword-0.6.0-windows-x86_64-release-setup.exe.sha256": "fa4be5091fd5df8c8fb24feb7da9550cdc6043c94d8f34192d5b0028e6fb689b",
+          "joyword-0.6.0-windows-x86_64-release.zip": "cf3cbbb3900debfa867cad6064e3e5664797bb9a5ce58e3bc62bddc667753666",
+          "joyword-0.6.0-windows-x86_64-release.zip.sha256": "c54f01688ead7573a639114b2ac034660b18be77bd0cfbb40279b017acb9754c"
+        },
+        "matchedExecutableSHA256": {
+          "linux-x86_64": {
+            "joyword": "76c715161514ea469d05cf26a6698ec15200f44432fa0b11efe454c0ff179167",
+            "joyword-cli": "2742ce8aa7d8db1f1a9770c5ba27ac98298b9769153e89df9aad4fcef835af16"
+          },
+          "linux-aarch64": {
+            "joyword": "7b149b332345ea747eea3a6900c924ec0c53661fc5a94595cab45f341d7bf8f7",
+            "joyword-cli": "be0a41b7bee9a2b5627205147da3eb7aa188ed963575f078901a1a11a7b47553"
+          },
+          "macos-aarch64": {
+            "joyword": "b566ce7bd7820b02bf4b3ce4f527d53385fd6f318875ff1c3c79be9c779d375a",
+            "joyword-cli": "bcf3a60c009a58661f80af6f99b306783274be503f87aec726d91eddee7de844"
+          },
+          "macos-x86_64": {
+            "joyword": "04b08a546a23c1faec8a50b674e5ed8b68d4ca46de0e81d7121d5344896f7650",
+            "joyword-cli": "fa6d67b0eebc36eb00f6e59e3ee01dcca8a225c2e92758a305cf95b22e856d8c"
+          },
+          "windows-x86_64": {
+            "joyword": "7286f1941f1339c234eea44d927b67e3d36428019274af2fdff892c23a1a61a9",
+            "joyword-cli": "d1c798c522653159dfdf3c30d03e555af501de68c0b0b72f6bf60f8854744a8d"
+          },
+          "windows-aarch64": {
+            "joyword": "ef6677f8841d7f35947390104ec127d3e9c87550a8e8f818429d164b2cc1569d",
+            "joyword-cli": "c9f0d075c26f14ab1bde4f78920f25fd0067242910b7335e523afc75e3386ea4"
+          }
+        }
+      },
+      "joydeck": {
+        "tag": "joydeck-v0.6.0",
+        "assetsSHA256": {
+          "joydeck-0.6.0-linux-aarch64-release.deb": "3d6a93a1df9e944e74c9b5875376ef77627c19f185508929eab1fc6a33df776a",
+          "joydeck-0.6.0-linux-aarch64-release.deb.sha256": "1966109e3e63e5cfbb9f60b80241b13b990182cfd5bbeded8c2754fc23de9264",
+          "joydeck-0.6.0-linux-aarch64-release.rpm": "f525078b8489b990a9d28523a49d91e44595dc2825a824f0a0d86cfb282e9a3d",
+          "joydeck-0.6.0-linux-aarch64-release.rpm.sha256": "7c36623bb8e861f9e43fc7a561903d34676bd3b6ac7de6f140b08b3487bd6d28",
+          "joydeck-0.6.0-linux-aarch64-release.tar.gz": "5d23d63bd1c26d63eeb23a8e38e5574ee6771164a3528ed6c2bff5ebe85cdce8",
+          "joydeck-0.6.0-linux-aarch64-release.tar.gz.sha256": "886a5613c24c97f5d315f2023726c20061a994619c096b4d5191932fd36da15e",
+          "joydeck-0.6.0-linux-aarch64-release.zip": "923b1d56d616b7629ed0589bef5cb279b1fc20f4bfc75e45ac6f30d7922f28c7",
+          "joydeck-0.6.0-linux-aarch64-release.zip.sha256": "efb1b49023efe222dfbe06cad4f6a17a152112370911dc7a304c6d84b77e4a93",
+          "joydeck-0.6.0-linux-x86_64-release.deb": "0f984e6bafbb52ef4262ba7bfaabe63cc0668169528dd0369f87a3e060b7ea67",
+          "joydeck-0.6.0-linux-x86_64-release.deb.sha256": "8bd176b719f0ad841270a5501ddc2d3003bb38e083325e5a3fcba8a03be654c3",
+          "joydeck-0.6.0-linux-x86_64-release.rpm": "a76ca1dea119b42a15e64ae22d07b6c8e5ac51c552fee9e0636f0d338acbc233",
+          "joydeck-0.6.0-linux-x86_64-release.rpm.sha256": "e022f552b0b59f5e8f66f7f5338d0266012435422ee07e68cb3d6282c52086ce",
+          "joydeck-0.6.0-linux-x86_64-release.tar.gz": "9b55516143493f715a9c2266d656c7e1885f19e748b9779e727acc219f676e25",
+          "joydeck-0.6.0-linux-x86_64-release.tar.gz.sha256": "1139d8d50bd482f07e434e0b0d98bdb16d1427bd8b19a10893be61eceef0d3b3",
+          "joydeck-0.6.0-linux-x86_64-release.zip": "973e49a07009c857597ca9ceb6cc8ab05282e501e68d8c2d02c463f4751b06f1",
+          "joydeck-0.6.0-linux-x86_64-release.zip.sha256": "6142323173c6257dd23b1ff93eb795a6fda800c361d903afd8bc6ef9ed9223ed",
+          "joydeck-0.6.0-macos-aarch64-release.dmg": "a1805d4aaf12845a6ff8aab5437532510d4a84d5bbd7e8d7f2fbd5745f05853e",
+          "joydeck-0.6.0-macos-aarch64-release.dmg.sha256": "1be91a30e744c758bade2371435bef755f152afc0692fc0f5dc9fa6e51527a6a",
+          "joydeck-0.6.0-macos-aarch64-release.zip": "3f3e5be70cd39de92dcff3af4e6dca9f4f5a180317fc099e1c8dd44f48d83189",
+          "joydeck-0.6.0-macos-aarch64-release.zip.sha256": "fc888979cdc7a958e21b452c193d0404a0c5e5d4886d22e4041c9d5c56ffa3d7",
+          "joydeck-0.6.0-macos-x86_64-release.dmg": "3057e6b7b871e4d5efcefc040abf1cef0d0391eb2b15175fef25b61d78fcd8d5",
+          "joydeck-0.6.0-macos-x86_64-release.dmg.sha256": "2c12c1ddf4c0741e2ec8b7ec147b8fb87ce18e73cfed197f4079023bff07f5d7",
+          "joydeck-0.6.0-macos-x86_64-release.zip": "b09ccfcbf1679de3e75740453f3286a06b26c3eebec33e7e2327a26daa6e9392",
+          "joydeck-0.6.0-macos-x86_64-release.zip.sha256": "f41783dff0a3ae03b95b99dc6145106e7f43192a0eb1a4438bd14ba32eef5bce",
+          "joydeck-0.6.0-windows-aarch64-release-setup.exe": "812f3205dcbf2ee55b156d2dc6830761bd74e065e5b53625d07231c263e3c86d",
+          "joydeck-0.6.0-windows-aarch64-release-setup.exe.sha256": "4fcacc1fc5436038a8476c8b14c2de96d188071e159bcbd8c982c6b469a79ff2",
+          "joydeck-0.6.0-windows-aarch64-release.zip": "8e4fc5d22e3fcd3a617f3f80ff9e50270dd76f1f897f8432032329ade3a92f67",
+          "joydeck-0.6.0-windows-aarch64-release.zip.sha256": "83e1950a28c24c416fb5e33cec9f49ab6c8345fc793b34013eef9b10a3d5998b",
+          "joydeck-0.6.0-windows-x86_64-release-setup.exe": "d458e3a1cfe66f50366ebd994607b7166c2d8489f923527d10fbc1704dc8162b",
+          "joydeck-0.6.0-windows-x86_64-release-setup.exe.sha256": "747a9c5bfce5a0180047081176a92ebde214e589dec8222ac1573021a245d5b2",
+          "joydeck-0.6.0-windows-x86_64-release.zip": "e5d51211fdcabb9aec7bd3f87d39bc1b99affa56559e9be69499fa80bc83575c",
+          "joydeck-0.6.0-windows-x86_64-release.zip.sha256": "ef8281a7e25228fda6ce25316f965f9408886059a2178c5df36a5b1fe1fba760"
+        },
+        "matchedExecutableSHA256": {
+          "linux-x86_64": {
+            "joydeck": "30ceec45266041fb737a1e8559e39187d1db4416e26f323ec2d23c659eb54f91",
+            "joydeck-cli": "4e0cf9fcc7f3f3589bb5b2dd466db50afa84e4413df53ccdfc4b21a83a1a4739"
+          },
+          "linux-aarch64": {
+            "joydeck": "c74a71fbed14d362d625aa05e575fee01ae88412ee5a23ab309d2deaaa4aab61",
+            "joydeck-cli": "722507c48a3f43ae63aaa8c8f1c5e51daf90f55091fe673d9d5702602635d04f"
+          },
+          "macos-aarch64": {
+            "joydeck": "3fc33ab4effb01371dcfc62c3506e5685e00acbb2f3515191231a8120b05765d",
+            "joydeck-cli": "87881a332080faee2a4567813e78e90d2c95dcad44a1fb3936f2f8b5aaa6e399"
+          },
+          "macos-x86_64": {
+            "joydeck": "7807b8a8f364a4ada10e4037b062f6f6ed25bb08b3e885a1493ae00dfa55f733",
+            "joydeck-cli": "d6871573607ec78fa8268287098f7182c7396a1e3e7e1f63620ada46f3cf0864"
+          },
+          "windows-x86_64": {
+            "joydeck": "85aac3e75a62479b7af676a19da22ccfa2af2718062c1b3dbf71d3ffde7a2e9c",
+            "joydeck-cli": "66b0fb323762c72fa73094af892d5a8c3f72137c702629f3f79ccfdc01227b03"
+          },
+          "windows-aarch64": {
+            "joydeck": "bbe658df9c6cb81dfeb2d4a648b8a1f2415206b73fe57db83a2a6a277f430098",
+            "joydeck-cli": "f07b07a6c21dfbd7adaa8ce8d759147b286f7e45a7ca8c5c901a2aa1a8633932"
+          }
+        }
+      },
+      "joysheet": {
+        "tag": "joysheet-v0.6.0",
+        "assetsSHA256": {
+          "joysheet-0.6.0-linux-aarch64-release.deb": "805ae02fa2170f9339d1cf8942bf04ac5a4a250275c2caf0c0ed0bc4d8713d86",
+          "joysheet-0.6.0-linux-aarch64-release.deb.sha256": "7d641f03a855f4da756fe78e11afe0a533f5a3e0a200579d798e8f020ff36108",
+          "joysheet-0.6.0-linux-aarch64-release.rpm": "3e1bf0fd553b32d17a0f0af4801dd92316924c4b93c56088a5afbf28f727493c",
+          "joysheet-0.6.0-linux-aarch64-release.rpm.sha256": "aed68375db90afb5faf668ff83d391a01418b32ef406e53923e2b1cc44b3a6d1",
+          "joysheet-0.6.0-linux-aarch64-release.tar.gz": "03bf58a5292e03a46eca2aa049aa6d3461446b8e270b345c9588da30cbbd59fb",
+          "joysheet-0.6.0-linux-aarch64-release.tar.gz.sha256": "d6709bb5381363c2eee01f3b409c9f64c62e007e6d7ea8394765d473073a943e",
+          "joysheet-0.6.0-linux-aarch64-release.zip": "a3b24d8defe3b229d5e33c24a80bc8df0ce6ea6e591031d8a1081ff1552da54f",
+          "joysheet-0.6.0-linux-aarch64-release.zip.sha256": "e544616132c09d13138106b35ec14dc3e4f69d103870184e4cf943ca21aa0b80",
+          "joysheet-0.6.0-linux-x86_64-release.deb": "6e23ee08c37615b6045765e38fd7fd86d103e5806a4af99ca1f0507a560e4a65",
+          "joysheet-0.6.0-linux-x86_64-release.deb.sha256": "634933f69eef160fd19725c29f1f5275925ccf0834d56753429989df99e34a00",
+          "joysheet-0.6.0-linux-x86_64-release.rpm": "d1e74d2780a8b19fd9d87a13635ae0f5180b771a4b1b5c8a62be7496b921723e",
+          "joysheet-0.6.0-linux-x86_64-release.rpm.sha256": "ddc6d70e9acfcb651c7371b0e68c813645c6a85e54418bc27e637afae48a6d2f",
+          "joysheet-0.6.0-linux-x86_64-release.tar.gz": "8bd4756c090be82f87ccc287018e39a7178beb9619a48dd067bac69c5fc7dc7a",
+          "joysheet-0.6.0-linux-x86_64-release.tar.gz.sha256": "0d712ca05e934737153be5646b4c5a7375cb0352f216f4749e8ab25b1c40af1d",
+          "joysheet-0.6.0-linux-x86_64-release.zip": "c6a2c3912fbd94b8841e6baa5621eb369d91658736f81f46d2a2abadadb85b6c",
+          "joysheet-0.6.0-linux-x86_64-release.zip.sha256": "3d1697c9052b167d308a58aa2a68584fb2b3b8b583dcdaaa1ca2fcd772a7a896",
+          "joysheet-0.6.0-macos-aarch64-release.dmg": "fa4a36032c80b87f480d0d7e964d8e85eb26d0cb91799fc256cdad8cc2a10153",
+          "joysheet-0.6.0-macos-aarch64-release.dmg.sha256": "7def9f1e393366aa7227bf421b0f3cf413634dd86a98a059911e4aa5ca554282",
+          "joysheet-0.6.0-macos-aarch64-release.zip": "2bd7e094fe474fac90f3b8cefa1a614315c7427d20f4ba3c5675495951953077",
+          "joysheet-0.6.0-macos-aarch64-release.zip.sha256": "046712e7348a0681d74fd62e729c71e6a21cd199a9799aa02a99e786b8a45888",
+          "joysheet-0.6.0-macos-x86_64-release.dmg": "801f615c6917706e0146bcbf875781ff46c781b7612c366850b6d6ba0f5b2508",
+          "joysheet-0.6.0-macos-x86_64-release.dmg.sha256": "1cbd217110d865d9f3c3e0387b184a1d74f4c1979b33f766a5bde271fea04085",
+          "joysheet-0.6.0-macos-x86_64-release.zip": "6825a204cc52313c1a7456edba98c0aa6b52f1341eafd50dcd08be8d8a5fc0af",
+          "joysheet-0.6.0-macos-x86_64-release.zip.sha256": "5e79142ac2a8b234d78e25f98f37af6bf8473cfffadd7e46bec733ea98532a82",
+          "joysheet-0.6.0-windows-aarch64-release-setup.exe": "2ba0efe322863432d31b4b92434d8088b4d6b61a9afb4cc8ce6624de786b9ff6",
+          "joysheet-0.6.0-windows-aarch64-release-setup.exe.sha256": "9e1bf6853f85afb221e7cd4be268439ef49cadf73a52ab7ecd115cbfc8a964cc",
+          "joysheet-0.6.0-windows-aarch64-release.zip": "b478cc27c919817a930288c43fe766ddb58b36abdadf6b429b1188e9a471ad5d",
+          "joysheet-0.6.0-windows-aarch64-release.zip.sha256": "47cbd76ca28c142a896bfce69f0f75a8ce670cec8fa3f433a192778dc7de2a88",
+          "joysheet-0.6.0-windows-x86_64-release-setup.exe": "acc0f442ec2b33fd6838e6c0cdad44c6d3524da09cab69d66d16c0220b058faf",
+          "joysheet-0.6.0-windows-x86_64-release-setup.exe.sha256": "88454e5d9f49e98069f438405106602addcd012977d29f14b1ca7aea13e631e6",
+          "joysheet-0.6.0-windows-x86_64-release.zip": "4d3381b62e5c829cce898ac4ec29a135c6c97206067c2b6a8e7a862906e12d5a",
+          "joysheet-0.6.0-windows-x86_64-release.zip.sha256": "682f197229f754c12e8e6e8ee3f09a89a7310b84650bfb57f85f2fef2ca5fc40"
+        },
+        "matchedExecutableSHA256": {
+          "linux-x86_64": {
+            "joysheet": "89ced3bfb90b1325a0f61507b925843705735921620c1d34fbbf6b140e11966c",
+            "joysheet-cli": "24fbbe50ff1645f5e9ffa9e47997356c4ff5e1a3f2ff961708e89de2a03f81cc"
+          },
+          "linux-aarch64": {
+            "joysheet": "eba39d631cf1aa24e76392219e6398c021635792b3047f117f5fdf2b2f61b632",
+            "joysheet-cli": "f51651e2a332521875fe5367d0b0313e08fe05274828827e0aae0f60dfc13e79"
+          },
+          "macos-aarch64": {
+            "joysheet": "c12e399f1d374233f6d6511046fe86aa10887da7da55bebf59bf01f093205bfd",
+            "joysheet-cli": "ca370df72431a9a7aaf8e5c92f2b5461ad8b10cffaa1ec390ba412064d8896d1"
+          },
+          "macos-x86_64": {
+            "joysheet": "3b6f85be942deac8f6307fd49194ba2caec8ebf238c24a4e0cf82d0d6ccd3316",
+            "joysheet-cli": "101fa14487ba91eb4960e580ab82556eccc27290e5d9200af8d13e4f2c0b2f90"
+          },
+          "windows-x86_64": {
+            "joysheet": "d2a7cdee1255b7ff146ac461972182ed90db3a02e977d086c67bb953ffdbbb2f",
+            "joysheet-cli": "c3266466b787e11c39ae7422e574dcd8f6659bc2769142269112615897588203"
+          },
+          "windows-aarch64": {
+            "joysheet": "21fe963159201e1a4806d2e70ae97fec8fcfbddca647c3533eeded00f7221628",
+            "joysheet-cli": "cdb727ea331100659c433070a5b94b5c4e869482b54285494c02d159557f1753"
+          }
+        }
+      }
+    },
+    "0.6.1": {
+      "joyword": {
+        "tag": "joyword-v0.6.1",
+        "assetsSHA256": {
+          "joyword-0.6.1-linux-aarch64-release.deb": "e3222794b19f36f4c1ae71a203a7c2e9948062f8ca283059694df15c249f55eb",
+          "joyword-0.6.1-linux-aarch64-release.deb.sha256": "764491f277cc6fd8ae80e3a0a8287fd53d26ea0fb596b6dfb1e8a7447b2ef049",
+          "joyword-0.6.1-linux-aarch64-release.rpm": "0b315a157b0d00cfc115e2707865fe64103d7df8a7a4383ac5ae3cfc88393b33",
+          "joyword-0.6.1-linux-aarch64-release.rpm.sha256": "75e1b892a54be50343fcf55cacdb598e8b020ff1c3119422a40f6417063ddf55",
+          "joyword-0.6.1-linux-aarch64-release.tar.gz": "f906f9f054371d70e5b67a9795f4aecfc92da5c28da66d8336e2dfdebe1d2f51",
+          "joyword-0.6.1-linux-aarch64-release.tar.gz.sha256": "072ff8b7f451de9ea9f134865f8a4c708a26974110b31cde8c6057dffd853697",
+          "joyword-0.6.1-linux-aarch64-release.zip": "0784905d1a3e653382645b972fa3e5b30d276b4792d7ba80a1629385ddc01e11",
+          "joyword-0.6.1-linux-aarch64-release.zip.sha256": "1722d68d763b8025d317e4a5c5c0d2b678dc51111d9f337eadf8c5c7c7c5bae9",
+          "joyword-0.6.1-linux-x86_64-release.deb": "81cd75db67429fa3163020ae372dfc8d978f50fc8fa8f600d85af4b71cfe8988",
+          "joyword-0.6.1-linux-x86_64-release.deb.sha256": "685ef15d9ffec1a0f419f9258244dcfe666c597edc07cccc6622e911685dfb7e",
+          "joyword-0.6.1-linux-x86_64-release.rpm": "e764ef40c93f24829afd1db5c05cdd0c5183260c3d6994d2bf4c7b758e306327",
+          "joyword-0.6.1-linux-x86_64-release.rpm.sha256": "c7cfb8c181c27aa382949c2999083e9ffc181c3eaf8712f9c27715c43da0bcc4",
+          "joyword-0.6.1-linux-x86_64-release.tar.gz": "8fc5fa922e430b230db6e41af6ab0865a49bda91f692e380d9c12d962339fa0c",
+          "joyword-0.6.1-linux-x86_64-release.tar.gz.sha256": "ef09d57133d54a2dd0b80e1bde6c100cdc5fb82c49e0b134d0dffe2fd2187a18",
+          "joyword-0.6.1-linux-x86_64-release.zip": "e4f685f46398ed6b9b63cba5d06c384558b93cc91090a5cc48d29fa4a2db9ee6",
+          "joyword-0.6.1-linux-x86_64-release.zip.sha256": "e75c6072fb292b936b9ed0fdba2d9798c6192d2bd017cd24b039da557f683e9c",
+          "joyword-0.6.1-macos-aarch64-release.dmg": "ecd96eccefe28cf0c52a0c6ea5382d66c955866a7a2bd489e04945d0ec813e55",
+          "joyword-0.6.1-macos-aarch64-release.dmg.sha256": "74b2c520c77a7d5b43bdf14e9d4c6d7bc8c83b71f0ea6bffec1d03570ad7f35e",
+          "joyword-0.6.1-macos-aarch64-release.zip": "b7d7139c36ffdd6f0d2f24ff35f06da55c9d58a3f22cebf42e9c2c3e3e2d6189",
+          "joyword-0.6.1-macos-aarch64-release.zip.sha256": "72275f08554499216f31189f8bbf2139839f4ba86691b7771999d7aede2f09db",
+          "joyword-0.6.1-macos-x86_64-release.dmg": "c71fef88d4bee493a1bfae8848029f3a78fa7b7c81a94d775e9c5227d73445a7",
+          "joyword-0.6.1-macos-x86_64-release.dmg.sha256": "e544af4199a0f375158557f17dcfa533c44c4fae097d029869b4f0699e9846ff",
+          "joyword-0.6.1-macos-x86_64-release.zip": "c4e5a1b408e2d6293c552c9bf5b129ed64d397ef4e9e6581eb20a8defb572881",
+          "joyword-0.6.1-macos-x86_64-release.zip.sha256": "66339c48816b053e10081a9f6264690b6a4cc4d43c0ab4aa5802e73c497182f3",
+          "joyword-0.6.1-windows-aarch64-release-setup.exe": "7204ba2180138729543aae7a2240b0af19a3c264019f46099ce71eb8ceb70e2e",
+          "joyword-0.6.1-windows-aarch64-release-setup.exe.sha256": "08cc4f276e8d839d69dc8c4cd9d8cb2054ac2b9fc84ccf59b083d97ed1458ee8",
+          "joyword-0.6.1-windows-aarch64-release.zip": "3dc46fc0836236e5b8e42e02db2bd7bee8bdad287c053b3bc94fec9ab42aed6c",
+          "joyword-0.6.1-windows-aarch64-release.zip.sha256": "f91a8ebabc026204a34cba5e0e5ffcaaba92cda244d7da02d0adafea1fbda30f",
+          "joyword-0.6.1-windows-x86_64-release-setup.exe": "a3cb354d87ff7bc19af49827a5b40d559a69bc7a3815aafb9c69ab27b534f46d",
+          "joyword-0.6.1-windows-x86_64-release-setup.exe.sha256": "6509af557f688ef307c8c662fb7decd07bf5139d216244bc39de4f9692c28c3e",
+          "joyword-0.6.1-windows-x86_64-release.zip": "8d43fbeb01de7ee1acd84667c6e2892a0df528f5f9d75d05676bd2d7a84c904d",
+          "joyword-0.6.1-windows-x86_64-release.zip.sha256": "52795650279fbd72374e0d52d86aca86c0534d2eec1e468855a4628585eafc34"
+        },
+        "matchedExecutableSHA256": {
+          "linux-x86_64": {
+            "joyword": "823f3f7c63e1bdc1835b2eeda0e2164ba184c64033b2ee9c9e7805836420b56b",
+            "joyword-cli": "6e46de6189d55068e6a3452b8fe17e874bf18aca653084d7ddff488ae173f10c"
+          },
+          "linux-aarch64": {
+            "joyword": "56f8cd599c42bb279f136c73b84a1b31f9cbabc47ada1f29cf0e39fe7c3dc11e",
+            "joyword-cli": "30d701ddb98b7e507cefcb2a13b41459544423978bd19c481bee2081f6fceb39"
+          },
+          "macos-aarch64": {
+            "joyword": "81aece2f18b6bb5c7d2d67b26e4f256bb57c1b7530840f3fa0d786ebe92726ab",
+            "joyword-cli": "4e67c3cbaeaf7b3e5096e8e781a712f13eb4451268eea0047dbc7e513a1fd5ad"
+          },
+          "macos-x86_64": {
+            "joyword": "dda8d1a4b0cb57e2a65c44b2e1f795c0aa50d672df0d7f8f22efb7a399d69500",
+            "joyword-cli": "a046161f7a24b40b1fefca24ba29677b84fe3d7cfcfb642a51abec16c9c45ebe"
+          },
+          "windows-x86_64": {
+            "joyword": "7059bdc087411c670f7bb4419ca7e6459bb3178d35d5bf3edf9bb929b83ce5fb",
+            "joyword-cli": "7bfe9001aa5b51faeb2838c1104b9c3ee8f2b533974ecd504478a27ccc57b867"
+          },
+          "windows-aarch64": {
+            "joyword": "073aba6086331b08cd705272a8030b0558585b23f2decaf0ffe6d874c3e7355b",
+            "joyword-cli": "f2452f1c01e2fc0888f563391c95034c7d78a80f8a4647d03d461cf49352ff8b"
+          }
+        }
+      },
+      "joydeck": {
+        "tag": "joydeck-v0.6.1",
+        "assetsSHA256": {
+          "joydeck-0.6.1-linux-aarch64-release.deb": "ea9f9961f247bf74e044c71f4aacc4b72eea97ccd0bcc0f6b0cd88f7f1fab06c",
+          "joydeck-0.6.1-linux-aarch64-release.deb.sha256": "3fb62442f27aa1f366a3f0a5ce5680e8012d519426a4200f0a99dac659a18f5e",
+          "joydeck-0.6.1-linux-aarch64-release.rpm": "c0a96274f57acfeef7c17c539f7d59177467f36f705f81cf10bd33ad8236a754",
+          "joydeck-0.6.1-linux-aarch64-release.rpm.sha256": "435280fe157684d7c5633c5773d5824363e5cf4be3a2e22924248935cd16d840",
+          "joydeck-0.6.1-linux-aarch64-release.tar.gz": "f3571b2da390b2eb5a5891bd040880f4902c918a598a6e1de4e8b6423f59d98c",
+          "joydeck-0.6.1-linux-aarch64-release.tar.gz.sha256": "5df6a3a6405b99a409efaa9f53c4ec694ff0f34e80b5c6f8e99973100d040871",
+          "joydeck-0.6.1-linux-aarch64-release.zip": "5612426d04b29cb0812c0f57b8111b7e21e19e26568a0c61c73746d302225598",
+          "joydeck-0.6.1-linux-aarch64-release.zip.sha256": "a460b3282a39afce8023cdda933d3de235d554299ed1b8f5bb8150d66ec506bf",
+          "joydeck-0.6.1-linux-x86_64-release.deb": "e017ccc685b81f0a994dfdab53982678f419b2800ab1b404abb8d4f9a46907f0",
+          "joydeck-0.6.1-linux-x86_64-release.deb.sha256": "43f7199f9e6c4b73c68ad44f18b55d72d4351d0347fcf319203b6fa850c637fe",
+          "joydeck-0.6.1-linux-x86_64-release.rpm": "5218facdfc905fdc42a4a7d80397c80dc951830f046468dd7efbdd474f8e2c55",
+          "joydeck-0.6.1-linux-x86_64-release.rpm.sha256": "3fcd14957310823c5e7808b7d1c42d6597b5f31a0056f31bc0cd39ba67c4d0bc",
+          "joydeck-0.6.1-linux-x86_64-release.tar.gz": "3c33c052ae0c12fcb2e82925127dbd240bad03919c848bc1bad499e345fb061b",
+          "joydeck-0.6.1-linux-x86_64-release.tar.gz.sha256": "6eece1910359deaf1b41e3e9d26497c9fe74ec2206948b7245c147357114002c",
+          "joydeck-0.6.1-linux-x86_64-release.zip": "d87f41cea7efe523d06ede13c8846a19e8cf10aaf2ff51937bb9e79c015a8267",
+          "joydeck-0.6.1-linux-x86_64-release.zip.sha256": "a59d6cf14bf2d02728b5c2dbe848ef533b742fe11ad0c7523c94549240b0a118",
+          "joydeck-0.6.1-macos-aarch64-release.dmg": "ff7a939981067da40dea154fe431a354774d5433d0e384ccaf95cf758d593dc7",
+          "joydeck-0.6.1-macos-aarch64-release.dmg.sha256": "337ae87bfa3a45505fb6d1f65f9047cba6b9be329a4d96a06d3dbb4582338456",
+          "joydeck-0.6.1-macos-aarch64-release.zip": "795d22a1cf6303594382deb04a3b07273ef5d86890c99a8e60479279ec255a3c",
+          "joydeck-0.6.1-macos-aarch64-release.zip.sha256": "23f28f35b9272583ee5e4cef19fe426f449dd9fb758e7173f3589b08e9062018",
+          "joydeck-0.6.1-macos-x86_64-release.dmg": "e4e1e22e2aa3b2e2fcb91455873f9317debf9d54c4020b203bb65a4f14c38ded",
+          "joydeck-0.6.1-macos-x86_64-release.dmg.sha256": "1dbfb068030bac2243e0489b4f74f800c93ceacc3c871d9bb39d602dcb2c0a6b",
+          "joydeck-0.6.1-macos-x86_64-release.zip": "9414f79344e42e969a9d1a74893f294427fa0c291b52254ce9f9009abd8b7d49",
+          "joydeck-0.6.1-macos-x86_64-release.zip.sha256": "55c286d4404746feb205ce7dfae26cd82b10957299f722f46ce8072bd6e0c47c",
+          "joydeck-0.6.1-windows-aarch64-release-setup.exe": "4db2b8fccc426c818394d5e21e17603c98432f47a32f29fe6b4d66d2caf4ec15",
+          "joydeck-0.6.1-windows-aarch64-release-setup.exe.sha256": "9767c6e421d7380c0da290440dd60ee36926372aa2c3dd888f1dda2c9c1ccf60",
+          "joydeck-0.6.1-windows-aarch64-release.zip": "489b909ef5b6b9ca8a62a04145c115fae5e116f0dda0224592789a7558413c9b",
+          "joydeck-0.6.1-windows-aarch64-release.zip.sha256": "bc73000dfb6a9c3106ff164df3b3d1010eca8221c9f578c77e37a82a6234df70",
+          "joydeck-0.6.1-windows-x86_64-release-setup.exe": "12753fa5646ccce11646f0c153b0f10a2aa6a0416a3c7a94f45ca9a5c3d98849",
+          "joydeck-0.6.1-windows-x86_64-release-setup.exe.sha256": "4786a556d229fa5c94205fc786bffad68f262cbe1fa66e42dc4e61ec1c304135",
+          "joydeck-0.6.1-windows-x86_64-release.zip": "c09fd9c28ebba497d8405e41535ba792ee120daf4c9378c1a0264883c436b794",
+          "joydeck-0.6.1-windows-x86_64-release.zip.sha256": "75ac527b8c2176f14db3311da4a22d96e61ebe39fe388413b94bb3f32adf7fbc"
+        },
+        "matchedExecutableSHA256": {
+          "linux-x86_64": {
+            "joydeck": "96da0236d70e8ccd88567f94691bcb802e7aa0d8f14d50128e9ab2409aa2981d",
+            "joydeck-cli": "d9a5411fb1241229c74e83aa7a3f1e83e0562d17a91dc85acfec04a1cf32287a"
+          },
+          "linux-aarch64": {
+            "joydeck": "940c8e27938255b52d1397174c418716e6b927df829286deea50ef80f45a58f3",
+            "joydeck-cli": "7d379c874276e3d43ce2c7b8dc424d70385ff0445b3b4ac623e001eba5b78eb3"
+          },
+          "macos-aarch64": {
+            "joydeck": "ee789d6c09d00b72b285bfffa6c09b10e0c9b72cc14bb899f6910f5d14fff769",
+            "joydeck-cli": "50e643cae7d25422fb8ff8f71cceaf595c1eabbf0992022afe816ec97a22bfda"
+          },
+          "macos-x86_64": {
+            "joydeck": "fb8d573308e922feed866820281b4292226c121c4718f697177a4eb703937134",
+            "joydeck-cli": "68889b5137b92057726acf03a0264a30009ba6efb34e72d108c1dcc6ed713ec1"
+          },
+          "windows-x86_64": {
+            "joydeck": "cd1075b0187e8a991404414a2489dd365bcaca0def5d5fbbb0e425368386a23a",
+            "joydeck-cli": "ec2396547f157bf3549abbf45855bd4ec9343bf8722e5a19cf8d8d2c24e5ed5d"
+          },
+          "windows-aarch64": {
+            "joydeck": "c9b2567ee83b59e94ba709da443a4cd4ad0e2a4725dd62803758d652e9d2e8f4",
+            "joydeck-cli": "9b4955724fa19c0afa88be514ced7b270b32fad82a4aba6a8b5bf6e9a82f7aec"
+          }
+        }
+      },
+      "joysheet": {
+        "tag": "joysheet-v0.6.1",
+        "assetsSHA256": {
+          "joysheet-0.6.1-linux-aarch64-release.deb": "a986c823593d21cce04604d4f99f5fccf10113b0810409dc4294d722d03d7f09",
+          "joysheet-0.6.1-linux-aarch64-release.deb.sha256": "1364660420fffc6a5843766e5454ee7d203bb1b96f302cc1ae0a4084231383c7",
+          "joysheet-0.6.1-linux-aarch64-release.rpm": "be5086a3bc897505c253eb09356cc577f1fd339716b1b496a83b78e392237b93",
+          "joysheet-0.6.1-linux-aarch64-release.rpm.sha256": "a58e7d3edc1107eb4a7ce3a2d5f279cfaad1a09ed754bcb7a2a13945508b1339",
+          "joysheet-0.6.1-linux-aarch64-release.tar.gz": "1eeaf9ae8118d4d01c0eff5ac68953adce245250d089fce0b2365e8703ab1fb4",
+          "joysheet-0.6.1-linux-aarch64-release.tar.gz.sha256": "edeb1cd3fb23319bc07d0b1de4daa819bb46860c9f3adaa3a000d3861495818e",
+          "joysheet-0.6.1-linux-aarch64-release.zip": "2f2ae950eac49ec32e0f7a0a656b65b56a5c2f957aa96492e8f5dc5f1e77f353",
+          "joysheet-0.6.1-linux-aarch64-release.zip.sha256": "fb2156c03c08610b36aff20996acdd54520e678e848b7f17e57f8ae389841011",
+          "joysheet-0.6.1-linux-x86_64-release.deb": "20fafb57e832275ea27fe3290ff31cc865f7af2562b061d2a0423129e345bfb4",
+          "joysheet-0.6.1-linux-x86_64-release.deb.sha256": "dd73d8ddb4c06e4ccf24ce9804b003e199c3a7ba3a7db747e418bd94ed30d215",
+          "joysheet-0.6.1-linux-x86_64-release.rpm": "bb8774489ded4fc9b3cbeb3ff27701d8fdae79ad28827d4b8f8aaf572ff07883",
+          "joysheet-0.6.1-linux-x86_64-release.rpm.sha256": "00443bf8b23f51cddf71c6b212bb2e6c54e205532df79ba1524b8a48d6838e01",
+          "joysheet-0.6.1-linux-x86_64-release.tar.gz": "e8ae50cbcdbafe1dda4ee85058a7217992e0fcf0c1ab114cee28ae7f18cb6700",
+          "joysheet-0.6.1-linux-x86_64-release.tar.gz.sha256": "6b1d69026693a6e6860ae27fc34dab19f64aa8c14d9d2a2d1370d9fc2b6d4cc6",
+          "joysheet-0.6.1-linux-x86_64-release.zip": "42c9678d73c465f717a6f1a6e98713903dc70f46a885ab9116cab3965aa7ba13",
+          "joysheet-0.6.1-linux-x86_64-release.zip.sha256": "16c6eed0f73d787e219322a6f86f843ee9a7ee3c593aa9021ebdc5f75e6e0b9c",
+          "joysheet-0.6.1-macos-aarch64-release.dmg": "28050631302748d4323dcc47332f6622390c6c41eebea29ccb06121730595ab1",
+          "joysheet-0.6.1-macos-aarch64-release.dmg.sha256": "ee64a7c6635f1284d3e87c4324b6b4692276dfae40f32397c3d07c9dcc9a8708",
+          "joysheet-0.6.1-macos-aarch64-release.zip": "77a91bb0405c7c26f6c54ff5948c15f7647fd2992cfe05fd8b105348e3326a4c",
+          "joysheet-0.6.1-macos-aarch64-release.zip.sha256": "9c09f24d3f6c3065290a07e34bae3ba9f39c9b63b210c5b579e4798976d3dcb3",
+          "joysheet-0.6.1-macos-x86_64-release.dmg": "7cc773b49adf3ab2fdb8fda20b446dd4c9b146fc5a876191792dd752cea2637f",
+          "joysheet-0.6.1-macos-x86_64-release.dmg.sha256": "b89bd676008754c295f7dfef2a69e7b7471ee5a890175ff919461918296f703a",
+          "joysheet-0.6.1-macos-x86_64-release.zip": "263d8c7e39b20d9fce97a462bf2a3381d41e578a7420a7994cedde528e0e91ea",
+          "joysheet-0.6.1-macos-x86_64-release.zip.sha256": "e93de6517c2fb9eee1a618397b58b1425357009ad0a41c11cf99c2d0e87e632e",
+          "joysheet-0.6.1-windows-aarch64-release-setup.exe": "5cb3bb795041d03bd62ab4b6324a62f80e25be0d6067717294264f4ace8aa568",
+          "joysheet-0.6.1-windows-aarch64-release-setup.exe.sha256": "7ece017e8f127f624943b4a382ffe2b7f659e5972af237a01c1cca133b169c82",
+          "joysheet-0.6.1-windows-aarch64-release.zip": "3a469639731c6f68da151646439e966c54116dc0e33d2f5c59092c3628cb3b20",
+          "joysheet-0.6.1-windows-aarch64-release.zip.sha256": "4f7348f9387380d58f5b23939c034c818456e4f30ef1b83e6fe15a988d6d40ee",
+          "joysheet-0.6.1-windows-x86_64-release-setup.exe": "f345740c2468a32f11f53662c610c52bb9317b90f90104c2791fec57c43775c9",
+          "joysheet-0.6.1-windows-x86_64-release-setup.exe.sha256": "388d148ae05b9275e7f39e70c468edf99787861cba7376059e66d47154b37e96",
+          "joysheet-0.6.1-windows-x86_64-release.zip": "5cf4db8a91d7a03831e8d8e23ea25fa5ee0523ce087f3f6dab8795ad4d8cbf33",
+          "joysheet-0.6.1-windows-x86_64-release.zip.sha256": "6ca2bf8fa0c05d17df566ee697a54b22c3abf33749a24a71f7770d031bd3b483"
+        },
+        "matchedExecutableSHA256": {
+          "linux-x86_64": {
+            "joysheet": "f2d40aedad6a283a2a4079e3f5c023f06935741626f3e989d099897b8d6dbe7b",
+            "joysheet-cli": "f5083e7a08de6150156db0fa86ceef6986bf2cabfe65373654dc61d193662be5"
+          },
+          "linux-aarch64": {
+            "joysheet": "8fa1a6e6c32852f55bcf720f4c8be153f9d82c8246b7e720c0e28509c4f2e471",
+            "joysheet-cli": "f49dbb76a8a37ad91db474e9f19c6e26b1069295d745308c98314db9944ceb30"
+          },
+          "macos-aarch64": {
+            "joysheet": "1ecf3e1362420dbcce1ef4a75ce50eb95bb0b7bf64049a09f6653704ec1bd4eb",
+            "joysheet-cli": "1680eae3afd194a6af43d382e2b0beb2ba3ed6fe4f00702d0ccf467cce1b5793"
+          },
+          "macos-x86_64": {
+            "joysheet": "416910f57ac3945f5bd81654ca6b165f7b08980b7c8157406bb5f04114999943",
+            "joysheet-cli": "e5fa48441920eef20e0ffd781b29c9c75b833e726e0f670cd58a34597b5145bc"
+          },
+          "windows-x86_64": {
+            "joysheet": "f6783e6a79111f5551a69a1c286cf1d8229c46c2891a677f88f209d30b4f1fd6",
+            "joysheet-cli": "fabe34ab04adaaeaa37374c1b180817742fb04d0dd09f397a4f24bc610438486"
+          },
+          "windows-aarch64": {
+            "joysheet": "b375dab52899b56144694a2c2c2ca019670011d64ffc258e19f029c6f11bafaa",
+            "joysheet-cli": "afb39ce8661ab336b17cf0bffaaa9736e0c8b9c22de3b86cc987fff54f716804"
+          }
+        }
+      }
+    }
+  },
+  "selectedBy060": [
+    "joydeck-0.6.1-linux-aarch64-release.deb",
+    "joydeck-0.6.1-linux-aarch64-release.rpm",
+    "joydeck-0.6.1-linux-aarch64-release.zip",
+    "joydeck-0.6.1-linux-x86_64-release.deb",
+    "joydeck-0.6.1-linux-x86_64-release.rpm",
+    "joydeck-0.6.1-linux-x86_64-release.zip",
+    "joydeck-0.6.1-macos-aarch64-release.zip",
+    "joydeck-0.6.1-macos-x86_64-release.zip",
+    "joydeck-0.6.1-windows-aarch64-release-setup.exe",
+    "joydeck-0.6.1-windows-aarch64-release.zip",
+    "joydeck-0.6.1-windows-x86_64-release-setup.exe",
+    "joydeck-0.6.1-windows-x86_64-release.zip",
+    "joysheet-0.6.1-linux-aarch64-release.deb",
+    "joysheet-0.6.1-linux-aarch64-release.rpm",
+    "joysheet-0.6.1-linux-aarch64-release.zip",
+    "joysheet-0.6.1-linux-x86_64-release.deb",
+    "joysheet-0.6.1-linux-x86_64-release.rpm",
+    "joysheet-0.6.1-linux-x86_64-release.zip",
+    "joysheet-0.6.1-macos-aarch64-release.zip",
+    "joysheet-0.6.1-macos-x86_64-release.zip",
+    "joysheet-0.6.1-windows-aarch64-release-setup.exe",
+    "joysheet-0.6.1-windows-aarch64-release.zip",
+    "joysheet-0.6.1-windows-x86_64-release-setup.exe",
+    "joysheet-0.6.1-windows-x86_64-release.zip",
+    "joyword-0.6.1-linux-aarch64-release.deb",
+    "joyword-0.6.1-linux-aarch64-release.rpm",
+    "joyword-0.6.1-linux-aarch64-release.zip",
+    "joyword-0.6.1-linux-x86_64-release.deb",
+    "joyword-0.6.1-linux-x86_64-release.rpm",
+    "joyword-0.6.1-linux-x86_64-release.zip",
+    "joyword-0.6.1-macos-aarch64-release.zip",
+    "joyword-0.6.1-macos-x86_64-release.zip",
+    "joyword-0.6.1-windows-aarch64-release-setup.exe",
+    "joyword-0.6.1-windows-aarch64-release.zip",
+    "joyword-0.6.1-windows-x86_64-release-setup.exe",
+    "joyword-0.6.1-windows-x86_64-release.zip"
+  ],
+  "sbom": [
+    {
+      "product": "joydeck",
+      "target": "x86_64-unknown-linux-gnu",
+      "packages": 596,
+      "missing": [],
+      "strict": true
+    },
+    {
+      "product": "joydeck",
+      "target": "aarch64-unknown-linux-gnu",
+      "packages": 595,
+      "missing": [],
+      "strict": true
+    },
+    {
+      "product": "joydeck",
+      "target": "aarch64-apple-darwin",
+      "packages": 496,
+      "missing": [],
+      "strict": true
+    },
+    {
+      "product": "joydeck",
+      "target": "x86_64-apple-darwin",
+      "packages": 497,
+      "missing": [],
+      "strict": true
+    },
+    {
+      "product": "joydeck",
+      "target": "x86_64-pc-windows-msvc",
+      "packages": 483,
+      "missing": [],
+      "strict": true
+    },
+    {
+      "product": "joydeck",
+      "target": "aarch64-pc-windows-msvc",
+      "packages": 485,
+      "missing": [],
+      "strict": true
+    },
+    {
+      "product": "joysheet",
+      "target": "x86_64-unknown-linux-gnu",
+      "packages": 577,
+      "missing": [],
+      "strict": true
+    },
+    {
+      "product": "joysheet",
+      "target": "aarch64-unknown-linux-gnu",
+      "packages": 576,
+      "missing": [],
+      "strict": true
+    },
+    {
+      "product": "joysheet",
+      "target": "aarch64-apple-darwin",
+      "packages": 475,
+      "missing": [],
+      "strict": true
+    },
+    {
+      "product": "joysheet",
+      "target": "x86_64-apple-darwin",
+      "packages": 476,
+      "missing": [],
+      "strict": true
+    },
+    {
+      "product": "joysheet",
+      "target": "x86_64-pc-windows-msvc",
+      "packages": 454,
+      "missing": [],
+      "strict": true
+    },
+    {
+      "product": "joysheet",
+      "target": "aarch64-pc-windows-msvc",
+      "packages": 456,
+      "missing": [],
+      "strict": true
+    },
+    {
+      "product": "joyword",
+      "target": "x86_64-unknown-linux-gnu",
+      "packages": 634,
+      "missing": [],
+      "strict": true
+    },
+    {
+      "product": "joyword",
+      "target": "aarch64-unknown-linux-gnu",
+      "packages": 633,
+      "missing": [],
+      "strict": true
+    },
+    {
+      "product": "joyword",
+      "target": "aarch64-apple-darwin",
+      "packages": 539,
+      "missing": [],
+      "strict": true
+    },
+    {
+      "product": "joyword",
+      "target": "x86_64-apple-darwin",
+      "packages": 540,
+      "missing": [],
+      "strict": true
+    },
+    {
+      "product": "joyword",
+      "target": "x86_64-pc-windows-msvc",
+      "packages": 517,
+      "missing": [],
+      "strict": true
+    },
+    {
+      "product": "joyword",
+      "target": "aarch64-pc-windows-msvc",
+      "packages": 519,
+      "missing": [],
+      "strict": true
+    }
+  ],
+  "rpmIsolated": [
+    "install 0.6.0 YES",
+    "upgrade 0.6.1 YES",
+    "rollback 0.6.0 YES",
+    "uninstall YES"
+  ],
+  "localUos25": {
+    "joyword": {
+      "filesSHA256": {
+        "joyword-0.6.1-linux-x86_64-release.tar.gz": "46de10cd21b4ccc77e6d29639424d7ae4aebd91b662b5b15a9a70ed0b322e5b5",
+        "joyword-0.6.1-linux-x86_64-release.zip": "3c1fa97331a5a6ed0949cacb75f1aa20d874daeb14a88458f58dda74f7ace7ab",
+        "joyword-0.6.1-linux-x86_64-release.deb": "09cd400cae41dafce133700198cdd9bd4c409cf17b3e33811649930b304a4425"
+      },
+      "binariesSHA256": {
+        "joyword": "cbe10012697c8bfbd6f2a50c7f791b49d0280dd8c46b63c4f5e5c101ab9b689e",
+        "joyword-cli": "3af7bd160e8b8aac9aba1a475143c0ae28bb7f89711eb572f14cdee204354d87"
+      },
+      "debDepends": "libc6 (>= 2.28), libgcc-s1 | libgcc1, libxcb1, libxkbcommon0, libxkbcommon-x11-0, libfontconfig1, libvulkan1, libwayland-client0, libx11-xcb1, xdg-utils",
+      "cliFromTempDirectory": true
+    },
+    "joydeck": {
+      "filesSHA256": {
+        "joydeck-0.6.1-linux-x86_64-release.tar.gz": "3a2e3fb69fc41e6ce3c604fcd5c8c4ea706b73848d30eabfd3aed899dbaeec9e",
+        "joydeck-0.6.1-linux-x86_64-release.zip": "218de948f98306443041ebf2ac86ee41a0c1ac557def7328ef717334cd883edd",
+        "joydeck-0.6.1-linux-x86_64-release.deb": "cc9e1612dd92f6aa7b871416ccb3af36963589cef94f36e31ecfbc9d13e52938"
+      },
+      "binariesSHA256": {
+        "joydeck": "c01bc591c9f5a04d7631c8734e667079736725a1bfa4dfe51e17c2899e978af4",
+        "joydeck-cli": "ef6d9b9082b1d71d47f48f7122b8122db5f17a6b6e4ab5a7a7c0e6ca13082ca5"
+      },
+      "debDepends": "libc6 (>= 2.28), libgcc-s1 | libgcc1, libxcb1, libxkbcommon0, libxkbcommon-x11-0, libfontconfig1, libvulkan1, libwayland-client0, libx11-xcb1, xdg-utils",
+      "cliFromTempDirectory": true
+    },
+    "joysheet": {
+      "filesSHA256": {
+        "joysheet-0.6.1-linux-x86_64-release.tar.gz": "f03177cd8377e2874c108efe4e1e14cdbf926546971eda50bcf52d2018095d81",
+        "joysheet-0.6.1-linux-x86_64-release.zip": "96f8f6235268b509d7af1045572ebaa936063a811b43cdc1b649791d62dd9549",
+        "joysheet-0.6.1-linux-x86_64-release.deb": "8cdfb82a46db02dc0877e7b0e53f69911ab245fd635cb9ba89a1087948eab135"
+      },
+      "binariesSHA256": {
+        "joysheet": "c0c694eedb6696ae0cffffcfac3c7e057ae1520e28af695495864d7958b32f66",
+        "joysheet-cli": "cff46d1ec79444cf25d1e05b5ab33f7f2a6c69c324522e96cb248f7e4fa70b6e"
+      },
+      "debDepends": "libc6 (>= 2.28), libgcc-s1 | libgcc1, libxcb1, libxkbcommon0, libxkbcommon-x11-0, libfontconfig1, libvulkan1, libwayland-client0, libx11-xcb1, xdg-utils",
+      "cliFromTempDirectory": true
+    }
+  },
+  "localGui": {
+    "joyword": {
+      "binarySha256": "cbe10012697c8bfbd6f2a50c7f791b49d0280dd8c46b63c4f5e5c101ab9b689e",
+      "sourceUnchanged": true,
+      "title": "Markdown.md — JoyWord",
+      "windowSha256": "5cfe4a1d14713634d779149b6e8c883f2263022dbc9875a9bec75a4945b9a739"
+    },
+    "joydeck": {
+      "binarySha256": "c01bc591c9f5a04d7631c8734e667079736725a1bfa4dfe51e17c2899e978af4",
+      "sourceUnchanged": true,
+      "title": "r1-preview.pptx - JoyDeck",
+      "windowSha256": "7e46bbf926477dad44618cc63b16cea112aaaafffd6111c49bbca7683bb9ef74"
+    },
+    "joysheet": {
+      "binarySha256": "c0c694eedb6696ae0cffffcfac3c7e057ae1520e28af695495864d7958b32f66",
+      "sourceUnchanged": true,
+      "title": "中文 报表.xlsx — JoySheet",
+      "windowSha256": "fe15e57cdc47572c69107d7483ed746d2e16ca1211e367a867306bf2e244b8af",
+      "replaceBlankC1": 14
+    }
+  }
+}

@@ -14,7 +14,7 @@ from zipfile import ZipFile
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from native_pilot_support import app, digest, port, wait, word_request
-from verify_save_changes import word_keys
+from verify_save_changes import save_and_close_word
 
 
 def picture_anchor():
@@ -211,7 +211,15 @@ def verify(binary, out, grow=False, facing=False, reference_cli=None, stories=Fa
             patch = wait(lambda: next((e for e in events(offset) if e.get("stage") == "layout_patch"), None),
                          "affected pages calculated by the editor", proc)
             last_dirty = patch["lastPage"]
-            assert patch["firstPage"] == (1 if stories and previous_pages != current_pages else first_page), patch
+            # The patch is the repaint range, including NUMPAGES fields before
+            # the edited section. Locate those fields in the independent PDF.
+            start = first_page
+            if previous_pages != current_pages:
+                if stories:
+                    start = 1
+                elif remote_fields:
+                    start = min(start, *(v["physicalPage"] for v in remote_checks["original"].values()))
+            assert patch["firstPage"] == start, patch
             if previous_pages != current_pages:
                 assert last_dirty == max(previous_pages, current_pages), patch
             else:
@@ -232,10 +240,8 @@ def verify(binary, out, grow=False, facing=False, reference_cli=None, stories=Fa
                 patches[-1]["distantPagesDisplayed"] = visits
                 command("edit.goto", page=first_page)
             previous_pages = current_pages
-        keypress = word_keys(proc)
-        keypress("new")
-        keypress("enter")
-        keypress("enter")
+        save_and_close_word(proc)
+
         def saved():
             with ZipFile(working) as z:
                 doc = ET.fromstring(z.read("word/document.xml"))
@@ -251,7 +257,7 @@ def verify(binary, out, grow=False, facing=False, reference_cli=None, stories=Fa
                 assert sum(next((v for k,v in t.attrib.items() if k.endswith('}val')),None) in ("evenPage","oddPage") for t in doc.findall(".//{*}sectPr/{*}type")) == 3
             assert sum("Numbered note" in "".join(n.itertext()) for n in notes) == 3
             return True
-        wait(saved, "saved document and numbered notes", proc)
+        assert saved(), "saved document and numbered notes"
     with app(binary, args, out, env, "reopen.log") as proc:
         reopened = wait(inspect, "saved copy reopened", proc)
         assert reopened["text"] == expected and reopened["summary"]["pages"] == after["summary"]["pages"]

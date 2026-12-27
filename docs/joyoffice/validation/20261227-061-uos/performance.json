@@ -1,0 +1,805 @@
+{
+  "duringBuild": {
+    "0.6.1": {
+      "deck": {
+        "platform": "Linux-6.18.57-061857-generic-x86_64-with-glibc2.38",
+        "binarySha256": "96da0236d70e8ccd88567f94691bcb802e7aa0d8f14d50128e9ab2409aa2981d",
+        "fixtureSha256": "2644d3e6925aa788f7a4629c9a639ecfb4a5f9ba37951135a08db35102949067",
+        "operation": "undo and redo a background-color edit on the first media-rich slide",
+        "start": "immediately before sending the guarded mutation to the live desktop",
+        "end": "X Present pixmap CompleteNotify UST, pixels read on delivery",
+        "crop": [
+          494,
+          381,
+          288,
+          156
+        ],
+        "canvasHashes": {
+          "document.undo": 8128762927311940131,
+          "document.redo": 16238668113080605763
+        },
+        "samplesMs": [
+          49.066,
+          74.4817,
+          59.6133,
+          62.8968,
+          88.7836,
+          80.6264,
+          69.9728,
+          75.1811,
+          68.8277,
+          80.4377,
+          80.3543,
+          79.6873,
+          71.7552,
+          60.6982,
+          85.0677,
+          57.0673,
+          61.887,
+          85.0723,
+          67.8648,
+          76.1794
+        ],
+        "p95Ms": 85.0723,
+        "sampledPeakRssKiB": 225004,
+        "p50Ms": 71.7552,
+        "p99Ms": 88.7836
+      },
+      "sheet100": {
+        "system": "Linux-6.18.57-061857-generic-x86_64-with-glibc2.38",
+        "rows": 100,
+        "binarySha256": "f2d40aedad6a283a2a4079e3f5c023f06935741626f3e989d099897b8d6dbe7b",
+        "method": "X Present pixmap CompleteNotify UST, crop read at event delivery",
+        "origin": "immediately before sending the edit.commit request over the loopback control transport",
+        "crop": [
+          148,
+          281,
+          75,
+          72
+        ],
+        "alternatingCellPixelHashes": [
+          14035177168054893988,
+          13041099966780303178
+        ],
+        "samplesMs": [
+          38.1195,
+          53.1752,
+          56.4456,
+          37.1803,
+          43.2161,
+          39.3032,
+          50.6783,
+          58.498,
+          41.9695,
+          49.2334,
+          27.4182,
+          43.0375,
+          41.9259,
+          46.9524,
+          34.673,
+          29.3017,
+          38.7026,
+          103.2984,
+          42.1035,
+          49.7916
+        ],
+        "p95Ms": 58.498,
+        "sampledPeakRssKiB": 144936,
+        "p50Ms": 42.1035,
+        "p99Ms": 103.2984
+      },
+      "sheet100000": {
+        "system": "Linux-6.18.57-061857-generic-x86_64-with-glibc2.38",
+        "rows": 100000,
+        "binarySha256": "f2d40aedad6a283a2a4079e3f5c023f06935741626f3e989d099897b8d6dbe7b",
+        "method": "X Present pixmap CompleteNotify UST, crop read at event delivery",
+        "origin": "immediately before sending the edit.commit request over the loopback control transport",
+        "crop": [
+          148,
+          281,
+          75,
+          72
+        ],
+        "alternatingCellPixelHashes": [
+          14035177168054893988,
+          13041099966780303178
+        ],
+        "samplesMs": [
+          164.7121,
+          139.1463,
+          215.2178,
+          209.9434,
+          168.5704,
+          159.1127,
+          155.345,
+          169.3946,
+          160.5806,
+          214.4137,
+          200.8845,
+          183.8858,
+          149.0521,
+          162.5776,
+          173.1762,
+          152.9523,
+          152.9793,
+          166.1598,
+          153.4721,
+          230.4706
+        ],
+        "p95Ms": 215.2178,
+        "sampledPeakRssKiB": 1097444,
+        "p50Ms": 164.7121,
+        "p99Ms": 230.4706
+      },
+      "word": {
+        "platform": "Linux-6.18.57-061857-generic-x86_64-with-glibc2.38",
+        "binarySha256": "823f3f7c63e1bdc1835b2eeda0e2164ba184c64033b2ee9c9e7805836420b56b",
+        "fixtureSha256": "b492e73d5a58c27cceabc5fd73a4d9031de2c57a8e437f799b3dcb89e8110459",
+        "pages": 1000,
+        "editedPage": 500,
+        "originalUnchanged": true,
+        "sessionEdit": {
+          "operation": "insert 240 characters then undo",
+          "start": "before dispatch to the desktop's guarded edit command",
+          "end": "desktop confirms the document edit",
+          "samplesMs": [
+            16.2649,
+            11.2483,
+            20.681,
+            19.0759,
+            29.7534,
+            32.1724,
+            26.5997,
+            5.9775,
+            3.7197,
+            5.5526,
+            5.4801,
+            3.5934,
+            5.0639,
+            5.5393,
+            3.5975,
+            5.3522,
+            5.4535,
+            6.6968,
+            34.9396,
+            30.8392
+          ],
+          "p95Ms": 32.1724,
+          "p50Ms": 5.9775,
+          "p99Ms": 34.9396
+        },
+        "systemKeyboard": {
+          "operation": "digit 7 then Backspace in the focused editor",
+          "start": "before dispatching a native key to the desktop window",
+          "end": "first complete readback containing the expected edit",
+          "includesReadbackAndScheduling": true,
+          "samplesMs": [
+            99.6182,
+            122.3524,
+            160.3476,
+            72.3849,
+            70.2364,
+            132.8778,
+            112.7174,
+            79.7975,
+            48.873,
+            63.8758,
+            125.1924,
+            58.9182,
+            152.1554,
+            69.9125,
+            60.684,
+            94.3273,
+            101.9706,
+            94.2426,
+            85.0466,
+            100.992
+          ],
+          "p95Ms": 152.1554,
+          "p50Ms": 94.2426,
+          "p99Ms": 160.3476
+        },
+        "sampledPeakRssKiB": 359344
+      },
+      "long": {
+        "fixtureSha256": "b492e73d5a58c27cceabc5fd73a4d9031de2c57a8e437f799b3dcb89e8110459",
+        "binarySha256": "6e46de6189d55068e6a3452b8fe17e874bf18aca653084d7ddff488ae173f10c",
+        "pages": 1000,
+        "runs": [
+          {
+            "open": {
+              "wallMs": 108.619
+            },
+            "editSave": {
+              "wallMs": 184.346
+            },
+            "reopen": {
+              "wallMs": 154.143
+            },
+            "renderLastPage": {
+              "wallMs": 153.18
+            },
+            "openLayoutMs": 66.733499,
+            "finalEditLayoutMs": 0.8412840000000017
+          },
+          {
+            "open": {
+              "wallMs": 175.68
+            },
+            "editSave": {
+              "wallMs": 144.039
+            },
+            "reopen": {
+              "wallMs": 157.706
+            },
+            "renderLastPage": {
+              "wallMs": 172.093
+            },
+            "openLayoutMs": 134.338686,
+            "finalEditLayoutMs": 0.23600299999999663
+          },
+          {
+            "open": {
+              "wallMs": 121.404
+            },
+            "editSave": {
+              "wallMs": 113.402
+            },
+            "reopen": {
+              "wallMs": 103.738
+            },
+            "renderLastPage": {
+              "wallMs": 131.039
+            },
+            "openLayoutMs": 95.219167,
+            "finalEditLayoutMs": 0.19879499999998984
+          },
+          {
+            "open": {
+              "wallMs": 141.639
+            },
+            "editSave": {
+              "wallMs": 179.392
+            },
+            "reopen": {
+              "wallMs": 160.078
+            },
+            "renderLastPage": {
+              "wallMs": 192.554
+            },
+            "openLayoutMs": 111.916887,
+            "finalEditLayoutMs": 0.6615539999999811
+          },
+          {
+            "open": {
+              "wallMs": 91.618
+            },
+            "editSave": {
+              "wallMs": 127.334
+            },
+            "reopen": {
+              "wallMs": 97.797
+            },
+            "renderLastPage": {
+              "wallMs": 205.635
+            },
+            "openLayoutMs": 70.244701,
+            "finalEditLayoutMs": 0.30864700000000767
+          }
+        ],
+        "summary": {
+          "open": {
+            "medianWallMs": 121.404
+          },
+          "editSave": {
+            "medianWallMs": 144.039
+          },
+          "reopen": {
+            "medianWallMs": 154.143
+          },
+          "renderLastPage": {
+            "medianWallMs": 172.093
+          },
+          "medianOpenLayoutMs": 95.219167,
+          "medianLastEditLayoutMs": 0.30864700000000767
+        },
+        "sampledPeakRssKiB": 43036
+      }
+    }
+  },
+  "afterBuild": {
+    "0.6.0": {
+      "deck": {
+        "status": "X Present pixel matching timed out",
+        "attempts": 2
+      },
+      "word": {
+        "platform": "Linux-6.18.57-061857-generic-x86_64-with-glibc2.38",
+        "binarySha256": "76c715161514ea469d05cf26a6698ec15200f44432fa0b11efe454c0ff179167",
+        "fixtureSha256": "b492e73d5a58c27cceabc5fd73a4d9031de2c57a8e437f799b3dcb89e8110459",
+        "pages": 1000,
+        "editedPage": 500,
+        "originalUnchanged": true,
+        "sessionEdit": {
+          "operation": "insert 240 characters then undo",
+          "start": "before dispatch to the desktop's guarded edit command",
+          "end": "desktop confirms the document edit",
+          "samplesMs": [
+            27.0671,
+            26.5268,
+            26.7736,
+            27.4663,
+            27.0012,
+            26.3217,
+            27.1148,
+            27.5878,
+            27.0972,
+            26.7299,
+            27.0273,
+            27.6834,
+            26.8437,
+            26.3332,
+            26.8036,
+            27.1265,
+            27.8866,
+            26.7254,
+            26.9625,
+            26.507
+          ],
+          "p95Ms": 27.6834,
+          "p50Ms": 26.9625,
+          "p99Ms": 27.8866
+        },
+        "systemKeyboard": {
+          "operation": "digit 7 then Backspace in the focused editor",
+          "start": "before dispatching a native key to the desktop window",
+          "end": "first complete readback containing the expected edit",
+          "includesReadbackAndScheduling": true,
+          "samplesMs": [
+            31.0805,
+            29.4222,
+            29.6889,
+            27.1087,
+            31.3288,
+            26.9712,
+            30.4919,
+            26.227,
+            28.3374,
+            34.0831,
+            34.9206,
+            28.6088,
+            31.6479,
+            29.1023,
+            29.6913,
+            28.1574,
+            34.8078,
+            31.4751,
+            30.0844,
+            35.9278
+          ],
+          "p95Ms": 34.9206,
+          "p50Ms": 29.6913,
+          "p99Ms": 35.9278
+        },
+        "sampledPeakRssKiB": 364932
+      },
+      "long": {
+        "fixtureSha256": "b492e73d5a58c27cceabc5fd73a4d9031de2c57a8e437f799b3dcb89e8110459",
+        "binarySha256": "2742ce8aa7d8db1f1a9770c5ba27ac98298b9769153e89df9aad4fcef835af16",
+        "pages": 1000,
+        "runs": [
+          {
+            "open": {
+              "wallMs": 55.634
+            },
+            "editSave": {
+              "wallMs": 65.467
+            },
+            "reopen": {
+              "wallMs": 44.53
+            },
+            "renderLastPage": {
+              "wallMs": 57.487
+            },
+            "openLayoutMs": 42.858015,
+            "finalEditLayoutMs": 0.11047200000000146
+          },
+          {
+            "open": {
+              "wallMs": 66.558
+            },
+            "editSave": {
+              "wallMs": 59.202
+            },
+            "reopen": {
+              "wallMs": 59.115
+            },
+            "renderLastPage": {
+              "wallMs": 56.685
+            },
+            "openLayoutMs": 56.621511,
+            "finalEditLayoutMs": 0.10428100000000029
+          },
+          {
+            "open": {
+              "wallMs": 54.589
+            },
+            "editSave": {
+              "wallMs": 61.457
+            },
+            "reopen": {
+              "wallMs": 48.201
+            },
+            "renderLastPage": {
+              "wallMs": 60.187
+            },
+            "openLayoutMs": 44.73720900000001,
+            "finalEditLayoutMs": 0.10893899999999235
+          },
+          {
+            "open": {
+              "wallMs": 44.603
+            },
+            "editSave": {
+              "wallMs": 62.187
+            },
+            "reopen": {
+              "wallMs": 45.967
+            },
+            "renderLastPage": {
+              "wallMs": 47.872
+            },
+            "openLayoutMs": 35.503282,
+            "finalEditLayoutMs": 0.10497100000000614
+          },
+          {
+            "open": {
+              "wallMs": 57.669
+            },
+            "editSave": {
+              "wallMs": 60.34
+            },
+            "reopen": {
+              "wallMs": 44.855
+            },
+            "renderLastPage": {
+              "wallMs": 51.417
+            },
+            "openLayoutMs": 47.624887,
+            "finalEditLayoutMs": 0.10428000000000281
+          }
+        ],
+        "summary": {
+          "open": {
+            "medianWallMs": 55.634
+          },
+          "editSave": {
+            "medianWallMs": 61.457
+          },
+          "reopen": {
+            "medianWallMs": 45.967
+          },
+          "renderLastPage": {
+            "medianWallMs": 56.685
+          },
+          "medianOpenLayoutMs": 44.73720900000001,
+          "medianLastEditLayoutMs": 0.10497100000000614
+        },
+        "sampledPeakRssKiB": 42620
+      },
+      "sheet100": {
+        "system": "Linux-6.18.57-061857-generic-x86_64-with-glibc2.38",
+        "rows": 100,
+        "binarySha256": "89ced3bfb90b1325a0f61507b925843705735921620c1d34fbbf6b140e11966c",
+        "method": "X Present pixmap CompleteNotify UST, crop read at event delivery",
+        "origin": "immediately before sending the edit.commit request over the loopback control transport",
+        "crop": [
+          148,
+          281,
+          75,
+          72
+        ],
+        "alternatingCellPixelHashes": [
+          14035177168054893988,
+          13041099966780303178
+        ],
+        "samplesMs": [
+          71.7451,
+          847.9541,
+          2331.8794,
+          107.517,
+          39.054,
+          121.3323,
+          33.4306,
+          834.8927,
+          1342.5118,
+          20.44,
+          343.8962,
+          826.9887,
+          1842.2201,
+          152.3313,
+          114.78,
+          850.7298,
+          350.1667,
+          157.3898,
+          21.1253,
+          36.9707
+        ],
+        "p95Ms": 1842.2201,
+        "sampledPeakRssKiB": 144672,
+        "p50Ms": 152.3313,
+        "p99Ms": 2331.8794
+      },
+      "sheet100000": {
+        "system": "Linux-6.18.57-061857-generic-x86_64-with-glibc2.38",
+        "rows": 100000,
+        "binarySha256": "89ced3bfb90b1325a0f61507b925843705735921620c1d34fbbf6b140e11966c",
+        "method": "X Present pixmap CompleteNotify UST, crop read at event delivery",
+        "origin": "immediately before sending the edit.commit request over the loopback control transport",
+        "crop": [
+          148,
+          281,
+          75,
+          72
+        ],
+        "alternatingCellPixelHashes": [
+          14035177168054893988,
+          13041099966780303178
+        ],
+        "samplesMs": [
+          110.9824,
+          901.6893,
+          97.0883,
+          407.1854,
+          111.9143,
+          2422.1163,
+          1893.4372,
+          1888.1316,
+          165.0159,
+          434.9436,
+          105.1231,
+          119.5728,
+          85.9172,
+          1386.626,
+          1899.5846,
+          404.4408,
+          85.6725,
+          406.3549,
+          85.1003,
+          169.7434
+        ],
+        "p95Ms": 1899.5846,
+        "sampledPeakRssKiB": 1096312,
+        "p50Ms": 169.7434,
+        "p99Ms": 2422.1163
+      }
+    },
+    "0.6.1": {
+      "deck": {
+        "status": "X Present pixel matching timed out",
+        "attempts": 1
+      },
+      "word": {
+        "platform": "Linux-6.18.57-061857-generic-x86_64-with-glibc2.38",
+        "binarySha256": "823f3f7c63e1bdc1835b2eeda0e2164ba184c64033b2ee9c9e7805836420b56b",
+        "fixtureSha256": "b492e73d5a58c27cceabc5fd73a4d9031de2c57a8e437f799b3dcb89e8110459",
+        "pages": 1000,
+        "editedPage": 500,
+        "originalUnchanged": true,
+        "sessionEdit": {
+          "operation": "insert 240 characters then undo",
+          "start": "before dispatch to the desktop's guarded edit command",
+          "end": "desktop confirms the document edit",
+          "samplesMs": [
+            26.7271,
+            26.491,
+            27.0981,
+            27.2433,
+            26.8144,
+            26.4885,
+            27.1687,
+            27.3478,
+            26.7558,
+            26.5356,
+            26.9524,
+            26.6684,
+            28.2222,
+            27.1801,
+            27.1461,
+            26.8511,
+            26.864,
+            26.5003,
+            1.4464,
+            27.7614
+          ],
+          "p95Ms": 27.7614,
+          "p50Ms": 26.8511,
+          "p99Ms": 28.2222
+        },
+        "systemKeyboard": {
+          "operation": "digit 7 then Backspace in the focused editor",
+          "start": "before dispatching a native key to the desktop window",
+          "end": "first complete readback containing the expected edit",
+          "includesReadbackAndScheduling": true,
+          "samplesMs": [
+            65.8109,
+            31.2325,
+            30.3197,
+            29.0491,
+            32.4114,
+            28.7108,
+            33.8466,
+            28.8563,
+            31.6974,
+            29.4067,
+            33.4573,
+            65.3169,
+            37.1722,
+            35.7947,
+            27.228,
+            28.9567,
+            26.4023,
+            32.0644,
+            25.9337,
+            36.6613
+          ],
+          "p95Ms": 65.3169,
+          "p50Ms": 31.2325,
+          "p99Ms": 65.8109
+        },
+        "sampledPeakRssKiB": 358816
+      },
+      "long": {
+        "fixtureSha256": "b492e73d5a58c27cceabc5fd73a4d9031de2c57a8e437f799b3dcb89e8110459",
+        "binarySha256": "6e46de6189d55068e6a3452b8fe17e874bf18aca653084d7ddff488ae173f10c",
+        "pages": 1000,
+        "runs": [
+          {
+            "open": {
+              "wallMs": 52.511
+            },
+            "editSave": {
+              "wallMs": 51.609
+            },
+            "reopen": {
+              "wallMs": 61.681
+            },
+            "renderLastPage": {
+              "wallMs": 53.442
+            },
+            "openLayoutMs": 39.156062,
+            "finalEditLayoutMs": 0.1082579999999993
+          },
+          {
+            "open": {
+              "wallMs": 68.621
+            },
+            "editSave": {
+              "wallMs": 76.719
+            },
+            "reopen": {
+              "wallMs": 59.247
+            },
+            "renderLastPage": {
+              "wallMs": 66.018
+            },
+            "openLayoutMs": 57.121483999999995,
+            "finalEditLayoutMs": 0.1756809999999973
+          },
+          {
+            "open": {
+              "wallMs": 47.242
+            },
+            "editSave": {
+              "wallMs": 61.718
+            },
+            "reopen": {
+              "wallMs": 69.289
+            },
+            "renderLastPage": {
+              "wallMs": 53.328
+            },
+            "openLayoutMs": 35.948218,
+            "finalEditLayoutMs": 0.10883899999999613
+          },
+          {
+            "open": {
+              "wallMs": 51.506
+            },
+            "editSave": {
+              "wallMs": 76.811
+            },
+            "reopen": {
+              "wallMs": 67.24
+            },
+            "renderLastPage": {
+              "wallMs": 49.57
+            },
+            "openLayoutMs": 40.295153,
+            "finalEditLayoutMs": 0.17063199999999767
+          },
+          {
+            "open": {
+              "wallMs": 43.93
+            },
+            "editSave": {
+              "wallMs": 63.437
+            },
+            "reopen": {
+              "wallMs": 53.045
+            },
+            "renderLastPage": {
+              "wallMs": 68.201
+            },
+            "openLayoutMs": 34.77928299999999,
+            "finalEditLayoutMs": 0.11024200000000661
+          }
+        ],
+        "summary": {
+          "open": {
+            "medianWallMs": 51.506
+          },
+          "editSave": {
+            "medianWallMs": 63.437
+          },
+          "reopen": {
+            "medianWallMs": 61.681
+          },
+          "renderLastPage": {
+            "medianWallMs": 53.442
+          },
+          "medianOpenLayoutMs": 39.156062,
+          "medianLastEditLayoutMs": 0.11024200000000661
+        },
+        "sampledPeakRssKiB": 41872
+      },
+      "sheet100": {
+        "system": "Linux-6.18.57-061857-generic-x86_64-with-glibc2.38",
+        "rows": 100,
+        "binarySha256": "f2d40aedad6a283a2a4079e3f5c023f06935741626f3e989d099897b8d6dbe7b",
+        "method": "X Present pixmap CompleteNotify UST, crop read at event delivery",
+        "origin": "immediately before sending the edit.commit request over the loopback control transport",
+        "crop": [
+          148,
+          281,
+          75,
+          72
+        ],
+        "alternatingCellPixelHashes": [
+          14035177168054893988,
+          13041099966780303178
+        ],
+        "samplesMs": [
+          18.7796,
+          102.0701,
+          342.5775,
+          19.6691,
+          24.1686,
+          89.8484,
+          90.0096,
+          21.1921,
+          826.1789,
+          102.5952,
+          167.5178,
+          332.7875,
+          159.1536,
+          109.341,
+          42.6208,
+          831.5158,
+          95.7581,
+          12.789,
+          84.5274,
+          139.4723
+        ],
+        "p95Ms": 826.1789,
+        "sampledPeakRssKiB": 144040,
+        "p50Ms": 95.7581,
+        "p99Ms": 831.5158
+      },
+      "sheet100000": {
+        "status": "X Present pixel matching timed out",
+        "attempts": 1
+      }
+    }
+  }
+}
