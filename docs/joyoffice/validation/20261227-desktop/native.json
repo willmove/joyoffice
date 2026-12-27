@@ -1,0 +1,26 @@
+{
+  "sourceSha256": "fb186510d923be988f8e721b8e66c8915b4bbc0eb3c6515f8e380af3eb577631",
+  "candidateSha256": "7233cca6d6eefb581cd7b5c6c9165765835c60458ef3627ad6affdef895cdb01",
+  "exchanges": [
+    {
+      "readerSha256": "4e0cf9fcc7f3f3589bb5b2dd466db50afa84e4413df53ccdfc4b21a83a1a4739",
+      "preservedParts": 5,
+      "edits": 2,
+      "futureCapabilityRefused": true
+    },
+    {
+      "readerSha256": "d9a5411fb1241229c74e83aa7a3f1e83e0562d17a91dc85acfec04a1cf32287a",
+      "preservedParts": 5,
+      "edits": 2,
+      "futureCapabilityRefused": true
+    }
+  ],
+  "sidecars": {
+    "chart-parts/0": "7fdb66240f73c63830eb6c57482520147a6a57b760b559df3fd4cd5c79b9d037",
+    "chart-parts/1": "4b78caf3c91c5c7939a98e1451ae497f00b9490a240959fc19ba69a4347f720c",
+    "chart-parts/2": "4b78caf3c91c5c7939a98e1451ae497f00b9490a240959fc19ba69a4347f720c",
+    "chart-parts/3": "4b78caf3c91c5c7939a98e1451ae497f00b9490a240959fc19ba69a4347f720c",
+    "chart-parts/4": "e6c2b2dff276de74b4ef827d680851a239f1914b312659499b3e639e229914c5"
+  },
+  "missingPartRefusals": 5
+}
