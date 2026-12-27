@@ -584,6 +584,15 @@ pub fn export_preserving(
         let source_slide = &base.slides[*source_index];
         let (source_id, source_part) = &ordered[*source_index];
         let existing = slide.id == source_slide.id;
+        // This writer preserves review parts verbatim. Reusing them for a
+        // copy would leave its thread anchors pointing into the source slide.
+        if slide.comments != source_slide.comments
+            || (!existing && pkg.rels(source_part).first_of("comments").is_some())
+        {
+            return Err(error(
+                "批注或回复不能保真写回此 PPTX，请另存 .joydeck 保留审阅内容",
+            ));
+        }
         let mut id = source_id.clone();
         if !existing {
             set(&mut id, "id", next_file_id.to_string());

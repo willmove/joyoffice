@@ -1,14 +1,60 @@
 //! Coupon calendars determine accrual before settlement. Security pricing sums
 //! the remaining cash flows on that calendar, then deducts accrued interest.
-use super::day_count::{
-    basis_arg, coup_daybs, coup_days, coup_daysnc, coupon_index, coupons, date, day_count, freq_arg, shift_months, year_basis, year_frac, ymd,
-};
+use super::day_count::{basis_arg, coup_daybs, coup_days, coup_daysnc, coupons, date, day_count, freq_arg, shift_months, year_basis, year_frac, ymd};
 use super::tvm::annuity;
 use super::*;
 
 // ---------------------------------------------------------------------------------------------
 // Securities
 // ---------------------------------------------------------------------------------------------
+
+/// For US 30/360 ACCRINT applies the end-of-month adjustment to the 31st
+/// before promoting the last day of February to the 30th.
+fn accrint_days(sys: DateSystem, from: f64, to: f64, basis: u32) -> R<f64> {
+    let days = day_count(sys, from, to, basis)?;
+    if basis == 0 && ymd(sys, to)?.2 == 31 {
+        let (year, month, day) = ymd(sys, from)?;
+        if month == 2 && day == days_in_month(year, month) {
+            return Ok(days + 1.0);
+        }
+    }
+    Ok(days)
+}
+
+/// Coupon dates advance from the last computed date. A non-month-end schedule
+/// may therefore keep February's shorter day even in May or August. At most
+/// two years cover every coupon month and a non-leap February.
+fn accrint_coupon(sys: DateSystem, mut anchor: (i32, u32, u32), step: i64, eom: bool, periods: i64) -> R<f64> {
+    let mut months = periods * step;
+    let delta = periods.signum() * step;
+    if !eom {
+        for _ in 0..periods.abs().min(24 / step) {
+            if anchor.2 <= 28 {
+                break;
+            }
+            anchor = ymd(sys, shift_months(sys, anchor, delta, false)?)?;
+            months -= delta;
+        }
+    }
+    shift_months(sys, anchor, months, eom)
+}
+
+fn accrint_issue_length(sys: DateSystem, left: f64, right: f64, freq: f64, basis: u32) -> R<f64> {
+    match basis {
+        // US 30/360 and actual/360 use the same normalising period. Both
+        // endpoints are adjusted, including a last day in February.
+        0 | 2 => {
+            let serial360 = |date| -> R<i32> {
+                let (y, m, d) = ymd(sys, date)?;
+                let day = if m == 2 && d == days_in_month(y, m) { 30 } else { d.min(30) };
+                Ok(y * 360 + m as i32 * 30 + day as i32)
+            };
+            Ok(f64::from(serial360(right)? - serial360(left)?))
+        }
+        4 => day_count(sys, left, right, basis),
+        _ => Ok(normal_length(left, right, freq, basis)),
+    }
+}
 
 pub(super) fn accrint(a: &[Arg], c: &mut dyn Ctx) -> R<Value> {
     let sys = c.date_system();
@@ -17,30 +63,47 @@ pub(super) fn accrint(a: &[Arg], c: &mut dyn Ctx) -> R<Value> {
     let freq = freq_arg(a, 5)?;
     let basis = basis_arg(a, 6)?;
     let calc_method = opt_bool(a, 7, true)?;
-    if issue >= settle || rate <= 0.0 || par <= 0.0 {
+    if issue < 1.0 || first < 1.0 || issue >= settle || rate <= 0.0 || par <= 0.0 {
         return Err(CellError::Num);
     }
     let anchor = ymd(sys, first)?;
     let eom = anchor.2 == days_in_month(anchor.0, anchor.1);
     let step = (12.0 / freq) as i64;
-    let cd = |j: i64| shift_months(sys, anchor, j * step, eom);
-    let index_of = |d| coupon_index(sys, anchor, step, d);
-    let final_period = index_of(settle)?;
-    let start = if calc_method || settle <= first { issue } else { cd(final_period)? };
-    let begin = index_of(start)?;
-    if final_period - begin >= 100_000 {
-        return Err(CellError::Num);
-    }
-    let mut sum = 0.0;
-    for j in begin..=final_period {
-        let p0 = cd(j)?;
-        if p0 >= settle {
-            break;
+    let cd = |j| accrint_coupon(sys, anchor, step, eom, j);
+    let period_index = |from: (i32, u32, u32), to: (i32, u32, u32)| (i64::from(to.0 - from.0) * 12 + i64::from(to.1) - i64::from(from.1)) / step;
+    // FALSE keeps the period ending at first as reference even when settlement
+    // is later. TRUE advances only past coupons strictly before settlement.
+    let start = if calc_method && settle > first {
+        let index = period_index(anchor, ymd(sys, settle)?);
+        let candidate = cd(index)?;
+        if candidate >= settle { cd(index - 1)? } else { candidate }
+    } else {
+        cd(-1)?
+    };
+    let denominator = match basis {
+        1 => first - cd(-1)?,
+        3 => 365.0 / freq,
+        _ => 360.0 / freq,
+    };
+    let mut sum = accrint_days(sys, start.max(issue), settle, basis)? / denominator;
+    if issue < start {
+        // The partial issue period always counts. Only TRUE includes whole
+        // coupons before the reference period. Count them in constant time.
+        let reference = ymd(sys, start)?;
+        let previous = |n: i64| accrint_coupon(sys, reference, step, eom, -n);
+        let mut whole = period_index(ymd(sys, issue)?, reference);
+        let mut right = previous(whole)?;
+        if right < issue {
+            whole -= 1;
+            right = previous(whole)?;
         }
-        let p1 = cd(j + 1)?;
-        let from = p0.max(start);
-        let to = p1.min(settle);
-        sum += span(sys, from, to, basis)? / normal_length(p0, p1, freq, basis);
+        if right > issue {
+            let left = previous(whole + 1)?;
+            sum += accrint_days(sys, issue, right, basis)? / accrint_issue_length(sys, left, right, freq, basis)?;
+        }
+        if calc_method {
+            sum += whole as f64;
+        }
     }
     num_val(par * rate / freq * sum)
 }

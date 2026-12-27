@@ -38,6 +38,89 @@ fn zip(parts: BTreeMap<String, Vec<u8>>) -> Vec<u8> {
     z.finish().unwrap().into_inner()
 }
 #[test]
+fn review_round_trip_keeps_each_copy_bound_and_declines_stale_preserving_save() {
+    use joydeck_engine::ReviewAction;
+    let root = work();
+    let mut e = Editor::new(root.join("review-recovery")).unwrap();
+    e.session
+        .execute(Command::InsertRect {
+            x: 40.,
+            y: 30.,
+            width: 100.,
+            height: 50.,
+        })
+        .unwrap();
+    let shape = e.session.selection().shapes[0];
+    let reply = Command::Review {
+        action: ReviewAction::Reply {
+            index: 0,
+            author: "测试".into(),
+            text: "复查".into(),
+        },
+    };
+    e.session
+        .execute(Command::Review {
+            action: ReviewAction::Add {
+                id: None,
+                shape: Some(shape),
+                author: "研发".into(),
+                text: "对象批注".into(),
+            },
+        })
+        .unwrap();
+    e.session.execute(reply.clone()).unwrap();
+    e.session.execute(Command::DuplicateSlide).unwrap();
+    let first = root.join("review.pptx");
+    e.save_job(first.clone()).unwrap().run().unwrap();
+    let mut reopened = Editor::open(&first, root.join("review-reopened")).unwrap();
+    let slides = &reopened.session.model().slides;
+    for slide in slides {
+        assert_eq!(slide.comments.len(), 1);
+        assert_eq!(slide.comments[0].shape, slide.shapes.last().map(|s| s.id));
+        assert_eq!(slide.comments[0].replies.len(), 1);
+        assert_eq!(slide.comments[0].replies[0].text, "复查");
+    }
+    assert_ne!(slides[0].comments[0].shape, slides[1].comments[0].shape);
+    reopened.session.select(0, vec![shape]).unwrap();
+    reopened
+        .session
+        .execute(Command::Transform {
+            dx: 7.,
+            dy: 5.,
+            dw: 0.,
+            dh: 0.,
+            rotation: 20.,
+        })
+        .unwrap();
+    let moved = root.join("moved.pptx");
+    reopened.save_job(moved.clone()).unwrap().run().unwrap();
+    let name = "ppt/comments/modernComment1.xml";
+    assert_eq!(
+        parts(&std::fs::read(&first).unwrap())[name],
+        parts(&std::fs::read(moved).unwrap())[name]
+    );
+    reopened.session.execute(Command::Delete).unwrap();
+    assert!(reopened.session.execute(reply.clone()).is_err());
+    reopened.session.select(1, vec![]).unwrap();
+    reopened.session.execute(reply).unwrap();
+    let stale = root.join("stale.pptx");
+    let err = reopened
+        .save_job(stale.clone())
+        .unwrap()
+        .run()
+        .err()
+        .unwrap();
+    assert!(err.contains(".joydeck"));
+    assert!(!stale.exists());
+    let native = root.join("review.joydeck");
+    reopened.save_job(native.clone()).unwrap().run().unwrap();
+    let restored = Document::open(&native, &Default::default()).unwrap();
+    assert!(restored.presentation.slides[0].comments.is_empty());
+    assert_eq!(restored.presentation.slides[1].comments[0].replies.len(), 2);
+    std::fs::remove_dir_all(root).unwrap();
+}
+
+#[test]
 fn prepared_open_uses_the_parsed_file_fingerprint_without_publishing_recent() {
     let root = work();
     let recovery = root.join("recovery");

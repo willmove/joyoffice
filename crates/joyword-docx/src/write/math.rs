@@ -139,6 +139,15 @@ pub fn editable_omml(source: &str) -> bool {
     if source.len() > 1024 * 1024 {
         return false;
     }
+    let Ok(root) = crate::xml::parse(wrap_ns(source).as_bytes()) else {
+        return false;
+    };
+    root.els().count() == 1 && root.child("m:oMath").is_some_and(supported_equation)
+}
+
+/// Check the parsed tree before serializing it so unknown names cannot be hidden
+/// by canonical XML serialization.
+pub(crate) fn supported_equation(el: &crate::xml::El) -> bool {
     fn supported(el: &crate::xml::El, depth: usize) -> bool {
         if depth > MAX_DEPTH
             || !matches!(
@@ -270,10 +279,7 @@ pub fn editable_omml(source: &str) -> bool {
             )
         }) && el.els().all(|child| supported(child, depth + 1))
     }
-    let Ok(root) = crate::xml::parse(wrap_ns(source).as_bytes()) else {
-        return false;
-    };
-    root.els().count() == 1 && root.child("m:oMath").is_some_and(|el| supported(el, 0))
+    supported(el, 0)
 }
 
 /// The kept XML with namespace declarations, for validating it on its own.

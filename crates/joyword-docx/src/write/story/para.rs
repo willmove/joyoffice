@@ -259,13 +259,25 @@ impl Writer<'_> {
                 i += 1;
                 continue;
             }
-            // Hyperlink grouping.
-            if props.link != open_link {
+            // Word expands a hyperlink into a field. Tracking only its display text
+            // leaves an active empty field after Reject, and WPS loses the revision.
+            // Put the complete field inside the same revision as its visible run.
+            let field_link = (props.ins.is_some() || props.del.is_some())
+                && !matches!(piece, Piece::Obj(..))
+                && props
+                    .link
+                    .as_deref()
+                    .is_some_and(|s| !s.is_empty() && !s.contains(char::is_control));
+            let link = props
+                .link
+                .as_deref()
+                .filter(|l| !field_link && !l.is_empty());
+            if link != open_link.as_deref() {
                 if open_link.is_some() {
                     w.close("w:hyperlink");
                 }
                 open_link = None;
-                if let Some(l) = props.link.as_deref().filter(|l| !l.is_empty()) {
+                if let Some(l) = link {
                     if let Some(anchor) = l.strip_prefix('#') {
                         w.open("w:hyperlink", &[("w:anchor", anchor), ("w:history", "1")]);
                     } else {
@@ -295,6 +307,14 @@ impl Writer<'_> {
                     let moves = self.moves_of(props);
                     self.move_ranges(w, &moves);
                     self.rev_open(w, props);
+                    if field_link && let Some(target) = props.link.as_deref() {
+                        let (switch, value) = target
+                            .strip_prefix('#')
+                            .map_or(("", target), |v| ("\\l ", v));
+                        let quoted = value.replace('\\', "\\\\").replace('"', "\\\"");
+                        let instr = format!("HYPERLINK {switch}\"{quoted}\"");
+                        self.field_start(w, &instr, false, false, "", props);
+                    }
                     w.open("w:r", &[]);
                     self.rpr(w, props);
                     for (pc, _) in pieces.get(i..j).unwrap_or(&[]) {
@@ -320,6 +340,9 @@ impl Writer<'_> {
                         }
                     }
                     w.close("w:r");
+                    if field_link {
+                        w.raw(r#"<w:r><w:fldChar w:fldCharType="end"/></w:r>"#);
+                    }
                     self.rev_close(w, props);
                     i = j.max(i + 1);
                 }

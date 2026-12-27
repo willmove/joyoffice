@@ -9,6 +9,7 @@ pub(crate) use settings::theme_xml;
 pub(crate) use settings_merge::has_unowned as settings_has_unowned;
 mod math;
 pub use math::editable_omml;
+pub(crate) use math::supported_equation;
 mod props;
 mod sdt;
 mod story;

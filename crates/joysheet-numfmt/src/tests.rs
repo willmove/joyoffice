@@ -270,6 +270,76 @@ fn literals_and_fill() {
 }
 
 #[test]
+fn regional_date_labels_match_excel_in_cells_and_text() {
+    // Thursday, 29 February 2024, 18:00. These are the same date in the
+    // workbook's two date systems.
+    for (tags, expected) in [
+        (["804", "0804", "zh-CN"], "2月 二月 二 周四 星期四 周四 星期四 6:00 下午"),
+        (["404", "0404", "zh-TW"], "二月 二月 二 週四 星期四 週四 星期四 6:00 下午"),
+        (["409", "0409", "en-US"], "Feb February F Thu Thursday Thu Thursday 6:00 PM"),
+        (["809", "0809", "EN-gb"], "Feb February F Thu Thursday Thu Thursday 6:00 PM"),
+        (["411", "0411", "ja-JP"], "2 2月 2 木 木曜日 木 木曜日 6:00 午後"),
+        (["412", "0412", "ko-KR"], "2 2월 2 목 목요일 목 목요일 6:00 오후"),
+    ] {
+        for tag in tags {
+            let code = format!("[$-{tag}]mmm mmmm mmmmm ddd dddd aaa aaaa h:mm AM/PM");
+            let fmt = NumberFormat::parse(&code);
+            assert_eq!(fmt.code(), code);
+            assert_eq!(fmt.kind(), FormatKind::Date);
+            for (sys, serial) in [(DateSystem::D1900, 45351.75), (DateSystem::D1904, 43889.75)] {
+                let value = Value::Number(serial);
+                assert_eq!(format_value(&value, &fmt, sys).text, expected, "{tag}");
+                assert_eq!(text_function(&value, &code, sys).unwrap(), expected, "{tag}");
+            }
+        }
+    }
+}
+
+#[test]
+fn regional_formats_keep_months_minutes_literals_and_sections_distinct() {
+    assert_eq!(f(r#"[$-zh-CN]yyyy"年"m"月"d"日" aaaa h:mm A/P"#, 45595.25), "2024年10月30日 星期三 6:00 上午");
+    assert_eq!(f("[$-411]mmmmm mmmm ddd h:mm A/P", 45638.25), "1 12月 木 6:00 午前");
+    assert_eq!(f("[$-412]mmmmm mmmm ddd h:mm A/P", 45638.25), "1 12월 목 6:00 오전");
+    assert_eq!(f("[$-804]mmmmm mmmm ddd", 45638.25), "十 十二月 周四");
+    assert_eq!(f("[$-409]ddd h:mm A/P", 44927.75), "Sun 6:00 PM");
+    assert_eq!(f("ddd aaa aaaa h:mm A/P", 44927.75), "Sun 日 星期日 6:00 P");
+    assert_eq!(f(r#"[$-804]a aa "aaa" \a\a\a AAA AAAA"#, 44927.75), "a aa aaa aaa 周日 星期日");
+    assert_eq!(f("[$-804][h]:mm:ss", 1.25), "30:00:00");
+    let code = "[$-804]dddd;[$-411]dddd;[$-412]dddd;@";
+    assert_eq!(f(code, 45351.75), "星期四");
+    assert_eq!(f(code, -45351.75), "木曜日");
+    assert_eq!(f(code, 0.0), "토요일");
+    assert_eq!(t(code, "周会"), "周会");
+    assert_eq!(f("[$-ffff]dddd", 45351.75), "Thursday");
+    assert_eq!(f("[$-804]dddd", 45351.75), "星期四");
+    assert_eq!(f("dddd", 45351.75), "Thursday");
+}
+
+#[test]
+fn regional_currency_and_numeric_formats_preserve_symbols_and_grouping() {
+    for (code, expected) in [
+        ("[$¥-804]#,##0.00", "¥1,234,567.89"),
+        ("[$￥-zh-CN]#,##0.00", "￥1,234,567.89"),
+        ("[$RMB-804]#,##0.00", "RMB1,234,567.89"),
+        ("[$$-409]#,##0.00", "$1,234,567.89"),
+        ("[$¥-411]#,##0", "¥1,234,568"),
+        ("[$₩-412]#,##0", "₩1,234,568"),
+        ("[$€-407]#,##0.00", "€1,234,567.89"),
+        (r##""￥"#,##0.00"##, "￥1,234,567.89"),
+    ] {
+        let fmt = NumberFormat::parse(code);
+        assert_eq!(fmt.kind(), FormatKind::Currency);
+        assert_eq!(fmt.code(), code);
+        assert_eq!(f(code, 1234567.89), expected);
+        assert_eq!(text_function(&Value::Number(1234567.89), code, S).unwrap(), expected);
+    }
+    for tag in ["804", "zh-CN", "409", "411", "412"] {
+        assert_eq!(f(&format!("[$-{tag}]#,##0.00;(#,##0.00)"), -1234567.89), "(1,234,567.89)");
+        assert_eq!(f(&format!("[$-{tag}]0.00%"), 0.12345), "12.35%");
+    }
+}
+
+#[test]
 fn dates_and_times() {
     assert_eq!(f("m/d/yyyy", 46302.0), "10/7/2026");
     assert_eq!(f("dddd, mmmm d, yyyy", 46302.0), "Wednesday, October 7, 2026");

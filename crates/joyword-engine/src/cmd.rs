@@ -444,6 +444,15 @@ pub fn paste_text(s: &mut Session, text: &str) -> Result<(), CmdError> {
     insert_text(s, text, false).map(|_| ())
 }
 
+/// New content (including object runs) never inherits the surrounding run's revision marks.
+/// Allocate the insertion after the selection has been deleted, as for ordinary typing.
+fn mark_insertion(s: &mut Session, props: &mut CharProps, nonempty: bool) {
+    props.fmt_change = None;
+    props.del = None;
+    props.ins =
+        (s.doc.settings.track_changes && nonempty).then(|| new_revision(s, RevisionKind::Insert));
+}
+
 /// Inserts typed or pasted text at the caret: resolves field ends and content-control placeholders,
 /// deletes the selection, applies tracked-change insertions, and splits paragraphs at every typed
 /// line break or pasted paragraph separator. A pasted separator keeps the list semantics of pasted
@@ -466,19 +475,11 @@ fn insert_text(s: &mut Session, text: &str, enter: bool) -> Result<InsertEffect,
         props = props.without_symbol();
     }
     let deletion = delete_selection_effect(s)?;
-    // Typed text is new: never deleted, and not a formatting change of the text around it.
-    props.fmt_change = None;
+    mark_insertion(s, &mut props, !text.is_empty());
     // Its direction comes from its own letters, as on screen, not from the run it's typed into:
     // Latin typed into reopened Hebrew must not be saved as right-to-left (#1543). The DOCX
     // writer marks the right-to-left pieces itself.
     props.rtl = None;
-    if s.doc.settings.track_changes && !text.is_empty() {
-        props.ins = Some(new_revision(s, RevisionKind::Insert));
-        props.del = None;
-    } else {
-        props.ins = None;
-        props.del = None;
-    }
     let mut at = s.sel.focus.clone();
     let mut first = true;
     let mut inserted = false;

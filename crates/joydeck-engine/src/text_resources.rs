@@ -7,7 +7,7 @@ use joydeck_model::{MediaId, Presentation, TextBody};
 use std::collections::{BTreeMap, BTreeSet};
 use std::sync::Arc;
 
-fn refs(body: &TextBody) -> BTreeSet<MediaId> {
+pub(crate) fn refs(body: &TextBody) -> BTreeSet<MediaId> {
     let mut ids = BTreeSet::new();
     media_refs::visit::text(body, &mut |id| {
         ids.insert(*id);
@@ -47,7 +47,7 @@ pub fn capture(source: &Presentation, body: &TextBody) -> Result<Vec<Resource>, 
     Ok(resources)
 }
 
-fn validate(body: &TextBody, resources: &[Resource]) -> Result<(), String> {
+pub(crate) fn validate(body: &TextBody, resources: &[Resource]) -> Result<(), String> {
     text::validate(body)?;
     if resources.len() > 512 {
         return Err("too many text image resources".into());
@@ -137,9 +137,13 @@ pub struct Draft {
 
 impl Draft {
     pub fn begin(snapshot: &EditorSnapshot, target: TextTarget) -> Result<Self, String> {
-        let body = authoring::body(&snapshot.model, snapshot.selection.page, &target)?;
-        let resources = capture(&snapshot.model, &body)?;
-        let slide = snapshot.model.slides[snapshot.selection.page].id;
+        Self::begin_at(&snapshot.model, snapshot.selection.page, target)
+    }
+
+    pub fn begin_at(model: &Presentation, page: usize, target: TextTarget) -> Result<Self, String> {
+        let body = authoring::body(model, page, &target)?;
+        let resources = capture(model, &body)?;
+        let slide = model.slides[page].id;
         Ok(Self {
             slide,
             target,

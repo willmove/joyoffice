@@ -226,6 +226,7 @@ fn strip_table(t: &TableProps) -> TableProps {
 }
 fn strip_row(r: &RowProps) -> RowProps {
     RowProps {
+        ins: None,
         fmt_change: None,
         ..r.clone()
     }
@@ -462,6 +463,7 @@ pub fn resolve_table(t: &mut Table, accept: bool) {
 pub fn resolve_row(r: &mut Row, accept: bool) {
     if let Some(ch) = r.props.fmt_change.take().filter(|_| !accept) {
         r.props = RowProps {
+            ins: r.props.ins,
             fmt_change: None,
             ..ch.old
         };
@@ -523,10 +525,12 @@ pub fn row_diff(r: &RowProps) -> Vec<Value> {
         .map(|ch| {
             diff(
                 &RowProps {
+                    ins: None,
                     fmt_change: None,
                     ..ch.old.clone()
                 },
                 &RowProps {
+                    ins: None,
                     fmt_change: None,
                     ..r.clone()
                 },

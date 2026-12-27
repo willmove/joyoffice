@@ -6,7 +6,7 @@
 //! `Vec<f64>` schedule (avoiding up to 80 MiB of temporary heap allocation on
 //! large-life inputs).
 
-use super::day_count::{basis_arg, date, year_frac};
+use super::day_count::{basis_arg, date, day_count, year_basis, year_frac, ymd};
 use super::*;
 
 const MAX_DB_PERIOD: f64 = 1e7;
@@ -161,17 +161,16 @@ pub(super) fn amorlinc(args: &[Arg], ctx: &mut dyn Ctx) -> R<Value> {
     num_val(full.min(remaining.max(0.0)))
 }
 
-fn amordegrc_coefficient(rate: f64) -> f64 {
-    let life = 1.0 / rate;
-    if life < 3.0 {
-        1.0
-    } else if life < 5.0 {
-        1.5
-    } else if life <= 6.0 {
-        2.0
-    } else {
-        2.5
-    }
+/// The declining method uses the purchase year's length, including for
+/// multi-year stubs. Actual-day bases treat a February 29 endpoint as the 28th.
+fn amor_fraction(sys: DateSystem, purchased: f64, first: f64, basis: u32) -> R<f64> {
+    // Excel's AMORDEGRC calendar is one day ahead in 1904 workbooks.
+    let offset = if sys == DateSystem::D1904 { 1.0 } else { 0.0 };
+    let (purchased, first) = (purchased + offset, first + offset);
+    let endpoint = |date| {
+        if matches!(basis, 1 | 3) && matches!(ymd(sys, date)?, (_, 2, 29)) { Ok(date - 1.0) } else { Ok(date) }
+    };
+    Ok(day_count(sys, endpoint(purchased)?, endpoint(first)?, basis)? / year_basis(sys, basis, purchased)?)
 }
 
 pub(super) fn amordegrc(args: &[Arg], ctx: &mut dyn Ctx) -> R<Value> {
@@ -182,27 +181,52 @@ pub(super) fn amordegrc(args: &[Arg], ctx: &mut dyn Ctx) -> R<Value> {
     let period = num(args, 4)?.trunc();
     let rate = num(args, 5)?;
     let basis = basis_arg(args, 6)?;
-    if cost < 0.0 || salvage < 0.0 || salvage > cost || period < 0.0 || rate <= 0.0 || first_period < purchased || period > MAX_AMOR_PERIOD {
+    if cost <= 0.0
+        || salvage < 0.0
+        || salvage > cost
+        || !(0.0..=MAX_AMOR_PERIOD).contains(&period)
+        || rate <= 0.0
+        || rate >= 0.5
+        || first_period < purchased
+        || basis == 2
+    {
         return Err(CellError::Num);
     }
-    let effective_rate = rate * amordegrc_coefficient(rate);
-    let mut book = cost;
-    let mut dep = (year_frac(ctx.date_system(), purchased, first_period, basis)? * effective_rate * cost).round();
+    let life = (1.0 / rate).ceil();
+    if period > life || cost == salvage {
+        return num_val(0.0);
+    }
+    let effective_rate = rate
+        * if life <= 4.0 {
+            1.5
+        } else if life <= 6.0 {
+            2.0
+        } else {
+            2.5
+        };
+    let fraction = amor_fraction(ctx.date_system(), purchased, first_period, basis)?;
+    let first = (cost * effective_rate * if fraction == 0.0 { 1.0 } else { fraction }).min(cost - salvage).round();
     if period == 0.0 {
-        return num_val(dep);
+        return num_val(first);
     }
-    book -= dep;
-    let mut remaining = book - salvage;
-    let mut step = 1.0;
-    while step <= period {
-        dep = (effective_rate * book).round();
-        remaining -= dep;
-        if remaining < 0.0 {
-            let tail = period - step;
-            return num_val(if tail <= 1.0 { (book * 0.5).round() } else { 0.0 });
+    let split = life - if fraction == 0.0 { 3.0 } else { 2.0 };
+    let mut book = cost - first;
+    for step in 1..=period as u32 {
+        if book < salvage {
+            return num_val(0.0);
         }
-        book -= dep;
-        step += 1.0;
+        // Both final instalments use the same half of the opening balance.
+        // Rounding separately may make their sum one unit larger than that balance.
+        if f64::from(step) == split {
+            let half = book / 2.0;
+            return num_val(if period == split || (period == split + 1.0 && half >= salvage) { half.round() } else { 0.0 });
+        }
+        // Only the first charge is rounded before updating the balance.
+        let charge = book * effective_rate;
+        if f64::from(step) == period {
+            return num_val(charge.round());
+        }
+        book -= charge;
     }
-    num_val(dep)
+    num_val(0.0)
 }

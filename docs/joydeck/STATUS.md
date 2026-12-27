@@ -1,5 +1,9 @@
 # JoyDeck 当前状态
 
+## 2026-12-27 联合复核
+
+0.6.1 已核对[定时换片、批注与旋转](evidence/R9-TIMING-REVIEW/README.md)和[富文字跨文稿粘贴](evidence/R9-CLIPBOARD-CANVAS/README.md)。[Windows 集成验证](../joyoffice/validation/20261226-061/README.md) 包括 PowerPoint、WPS 输出重开和独立进程真实剪贴板。JD-505、JD-603 改列进行中，当前 98 项为完成 41、进行中 52、已实现待验收 4、待开始 1。
+
 ## 2026-12-26 JD-305 / JD-500 开始页编辑复验
 
 PR #171 合并前复审：词首大小写使用 Unicode 词边界并处理希腊语词尾小写；格式刷正确处理项目符号随文字变化和显式属性的互斥关系。覆盖跨 run、混合来源、撤销及两种文件格式的自动回归。[复审记录](evidence/R3-HOME-EDITING/README.md#合并前复审)

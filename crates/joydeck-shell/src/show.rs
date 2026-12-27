@@ -130,30 +130,66 @@ impl Player {
         if self.paused || self.state.ended {
             return Ok(());
         }
-        self.total += delta;
-        self.slide_elapsed += delta;
+        // Split at each timed step/slide boundary. A delayed UI frame can span
+        // several pages. Bound work even for deliberately hostile timings.
+        let mut remaining = delta;
+        let mut instant_slides = 0;
+        for _ in 0..4096 {
+            let Some(left) = self.advance_until_boundary(remaining) else {
+                return Ok(());
+            };
+            let old = self.state.slide;
+            let action = self.state.next(&self.model);
+            self.changed(old, action);
+            if self.state.ended {
+                return Ok(());
+            }
+            if left < remaining {
+                instant_slides = 0;
+            } else if matches!(action, ShowAction::Slide(_)) {
+                instant_slides += 1;
+                if instant_slides >= self.model.slides.len() {
+                    self.paused = true;
+                    return Err("zero-duration slide loop paused".into());
+                }
+            }
+            remaining = left;
+        }
+        self.paused = true;
+        Err("show paused: too many timed advances in one tick".into())
+    }
+
+    /// Consume up to the next automatic action, returning any spare time.
+    fn advance_until_boundary(&mut self, delta: f64) -> Option<f64> {
         let duration = self.transition_duration();
         let transition_left = (duration - self.transition_elapsed).max(0.);
-        self.transition_elapsed += delta;
         let timeline = ShowState::timeline(&self.model, self.state.slide);
-        let trigger_left = self.state.remaining_trigger_seconds(&timeline);
+        // Rebase the trigger clock on entry. It must exclude time on other pages.
         self.state.tick(&timeline, self.total);
+        let trigger_left = self.state.remaining_trigger_seconds(&timeline);
         let after_transition = (delta - transition_left).max(0.);
         let after_main = self.advance_main(&timeline, after_transition);
         if trigger_left > 0. {
             self.hold_elapsed = 0.;
         }
-        if self.animated() {
-            return Ok(());
-        }
         // Triggers run alongside the main sequence. Only time after both can count towards hold.
-        self.hold_elapsed += after_main.min((delta - trigger_left).max(0.));
-        if self.state.auto_advance_due(&self.model, self.hold_elapsed) {
-            let old = self.state.slide;
-            let action = self.state.next(&self.model);
-            self.changed(old, action);
+        let available = after_main.min((delta - trigger_left).max(0.));
+        let mut leftover = None;
+        if !self.state.playing && delta >= transition_left.max(trigger_left) {
+            self.hold_elapsed += available;
+            if let Some(after) = self.state.advance_after(&self.model)
+                && self.hold_elapsed + 1e-9 >= after
+            {
+                leftover = Some((self.hold_elapsed - after).clamp(0., available));
+                self.hold_elapsed = after;
+            }
         }
-        Ok(())
+        let used = delta - leftover.unwrap_or_default();
+        self.total += used;
+        self.slide_elapsed += used;
+        self.transition_elapsed += used;
+        self.state.tick(&timeline, self.total);
+        leftover
     }
 
     fn advance_main(&mut self, timeline: &Timeline, available: f64) -> f64 {

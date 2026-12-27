@@ -1,6 +1,6 @@
 # JoyOffice 缺口可执行待办清单（2026-12-25）
 
-基线：main `004c4227`（v0.6.0，GPUI Kit 1.1.0 / GPUI 0.3.0）。本清单汇总三产品账本与套件路线图中**仍未关闭**的缺口，供后续任务直接选取执行；不替代各账本，完成时仍按原账本登记证据。
+初版基线为 2026-12-25 的 `004c4227`。本轮对照 `35df4f3a`、产品账本、源码和 [0.6.1 实测记录](validation/20261226-061/README.md) 复核。已完成的子项从待办中移出，未验收范围保留。
 
 ## 使用说明
 
@@ -10,21 +10,31 @@
 - **账本快照**（各自日期，非本清单日期）：
   - JoyWord R8：除 JW-802（已验证）、JW-811（已更新）外 9 项部分验证，**JW-810 待完成、JW-899 开放**。[r8/STATUS](../joyword/r8/STATUS.md)
   - JoySheet：M0–M8 阶段验收未全部关闭；366 条引擎命令已注册，命令可执行 ≠ 桌面交互迁移完成。[STATUS](../joysheet/STATUS.md) · [MIGRATION](../joysheet/MIGRATION.md)
-  - JoyDeck：98 项 = 完成 41 / 进行中 50 / 已实现待验收 4 / 待开始 3（2026-11-23 盘点）。[TASKS](../joydeck/TASKS.md) · [UI-PARITY](../joydeck/UI-PARITY.md)
-- 最近一轮全量测试：Word 4,264（12-17）、Sheet 1,573（12-24）、Deck 1,154（12-15），联合约 6,876 通过、0 失败（12-15）。
+  - JoyDeck 的 [98 项任务](../joydeck/TASKS.md) 中，41 项完成、52 项进行中、4 项已实现待验收、1 项待开始。JD-505 和 JD-603 已有产品实现，改列进行中。
+- 2026-12-27 全工作区验证为 6,986 通过、0 失败、4 忽略。参见[集成验证记录](validation/20261226-061/README.md)。
+
+## 0.6.1 复核结果
+
+2026-12-26 至 12-27 更新。各项用例与尚未覆盖的边界见[跨产品实测](validation/20261226-061/README.md)。下列勾选仅覆盖具体验收用例，不关闭原有父任务。
+
+- [x] **T01、T04** 七类插入修订、目录和链接目标。Word 与 WPS 各七份另存文档可回到 JoyWord 拒绝，完整新增公式可接受。
+- [x] **T02、T03** 折旧与利息按 Excel 双日期系统样本回归。WPS 有 490 处不同计算结果，保留兼容性说明。
+- [x] **T05** XLSX 三项元数据保留及主动保存更新，含失败回滚。
+- [x] **T06、T07** 放映跨页计时、批注锚点、重复批注、图形框旋转保护。
+- [x] **中文办公与格式兼容样本** 中文字距与分页、显式地区格式、三产品原生双向读回和 Windows 多文档剪贴板。余下差异分列各产品。
 
 ## A · 最高优先：JoyDeck UI 与日常编辑对齐
 
 依据 [R9 交接「后续任务及建议顺序」第 1 条](JOYDECK-R9-HANDOFF.md)：DeckCraft/PowerPoint 完整一致目标未达成。主参照本机 DeckCraft，PowerPoint 辅助核对中文流程；每个切片构建并实际操作窗口。差项逐页见 [UI-PARITY](../joydeck/UI-PARITY.md)。
 
-- [ ] **JD-305** 补齐开始页剩余文字命令：格式刷、重置、制表位及其余字符/段落格式；页脚隐式继承与显示开关。验收：真实窗口操作 + 单步撤销 + PPTX/`.joydeck` 保存重开。出处：[UI-PARITY 开始行](../joydeck/UI-PARITY.md)、[TASKS R3](../joydeck/TASKS.md)。
+- [ ] **JD-305** [格式刷、占位符几何重置、大小写](../joydeck/evidence/R3-HOME-EDITING/README.md) 在 #171 已有 Windows 实窗和保存重开证据。继续补齐制表位、其余字符与段落格式、隐式页脚继承和显示开关，并复验其他平台。出处：[UI-PARITY 开始行](../joydeck/UI-PARITY.md)、[TASKS R3](../joydeck/TASKS.md)。
 - [ ] **JD-508 / JD-504** 插入页禁用项落地或明确归类：SmartArt、图表新建、公式与媒体插入、屏幕截图。每项按 [COMMANDS.csv](../joydeck/COMMANDS.csv) 登记「UI / 仅无界面 / 不适用」，不允许「按钮可点但空成功」。出处：[UI-PARITY 插入行](../joydeck/UI-PARITY.md)、[TASKS R5](../joydeck/TASKS.md)。
-- [ ] **JD-500** 完整母版对象编辑与主题应用：设计页主题预览当前只读；视图页大纲/阅读/母版/标尺仍禁用。已有母版命名/背景继承/占位符几何应用（2026-12-12）基础上继续。出处：[UI-PARITY 设计/视图行](../joydeck/UI-PARITY.md)、[STATUS 12-12](../joydeck/STATUS.md)。
-- [ ] **JD-701** 切换（转场）页签从只读改为可编辑应用；动画补段落动画、路径动画创作与反向转场（九种对象动画编辑已于 12-12 落地）。验收：CPU/GPUI/预览/放映同时刻状态一致。出处：[UI-PARITY 切换/动画行](../joydeck/UI-PARITY.md)、[TASKS R7](../joydeck/TASKS.md)。
+- [ ] **JD-500** 已能应用内置主题和变体。继续完成母版对象编辑、完整主题覆盖与继承、设计建议，复核大纲、阅读、母版、标尺入口。出处：[UI-PARITY 设计/视图行](../joydeck/UI-PARITY.md)、[STATUS 12-12](../joydeck/STATUS.md)。
+- [ ] **JD-701** 已支持切换图库、选项、时长、换片方式、应用全部与预览。九种对象动画已有编辑入口。补声音、段落与路径创作、反向转场，核对 CPU、GPUI、预览与放映的相同时刻画面。出处：[UI-PARITY 切换/动画行](../joydeck/UI-PARITY.md)、[TASKS R7](../joydeck/TASKS.md)。
 - [ ] **JD-501 / JD-502 / JD-503** 上下文页图库收口：形状快速样式与完整图库、图片样式/去背/完整调整、画表格与完整表格样式选项、图表样式/快速布局/完整 Excel 数据编辑。出处：[UI-PARITY 形状格式/图片格式/表格设计/图表设计行](../joydeck/UI-PARITY.md)。
 - [ ] **JD-507 / JD-509** 审阅页拼写、翻译、辅助功能检查；录制页各命令给出明确归类（实现或登记不适用/延期），不得静默视为已实现。出处：[UI-PARITY 审阅/录制行](../joydeck/UI-PARITY.md)、[TASKS 覆盖规则](../joydeck/TASKS.md)。
-- [ ] **JD-307** 富剪贴板剩余范围：Windows 原位与表格粘贴、Linux 原生富格式（含 Wayland）、富文字图片资源、完整 Office 对象交换。出处：[TASKS R3](../joydeck/TASKS.md)、[R9 交接兼容表](JOYDECK-R9-HANDOFF.md)。
-- [ ] **JD-308**（已实现待验收）真实键盘与焦点切换验收：按键字符优先分流已修复并通过自动回归，补真机证据后关闭。出处：[TASKS R3](../joydeck/TASKS.md)。
+- [ ] **JD-307** Windows 实窗已验证跨进程原位文字复制到画布，PPTX 重开保留粗体和网页链接，不误连目标同号页。继续验表格、外部 Office 对象、HTML/RTF、Linux 和 Wayland，扩大[图片资源](../joydeck/evidence/R9-CLIPBOARD-CANVAS/README.md)覆盖。出处：[TASKS R3](../joydeck/TASKS.md)、[R9 交接兼容表](JOYDECK-R9-HANDOFF.md)。
+- [ ] **JD-308**（已实现待验收）Windows 实窗已测 Enter、Ctrl+C、跨窗口激活与 Ctrl+V。剩余快捷键和焦点矩阵仍待验收。出处：[TASKS R3](../joydeck/TASKS.md)。
 - [ ] **JD-804** 窄窗口、全 DPI、深色模式与六个上下文页实屏复验（2026-11-10 macOS 对照轮未完成项）。出处：[UI-PARITY 11-10 轮末尾](../joydeck/UI-PARITY.md)。
 
 ## B · 功能长尾与旧功能无回退
@@ -32,11 +42,11 @@
 ### B1 · JoyDeck
 
 - [ ] **JD-906**（开放，父任务）旧功能无回退总验收：329 条命令矩阵逐条归类 + 旧自动化 16 领域契约 + 能力协商回归。依赖 JD-509/706；不能因导入和构建成功而关闭。出处：[R9 交接](JOYDECK-R9-HANDOFF.md)、[TASKS R9](../joydeck/TASKS.md)。
-- [ ] **JD-505**（待开始）页面排序/多页拖动/节/复用幻灯片/多文稿复制/模板按完成条件收口：UI2 已有基础排序/隐藏/节与最近文件/模板，先对照完成条件补差（ID/资源/母版映射、组操作单次事务、预览虚拟化），再更新账本状态。出处：[TASKS R5](../joydeck/TASKS.md)、[R9-UI2 账本](../joydeck/evidence/R9-UI2/README.md)。
+- [ ] **JD-505**（进行中）排序、复制、隐藏、节、最近文件和模板有基础实现。继续验多页拖动、跨文稿资源和母版映射、组操作单次事务、预览虚拟化。出处：[TASKS R5](../joydeck/TASKS.md)、[R9-UI2 账本](../joydeck/evidence/R9-UI2/README.md)。
 - [ ] **JD-600 / JD-601** 旧 `.joydeck` 1.0–1.11 与 `.deckcraft` 迁移收口：旧媒体/审阅/放映链接迁移、sidecar 映射；同一上游文件独立读回比对，未知/未来必需特性不静默丢失。出处：[TASKS R6](../joydeck/TASKS.md)。
 - [ ] **JD-506** 比较/逐对象接受扩展：复杂组、媒体与页 ID 变化后的跨页匹配（相同页 ID 集合重排已支持）。出处：[R9 交接兼容表](JOYDECK-R9-HANDOFF.md)、[TASKS R5](../joydeck/TASKS.md)。
-- [ ] **JD-603**（待开始）共享 DrawingML 适用部分接入并收口格式分层：先核对 API、默认值、单位与 roundtrip 契约，不为统一而降低保留能力。出处：[TASKS R6](../joydeck/TASKS.md)。
-- [ ] **JD-604** PDF 后端消除 Krilla 来源冲突，统一场景对齐、字体子集、文本/链接、备注/讲义独立阅读器验收。出处：[TASKS R6](../joydeck/TASKS.md)。
+- [ ] **JD-603**（进行中）已在 [自定义几何](../../crates/joydeck-pptx/src/custom_geometry.rs)、[预设形状](../../crates/joydeck-geom/src/preset/shapes.rs) 和 [sRGB](../../crates/joydeck-color/src/srgb.rs) 调用共享 DrawingML。余下默认值、单位与格式保留边界按对象验收。出处：[TASKS R6](../joydeck/TASKS.md)。
+- [ ] **JD-604** 已核对 [工作区依赖](../../Cargo.toml) 和锁文件，Word 与 Deck 共用唯一的 registry 版 Krilla 0.8.2。继续用独立阅读器验收场景、字体子集、文本、链接、备注和讲义。出处：[TASKS R6](../joydeck/TASKS.md)。
 - [ ] **JD-607** 原生格式故障矩阵收口：未来版本/缺资源/损坏/未知字段/保存冲突的保留/只读/拒绝契约；含 macOS Debug 富文字重开反序列化线程栈保护样例。出处：[TASKS R6](../joydeck/TASKS.md)。
 - [ ] **JD-702** 放映墨迹编辑（绘图画布当前禁用）与排练计时持久化（临时状态不误写正文，持久化走单独命令）。出处：[UI-PARITY 绘图行](../joydeck/UI-PARITY.md)、[TASKS R7](../joydeck/TASKS.md)。
 - [ ] **JD-704 / JD-708** 音画同步、无音轨/无设备/热插拔诊断；多屏/DPI/睡眠恢复设备矩阵（单窗口测试不替代真实双屏）。出处：[TASKS R7](../joydeck/TASKS.md)。
@@ -44,24 +54,24 @@
 
 ### B2 · JoySheet
 
-- [ ] **S-CALC · 公式长尾** 剩余概率分布、ETS、财务证券/货币时间价值、工程单位换算等函数族迁入第一方实现。验收：逐格与 Excel 缓存核对值/类型/错误/溢出/顺序，两代互读 + 原生编辑撤销保存重开，按函数登记可回退。出处：[REFACTOR-ROADMAP S-CALC 行](REFACTOR-ROADMAP.md)、[CRAFT-REPLACEMENT-PLAN](CRAFT-REPLACEMENT-PLAN.md)。
-- [ ] **S-CALC · 文件对象** XLS/XLSB/XLSX 剩余格式对象映射逐项替换：先核对真实读写入口与保留策略，同一 Excel 导出比较两版导入/另存/重开。出处：[REFACTOR-ROADMAP S-CALC 文件对象行](REFACTOR-ROADMAP.md)。
+- [ ] **S-CALC · 公式长尾** 已修正 AMORDEGRC 与 ACCRINT 并完成[原生实测](../joysheet/validation/20261226-financial.md)。仍需覆盖其余概率分布、ETS、证券与货币时间价值、工程单位换算及逐族迁移回退。修复两项计算不代表整族迁移完成。出处：[REFACTOR-ROADMAP S-CALC 行](REFACTOR-ROADMAP.md)、[CRAFT-REPLACEMENT-PLAN](CRAFT-REPLACEMENT-PLAN.md)。
+- [ ] **S-CALC · 文件对象** 已验证 XLSX 创建时间、最后修改时间和修改人保留、明确地区格式、两种日期系统及 Office/WPS 副本读回。继续核查未覆盖的 XLS、XLSB、XLSX 对象及原格式保留。出处：[REFACTOR-ROADMAP S-CALC 文件对象行](REFACTOR-ROADMAP.md)。
 - [ ] **S-CALC · Excel 实时重算复核** 已迁移函数批次（条件聚合、矩阵/经典文本、现代文本/日历、工程折旧等）在 Excel 16.115 实时重算对照仍标注待复核，逐批补验并更新证据。出处：[REFACTOR-ROADMAP](REFACTOR-ROADMAP.md)（各批「Excel 实时重算仍待复核」）。
 - [ ] **M8 总验收** 高级图库/向导与 Excel 的保留差异收口或明确归类；M0–M8 阶段验收条件逐项关闭。出处：[EXCEL-RIBBON-PARITY](../joysheet/EXCEL-RIBBON-PARITY.md)、[MIGRATION](../joysheet/MIGRATION.md)、[M8](../joysheet/M8.md)。
-- [ ] **M7.4 / 更新源口径核对** 账本仍注「更新发布源需外部配置」，而 v0.5.0 已落地 GitHub 应用内更新并在 UOS 验证 `updates.conf` 持久化；核对 [CONTROL](../joysheet/CONTROL.md) 与现状，关闭或改写该缺口描述。出处：[MIGRATION M7.4 行](../joysheet/MIGRATION.md)、[STATUS 12-15](../joysheet/STATUS.md)。
+- [x] **M7.4 / 更新源口径核对** [共享更新器](../../crates/joyoffice-update/src/lib.rs) 已接入固定 GitHub Releases，Windows 与 UOS 有设置保存和联网检查记录。已同步 CONTROL、STATUS 和 MIGRATION，真实提权升级和签名仍归 C 组。出处：[MIGRATION M7.4 行](../joysheet/MIGRATION.md)、[STATUS 12-15](../joysheet/STATUS.md)。
 
 ### B3 · JoyWord
 
 - [ ] **JW-808 · 打印闭环** 打印取消回传、真实队列提交、物理出纸；其他平台打印入口。预览与系统打印框已打开。出处：[r8/STATUS R8 表](../joyword/r8/STATUS.md)。
 - [ ] **JW-808 · 功能与协议并集** 完整 Word 功能/协议并集、旧完整编辑行为矩阵迁移（JW-805）、EPUB 阅读器、WPS 专项交换、保护与密码、复杂故事审阅、RTL、其余桌面控制范围。出处：[r8/STATUS R0–R7 表](../joyword/r8/STATUS.md)、[R8 交接兼容表](JOYWORD-R8-HANDOFF.md)。
 - [ ] **JW-514 / Agent** 可选 `agent` 特性的 Provider、凭据与更广桌面集成（当前仅本地提案 + 预览 + 可撤销接受）。出处：[r8/STATUS](../joyword/r8/STATUS.md)、[AI.md](../joyword/AI.md)。
-- [ ] **R3/R4 实屏验收** 图片与剪贴板实屏、Office/浏览器粘贴、页眉页脚与打印预览实屏、标尺与其余视图选项、非 Windows 预览。出处：[r8/STATUS R0–R7 表](../joyword/r8/STATUS.md)。
+- [ ] **R3/R4 实屏验收** Windows 已验证 JoyWord 独立窗口之间复制中文、撤销与重做。仍需核对图片富粘贴、外部 Office 和浏览器、页眉页脚、打印预览、标尺与其他平台。出处：[r8/STATUS R0–R7 表](../joyword/r8/STATUS.md)。
 - [ ] **JW-806 · 数据迁移与回退长尾** 更广真实对象语料、真实崩溃恢复与复杂旧日志差分、正式安装后的数据回退。出处：[r8/STATUS R8 表](../joyword/r8/STATUS.md)。
 - [ ] **JW-810**（待完成）移除迁移期重复实现：前置 JW-803 公共库逐项评估与 JW-808 协议并集核对；保留只读旧格式适配，完成后同步 JW-811 入口。出处：[r8/STATUS R8 表](../joyword/r8/STATUS.md)。
 - [ ] **JW-899**（开放）宿主替换总验收：必保留功能与分发验收条件逐项关闭（依赖 JW-808/810/812）。出处：[r8/STATUS R8 表](../joyword/r8/STATUS.md)。
 - [ ] **Markdown 回写可靠性** 整理「无法保留的 Word 专用格式 / 无法可靠回写的改动」场景清单，补回归与指南提示；交互脚本、完整 Mermaid 主题、自定义 TeX 宏维持明确不支持声明。出处：[r8/STATUS 12-17](../joyword/r8/STATUS.md)、[text-exchange 指南](../joyword/guide/text-exchange.md)。
-- [ ] **公式编辑互操作验收** Microsoft Word/WPS 双向互操作、macOS/Linux 实窗与复杂公式范围（图片/MathType/旧 OLE 明确不在范围）。出处：[r8/STATUS 12-17](../joyword/r8/STATUS.md)、[equations 指南](../joyword/guide/equations.md)。
-- [ ] **W-LAYOUT · 复杂分页扩界** 按既有 70 节远端字段、组合图形、链接文本框、尾注语料继续扩局部重排边界；超每次编辑 16 页/256 块预算或未验证出口走完整分页。验收：逐页场景/命中对照 + 两代 PDF。出处：[REFACTOR-ROADMAP W-LAYOUT 行](REFACTOR-ROADMAP.md)。
+- [ ] **公式编辑互操作验收** 线性公式 x+2 已在 Word、WPS 中另存并重开，两种原生内部插入修订回到 JoyWord 均可接受或拒绝。继续覆盖部分修订、混合作者、复杂公式、macOS/Linux 实窗。图片、MathType、旧 OLE 仍不在本范围。出处：[r8/STATUS 12-17](../joyword/r8/STATUS.md)、[equations 指南](../joyword/guide/equations.md)。
+- [ ] **W-LAYOUT · 复杂分页扩界** 已验证中文字符网格字距、固定行距、28 字 × 22 行 A4 跨页边界。中西文自动间距仍有偏差。继续扩展 70 节远端字段、组合图形、链接文本框和尾注的局部重排，超 16 页或 256 块时仍走完整分页。出处：[REFACTOR-ROADMAP W-LAYOUT 行](REFACTOR-ROADMAP.md)。
 
 ## C · 分发资格（三产品共同）
 
@@ -86,14 +96,14 @@
 
 ## E · 已知缺陷与小项
 
-- [ ] **Sheet macOS C6 公式粘贴**（fix/）完整冒烟在 macOS `C6` 公式粘贴场景于未修改基线同样失败，独立剪贴板问题，近期切片未修复。出处：[STATUS 12-24](../joysheet/STATUS.md)。
+- [ ] **Sheet macOS C6 公式粘贴** 原 macOS 冒烟在原始基线亦失败。本轮 Windows 实窗 C6 从 40 重算至 14 并通过重开，仍需 macOS 同脚本复测，不跨平台关单。出处：[STATUS 12-24](../joysheet/STATUS.md)。
 - [ ] **Sheet Linux 剪贴板 helper 依赖** UOS 缺 `xclip`/`wl-paste`，外部 HTML/RTF 剪贴板路径未验；补依赖后复验。出处：[STATUS 12-15](../joysheet/STATUS.md)、[README Linux 说明](../../README.md)。
-- [ ] **共享层收口（路线图实施队列）** 字体发现/face 标识提取（阶段 2 P1，Word/Deck 首用）；CFB/DrawingML/OMML 按子集继续接入（阶段 3 P2，双产品真实入口验收后才计共享）。出处：[REFACTOR-ROADMAP 实施队列](REFACTOR-ROADMAP.md)。
+- [ ] **共享层收口（路线图实施队列）** Word 与 Deck 已共用字体目录与 face 基础设施，CFB、DrawingML、OMML 已有多产品调用。继续按子集验收未覆盖的产品差异、格式保留与性能。出处：[REFACTOR-ROADMAP 实施队列](REFACTOR-ROADMAP.md)。
 
 ## 建议执行顺序
 
-1. **A 组 JoyDeck UI 切片**（交接文档明确最高优先）。首批建议：JD-305 格式刷/重置（开始页高频）、JD-701 切换页签可编辑（控件已就位、引擎转场已全量自研）、JD-508 插入页 SmartArt/图表新建归类与实现。每切片构建 + 实窗操作 + 保存重开。
-2. **B2 Sheet 公式长尾**：从概率分布族起步，逐族 Excel 对照 + 回退登记；并行补 Excel 实时重算复核。
+1. **A 组 JoyDeck UI 切片** 优先完成 JD-305 制表位与页脚和 JD-508 插入页归类。JD-701 继续补动画创作及切换声音。每个切片都应构建、实窗操作、保存重开。
+2. **B2 Sheet 公式长尾** 以 [财务函数原生对照](../joysheet/validation/20261226-financial.md) 为起点，继续覆盖其他证券和概率分布函数，补各批次 Excel 实时重算与回退登记。
 3. **B3 Word 打印闭环 + JW-810/899 收尾**：打印队列/出纸验收后，清理重复实现并推进宿主替换总验收。
 4. **C 组分发资格**：签名/公证、安装/升级回退、许可正文——正式发行的共同前置，可与 1–3 并行。
 5. **D/E 组**：按环境可得性补真机与性能资格；已知缺陷（C6 粘贴）可随任意 Sheet 切片顺带修复。

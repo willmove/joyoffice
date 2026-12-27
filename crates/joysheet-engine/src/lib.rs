@@ -452,7 +452,7 @@ impl Default for Prefs {
         Prefs {
             enter_direction: "down".into(),
             autocomplete: true,
-            user_name: "GridCraft User".into(),
+            user_name: "JoySheet User".into(),
             default_font: joysheet_model::DEFAULT_FONT.into(),
             default_font_size: joysheet_model::DEFAULT_FONT_SIZE,
             sheets_in_new_workbook: 1,

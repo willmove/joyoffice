@@ -169,6 +169,97 @@ fn depreciation() {
 }
 
 #[test]
+fn amordegrc_uses_the_excel_schedule_and_keeps_intermediate_precision() {
+    let charge =
+        |rate, salvage, period, basis| ev("AMORDEGRC", vec![n(1000.0), d(2023, 1, 1), d(2023, 6, 30), n(salvage), n(period), n(rate), n(basis)]);
+    // Excel 16.0.20625. The two equal tail charges can exceed the remaining
+    // book by a unit after rounding. No further charges accrue.
+    for (rate, expected) in [
+        (0.20, &[197, 321, 193, 145, 145, 0, 0][..]),
+        (0.10, &[123, 219, 164, 123, 92, 69, 52, 39, 59, 59, 0]),
+        (0.15, &[185, 306, 191, 119, 75, 62, 62, 0]),
+        (0.17, &[168, 283, 187, 123, 120, 120, 0]),
+        (0.21, &[207, 333, 193, 133, 133, 0]),
+        (0.25, &[185, 306, 255, 255, 0]),
+        (0.40, &[296, 352, 352, 0]),
+    ] {
+        for (period, &amount) in expected.iter().enumerate() {
+            close(charge(rate, 0.0, period as f64, 1.0), f64::from(amount));
+        }
+    }
+    for (salvage, expected) in [
+        (144.0, [197, 321, 193, 145, 145]),
+        (145.0, [197, 321, 193, 145, 0]),
+        (289.0, [197, 321, 193, 145, 0]),
+        (290.0, [197, 321, 193, 0, 0]),
+        (850.0, [150, 340, 0, 0, 0]),
+        (1000.0, [0; 5]),
+    ] {
+        for (period, amount) in expected.into_iter().enumerate() {
+            close(charge(0.2, salvage, period as f64, 1.0), f64::from(amount));
+        }
+    }
+    for (rate, salvage, period, basis) in [(0.5, 0.0, 0.0, 1.0), (0.2, 0.0, 1.0, 2.0), (0.2, 1001.0, 0.0, 1.0), (0.2, 0.0, 1_000_001.0, 1.0)] {
+        is_err(charge(rate, salvage, period, basis), CellError::Num);
+    }
+    close(charge(0.2, 0.0, 1.9, 0.0), 320.0);
+}
+
+#[test]
+fn amordegrc_uses_the_purchase_year_and_adjusts_leap_dates() {
+    for (sys, expected) in [(DateSystem::D1900, [133333, 134426, 134795, 134444]), (DateSystem::D1904, [133333, 133333, 133699, 133333])] {
+        let date = |m, day| n(serial_from_ymd(sys, 2024, m, day).unwrap());
+        let mut ctx = TestCtx { sys, ..TestCtx::default() };
+        for (basis, amount) in [0, 1, 3, 4].into_iter().zip(expected) {
+            let args = [n(1_000_000.0), date(2, 29), date(6, 30), n(0.0), n(0.0), n(0.2), n(f64::from(basis))];
+            close(crate::call(crate::lookup("AMORDEGRC").unwrap(), &args, &mut ctx), f64::from(amount));
+        }
+    }
+    let amount = |first, period| ev("AMORDEGRC", vec![n(1000.0), d(2023, 1, 1), first, n(0.0), n(period), n(0.2), n(1.0)]);
+    close(amount(d(2023, 1, 1), 0.0), 400.0);
+    close(amount(d(2023, 1, 1), 3.0), 180.0);
+    close(amount(d(2023, 1, 1), 4.0), 0.0);
+    close(amount(d(2024, 7, 1), 0.0), 599.0);
+}
+
+#[test]
+fn accrint_settlement_and_method_matrix_matches_excel() {
+    for (settle, expected) in [
+        (d(2023, 3, 1), [[1.0 / 3.0; 2], [59.0 / 181.0; 2], [59.0 / 180.0; 2], [59.0 / 182.5; 2], [1.0 / 3.0; 2]]),
+        (d(2023, 7, 1), [[1.0; 2], [1.0; 2], [181.0 / 180.0; 2], [181.0 / 182.5; 2], [1.0; 2]]),
+        (d(2023, 10, 1), [[1.5; 2], [273.0 / 181.0; 2], [1.0 + 92.0 / 180.0, 273.0 / 180.0], [1.0 + 92.0 / 182.5, 273.0 / 182.5], [1.5; 2]]),
+        (d(2024, 4, 1), [[2.5; 2], [2.0 + 91.0 / 181.0, 456.0 / 181.0], [2.0 + 91.0 / 180.0, 456.0 / 180.0], [456.0 / 182.5; 2], [2.5; 2]]),
+    ] {
+        for (basis, factors) in expected.into_iter().enumerate() {
+            for (method, factor) in [true, false].into_iter().zip(factors) {
+                let args = vec![d(2023, 1, 1), d(2023, 7, 1), settle.clone(), n(0.1), n(1000.0), n(2.0), n(basis as f64), b(method)];
+                close(ev("ACCRINT", args), 50.0 * factor);
+            }
+        }
+    }
+    let amount = |first, method| ev("ACCRINT", vec![d(2022, 1, 1), first, d(2023, 2, 1), n(0.05), n(1000.0), n(2.0), n(0.0), b(method)]);
+    close(amount(d(2023, 7, 1), false), 25.0 / 6.0);
+    close(amount(d(2023, 7, 1), true), 50.0 + 25.0 / 6.0);
+    is_err(amount(n(0.0), true), CellError::Num);
+    close(amount(n(1.0), true), 50.0 + 25.0 / 6.0);
+}
+
+#[test]
+fn accrint_handles_partial_coupons_and_month_end_alignment() {
+    for (issue, first, settle, freq, basis, method, expected) in [
+        (d(2023, 8, 31), d(2024, 2, 29), d(2024, 8, 31), 2, 0, true, 50.138888888888886),
+        (d(2010, 3, 6), d(2010, 8, 29), d(2014, 8, 13), 4, 2, true, 222.48421717171715),
+        (d(2015, 2, 2), d(2016, 8, 28), d(2019, 2, 22), 2, 2, false, 154.96031746031747),
+        (d(2004, 1, 5), d(2005, 5, 29), d(2007, 6, 8), 4, 4, false, 121.25),
+        (d(2014, 11, 24), d(2018, 5, 29), d(2015, 11, 11), 4, 0, false, -114.58333333333333),
+        (d(2023, 8, 31), d(2024, 2, 29), d(2024, 8, 31), 1, 4, true, 49.9311326562019),
+    ] {
+        let args = vec![issue, first, settle, n(0.05), n(1000.0), n(f64::from(freq)), n(f64::from(basis)), b(method)];
+        close(ev("ACCRINT", args), expected);
+    }
+}
+
+#[test]
 fn coupons() {
     let args = |f: &str| ev(f, vec![d(2011, 1, 25), d(2011, 11, 15), n(2.0), n(1.0)]);
     close(args("COUPDAYBS"), 71.0);

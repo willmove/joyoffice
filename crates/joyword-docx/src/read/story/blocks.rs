@@ -99,6 +99,24 @@ impl Reader<'_> {
                 _ => {}
             }
         }
+        // In the editor a whole caption owns its break, including when it is
+        // the last block. On disk that final break belongs to the preceding p.
+        if let [.., prev, last] = out.as_mut_slice()
+            && let Some(before) = prev.as_para()
+            && let Some(ins) = before.mark.ins
+            && before.mark.del.is_none()
+            && before.section.is_none()
+            && let Some(p) = last.as_para()
+            && p.props.style.as_deref() == Some("Caption")
+            && p.mark.ins.is_none()
+            && p.mark.del.is_none()
+            && !p.runs.is_empty()
+            && p.runs.iter().all(|r| r.props.ins == Some(ins))
+            && let (Block::Para(before), Block::Para(caption)) =
+                (Arc::make_mut(prev), Arc::make_mut(last))
+        {
+            caption.mark.ins = before.mark.ins.take();
+        }
     }
 
     /// A block-level content control: its content's blocks, between a start marker at the start
@@ -454,6 +472,9 @@ impl Reader<'_> {
                 controls: row_controls,
             };
             row.props.exceptions = tr.child("w:tblPrEx").map(|e| Box::new(self.pc.tblpr(e)));
+            if let Some(ins) = tr.child("w:trPr").and_then(|p| p.child("w:ins")) {
+                row.props.ins = Some(self.revision(RevisionKind::Insert, ins));
+            }
             if let Some(ch) = tr.child("w:trPr").and_then(|p| p.child("w:trPrChange")) {
                 let old = ch.child("w:trPr").map(trpr).unwrap_or_default();
                 row.props.fmt_change =
@@ -489,6 +510,15 @@ impl Reader<'_> {
                 let mut blocks = Blocks::new();
                 self.read_blocks(sc, tc, rels, &mut blocks, depth + 4);
                 self.flush_pending(sc, &mut blocks);
+                // A cell's final mark mirrors the row insertion in Word. Keeping
+                // that duplicate would make a single Accept leave phantom changes.
+                if let Some(ins) = row.props.ins
+                    && let Some(last) = blocks.last_mut()
+                    && let Block::Para(p) = Arc::make_mut(last)
+                    && p.mark.ins == Some(ins)
+                {
+                    p.mark.ins = None;
+                }
                 row.cells.push(Cell {
                     props,
                     blocks,

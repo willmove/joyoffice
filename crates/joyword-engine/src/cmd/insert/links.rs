@@ -63,12 +63,56 @@ pub(super) fn link(s: &mut Session, v: &Value) -> CmdResult {
     if s.sel.is_collapsed() {
         let text = p::str(v, "text").unwrap_or(&label).to_string();
         let mut props = s.typing_props();
+        crate::cmd::mark_insertion(s, &mut props, !text.is_empty());
         props.link = Some(url.clone());
         props.style = style;
         let at = s.sel.focus.clone();
         let end = s.doc.insert_text(&at, &text, &props)?;
         s.sel = Selection::caret(end);
         s.pending = Some(CharProps::default());
+    } else if s.doc.settings.track_changes {
+        // A hyperlink's target lives outside w:rPr: a formatting revision cannot
+        // restore the URL. Keep the previous text and its link as a tracked deletion.
+        let (a, b) = s.sel.ordered();
+        let unsupported = || {
+            CmdError::Disabled(
+                "insert.link: tracking a link requires plain text in one paragraph".into(),
+            )
+        };
+        let paragraph = s
+            .doc
+            .para_at(&a)
+            .filter(|_| a.story == b.story && a.path == b.path)
+            .ok_or_else(unsupported)?;
+        let mut runs = Vec::new();
+        for (r, c) in paragraph.run_ranges() {
+            if r.end <= a.off || r.start >= b.off || c.del.is_some() {
+                continue;
+            }
+            let text = paragraph
+                .text
+                .get(r.start.max(a.off)..r.end.min(b.off))
+                .ok_or_else(unsupported)?;
+            if text.contains(joyword_model::para::OBJ) {
+                return Err(unsupported());
+            }
+            runs.push((text.to_owned(), c.clone()));
+        }
+        if runs.is_empty() {
+            return Err(unsupported());
+        }
+        let start = crate::cmd::delete_selection(s)?;
+        let mut end = start.clone();
+        for (text, mut props) in runs {
+            crate::cmd::mark_insertion(s, &mut props, true);
+            props.link = Some(url.clone());
+            props.style = style.clone();
+            end = s.doc.insert_text(&end, &text, &props)?;
+        }
+        s.sel = Selection {
+            anchor: start,
+            focus: end,
+        };
     } else {
         let (a, b) = s.sel.ordered();
         s.doc.format_range(&a, &b, &|c| {

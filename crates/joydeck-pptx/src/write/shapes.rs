@@ -808,11 +808,8 @@ fn frame_open(w: &mut W, x: &mut Exp, o: &mut Out, id: u32, s: &Shape) {
     nv_pr(w, x, o, s);
     w.close("p:nvGraphicFramePr");
     let xf = s.xfrm.unwrap_or_default();
-    let mut xf0 = xf;
-    xf0.rot = 0.0;
-    xf0.flip_h = false;
-    xf0.flip_v = false;
-    dml::xfrm(w, "p:xfrm", &xf0, None);
+    // Keep existing p:xfrm attributes, including imported rotation and flips.
+    dml::xfrm(w, "p:xfrm", &xf, None);
     w.open0("a:graphic");
 }
 

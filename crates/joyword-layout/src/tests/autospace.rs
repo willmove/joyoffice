@@ -137,7 +137,7 @@ fn a_field_result_is_classed_by_the_text_it_shows() {
 }
 
 #[test]
-fn a_character_grid_the_paragraph_snaps_to_turns_it_off() {
+fn only_strict_character_alignment_suppresses_mixed_script_spacing() {
     let with = |kind: DocGridType, snap: bool| {
         let mut d = Document::from_text("法院94年");
         d.last_section.doc_grid = Some(DocGrid {
@@ -148,11 +148,13 @@ fn a_character_grid_the_paragraph_snaps_to_turns_it_off() {
         para0(&mut d).props.snap_to_grid = Some(snap);
         d
     };
-    let d = with(DocGridType::LinesAndChars, true);
+    let d = with(DocGridType::SnapToChars, true);
     assert!(gaps(&d).iter().all(|g| *g == 0.0), "{:?}", gaps(&d));
-    // A line grid alone, or a paragraph that doesn't snap, keeps it.
+    // Loose character spacing, a line grid alone, or a paragraph that doesn't snap keeps it.
     for d in [
         with(DocGridType::Lines, true),
+        with(DocGridType::LinesAndChars, true),
+        with(DocGridType::SnapToChars, false),
         with(DocGridType::LinesAndChars, false),
     ] {
         let q = quarter(&d);

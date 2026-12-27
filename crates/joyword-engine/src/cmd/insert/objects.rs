@@ -4,28 +4,39 @@ use super::{
     para_block, sel_result,
 };
 
-/// Insert a block after the caret's paragraph (splitting it if the caret is mid-paragraph).
-fn insert_block_at_caret(s: &mut Session, block: Block) -> Result<Path, CmdError> {
+/// An inserted table is an insertion of every row. Its paragraph split, if any,
+/// has the same author and date and must rejoin the original text on rejection.
+fn insert_table_at_caret(s: &mut Session, mut table: Table) -> Result<Path, CmdError> {
     let at = delete_selection(s)?;
-    let len = s.doc.para_at(&at).map(|p| p.len()).unwrap_or(0);
+    let rev = s
+        .doc
+        .settings
+        .track_changes
+        .then(|| crate::cmd::new_revision(s, joyword_model::RevisionKind::Insert));
+    for row in &mut table.rows {
+        row.props.ins = rev;
+    }
     let insert_at = if at.off == 0 {
         at.path.clone()
     } else {
         let new = s.doc.split_paragraph(&at)?;
-        if at.off >= len {
-            at.path.with_last(at.path.last() + 1)
-        } else {
-            new.path
+        if let Some(rev) = rev {
+            let first = s.doc.para_mut(at.story, &at.path)?;
+            let mark = first.mark.clone();
+            first.mark.ins = Some(rev);
+            first.mark.del = None;
+            s.doc.para_mut(new.story, &new.path)?.mark = mark;
         }
+        new.path
     };
-    s.doc.insert_block(at.story, &insert_at, block)?;
+    s.doc
+        .insert_block(at.story, &insert_at, Block::Table(table))?;
     // Word keeps a paragraph after a table.
     let next = insert_at.with_last(insert_at.last() + 1);
     if s.doc.block(at.story, &next).is_none() {
         s.doc
             .insert_block(at.story, &next, Block::Para(Paragraph::new()))?;
     }
-    // An empty paragraph we inserted before? Remove if the table took its place at the start.
     Ok(insert_at)
 }
 
@@ -57,7 +68,7 @@ pub(super) fn table(s: &mut Session, v: &Value) -> CmdResult {
         t.props.bidi_visual = true;
     }
     let story = s.sel.focus.story;
-    let path = insert_block_at_caret(s, Block::Table(t))?;
+    let path = insert_table_at_caret(s, t)?;
     let mut first = path.0.clone();
     first.extend([0, 0, 0]);
     s.sel = Selection::caret(Pos {

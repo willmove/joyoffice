@@ -189,6 +189,53 @@ fn multiple_text_targets_commit_once_and_failed_later_target_commits_nothing() {
 }
 
 #[test]
+fn table_and_chart_rotation_rejects_the_whole_selection_before_mutation() {
+    use joydeck_engine::WorkspaceAction;
+    for kind in [
+        ShapeKind::Table(Default::default()),
+        ShapeKind::Chart(Default::default()),
+    ] {
+        let mut model = Presentation::default();
+        let first = std::sync::Arc::make_mut(&mut model.slides[0]);
+        first.shapes[1].kind = kind;
+        let ids = [first.shapes[0].id, first.shapes[1].id];
+        let mut s = Session::new(model.clone(), original_bindings(&model), true);
+        let rotate = |rotation| Command::Transform {
+            dx: 1.,
+            dy: 0.,
+            dw: 0.,
+            dh: 0.,
+            rotation,
+        };
+        for selected in [vec![ids[1]], ids.to_vec()] {
+            s.select(0, selected).unwrap();
+            let revision = s.revision();
+            for cmd in [
+                rotate(30.),
+                Command::Workspace {
+                    action: WorkspaceAction::TransformSelection {
+                        dx: 5.,
+                        dy: 10.,
+                        scale_x: 2.,
+                        scale_y: 2.,
+                        rotation: -90.,
+                    },
+                },
+            ] {
+                assert!(s.execute(cmd).unwrap_err().contains("rotation"));
+                assert_eq!(s.model(), &model);
+                assert_eq!(s.revision(), revision);
+            }
+        }
+        s.execute(rotate(360.)).unwrap();
+        s.execute(Command::Undo).unwrap();
+        assert_eq!(s.model(), &model);
+        s.select(0, vec![ids[0]]).unwrap();
+        s.execute(rotate(30.)).unwrap();
+    }
+}
+
+#[test]
 fn table_formats_dimensions_and_invalid_batches_are_atomic() {
     let mut s = session();
     s.execute(Command::InsertTable {

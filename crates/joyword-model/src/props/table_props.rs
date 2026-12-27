@@ -229,6 +229,9 @@ pub enum HeightRule {
 #[derive(Clone, Debug, PartialEq, Default, Serialize, Deserialize)]
 #[serde(default, rename_all = "camelCase")]
 pub struct RowProps {
+    /// Row insertion revision (`w:trPr/w:ins`). The revision applies to the row, not its cells' text.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub ins: Option<u32>,
     /// Points (meaning depends on `height_rule`).
     pub height: Option<f32>,
     pub height_rule: HeightRule,

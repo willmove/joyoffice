@@ -2,11 +2,12 @@
 //! Layout, caret, hit and selection use the shared DeckCraft renderer, not a second shaper.
 use super::*;
 use joydeck_engine::{
-    Command, TableAction, TextTarget, clipboard,
+    Command, TableAction, TextTarget,
+    clipboard::{self, PreparedText, TextFragment},
     text::{self, Draft},
     transfer::{self, Transfer},
 };
-use joydeck_model::{Presentation, ShapeKind, TextBody, edit as ed, resolve, text::RunKind};
+use joydeck_model::{Presentation, ShapeKind, edit as ed, resolve, text::RunKind};
 use joydeck_text::{Affinity, Pos};
 use serde::{Deserialize, Serialize};
 use std::ops::Range;
@@ -17,16 +18,9 @@ mod geometry;
 mod key_route;
 use geometry::{Geometry, Motion, reveal_offset};
 
-type ClipboardToken = [u8; 16];
-
-#[derive(Deserialize, Serialize)]
-struct TextClipboard {
-    #[serde(rename = "joydeck-text")]
-    version: u32,
-    #[serde(default)]
-    document: Option<ClipboardToken>,
-    body: TextBody,
-}
+#[path = "inline_text/clipboard.rs"]
+mod text_clipboard;
+use text_clipboard::{ClipboardToken, canvas_text, internal_text};
 
 #[derive(Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
@@ -443,55 +437,50 @@ impl Viewer {
     }
 
     fn paste_text(&mut self, item: Option<ClipboardItem>, w: &mut Window, cx: &mut Context<Self>) {
-        let rich = item
-            .as_ref()
-            .and_then(ClipboardItem::metadata)
-            .filter(|m| m.len() <= 1024 * 1024)
-            .and_then(|m| serde_json::from_str::<TextClipboard>(m).ok())
-            .filter(|m| m.version == 1)
-            .or_else(|| {
-                crate::native_clipboard::rich_text(cx.compositor_name(), false).map(|body| {
-                    TextClipboard {
-                        version: 1,
-                        document: None,
-                        body,
-                    }
-                })
-            });
-        if let Some(TextClipboard {
-            document, mut body, ..
-        }) = rich
-        {
-            if body.is_empty() {
+        let rich = internal_text(item.as_ref()).or_else(|| {
+            crate::native_clipboard::rich_text(cx.compositor_name(), false)
+                .map(TextFragment::external)
+        });
+        if let Some(fragment) = rich {
+            if fragment.body.is_empty() {
                 self.message = self.t("inline.clipboard_no_text").into();
                 cx.notify();
                 return;
             }
-            let result = (|| {
-                text::validate(&body)?;
-                let adjusted =
-                    clipboard::scope_text(&mut body, self.clipboard_document(document, cx))?;
-                let i = self.inline.as_mut().ok_or("not editing text")?;
-                let value = i.draft.body.text();
-                if value.len().saturating_sub(i.draft.selection.len()) + body.text().len() > 65536 {
-                    return Err("paste exceeds 64 KiB".into());
-                }
-                let mut draft = i.draft.body.clone();
-                let a = text::pos(&value, i.draft.selection.start);
-                let b = text::pos(&value, i.draft.selection.end);
-                ed::delete(&mut draft, a, b);
-                let caret = ed::insert_body(&mut draft, a, &body);
-                text::validate(&draft)?;
-                let at = text::byte_pos(&draft.text(), caret);
-                i.draft.body = draft;
-                i.draft.selection = at..at;
-                i.draft.reversed = false;
-                Ok::<_, String>(adjusted)
-            })();
+            let Some(editor) = &self.editor else { return };
+            let before = Some(editor.session.revision());
+            let local = editor.document.read(cx).clipboard_token;
+            let result = fragment
+                .prepare(editor.session.model(), local)
+                .and_then(|prepared| {
+                    let adjusted = prepared.adjusted;
+                    if !prepared.images.is_empty() {
+                        self.paste_inline_images(prepared, w, cx)?;
+                        return Ok(adjusted);
+                    }
+                    let body = prepared.body;
+                    let i = self.inline.as_mut().ok_or("not editing text")?;
+                    let value = i.draft.body.text();
+                    if value.len().saturating_sub(i.draft.selection.len()) + body.text().len()
+                        > 65536
+                    {
+                        return Err("paste exceeds 64 KiB".into());
+                    }
+                    let mut draft = i.draft.body.clone();
+                    let a = text::pos(&value, i.draft.selection.start);
+                    let b = text::pos(&value, i.draft.selection.end);
+                    ed::delete(&mut draft, a, b);
+                    let caret = ed::insert_body(&mut draft, a, &body);
+                    text::validate(&draft)?;
+                    let at = text::byte_pos(&draft.text(), caret);
+                    i.draft.body = draft;
+                    i.draft.selection = at..at;
+                    i.draft.reversed = false;
+                    self.publish_inline(w, cx);
+                    Ok::<_, String>(adjusted)
+                });
             match result {
                 Ok(adjusted) => {
-                    let before = self.editor.as_ref().map(|e| e.session.revision());
-                    self.publish_inline(w, cx);
                     self.show_paste_scope_result(adjusted, before, cx);
                 }
                 Err(e) => {
@@ -502,6 +491,46 @@ impl Viewer {
         } else if let Some(value) = item.and_then(|item| item.text()) {
             self.input_replace(None, &value, false, None, w, cx);
         }
+    }
+    fn paste_inline_images(
+        &mut self,
+        prepared: PreparedText,
+        w: &mut Window,
+        cx: &mut Context<Self>,
+    ) -> Result<(), String> {
+        let editor = self.editor.as_ref().ok_or("document is closed")?;
+        let active = self.inline.as_ref().ok_or("not editing text")?;
+        let target = active.target.clone();
+        let mut pending = joydeck_engine::text_resources::Draft::begin_at(
+            editor.session.model(),
+            self.page,
+            target.clone(),
+        )?;
+        if pending.body() != &active.draft.body
+            && !(pending.body().is_empty() && active.draft.body.is_empty())
+        {
+            return Err("text resource draft is stale".into());
+        }
+        let caret = pending.paste(
+            active.draft.selection.clone(),
+            &prepared.body,
+            &prepared.images,
+        )?;
+        let inline = self.inline.take();
+        let previous_image = self.image.clone();
+        let result = self.try_dispatch(pending.finish(), w, cx);
+        self.inline = inline;
+        self.image = previous_image;
+        result?;
+        // Reload the committed body. Its media ids now belong to this document.
+        let editor = self.editor.as_ref().ok_or("document is closed")?;
+        let body = joydeck_engine::text_body(editor.session.model(), self.page, &target)?;
+        if let Some(active) = &mut self.inline {
+            active.draft = Draft::new(body);
+            active.draft.move_to(caret, false);
+        }
+        self.preview_inline(cx);
+        Ok(())
     }
     fn inline_hit(&self, p: Point<Pixels>, scale: f32) -> Option<(usize, Affinity)> {
         let i = self.inline.as_ref()?;
@@ -970,6 +999,27 @@ impl Viewer {
             self.paste_text(item, w, cx);
             return;
         }
+        if let Some(editor) = &self.editor
+            && let Some(result) = canvas_text(
+                item.as_ref(),
+                self.cell.is_some(),
+                editor.session.model(),
+                editor.document.read(cx).clipboard_token,
+            )
+        {
+            match result {
+                Ok((command, adjusted)) => {
+                    let before = Some(editor.session.revision());
+                    self.dispatch(command, w, cx);
+                    self.show_paste_scope_result(adjusted, before, cx);
+                }
+                Err(error) => {
+                    self.message = error;
+                    cx.notify();
+                }
+            }
+            return;
+        }
         if let Some(item) = &item
             && let Some(metadata) = item.metadata().filter(|s| s.len() <= 32 * 1024 * 1024)
             && let Ok(ObjectClipboard {
@@ -1069,18 +1119,17 @@ impl Viewer {
             let a = text::pos(&text, range.start);
             let b = text::pos(&text, range.end);
             let body = ed::slice(&i.draft.body, a, b);
-            if let Ok(metadata) = serde_json::to_string(&TextClipboard {
-                version: 1,
-                document,
-                body,
-            }) {
-                cx.write_to_clipboard(ClipboardItem::new_string_with_metadata(
-                    text[range].into(),
-                    metadata,
-                ));
-                if cut {
-                    self.input_replace(None, "", false, None, w, cx);
+            let item = match text_clipboard::copy(&text[range], body, e.session.model(), document) {
+                Ok(item) => item,
+                Err(error) => {
+                    self.message = error;
+                    cx.notify();
+                    return;
                 }
+            };
+            cx.write_to_clipboard(item);
+            if cut {
+                self.input_replace(None, "", false, None, w, cx);
             }
             return;
         }

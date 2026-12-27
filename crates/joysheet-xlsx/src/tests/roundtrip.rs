@@ -30,6 +30,9 @@ fn sample() -> Workbook {
         company: "Co".into(),
         keywords: "k".into(),
         description: "d".into(),
+        created: "2020-02-29T01:02:03.456+08:00".into(),
+        modified: "2026-12-26T06:07:08Z".into(),
+        last_modified_by: "复核人 & <QA>".into(),
     };
     wb.theme.colors[4] = 0x112233;
     wb.theme.minor_font = "Aptos".into();
@@ -1406,9 +1409,30 @@ fn doc_props_keep_boundary_whitespace() {
         company: " Co ".into(),
         keywords: " a, b ".into(),
         description: "\n  d\n".into(),
+        ..DocProps::default()
     };
     let (back, _) = read_xlsx(&write_xlsx(&wb).unwrap()).unwrap();
     assert_eq!(back.props, wb.props);
+}
+
+#[test]
+fn core_properties_are_typed_and_the_producer_is_joysheet() {
+    let mut wb = Workbook::new();
+    wb.props = serde_json::from_str(r#"{"title":"","subject":"","author":"A","company":"","keywords":"","description":""}"#).unwrap();
+    assert!(wb.props.created.is_empty());
+    wb.props.modified = "2026-12-26T01:02:03Z".into();
+    wb.props.last_modified_by = "A & B".into();
+    let bytes = write_xlsx(&wb).unwrap();
+    let mut zip = zip::ZipArchive::new(std::io::Cursor::new(&bytes)).unwrap();
+    let mut core = String::new();
+    zip.by_name("docProps/core.xml").unwrap().read_to_string(&mut core).unwrap();
+    assert!(core.contains(r#"<dcterms:modified xsi:type="dcterms:W3CDTF">2026-12-26T01:02:03Z</dcterms:modified>"#));
+    assert!(!core.contains("<dcterms:created"));
+    assert!(core.contains("<cp:lastModifiedBy>A &amp; B</cp:lastModifiedBy>"));
+    let mut app = String::new();
+    zip.by_name("docProps/app.xml").unwrap().read_to_string(&mut app).unwrap();
+    assert!(app.contains("<Application>JoySheet</Application>"));
+    assert_eq!(read_xlsx(&bytes).unwrap().0.props, wb.props);
 }
 
 /// Japanese paper sizes survive an XLSX save and reopen. IDs 12/13 are the JIS B4/B5; the

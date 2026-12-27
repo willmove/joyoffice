@@ -36,14 +36,13 @@ pub(super) fn note(s: &mut Session, v: &Value, kind: NoteKind) -> CmdResult {
     s.doc
         .set_story(StoryRef::Part(id), vec![para_block(para)])?;
     let at = delete_selection(s)?;
-    s.doc.insert_object(
-        &at,
-        InlineObject::NoteRef { kind, id, custom },
-        &CharProps {
-            style: Some(refstyle.into()),
-            ..Default::default()
-        },
-    )?;
+    let mut props = CharProps {
+        style: Some(refstyle.into()),
+        ..Default::default()
+    };
+    crate::cmd::mark_insertion(s, &mut props, true);
+    s.doc
+        .insert_object(&at, InlineObject::NoteRef { kind, id, custom }, &props)?;
     // Like Word, the caret moves into the new note.
     s.sel = Selection::caret(s.doc.end_of(StoryRef::Part(id)));
     Ok(json!({"id": id}))

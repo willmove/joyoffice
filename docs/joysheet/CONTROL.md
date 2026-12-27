@@ -80,7 +80,7 @@ Windows 大 JSON 参数使用 UTF-8 文件以避免命令行长度限制：
 | ui.menu.invoke/command/ui.command | 桌面命令路由 | stats 等原生回归；长任务用 awaitIdle/任务列表观察 |
 | ui.message.dismiss/ui.set | dismiss、dark、autosave、formulaBar、autocomplete、recovery、language | ribbonCollapsed/animations 开启仍明确拒绝，不声称旧控件状态完整复刻 |
 | 参数、信任、保存、导入和打印请求 | GPUI 表单/自定义确认/预览与平台适配 | options 已打开 GPUI 设置页；复杂字段保留高级参数 |
-| 设置页、旧菜单控件树与更新 | GPUI 设置页和功能面板；保留协议错误 | 不复刻旧几何；未提供发布远端/feed，自动更新仍不声称完成 |
+| 设置页、旧菜单控件树与更新 | GPUI 设置页和功能面板；保留协议错误 | 旧几何不再复刻。设置页已接入[共享 GitHub 更新器](../joyoffice/RELEASE-PLATFORMS.md)，安装方式和系统权限决定能否直接升级 |
 
 M7 本机常用场景通过，仍须 M8 三端原生、辅助功能及更多复杂工作簿差异验收。
 

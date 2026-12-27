@@ -88,6 +88,11 @@ pub(super) fn caption(s: &mut Session, v: &Value) -> CmdResult {
             Path::top(if above { top } else { top.saturating_add(1) })
         }
     };
+    if s.doc.settings.track_changes {
+        crate::cmd::mark_insertion(s, &mut para.mark, true);
+        let ins = para.mark.ins;
+        para.format(0, para.len(), &|c| c.ins = ins)?;
+    }
     s.doc.insert_block(f.story, &at, Block::Para(para))?;
     update_seq(s)?;
     let off = s.doc.para(f.story, &at).map_or(0, |p| p.len());

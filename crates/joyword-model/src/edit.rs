@@ -546,6 +546,7 @@ impl Relink<'_> {
                         self.style(&mut c.old.style);
                     }
                     for row in t.rows.iter_mut() {
+                        row.props.ins = row.props.ins.and_then(|r| self.rev_id(r));
                         self.shift_change(&mut row.props.fmt_change);
                         for cell in row.cells.iter_mut() {
                             self.shift_change(&mut cell.props.fmt_change);

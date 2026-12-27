@@ -61,7 +61,7 @@ pub fn capture(
     })
 }
 
-fn capture_resources(
+pub(crate) fn capture_resources(
     presentation: &Presentation,
     ids: BTreeSet<MediaId>,
 ) -> Result<Vec<Resource>, String> {

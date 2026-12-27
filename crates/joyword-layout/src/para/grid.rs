@@ -7,11 +7,11 @@ use super::{Arc, CharProps, Document, WrapText};
 pub struct Grid {
     /// Line pitch, points: line heights snap to multiples of it.
     pub line: Option<f32>,
-    /// Character pitch, points: East Asian characters advance by it.
+    /// Character pitch in points at the Normal style's size.
     pub chars: Option<f32>,
     /// The default font size the character pitch is based on, points.
     pub font_size: f32,
-    /// `snapToChars`: all text snaps to the character grid, not just East Asian characters.
+    /// `snapToChars`: align ideographs and entire Western words to whole cells.
     pub snap_all: bool,
 }
 
@@ -57,6 +57,26 @@ impl Grid {
             _ => h,
         }
     }
+
+    /// A character grid leaves the fraction of a cell at the right margin unused.
+    /// A narrow cell or frame still has its own width when not even one pitch fits.
+    pub(super) fn text_width(&self, width: f32, snap: bool) -> f32 {
+        if snap
+            && let Some(pitch) = self.chars
+            && width >= pitch
+        {
+            ((width / pitch + 0.001).floor() * pitch).min(width)
+        } else {
+            width
+        }
+    }
+
+    /// Extra character spacing for `linesAndChars`, in points.
+    pub(super) fn spacing(&self) -> f32 {
+        self.chars
+            .filter(|_| !self.snap_all)
+            .map_or(0., |pitch| pitch - self.font_size)
+    }
 }
 
 /// East Asian characters the character grid places on its pitch: CJK ideographs, kana, Hangul,
@@ -68,41 +88,67 @@ pub fn is_east_asian(c: char) -> bool {
         | 0xFE30..=0xFE4F | 0xFF01..=0xFF60 | 0xFFE0..=0xFFE6 | 0x20000..=0x3FFFF)
 }
 
-/// Character grid: East Asian characters (all text with `snapToChars`) take whole cells of the
-/// pitch, the glyph centred in them. A character at the default size takes one cell, a larger one
-/// as many as its size needs; Latin text stays proportional unless everything snaps.
+/// `linesAndChars` adds w:charSpace to the current size, including fractional
+/// sizes. Only `snapToChars` centres text in a whole number of grid cells.
 pub(super) fn snap_chars(b: &mut Builder, text: &str, grid: &Grid) {
     let Some(pitch) = grid.chars else { return };
-    let base = grid.font_size.max(1.0);
-    for c in b.clusters.iter_mut() {
+    let spacing = grid.spacing();
+    let first = |start| text.get(start..).and_then(|s| s.chars().next());
+    let mut i = 0;
+    while let Some(c) = b.clusters.get(i) {
+        let start = i;
+        i += 1;
         if !matches!(c.kind, ClKind::Text | ClKind::Space) || c.adv <= 0.0 {
             continue;
         }
-        let Some(ch) = text.get(c.start..).and_then(|t| t.chars().next()) else {
-            continue;
-        };
+        let Some(ch) = first(c.start) else { continue };
         let east_asian = is_east_asian(ch);
-        if !(east_asian || (grid.snap_all && c.kind == ClKind::Text)) {
+        let mut natural = c.adv;
+        if east_asian && let Some(st) = b.styles.get(c.style as usize) {
+            natural = st.size * st.rc.scale / 100. + st.rc.spacing;
+        }
+        if !grid.snap_all {
+            let advance = (natural + spacing).max(0.01);
+            if east_asian {
+                // Centre a fallback glyph in its full-width box, independently of
+                // extra spacing, which belongs after each character.
+                shift_glyphs(b, start, (natural - c.adv) * 0.5);
+            }
+            b.clusters[start].adv = advance;
             continue;
         }
-        let size = b.styles.get(c.style as usize).map_or(base, |st| st.size);
-        let cells = if east_asian {
-            (size / base).round()
-        } else {
-            (c.adv / pitch - 0.01).ceil()
+        if c.kind == ClKind::Space && !east_asian {
+            continue;
         }
-        .clamp(1.0, 64.0);
-        let adv = cells * pitch;
-        let shift = (adv - c.adv) / 2.0;
-        for g in b
-            .glyphs
-            .get_mut(c.g0 as usize..c.g1 as usize)
-            .into_iter()
-            .flatten()
-        {
-            g.dx += shift;
+        // Do not stretch every letter to a full cell. Keep the word proportional
+        // and split its spare room across the outside edges, including hit testing.
+        if !east_asian && ch.is_alphanumeric() {
+            while let Some(next) = b.clusters.get(i)
+                && next.kind == ClKind::Text
+                && first(next.start).is_some_and(|ch| ch.is_alphanumeric() && !is_east_asian(ch))
+            {
+                natural += next.adv;
+                i += 1;
+            }
         }
-        c.adv = adv;
+        let advance = ((natural / pitch - 0.001).ceil().max(1.) * pitch).max(natural);
+        let pad = (advance - natural) * 0.5;
+        let adjustment = if east_asian { natural - c.adv } else { 0. };
+        shift_glyphs(b, start, pad + adjustment * 0.5);
+        b.clusters[start].adv += pad + adjustment;
+        b.clusters[i - 1].adv += pad;
+    }
+}
+
+fn shift_glyphs(b: &mut Builder, index: usize, shift: f32) {
+    let c = &b.clusters[index];
+    for g in b
+        .glyphs
+        .get_mut(c.g0 as usize..c.g1 as usize)
+        .into_iter()
+        .flatten()
+    {
+        g.dx += shift;
     }
 }
 
@@ -111,7 +157,13 @@ pub(super) fn snap_chars(b: &mut Builder, text: &str, grid: &Grid) {
 /// PDF of a Chinese document at 16 pt (#2358), as JIS X 4051 asks. A field or note number is
 /// classed by the text it shows. The room goes after the first of the two characters; returns it
 /// by cluster index.
-pub(super) fn auto_space(b: &mut Builder, text: &str, de: bool, dn: bool) -> Vec<(usize, f32)> {
+pub(super) fn auto_space(
+    b: &mut Builder,
+    text: &str,
+    de: bool,
+    dn: bool,
+    extra: f32,
+) -> Vec<(usize, f32)> {
     let mut out = Vec::new();
     if !de && !dn {
         return out;
@@ -148,7 +200,7 @@ pub(super) fn auto_space(b: &mut Builder, text: &str, de: bool, dn: bool) -> Vec
                 size
             };
             let gap = if asian.is_finite() {
-                (asian / 4.0).clamp(0.0, 400.0)
+                ((asian + extra) / 4.0).clamp(0.0, 400.0)
             } else {
                 0.0
             };

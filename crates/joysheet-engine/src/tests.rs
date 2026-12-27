@@ -2467,6 +2467,65 @@ fn ods_import_keeps_cached_values_and_reports_limits() {
 
 #[test]
 #[cfg(not(target_arch = "wasm32"))]
+fn only_published_xlsx_edits_stamp_the_current_editor() {
+    let mut s = s();
+    s.prefs.user_name = "审阅人 & QA".into();
+    let mut original = joysheet_model::Workbook::new();
+    original.props.created = "2014-02-01T12:30:01+08:00".into();
+    original.props.author = "原作者".into();
+    original.props.modified = "2022-02-02T02:02:02Z".into();
+    original.props.last_modified_by = "Previous".into();
+    let input = joysheet_xlsx::write_xlsx(&original).unwrap();
+    s.execute("file.open", json!({"name":"source.xlsx", "base64":crate::io::base64_encode(&input)})).unwrap();
+    s.execute("cell.set", json!({"cell":"A1","input":"11"})).unwrap();
+    let serialized = s.execute("file.saveBytes", json!({"format":"xlsx"})).unwrap();
+    let bytes = crate::io::base64_decode(serialized["base64"].as_str().unwrap()).unwrap();
+    assert_eq!(joysheet_xlsx::read_xlsx(&bytes).unwrap().0.props, original.props);
+    let dir = std::env::temp_dir().join(format!("joysheet-props-{}-{}", std::process::id(), s.doc().unwrap().uid));
+    std::fs::create_dir(&dir).unwrap();
+    let path = dir.join("saved.xlsx");
+    assert!(s.execute("file.saveAs", json!({"path":dir.join("missing").join("failed.xlsx")})).is_err());
+    assert_eq!(s.doc().unwrap().wb.props, original.props);
+    assert!(s.doc().unwrap().is_dirty());
+    s.execute("file.saveAs", json!({"path":path})).unwrap();
+    let saved = joysheet_xlsx::read_xlsx(&std::fs::read(&path).unwrap()).unwrap().0.props;
+    assert_eq!(saved.author, original.props.author);
+    assert_eq!(saved.created, original.props.created);
+    assert_eq!(saved.last_modified_by, "审阅人 & QA");
+    assert_ne!(saved.modified, original.props.modified);
+    assert!(saved.modified.ends_with('Z'));
+    assert_eq!(s.doc().unwrap().wb.props, saved);
+    assert!(!s.doc().unwrap().is_dirty());
+    std::fs::remove_file(path).unwrap();
+    std::fs::remove_dir(dir).unwrap();
+}
+
+#[test]
+#[cfg(not(target_arch = "wasm32"))]
+fn first_save_creation_time_survives_undo_without_stamping_clean_saves() {
+    let mut s = s();
+    let path = std::env::temp_dir().join(format!("joysheet-first-save-{}-{}.xlsx", std::process::id(), s.doc().unwrap().uid));
+    assert!(!path.exists());
+    s.execute("cell.set", json!({"cell":"A1","input":"12"})).unwrap();
+    s.execute("file.save", json!({"path":path})).unwrap();
+    let published = s.doc().unwrap().wb.props.clone();
+    assert_eq!(published.created, published.modified);
+    assert!(published.created.ends_with('Z'));
+    assert_eq!(published.last_modified_by, "JoySheet User");
+    s.prefs.user_name = "第二位".into();
+    s.execute("file.save", json!({})).unwrap();
+    assert_eq!(s.doc().unwrap().wb.props, published);
+    s.execute("edit.undo", json!({})).unwrap();
+    assert!(s.doc().unwrap().is_dirty());
+    s.execute("file.save", json!({})).unwrap();
+    let saved = joysheet_xlsx::read_xlsx(&std::fs::read(&path).unwrap()).unwrap().0.props;
+    assert_eq!(saved.created, published.created);
+    assert_eq!(saved.last_modified_by, "第二位");
+    std::fs::remove_file(path).unwrap();
+}
+
+#[test]
+#[cfg(not(target_arch = "wasm32"))]
 fn ods_import_never_reuses_source_as_save_target() {
     #[allow(clippy::disallowed_methods)] // native-only test: a unique temp dir name
     let nonce = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_nanos();
