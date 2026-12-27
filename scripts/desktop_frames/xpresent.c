@@ -30,9 +30,9 @@ int main(int argc, char **argv) {
         XFreeEventData(dpy, &ev.xcookie);
         if (!presented) continue;
         struct timespec observed;
-        clock_gettime(CLOCK_MONOTONIC, &observed);
+        if (clock_gettime(CLOCK_MONOTONIC, &observed) != 0) return 6;
         uint64_t now = (uint64_t)observed.tv_sec * 1000000000 + observed.tv_nsec;
-        if (now < ns || now - ns > 16000000) continue;
+        // Send both clocks. The reader checks skew and freshness before matching.
         XImage *image = XGetImage(dpy, window,x,y,w,h,AllPlanes,ZPixmap);
         if (!image) return 5;
         uint64_t hash = UINT64_C(14695981039346656037);
@@ -40,6 +40,6 @@ int main(int argc, char **argv) {
             for (int col = 0; col < w; ++col)
                 hash = (hash ^ XGetPixel(image,col,row)) * UINT64_C(1099511628211);
         XDestroyImage(image);
-        printf("%" PRIu64 " %" PRIu64 "\n", ns, hash); fflush(stdout);
+        printf("%" PRIu64 " %" PRIu64 " %" PRIu64 "\n", ns, now, hash); fflush(stdout);
     }
 }

@@ -1,0 +1,714 @@
+{
+  "original-061-deck": {
+    "error": "no matching displayed sample",
+    "originalTiming": {
+      "events": 8,
+      "rejectedEarly": 2,
+      "rejectedStale": 0,
+      "maxLeadNs": 12754
+    },
+    "sampledPeakRssKiB": 224996
+  },
+  "original-061-sheet100": {
+    "system": "Linux-6.18.57-061857-generic-x86_64-with-glibc2.38",
+    "rows": 100,
+    "binarySha256": "f2d40aedad6a283a2a4079e3f5c023f06935741626f3e989d099897b8d6dbe7b",
+    "method": "X Present pixmap CompleteNotify UST, crop read at event delivery",
+    "origin": "immediately before sending the edit.commit request over the loopback control transport",
+    "crop": [
+      148,
+      281,
+      75,
+      72
+    ],
+    "alternatingCellPixelHashes": [
+      14035177168054893988,
+      13041099966780303178
+    ],
+    "samplesMs": [
+      33.4018,
+      170.6732,
+      851.9881,
+      25.9853,
+      32.4254,
+      136.489,
+      315.6581,
+      28.3354,
+      335.3349,
+      77.8826,
+      39.2789,
+      1822.3869,
+      2347.9531,
+      52.9792,
+      77.7927,
+      92.4906,
+      1327.6295,
+      838.617,
+      1325.3134,
+      153.4867
+    ],
+    "p95Ms": 1822.3869,
+    "p50Ms": 136.489,
+    "p99Ms": 2347.9531,
+    "originalTiming": {
+      "events": 145,
+      "rejectedEarly": 91,
+      "rejectedStale": 0,
+      "maxLeadNs": 179332
+    },
+    "sampledPeakRssKiB": 144960
+  },
+  "original-061-sheet100000": {
+    "system": "Linux-6.18.57-061857-generic-x86_64-with-glibc2.38",
+    "rows": 100000,
+    "binarySha256": "f2d40aedad6a283a2a4079e3f5c023f06935741626f3e989d099897b8d6dbe7b",
+    "method": "X Present pixmap CompleteNotify UST, crop read at event delivery",
+    "origin": "immediately before sending the edit.commit request over the loopback control transport",
+    "crop": [
+      148,
+      281,
+      75,
+      72
+    ],
+    "alternatingCellPixelHashes": [
+      14035177168054893988,
+      13041099966780303178
+    ],
+    "samplesMs": [
+      158.0943,
+      89.7353,
+      103.9445,
+      1414.2092,
+      94.3122,
+      111.1594,
+      1386.7716,
+      1400.8904,
+      415.692,
+      115.9423,
+      114.1191,
+      96.696,
+      99.3816,
+      164.5931,
+      89.7194,
+      1410.9751,
+      387.6347,
+      1395.0689,
+      1397.8888,
+      98.2883
+    ],
+    "p95Ms": 1410.9751,
+    "p50Ms": 115.9423,
+    "p99Ms": 1414.2092,
+    "originalTiming": {
+      "events": 161,
+      "rejectedEarly": 88,
+      "rejectedStale": 0,
+      "maxLeadNs": 211129
+    },
+    "sampledPeakRssKiB": 1097888
+  },
+  "fixed-060-deck": {
+    "platform": "Linux-6.18.57-061857-generic-x86_64-with-glibc2.38",
+    "binarySha256": "30ceec45266041fb737a1e8559e39187d1db4416e26f323ec2d23c659eb54f91",
+    "fixtureSha256": "2644d3e6925aa788f7a4629c9a639ecfb4a5f9ba37951135a08db35102949067",
+    "operation": "undo and redo a background-color edit on the first media-rich slide",
+    "start": "immediately before sending the guarded mutation to the live desktop",
+    "end": "X Present pixmap CompleteNotify UST (lead <= 1 ms clamped to receipt), pixels read on delivery",
+    "crop": [
+      494,
+      381,
+      288,
+      156
+    ],
+    "canvasHashes": {
+      "document.undo": 8128762927311940131,
+      "document.redo": 16238668113080605763
+    },
+    "observerTiming": {
+      "events": 72,
+      "invalid": 0,
+      "stale": 0,
+      "clamped": 38,
+      "maxLeadNs": 150040
+    },
+    "samplesMs": [
+      44.4698,
+      49.496,
+      51.8048,
+      57.5074,
+      50.0124,
+      51.7285,
+      54.1728,
+      46.6003,
+      52.3149,
+      53.7149,
+      45.6398,
+      51.0466,
+      54.1086,
+      46.3743,
+      51.8504,
+      54.9425,
+      47.3172,
+      51.7814,
+      53.5221,
+      53.7042
+    ],
+    "p95Ms": 54.9425,
+    "p50Ms": 51.7814,
+    "p99Ms": 57.5074,
+    "sampledPeakRssKiB": 226596
+  },
+  "fixed-060-sheet100": {
+    "system": "Linux-6.18.57-061857-generic-x86_64-with-glibc2.38",
+    "rows": 100,
+    "binarySha256": "89ced3bfb90b1325a0f61507b925843705735921620c1d34fbbf6b140e11966c",
+    "method": "X Present pixmap CompleteNotify UST (lead <= 1 ms clamped to receipt), crop read at event delivery",
+    "origin": "immediately before sending the edit.commit request over the loopback control transport",
+    "crop": [
+      148,
+      281,
+      75,
+      72
+    ],
+    "alternatingCellPixelHashes": [
+      14035177168054893988,
+      13041099966780303178
+    ],
+    "observerTiming": {
+      "events": 127,
+      "invalid": 0,
+      "stale": 0,
+      "clamped": 72,
+      "maxLeadNs": 173873
+    },
+    "samplesMs": [
+      18.068,
+      37.6512,
+      20.8404,
+      38.2822,
+      21.1992,
+      40.7514,
+      22.2787,
+      40.1028,
+      24.5774,
+      41.4719,
+      23.0757,
+      42.7491,
+      22.8239,
+      39.996,
+      40.2682,
+      37.8284,
+      24.5357,
+      30.1786,
+      47.0796,
+      29.8922
+    ],
+    "p95Ms": 42.7491,
+    "p50Ms": 30.1786,
+    "p99Ms": 47.0796,
+    "sampledPeakRssKiB": 144836
+  },
+  "fixed-060-sheet100000": {
+    "system": "Linux-6.18.57-061857-generic-x86_64-with-glibc2.38",
+    "rows": 100000,
+    "binarySha256": "89ced3bfb90b1325a0f61507b925843705735921620c1d34fbbf6b140e11966c",
+    "method": "X Present pixmap CompleteNotify UST (lead <= 1 ms clamped to receipt), crop read at event delivery",
+    "origin": "immediately before sending the edit.commit request over the loopback control transport",
+    "crop": [
+      148,
+      281,
+      75,
+      72
+    ],
+    "alternatingCellPixelHashes": [
+      14035177168054893988,
+      13041099966780303178
+    ],
+    "observerTiming": {
+      "events": 140,
+      "invalid": 0,
+      "stale": 0,
+      "clamped": 69,
+      "maxLeadNs": 168937
+    },
+    "samplesMs": [
+      99.4791,
+      83.3465,
+      103.2344,
+      117.8034,
+      87.6695,
+      114.1416,
+      98.4926,
+      109.8257,
+      94.8477,
+      137.3414,
+      106.7171,
+      105.1262,
+      107.2216,
+      107.4025,
+      92.6835,
+      109.8921,
+      93.7146,
+      82.2717,
+      110.8199,
+      84.3938
+    ],
+    "p95Ms": 117.8034,
+    "p50Ms": 103.2344,
+    "p99Ms": 137.3414,
+    "sampledPeakRssKiB": 1097404
+  },
+  "fixed-061-deck": {
+    "platform": "Linux-6.18.57-061857-generic-x86_64-with-glibc2.38",
+    "binarySha256": "96da0236d70e8ccd88567f94691bcb802e7aa0d8f14d50128e9ab2409aa2981d",
+    "fixtureSha256": "2644d3e6925aa788f7a4629c9a639ecfb4a5f9ba37951135a08db35102949067",
+    "operation": "undo and redo a background-color edit on the first media-rich slide",
+    "start": "immediately before sending the guarded mutation to the live desktop",
+    "end": "X Present pixmap CompleteNotify UST (lead <= 1 ms clamped to receipt), pixels read on delivery",
+    "crop": [
+      494,
+      381,
+      288,
+      156
+    ],
+    "canvasHashes": {
+      "document.undo": 8128762927311940131,
+      "document.redo": 16238668113080605763
+    },
+    "observerTiming": {
+      "events": 72,
+      "invalid": 0,
+      "stale": 0,
+      "clamped": 37,
+      "maxLeadNs": 159038
+    },
+    "samplesMs": [
+      45.8349,
+      46.8114,
+      51.7347,
+      57.4297,
+      47.2844,
+      52.994,
+      58.8853,
+      60.8705,
+      46.3936,
+      47.8573,
+      52.7737,
+      58.1035,
+      60.626,
+      59.355,
+      47.7528,
+      53.4461,
+      58.7416,
+      47.4495,
+      59.9223,
+      47.779
+    ],
+    "p95Ms": 60.626,
+    "p50Ms": 52.7737,
+    "p99Ms": 60.8705,
+    "sampledPeakRssKiB": 227332
+  },
+  "fixed-061-sheet100": {
+    "system": "Linux-6.18.57-061857-generic-x86_64-with-glibc2.38",
+    "rows": 100,
+    "binarySha256": "f2d40aedad6a283a2a4079e3f5c023f06935741626f3e989d099897b8d6dbe7b",
+    "method": "X Present pixmap CompleteNotify UST (lead <= 1 ms clamped to receipt), crop read at event delivery",
+    "origin": "immediately before sending the edit.commit request over the loopback control transport",
+    "crop": [
+      148,
+      281,
+      75,
+      72
+    ],
+    "alternatingCellPixelHashes": [
+      14035177168054893988,
+      13041099966780303178
+    ],
+    "observerTiming": {
+      "events": 125,
+      "invalid": 0,
+      "stale": 0,
+      "clamped": 75,
+      "maxLeadNs": 196294
+    },
+    "samplesMs": [
+      46.1437,
+      27.8593,
+      42.1404,
+      24.9319,
+      42.9026,
+      42.026,
+      29.7027,
+      48.4974,
+      51.4252,
+      27.4961,
+      30.4833,
+      47.6081,
+      18.0866,
+      23.5916,
+      35.9578,
+      23.1779,
+      43.8522,
+      44.066,
+      22.3495,
+      37.2877
+    ],
+    "p95Ms": 48.4974,
+    "p50Ms": 35.9578,
+    "p99Ms": 51.4252,
+    "sampledPeakRssKiB": 145112
+  },
+  "fixed-061-sheet100000": {
+    "system": "Linux-6.18.57-061857-generic-x86_64-with-glibc2.38",
+    "rows": 100000,
+    "binarySha256": "f2d40aedad6a283a2a4079e3f5c023f06935741626f3e989d099897b8d6dbe7b",
+    "method": "X Present pixmap CompleteNotify UST (lead <= 1 ms clamped to receipt), crop read at event delivery",
+    "origin": "immediately before sending the edit.commit request over the loopback control transport",
+    "crop": [
+      148,
+      281,
+      75,
+      72
+    ],
+    "alternatingCellPixelHashes": [
+      14035177168054893988,
+      13041099966780303178
+    ],
+    "observerTiming": {
+      "events": 139,
+      "invalid": 0,
+      "stale": 0,
+      "clamped": 80,
+      "maxLeadNs": 165878
+    },
+    "samplesMs": [
+      103.9686,
+      88.8887,
+      108.6542,
+      91.174,
+      101.4886,
+      120.1359,
+      90.0207,
+      107.7816,
+      107.9554,
+      118.5883,
+      117.1753,
+      100.1481,
+      114.3223,
+      97.0645,
+      110.5214,
+      82.1337,
+      99.1958,
+      97.5002,
+      97.3612,
+      103.6143
+    ],
+    "p95Ms": 118.5883,
+    "p50Ms": 101.4886,
+    "p99Ms": 120.1359,
+    "sampledPeakRssKiB": 1096944
+  },
+  "repeat-060-deck": {
+    "platform": "Linux-6.18.57-061857-generic-x86_64-with-glibc2.38",
+    "binarySha256": "30ceec45266041fb737a1e8559e39187d1db4416e26f323ec2d23c659eb54f91",
+    "fixtureSha256": "2644d3e6925aa788f7a4629c9a639ecfb4a5f9ba37951135a08db35102949067",
+    "operation": "undo and redo a background-color edit on the first media-rich slide",
+    "start": "immediately before sending the guarded mutation to the live desktop",
+    "end": "X Present pixmap CompleteNotify UST (lead <= 1 ms clamped to receipt), pixels read on delivery",
+    "crop": [
+      494,
+      381,
+      288,
+      156
+    ],
+    "canvasHashes": {
+      "document.undo": 8128762927311940131,
+      "document.redo": 16238668113080605763
+    },
+    "observerTiming": {
+      "events": 72,
+      "invalid": 0,
+      "stale": 0,
+      "clamped": 49,
+      "maxLeadNs": 191742
+    },
+    "samplesMs": [
+      46.3852,
+      51.8738,
+      53.5189,
+      45.8989,
+      51.081,
+      51.4729,
+      53.2801,
+      45.7365,
+      51.6488,
+      52.9435,
+      58.8428,
+      51.2706,
+      54.6208,
+      46.8228,
+      52.2472,
+      54.9556,
+      47.4561,
+      52.9201,
+      55.3883,
+      47.8761
+    ],
+    "p95Ms": 55.3883,
+    "p50Ms": 51.6488,
+    "p99Ms": 58.8428,
+    "sampledPeakRssKiB": 228104
+  },
+  "repeat-060-sheet100": {
+    "system": "Linux-6.18.57-061857-generic-x86_64-with-glibc2.38",
+    "rows": 100,
+    "binarySha256": "89ced3bfb90b1325a0f61507b925843705735921620c1d34fbbf6b140e11966c",
+    "method": "X Present pixmap CompleteNotify UST (lead <= 1 ms clamped to receipt), crop read at event delivery",
+    "origin": "immediately before sending the edit.commit request over the loopback control transport",
+    "crop": [
+      148,
+      281,
+      75,
+      72
+    ],
+    "alternatingCellPixelHashes": [
+      14035177168054893988,
+      13041099966780303178
+    ],
+    "observerTiming": {
+      "events": 128,
+      "invalid": 0,
+      "stale": 0,
+      "clamped": 77,
+      "maxLeadNs": 156827
+    },
+    "samplesMs": [
+      43.6372,
+      44.9014,
+      32.5745,
+      49.6795,
+      40.8677,
+      41.9601,
+      27.5214,
+      34.0937,
+      27.7566,
+      43.9073,
+      29.792,
+      46.6446,
+      45.9053,
+      34.0629,
+      32.8408,
+      20.4008,
+      39.3306,
+      21.8455,
+      19.215,
+      34.1402
+    ],
+    "p95Ms": 46.6446,
+    "p50Ms": 34.0937,
+    "p99Ms": 49.6795,
+    "sampledPeakRssKiB": 145124
+  },
+  "repeat-060-sheet100000": {
+    "system": "Linux-6.18.57-061857-generic-x86_64-with-glibc2.38",
+    "rows": 100000,
+    "binarySha256": "89ced3bfb90b1325a0f61507b925843705735921620c1d34fbbf6b140e11966c",
+    "method": "X Present pixmap CompleteNotify UST (lead <= 1 ms clamped to receipt), crop read at event delivery",
+    "origin": "immediately before sending the edit.commit request over the loopback control transport",
+    "crop": [
+      148,
+      281,
+      75,
+      72
+    ],
+    "alternatingCellPixelHashes": [
+      14035177168054893988,
+      13041099966780303178
+    ],
+    "observerTiming": {
+      "events": 143,
+      "invalid": 0,
+      "stale": 0,
+      "clamped": 89,
+      "maxLeadNs": 217737
+    },
+    "samplesMs": [
+      102.2505,
+      117.5969,
+      98.7122,
+      113.0538,
+      93.778,
+      107.1954,
+      93.9617,
+      97.5068,
+      93.1079,
+      125.1105,
+      110.4184,
+      109.6255,
+      109.5599,
+      111.7539,
+      95.7067,
+      114.5797,
+      98.888,
+      111.999,
+      97.8693,
+      96.516
+    ],
+    "p95Ms": 117.5969,
+    "p50Ms": 102.2505,
+    "p99Ms": 125.1105,
+    "sampledPeakRssKiB": 1097676
+  },
+  "repeat-061-deck": {
+    "platform": "Linux-6.18.57-061857-generic-x86_64-with-glibc2.38",
+    "binarySha256": "96da0236d70e8ccd88567f94691bcb802e7aa0d8f14d50128e9ab2409aa2981d",
+    "fixtureSha256": "2644d3e6925aa788f7a4629c9a639ecfb4a5f9ba37951135a08db35102949067",
+    "operation": "undo and redo a background-color edit on the first media-rich slide",
+    "start": "immediately before sending the guarded mutation to the live desktop",
+    "end": "X Present pixmap CompleteNotify UST (lead <= 1 ms clamped to receipt), pixels read on delivery",
+    "crop": [
+      494,
+      381,
+      288,
+      156
+    ],
+    "canvasHashes": {
+      "document.undo": 8128762927311940131,
+      "document.redo": 16238668113080605763
+    },
+    "observerTiming": {
+      "events": 72,
+      "invalid": 0,
+      "stale": 0,
+      "clamped": 43,
+      "maxLeadNs": 167091
+    },
+    "samplesMs": [
+      52.0808,
+      54.5865,
+      47.1526,
+      51.8379,
+      52.0598,
+      52.9931,
+      52.9259,
+      55.5994,
+      60.1316,
+      58.6704,
+      50.8443,
+      56.8113,
+      49.537,
+      55.2758,
+      54.1934,
+      56.5936,
+      49.0894,
+      54.6852,
+      58.2432,
+      50.5442
+    ],
+    "p95Ms": 58.6704,
+    "p50Ms": 52.9931,
+    "p99Ms": 60.1316,
+    "sampledPeakRssKiB": 227932
+  },
+  "repeat-061-sheet100": {
+    "system": "Linux-6.18.57-061857-generic-x86_64-with-glibc2.38",
+    "rows": 100,
+    "binarySha256": "f2d40aedad6a283a2a4079e3f5c023f06935741626f3e989d099897b8d6dbe7b",
+    "method": "X Present pixmap CompleteNotify UST (lead <= 1 ms clamped to receipt), crop read at event delivery",
+    "origin": "immediately before sending the edit.commit request over the loopback control transport",
+    "crop": [
+      148,
+      281,
+      75,
+      72
+    ],
+    "alternatingCellPixelHashes": [
+      14035177168054893988,
+      13041099966780303178
+    ],
+    "observerTiming": {
+      "events": 124,
+      "invalid": 0,
+      "stale": 0,
+      "clamped": 77,
+      "maxLeadNs": 158271
+    },
+    "samplesMs": [
+      23.0262,
+      25.7458,
+      42.7297,
+      42.7631,
+      31.4221,
+      50.2678,
+      33.0911,
+      48.7234,
+      17.8724,
+      50.0714,
+      20.6663,
+      36.4761,
+      38.7739,
+      33.5581,
+      33.8526,
+      22.0555,
+      41.7584,
+      23.5561,
+      39.6312,
+      39.6827
+    ],
+    "p95Ms": 50.0714,
+    "p50Ms": 33.8526,
+    "p99Ms": 50.2678,
+    "sampledPeakRssKiB": 144992
+  },
+  "repeat-061-sheet100000": {
+    "system": "Linux-6.18.57-061857-generic-x86_64-with-glibc2.38",
+    "rows": 100000,
+    "binarySha256": "f2d40aedad6a283a2a4079e3f5c023f06935741626f3e989d099897b8d6dbe7b",
+    "method": "X Present pixmap CompleteNotify UST (lead <= 1 ms clamped to receipt), crop read at event delivery",
+    "origin": "immediately before sending the edit.commit request over the loopback control transport",
+    "crop": [
+      148,
+      281,
+      75,
+      72
+    ],
+    "alternatingCellPixelHashes": [
+      14035177168054893988,
+      13041099966780303178
+    ],
+    "observerTiming": {
+      "events": 139,
+      "invalid": 0,
+      "stale": 0,
+      "clamped": 88,
+      "maxLeadNs": 183129
+    },
+    "samplesMs": [
+      88.0777,
+      101.9448,
+      88.7302,
+      102.9415,
+      101.9729,
+      90.8072,
+      107.6121,
+      104.8955,
+      92.7517,
+      134.7331,
+      104.9913,
+      130.9557,
+      95.7432,
+      100.3062,
+      95.7517,
+      102.4066,
+      85.6869,
+      105.4025,
+      85.893,
+      85.319
+    ],
+    "p95Ms": 130.9557,
+    "p50Ms": 100.3062,
+    "p99Ms": 134.7331,
+    "sampledPeakRssKiB": 1097320
+  }
+}
