@@ -2831,22 +2831,32 @@ fn internal_links_export_in_linear_time() {
             .collect();
         d
     };
-    let fastest = |d: &Document| {
-        (0..3)
-            .map(|_| {
-                let t = std::time::Instant::now();
-                let bytes = export(d, &PdfOptions::default()).unwrap();
-                assert!(!bytes.is_empty());
-                t.elapsed().as_secs_f64()
-            })
-            .fold(f64::INFINITY, f64::min)
+    let elapsed = |d: &Document| {
+        let t = std::time::Instant::now();
+        let bytes = export(d, &PdfOptions::default()).unwrap();
+        assert!(!bytes.is_empty());
+        t.elapsed().as_secs_f64()
     };
     let (small, big) = (doc(100), doc(400));
-    let _ = export(&small, &PdfOptions::default());
-    let ratio = fastest(&big) / fastest(&small).max(1e-9);
+    // Warm both sizes and alternate their order to reduce bias from concurrent tests.
+    // The median retains the 9x bound while reducing the impact of isolated stalls.
+    let _ = (elapsed(&small), elapsed(&big));
+    let mut ratios: Vec<f64> = (0..7)
+        .map(|i| {
+            let (small, big) = if i % 2 == 0 {
+                (elapsed(&small), elapsed(&big))
+            } else {
+                let big_time = elapsed(&big);
+                (elapsed(&small), big_time)
+            };
+            big / small.max(1e-9)
+        })
+        .collect();
+    ratios.sort_unstable_by(f64::total_cmp);
+    let ratio = ratios[ratios.len() / 2];
     assert!(
         ratio < 9.0,
-        "4x the paragraphs and links took {ratio:.1}x as long (quadratic would be ~16x)"
+        "4x the paragraphs and links took a median {ratio:.1}x as long (quadratic would be ~16x); samples: {ratios:.2?}"
     );
 }
 
