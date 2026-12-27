@@ -1,5 +1,7 @@
 # 功能迁移与待办矩阵
 
+2026-12-27 [S-CALC 边界复验](../joyoffice/validation/20261227-desktop/README.md) 覆盖两套日期系统的 BINOM.INV、HYPGEOM.DIST、CONFIDENCE 及其正态别名、FISHER、DISC、YIELDDISC、TBILLEQ 与 FORECAST.ETS 系列。独立数值基准、保存重开、WPS 表格另存后读回重算三条路径均已跑通。原生 Excel 对照、其余分布与证券、工程单位及整族回退继续跟踪。M8 的物理输入延迟与多平台呈现仍待验证。
+
 2026-12-27 更新见 [UOS 25 实机记录](../joyoffice/validation/20261227-061-uos/README.md)。已验证 X11 外部 HTML 和文本路径，Sheet 由 arboard 读取，12 月 15 日的辅助程序缺失属于 Deck。M8 的桌面验收仍须区分 X11、Wayland、原生系统输入和应用合成事件。
 
 2026-12-15 UOS 25 x86_64（`0.5.0` / `24df66ea` + `097f0669`）：`cargo xtask check joysheet --validation`（**1,570 通过 / 0 失败 / 1 忽略**、`fmt` 与 `--all-targets` 严格 Clippy）、`scripts/check_gates.py`、CI 口径联合 Clippy、`joysheet-cli eval` 与 `M8` 无界面冒烟通过；X11/DDE 13 项原生冒烟、搜狗服务端预编辑中文提交（候选框未见于裁剪截图）、DDE 原生另存与过时路径拒绝、保存冲突另存副本、`updates.conf = manual` 持久化以及 Release 打包与仓库外启动 GitHub 联网检查通过。本机缺少 `xclip`/`wl-paste`/`rpmbuild`，UOS 20、Wayland、Excel 实时重算、设备打印与完整 Linux/M8 条件不关闭。[本轮证据](../joyoffice/validation/20261215-v050-uos/README.md)

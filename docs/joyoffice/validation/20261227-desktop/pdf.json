@@ -1,0 +1,63 @@
+{
+  "slides": {
+    "maxRgbDeltas": [
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2
+    ],
+    "pages": 7,
+    "points": [
+      960,
+      540
+    ],
+    "urls": 7,
+    "destinations": 7,
+    "embeddedUnicodeSubsets": [
+      "DejaVuSans",
+      "NotoSansCJKjp-Regular-Identity-H"
+    ]
+  },
+  "notes": {
+    "pages": 7,
+    "points": [
+      612,
+      792
+    ],
+    "urls": 7,
+    "destinations": 7,
+    "embeddedUnicodeSubsets": [
+      "DejaVuSans",
+      "NotoSansCJKjp-Regular-Identity-H"
+    ]
+  },
+  "handouts-3": {
+    "pages": 3,
+    "points": [
+      612,
+      792
+    ],
+    "urls": 7,
+    "destinations": 7,
+    "embeddedUnicodeSubsets": [
+      "DejaVuSans",
+      "NotoSansCJKjp-Regular-Identity-H"
+    ]
+  },
+  "handouts-6": {
+    "pages": 2,
+    "points": [
+      612,
+      792
+    ],
+    "urls": 7,
+    "destinations": 7,
+    "embeddedUnicodeSubsets": [
+      "DejaVuSans",
+      "NotoSansCJKjp-Regular-Identity-H"
+    ]
+  }
+}
