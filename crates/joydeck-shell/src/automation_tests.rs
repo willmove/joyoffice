@@ -253,3 +253,52 @@ fn validation_and_restored_history_methods_preserve_live_state() -> Result<(), S
     assert_eq!(redone["result"]["canUndo"], true);
     Ok(())
 }
+
+#[test]
+fn switching_attached_documents_invalidates_old_export_handles_and_replays() -> Result<(), String> {
+    use crate::editor::Editor;
+    let root = Scratch::new()?;
+    let mut d = Dispatcher::new(&root.0)?;
+    let mut live = Some(Editor::new(root.0.join("first"))?);
+    let status = request("status", "document.status", None, None, json!({}));
+    let first = d.dispatch_attached(&mut live, 1, status.clone())["result"]["documentId"]
+        .as_u64()
+        .ok_or("missing first ID")?;
+    let start = request(
+        "export",
+        "export.start",
+        Some(first),
+        Some(0),
+        json!({"path":root.0.join("first.txt"),"options":{"format":"outline"}}),
+    );
+    let old = d.dispatch_attached(&mut live, 1, start.clone())["result"]["jobId"]
+        .as_u64()
+        .ok_or("missing job ID")?;
+    live = Some(Editor::new(root.0.join("second"))?);
+    let second = d.dispatch_attached(&mut live, 2, status)["result"]["documentId"]
+        .as_u64()
+        .ok_or("missing replacement ID")?;
+    assert_ne!(first, second);
+    for method in ["jobs.get", "jobs.cancel", "jobs.release"] {
+        let old_job = request(method, method, None, None, json!({"jobId":old}));
+        let reply = d.dispatch_attached(&mut live, 2, old_job);
+        assert_eq!(reply["error"]["message"], "job missing", "{reply}");
+    }
+    assert!(
+        d.dispatch_attached(&mut live, 2, start)
+            .get("error")
+            .is_some()
+    );
+    let current = request(
+        "next",
+        "export.start",
+        Some(second),
+        Some(0),
+        json!({"path":root.0.join("second.txt"),"options":{"format":"outline"}}),
+    );
+    let new_id = d.dispatch_attached(&mut live, 2, current)["result"]["jobId"]
+        .as_u64()
+        .ok_or("missing replacement job ID")?;
+    assert!(new_id > old);
+    Ok(())
+}

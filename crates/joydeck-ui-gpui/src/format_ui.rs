@@ -4,6 +4,20 @@ use gpui_kit::component::{Sizable, button::ButtonVariants, popover::Popover, sel
 use joydeck_model::{ColorRef, ColorTransform, Fill, Rgba, SchemeSlot};
 use joyoffice_ui::IconName as I;
 
+#[derive(Clone, Copy, PartialEq)]
+pub(super) enum TextPaint {
+    Foreground,
+    Highlight,
+}
+impl TextPaint {
+    fn set(self, run: &mut joydeck_model::text::RunProps, color: ColorRef) {
+        match self {
+            Self::Foreground => run.fill = Some(Fill::solid(color)),
+            Self::Highlight => run.highlight = Some(color),
+        }
+    }
+}
+
 const SIZES: &[u16] = &[
     8, 9, 10, 11, 12, 14, 16, 18, 20, 24, 28, 32, 36, 40, 44, 48, 54, 60, 66, 72, 80, 88, 96,
 ];
@@ -343,11 +357,13 @@ impl Viewer {
             })
     }
 
-    pub(super) fn font_color_picker(
+    pub(super) fn text_color_picker(
         &self,
+        paint: TextPaint,
         disabled: bool,
         cx: &mut Context<Self>,
     ) -> impl IntoElement {
+        let highlight = paint == TextPaint::Highlight;
         let locale = self.locale;
         let view = cx.entity().downgrade();
         let context = self.editor.as_ref().and_then(|e| {
@@ -359,8 +375,14 @@ impl Viewer {
             .map(|ctx| ctx.scheme.clone())
             .unwrap_or_else(|| joydeck_model::theme::Theme::default().colors);
         let state = self.formatting();
-        let mixed = state.mixed.contains("fill");
-        let selected = state.run.fill;
+        let mixed = state
+            .mixed
+            .contains(if highlight { "highlight" } else { "fill" });
+        let selected = if highlight {
+            state.run.highlight.map(Fill::solid)
+        } else {
+            state.run.fill
+        };
         let indicator = match selected {
             Some(Fill::Solid { color }) => context.as_ref().map_or_else(
                 || color.resolve(&theme, None),
@@ -369,137 +391,167 @@ impl Viewer {
             _ => Rgba::BLACK,
         };
         let rgb_value = |c: Rgba| (c.r as u32) << 16 | (c.g as u32) << 8 | c.b as u32;
-        let color_label = self.t("font.color");
+        let color_label = self.t(if highlight {
+            "font.highlight_color"
+        } else {
+            "font.color"
+        });
         let color_aria = if mixed {
             self.tf("common.mixed_format_suffix", &[("label", color_label)])
         } else {
             color_label.to_owned()
         };
-        Popover::new("font-color-popup")
-            .trigger(
-                Button::new("font-color")
-                    .ghost()
-                    .xsmall()
-                    .icon(I::Baseline)
-                    .child(div().w(px(12.)).h(px(3.)).bg(rgb(if mixed {
-                        0x999999
-                    } else {
-                        rgb_value(indicator)
-                    })))
-                    .h(px(25.))
-                    .accessibility_label(color_aria)
-                    .tooltip(color_label)
-                    .disabled(disabled),
-            )
-            .content(move |_, _, cx| {
-                let t = |key: &'static str| crate::l10n::t(locale, key);
-                let popup = cx.entity().downgrade();
-                let mut panel = div().flex().flex_col().w(px(244.)).gap_2().text_sm();
-                panel = panel.child(t("font.theme_colors"));
-                let slots = [
-                    SchemeSlot::Bg1,
-                    SchemeSlot::Tx1,
-                    SchemeSlot::Bg2,
-                    SchemeSlot::Tx2,
-                    SchemeSlot::Accent1,
-                    SchemeSlot::Accent2,
-                    SchemeSlot::Accent3,
-                    SchemeSlot::Accent4,
-                    SchemeSlot::Accent5,
-                    SchemeSlot::Accent6,
-                ];
-                for row in 0..6 {
-                    let mut line = div().flex().gap_1();
-                    let row_s = row.to_string();
-                    for (col, slot) in slots.into_iter().enumerate() {
-                        let mut color = ColorRef::scheme(slot);
-                        if row > 0 {
-                            color = color.with(match row {
-                                1 => ColorTransform::Tint(80_000),
-                                2 => ColorTransform::Tint(60_000),
-                                3 => ColorTransform::Tint(40_000),
-                                4 => ColorTransform::Shade(75_000),
-                                _ => ColorTransform::Shade(50_000),
-                            });
-                        }
-                        let label = crate::l10n::tf(
-                            locale,
-                            "font.theme_color_variant",
-                            &[("slot", slot.xml_name()), ("row", &row_s)],
-                        );
-                        line = line.child(color_button(
-                            row * 10 + col,
-                            &label,
-                            color,
-                            &theme,
-                            view.clone(),
-                            popup.clone(),
-                        ));
-                    }
-                    panel = panel.child(line);
-                }
-                panel = panel.child(t("font.standard_colors"));
+        Popover::new(if highlight {
+            "font-highlight-popup"
+        } else {
+            "font-color-popup"
+        })
+        .trigger(
+            Button::new(if highlight {
+                "font-highlight"
+            } else {
+                "font-color"
+            })
+            .ghost()
+            .xsmall()
+            .icon(if highlight {
+                I::Highlighter
+            } else {
+                I::Baseline
+            })
+            .child(div().w(px(12.)).h(px(3.)).bg(rgb(if mixed {
+                0x999999
+            } else {
+                rgb_value(indicator)
+            })))
+            .h(px(25.))
+            .accessibility_label(color_aria)
+            .tooltip(color_label)
+            .disabled(disabled),
+        )
+        .content(move |_, _, cx| {
+            let t = |key: &'static str| crate::l10n::t(locale, key);
+            let popup = cx.entity().downgrade();
+            let mut panel = div().flex().flex_col().w(px(244.)).gap_2().text_sm();
+            if highlight {
+                let target = view.clone();
+                let dismiss = popup.clone();
+                panel = panel.child(
+                    Button::new("clear-highlight")
+                        .ghost()
+                        .small()
+                        .label(t("font.clear_highlight"))
+                        .on_click(move |_, w, cx| {
+                            let _ = dismiss.update(cx, |s, cx| s.dismiss(w, cx));
+                            let _ = target
+                                .update(cx, |s, cx| s.format_runs(|p| p.highlight = None, w, cx));
+                        }),
+                );
+            }
+            panel = panel.child(t("font.theme_colors"));
+            let slots = [
+                SchemeSlot::Bg1,
+                SchemeSlot::Tx1,
+                SchemeSlot::Bg2,
+                SchemeSlot::Tx2,
+                SchemeSlot::Accent1,
+                SchemeSlot::Accent2,
+                SchemeSlot::Accent3,
+                SchemeSlot::Accent4,
+                SchemeSlot::Accent5,
+                SchemeSlot::Accent6,
+            ];
+            for row in 0..6 {
                 let mut line = div().flex().gap_1();
-                for (index, (key, n)) in [
-                    ("std_color.dark_red", 0xc00000),
-                    ("std_color.red", 0xff0000),
-                    ("std_color.orange", 0xffc000),
-                    ("std_color.yellow", 0xffff00),
-                    ("std_color.light_green", 0x92d050),
-                    ("std_color.green", 0x00b050),
-                    ("std_color.light_blue", 0x00b0f0),
-                    ("std_color.blue", 0x0070c0),
-                    ("std_color.dark_blue", 0x002060),
-                    ("std_color.purple", 0x7030a0),
-                ]
-                .into_iter()
-                .enumerate()
-                {
-                    let color = ColorRef::rgb(Rgba::rgb((n >> 16) as u8, (n >> 8) as u8, n as u8));
+                let row_s = row.to_string();
+                for (col, slot) in slots.into_iter().enumerate() {
+                    let mut color = ColorRef::scheme(slot);
+                    if row > 0 {
+                        color = color.with(match row {
+                            1 => ColorTransform::Tint(80_000),
+                            2 => ColorTransform::Tint(60_000),
+                            3 => ColorTransform::Tint(40_000),
+                            4 => ColorTransform::Shade(75_000),
+                            _ => ColorTransform::Shade(50_000),
+                        });
+                    }
+                    let label = crate::l10n::tf(
+                        locale,
+                        "font.theme_color_variant",
+                        &[("slot", slot.xml_name()), ("row", &row_s)],
+                    );
                     line = line.child(color_button(
-                        60 + index,
-                        t(key),
+                        paint,
+                        row * 10 + col,
+                        &label,
                         color,
                         &theme,
                         view.clone(),
                         popup.clone(),
                     ));
                 }
-                let view = view.clone();
-                panel.child(line).child(
-                    Button::new("custom-font-color")
-                        .ghost()
-                        .small()
-                        .label(t("font.more_colors"))
-                        .on_click(move |_, w, cx| {
-                            let _ = popup.update(cx, |s, cx| s.dismiss(w, cx));
-                            let _ = view.update(cx, |s, cx| {
-                                s.fields_dialog(
-                                    s.t("font.color"),
-                                    vec![(
-                                        s.t("font.color_rgb_field"),
-                                        format!("{:06X}", rgb_value(indicator)),
-                                    )],
-                                    w,
-                                    cx,
-                                    |s, v, w, cx| {
-                                        let color = parse_rgb_for(s.locale, &v[0])?;
-                                        s.format_runs(
-                                            |p| p.fill = Some(Fill::solid(color.clone())),
-                                            w,
-                                            cx,
-                                        );
-                                        Ok(())
-                                    },
-                                )
-                            });
-                        }),
-                )
-            })
+                panel = panel.child(line);
+            }
+            panel = panel.child(t("font.standard_colors"));
+            let mut line = div().flex().gap_1();
+            for (index, (key, n)) in [
+                ("std_color.dark_red", 0xc00000),
+                ("std_color.red", 0xff0000),
+                ("std_color.orange", 0xffc000),
+                ("std_color.yellow", 0xffff00),
+                ("std_color.light_green", 0x92d050),
+                ("std_color.green", 0x00b050),
+                ("std_color.light_blue", 0x00b0f0),
+                ("std_color.blue", 0x0070c0),
+                ("std_color.dark_blue", 0x002060),
+                ("std_color.purple", 0x7030a0),
+            ]
+            .into_iter()
+            .enumerate()
+            {
+                let color = ColorRef::rgb(Rgba::rgb((n >> 16) as u8, (n >> 8) as u8, n as u8));
+                line = line.child(color_button(
+                    paint,
+                    60 + index,
+                    t(key),
+                    color,
+                    &theme,
+                    view.clone(),
+                    popup.clone(),
+                ));
+            }
+            let view = view.clone();
+            panel.child(line).child(
+                Button::new("custom-font-color")
+                    .ghost()
+                    .small()
+                    .label(t("font.more_colors"))
+                    .on_click(move |_, w, cx| {
+                        let _ = popup.update(cx, |s, cx| s.dismiss(w, cx));
+                        let _ = view.update(cx, |s, cx| {
+                            s.fields_dialog(
+                                color_label,
+                                vec![(
+                                    s.t("font.color_rgb_field"),
+                                    format!("{:06X}", rgb_value(indicator)),
+                                )],
+                                w,
+                                cx,
+                                move |s, v, w, cx| {
+                                    let color = parse_rgb_for(s.locale, &v[0])?;
+                                    s.format_runs(|p| paint.set(p, color.clone()), w, cx);
+                                    Ok(())
+                                },
+                            )
+                        });
+                    }),
+            )
+        })
     }
 }
 
 fn color_button(
+    paint: TextPaint,
     index: usize,
     label: &str,
     color: ColorRef,
@@ -527,14 +579,25 @@ fn color_button(
         .on_click(move |_, w, cx| {
             let _ = popup.update(cx, |s, cx| s.dismiss(w, cx));
             let _ = view.update(cx, |s, cx| {
-                s.format_runs(|p| p.fill = Some(Fill::solid(color.clone())), w, cx)
+                s.format_runs(|p| paint.set(p, color.clone()), w, cx)
             });
         })
 }
 
 #[cfg(test)]
 mod tests {
-    use super::font_size_direction;
+    use super::{ColorRef, Fill, Rgba, TextPaint, font_size_direction};
+
+    #[test]
+    fn highlight_and_text_fill_are_independent() {
+        let mut run = joydeck_model::text::RunProps::default();
+        let yellow = ColorRef::rgb(Rgba::rgb(255, 255, 0));
+        let black = ColorRef::rgb(Rgba::BLACK);
+        TextPaint::Highlight.set(&mut run, yellow.clone());
+        TextPaint::Foreground.set(&mut run, black.clone());
+        assert_eq!(run.highlight, Some(yellow));
+        assert_eq!(run.fill, Some(Fill::solid(black)));
+    }
 
     #[test]
     fn shifted_punctuation_matches_windows_and_other_backends() {

@@ -173,7 +173,8 @@
     "source_path": "apps/joydeck/src/viewer.rs",
     "target_path": "crates/joydeck-ui-gpui/src/viewer.rs",
     "source_sha256": "249104bdece51947664a50fe4b8166f358662e78d0000ed7d0024b10fade5584",
-    "adapted_sha256": "883fcb84fe431ccac2cc765ee02090ffff30ec9f241aeb04e5d387cc55a42721",
+    "tab_stops_20261227": "Register the paragraph tab stop dialog.",
+    "adapted_sha256": "7d5272ef195995f638771dd18980b80af9a4bd26f2cf4f35a061a1f5df7e1c29",
     "notes_pane_resize": "2026-12-24: notes pane height state, divider drag gesture registration and fit/canvas height offsets follow the draggable divider.",
     "local_changes": "Reuse asynchronous read-only viewer, generation guards, cancellation, virtual thumbnail rail and bounded cache; adapt to DeckCraft model and shared CPU renderer; R1 branding and aspect fit; upstream validation modules deferred; R1 rustfmt and bounded reader/CPU-renderer/palette/notes adapters as applicable; R2 editable viewer adapter, background save/recovery, command-driven gestures, coordinate anchoring and close guard; rustfmt; R4/R5 scene/content workspace adaptation; R6/R7 adapter additions and repository rustfmt/LF normalization.; R8 native editor, clipboard or product package version adaptation; R9-UI1 native formatting controls and schema-2 validation/history compatibility (see slice evidence); 2026-11-11: shared application theme catalog, persistent preset selection and palette projection; preserve document colors and original source identity Store the selected JoyDeck ribbon tab by command identity.",
     "r9_ui2_adaptation": "Formatting, desktop control and reviewed preservation validation; LF source representation.",
@@ -249,7 +250,8 @@
     "target_path": "crates/joydeck-ui-gpui/src/inline_text.rs",
     "source_sha256": "e6caa4311e30aaa39f91b1da6d328e8bba46ae9afcf4a890e44e43278e5ef4f4",
     "local_changes": "Adapt EntityInputHandler, selection/clipboard/composition routing to new pure engine; consume shared CPU text/table layout for all geometry; add bounded text metadata/TSV and notes Textarea flow from apps/joydeck/src/chrome.rs.; R8 native editor, clipboard or product package version adaptation; R9-UI1 native formatting controls and schema-2 validation/history compatibility (see slice evidence); JD-307 route Linux rich clipboard reads through the active compositor",
-    "adapted_sha256": "fe3e99e7d205335d9d9353ce956f061a27cf51202ef479f7e56be44c89fc285c",
+    "tab_stops_20261227": "Insert a literal tab in inline shape text while preserving table cell navigation.",
+    "adapted_sha256": "f9ce9319030f01228621f4060f0ea43852ce0f570ad9084a260ff915c4604fd5",
     "additional_sources": [
       {
         "source_path": "apps/joydeck/src/chrome.rs",
@@ -601,9 +603,10 @@
     "target_path": "crates/joydeck-shell/src/automation.rs",
     "source_sha256": "a7b1f491133a68641318cefc9dac0dd135718d1e03c66361ae1aa974bbe97cd9",
     "local_changes": "Root, revision and replay concepts adapted to new dispatcher, selection revisions, bounded export jobs and snapshots; no old workspace state.; R9 host integration and explicit command schema negotiation; R9-UI1 native formatting controls and schema-2 validation/history compatibility (see slice evidence)",
-    "adapted_sha256": "18a86289d5a1357ae1431df91e778545d245144aaf70dce538e43cd74da3392b",
+    "adapted_sha256": "a7bc4bf09cb33f6cd855e89ea5fb266d5c72ec48fcda7dc329e3aafae033a7ef",
     "r9_ui2_adaptation": "Selection formatting, native workspace/review/control and migration changes; source fingerprint retained.",
     "r9_legacy_batch": "Resolve legacy edits against the active session snapshot for validation and commit.",
+    "attached_jobs_20261227": "Retire previous GUI document handles and report automatic cancellation of running exports.",
     "p2_export_jobs": "Expose completed work and release terminal export jobs while preserving cancellation and request replay."
   },
   {

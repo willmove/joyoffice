@@ -111,6 +111,8 @@ mod scene_view;
 mod selection_format;
 #[path = "slideshow.rs"]
 mod slideshow;
+#[path = "tab_stops.rs"]
+mod tab_stops;
 #[path = "table_ui.rs"]
 mod table_ui;
 #[path = "tabs.rs"]

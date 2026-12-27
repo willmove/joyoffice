@@ -971,6 +971,17 @@ impl Viewer {
         if self.composing() {
             return;
         }
+        // A shape has no next cell. Insert a literal tab at the selection
+        // while retaining table navigation and the existing Shift+Tab route.
+        if !back
+            && self
+                .inline
+                .as_ref()
+                .is_some_and(|i| matches!(i.target, joydeck_engine::TextTarget::Shape { .. }))
+        {
+            self.input_replace(None, "\t", false, None, w, cx);
+            return;
+        }
         self.end_inline(cx);
         let Some((id, r, c)) = self.cell else { return };
         let Some(e) = &self.editor else { return };

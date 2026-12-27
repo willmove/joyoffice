@@ -1235,3 +1235,17 @@ sample.stub.preview = Preview
 sample.stub.from_start = From Beginning
 sample.stub.from_current = From Current
 sample.stub.presenter = Presenter View
+
+tabs.button = Tabs…
+tabs.title = Tab stops in points, separated by commas
+tabs.mixed = Mixed tabs. New positions replace the selected lists.
+tabs.interval = Default interval (pt, leave blank to keep)
+tabs.left = Left
+tabs.center = Center
+tabs.right = Right
+tabs.decimal = Decimal
+tabs.duplicate = Choose one alignment per position.
+tabs.limit = A paragraph supports up to 64 tab stops.
+font.clear_highlight = Clear highlight
+font.spacing_points = Character spacing (pt, negative to condense)
+font.kern_points = Kern fonts at or above (pt, blank to keep)

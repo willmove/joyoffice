@@ -223,11 +223,9 @@ pub(crate) fn decode(bytes: &[u8], cancel: &Cancellation) -> Result<DecodedProje
     if sniff(&model) || sniff(&source) {
         return Err("recursive native sources are not supported".into());
     }
-    let doc = Document::from_bytes(MODEL.into(), model, cancel)?;
-    if doc.info.format != "deckcraft" {
-        return Err("unexpected native model format".into());
-    }
-    doc.require_complete_model()?;
+    // from_native_model rejects a substituted foreign package and a model with
+    // lost embedded resources before anything can be edited or regenerated.
+    let doc = Document::from_native_model(model, cancel)?;
     let base = Document::from_bytes("original source".into(), source, cancel)?;
     if base.info.format != manifest.source_format {
         return Err("source format/binding mismatch".into());

@@ -148,8 +148,57 @@ def main():
         job=call('export.start',dict(path=str(work/'cancel.gif'),options=dict(format='gif',pages=[0],seconds=15,fps=10,scale=.5)))['result']['jobId'];call('jobs.cancel',dict(jobId=job))
         state=wait_job(job)
         assert state['state']=='cancelled' and not (work/'cancel.gif').exists(),state
+
+        def wait_for(job_id, ready):
+            deadline = time.monotonic() + 30
+            while time.monotonic() < deadline:
+                status = call('jobs.get', dict(jobId=job_id))['result']
+                if ready(status):
+                    return status
+                assert status['state'] == 'running', status
+                time.sleep(.015)
+            raise TimeoutError(f'no expected state for export {job_id}')
+
+        def long_export(name):
+            options = dict(format='gif', pages=[0], seconds=20, fps=10, scale=.5)
+            params = dict(path=str(work / name), options=options)
+            started = call('export.start', params, rid=name)
+            job_id = started['result']['jobId']
+            wait_for(job_id, lambda state: state.get('progress', {}).get('completed', 0) > 0)
+            assert 'error' in call('jobs.release', dict(jobId=job_id))
+            return job_id, params, started
+
+        # Headless sessions retain the old job for polling, bound to its original
+        # document/revision. Replaying start must not publish into the next document.
+        for name, close in [('closed.gif', True), ('replaced.gif', False)]:
+            old_id, start_params, started = long_export(name)
+            previous = target
+            if close:
+                assert call('document.close')['result']['open'] is False
+            replacement = call('document.open', dict(path=str(local)))['result']
+            assert replacement['documentId'] != previous
+            assert 'error' in call('document.close')
+            assert call('export.start', start_params, rid=name) == started
+            old = wait_for(old_id, lambda s: s['state'] != 'running')
+            assert old['documentId'] == previous and old['revision'] == revision
+            assert old['state'] == 'cancelled' and old['cancelRequested'] and old['phase'] == 'finished'
+            assert 'result' not in old and not (work / name).exists()
+            target, revision = replacement['documentId'], replacement['revision']
+            assert call('document.status')['result'] == replacement
+            assert call('jobs.release', dict(jobId=old_id))['result']['released']
+            assert 'error' in call('jobs.get', dict(jobId=old_id))
+        # A rejected encoding leaves no artifact. A late cancellation cannot undo
+        # a successful publication. EOF during real work cancels and joins the worker.
+        invalid = dict(path=str(work/'over-budget.gif'), options=dict(format='gif', seconds=30, fps=30))
+        failed = call('export.start', invalid)['result']['jobId']
+        status = wait_for(failed, lambda s: s['state'] == 'failed')
+        assert 'GIF exceeds' in status['error'] and not (work/'over-budget.gif').exists()
+        assert call('jobs.cancel', dict(jobId=image_job))['result']['state'] == 'completed'
+        assert len(list((work/'control-images').glob('*.png'))) == 2
+        long_export('disconnect.gif')
     finally:
         proc.stdin.close();proc.wait(timeout=30);assert proc.returncode==0,proc.stderr.read()
+    assert not (work/"disconnect.gif").exists()
     for p in source.iterdir():
         if p.is_file():assert hashlib.sha256(p.read_bytes()).hexdigest()==hashes[p.name]
     result=dict(cli=str(exe),cli_sha256=hashlib.sha256(exe.read_bytes()).hexdigest(),work=str(work),fixture_hashes=hashes,records=records,protocol=protocol)
