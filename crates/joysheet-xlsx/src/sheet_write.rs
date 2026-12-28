@@ -16,7 +16,7 @@ use crate::tables::px_to_pt;
 use crate::write::{
     CT_CHART, CT_COMMENTS, CT_DRAWING, CT_TABLE, CT_THREADED_COMMENTS, NS_MAIN, NS_REL, NS_THREADED, Out, REL_THREADED_COMMENT, Rels, XML_DECL,
 };
-use crate::xml::{encode_xstring, esc, esc_attr, num};
+use crate::xml::{encode_formula_cache, encode_xstring, esc, esc_attr, num};
 
 mod parts;
 mod rules;
@@ -508,7 +508,7 @@ fn write_cell(
                 let _ = write!(s, "<v>{}</v>", num(*n));
             }
             Value::Text(t) => {
-                let _ = write!(s, "<v>{}</v>", esc(&encode_xstring(t)));
+                let _ = write!(s, "<v>{}</v>", esc(&encode_formula_cache(t)));
             }
             Value::Bool(b) => {
                 let _ = write!(s, "<v>{}</v>", *b as u8);

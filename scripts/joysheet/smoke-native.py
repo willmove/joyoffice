@@ -80,10 +80,13 @@ def run(binary, output):
             def wait(predicate, label):
                 return control.wait(predicate, label, process)
 
-            def cell(address, expected):
-                actual = control.call("cell.get", cell=address).get("value")
+            def cell(address, expected, formula=None):
+                state = control.call("cell.get", cell=address)
+                actual = state.get("value")
                 if actual != expected:
                     raise AssertionError(f"{address}: expected {expected!r}, got {actual!r}")
+                if formula is not None and state.get("formula") != formula:
+                    raise AssertionError(f"{address}: expected formula {formula!r}, got {state.get('formula')!r}")
 
             def key(value, modified=False):
                 return control.call("ui.key", key=value, **({shortcut: True} if modified else {}))
@@ -181,9 +184,9 @@ def run(binary, output):
             control.call("ui.cell.click", cell="B6")
             key("v", True)
             wait(lambda v: v["editor"] is None and not v["error"], "clipboard paste")
-            cell("C6", 40)
+            cell("C6", 40, "=B6*2")
             type_cell("B6", "7")
-            cell("C6", 14)
+            cell("C6", 14, "=B6*2")
             checks.append("system clipboard and relative formula references")
             control.call("ui.cell.click", cell="G2")
             control.call("ui.text", text="=SU")
@@ -217,7 +220,8 @@ def run(binary, output):
             control.call("engine.execute", command="file.close", params={"force": True, "document": True})
             control.call("app.open", path=str(workbook))
             wait(lambda v: any(w["path"] == str(workbook) for w in v["windows"]), "XLSX reopen")
-            for address, value in [("A1", "中文报表😀"), ("C1", 40), ("D1", "组合😀"), ("F1", "中文"), ("C6", 14), ("F2", "关闭取消保留")]:
+            cell("C6", 14, "=B6*2")
+            for address, value in [("A1", "中文报表😀"), ("C1", 40), ("D1", "组合😀"), ("F1", "中文"), ("F2", "关闭取消保留")]:
                 cell(address, value)
             capture("03-roundtrip.png")
             checks.append("Chinese/space path XLSX save, close, reopen and retained formulas/text")

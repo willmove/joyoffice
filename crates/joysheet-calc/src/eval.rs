@@ -8,7 +8,7 @@ use std::sync::Arc;
 
 use joysheet_core::{Array, CellError, CellRef, MAX_COLS, MAX_ROWS, RangeRef, Value, compare};
 use joysheet_formula::{BinOp, Expr, RefKind, Reference, SheetSel, StructItem, StructRef, UnOp};
-use joysheet_functions::{Arg, Ctx};
+use joysheet_functions::{Arg, CalculationProfile, Ctx};
 use joysheet_model::Workbook;
 
 mod array;
@@ -190,6 +190,26 @@ fn simplified_chinese_region(category: &str) -> bool {
 }
 
 impl Ctx for FnCtx<'_, '_> {
+    fn calculation_profile(&self) -> CalculationProfile {
+        let Some(version) = self.ev.host.workbook().xlsx_compatibility_version else {
+            return CalculationProfile::Portable;
+        };
+        // Excel for Mac follows the system region even when a CLI specifies LC_TIME.
+        static MAC_REGION: std::sync::OnceLock<Option<bool>> = std::sync::OnceLock::new();
+        let region = MAC_REGION.get_or_init(|| match std::env::var("JOYSHEET_CALC_PROFILE").as_deref() {
+            Ok("portable") => None,
+            Ok("excel-mac-zh-cn") => Some(true),
+            _ if cfg!(target_os = "macos") => {
+                let locale = sys_locale::get_locale().unwrap_or_default().to_ascii_lowercase().replace('_', "-");
+                Some(locale == "zh-hans" || locale.ends_with("-cn"))
+            }
+            _ => None,
+        });
+        match *region {
+            Some(mainland_china) => CalculationProfile::ExcelMac { legacy_utf16: version < 2, mainland_china },
+            None => CalculationProfile::Portable,
+        }
+    }
     fn preserve_singleton_arrays(&self) -> bool {
         self.ev.type_context.is_array()
     }

@@ -49,7 +49,7 @@ def exchange(old, new, source, folder, number_equal, previous_writer_reference=N
     by_writer = {}
     for label, writer in (("baseline", old), ("candidate", new)):
         output = folder / f"{source.stem}-{label}.xlsx"
-        save(writer, source, output, "en")
+        save(writer, source, output, "en", profile="portable")
         by_writer[label] = cells(output)
     errors = {key: differences(rows, expected, number_equal) for key, rows in by_writer.items()}
     assert not errors["candidate"], errors["candidate"]
@@ -60,7 +60,7 @@ def exchange(old, new, source, folder, number_equal, previous_writer_reference=N
     for label, reader in (("baseline", old), ("candidate", new)):
         for writer in by_writer:
             output = folder / f"{source.stem}-{writer}-to-{label}.xlsx"
-            save(reader, folder / f"{source.stem}-{writer}.xlsx", output, "en")
+            save(reader, folder / f"{source.stem}-{writer}.xlsx", output, "en", profile="portable")
             reference = previous if label == "candidate" and writer == "baseline" and previous is not None else by_writer[label]
             found = differences(cells(output), reference, number_equal)
             assert not found, (writer, label, found)
@@ -79,20 +79,23 @@ def exchange(old, new, source, folder, number_equal, previous_writer_reference=N
     }
 
 
-def native(program, folder, data, new_input, output_name, number_equal):
+def native(program, folder, data, new_input, output_name, number_equal, *, mac_references=None):
     original, edited = [data / (tag + ".xlsx") for tag in ("base", "edit")]
     source_hash = CALENDAR["digest"](original)
-    states = [cells(book) for book in (original, edited)]
+    # Specification baselines use the portable kernel. The Excel for Mac
+    # probe supplies exports already verified against the native rebuild.
+    states = [cells(book) for book in (mac_references or (original, edited))]
+    settings = {} if mac_references else {"JOYSHEET_CALC_PROFILE": "portable"}
     changed = {i for i, (a, b) in enumerate(zip(*states)) if a != b}
     assert changed
-    indices = sorted(changed | set(range(0, len(states[0]), 29)))
+    indices = range(len(states[0])) if mac_references else sorted(changed | set(range(0, len(states[0]), 29)))
 
-    def launch(tag):
+    def launch(tag, path):
         number = CALENDAR["port"]()
         profile = folder / (tag + "-profile")
         return CALENDAR["SheetControl"](number, profile), CALENDAR["app"](
-            program, ["--control", str(number), "--diagnostics"], folder,
-            {"JOYSHEET_CONFIG_DIR": str(profile), "LC_ALL": CALENDAR["REGIONS"]["en"]},
+            program, [str(path), "--control", str(number), "--diagnostics"], folder,
+            {"JOYSHEET_CONFIG_DIR": str(profile), "LC_ALL": CALENDAR["REGIONS"]["en"], **settings},
             tag + ".log", unset=("GRIDCRAFT_CONTROL_TOKEN", "JOYSHEET_CONTROL_TOKEN"),
         )
 
@@ -110,11 +113,10 @@ def native(program, folder, data, new_input, output_name, number_equal):
                 assert number_equal(expr, actual["value"], expected), (i, actual, expected)
 
     output = folder / output_name
-    client, session = launch("edit")
+    client, session = launch("edit", original)
     with session as proc:
         client.wait(lambda s: s["perf"]["frame"] > 1, "window opened", proc)
         call = client.call
-        call("app.open", path=str(original))
         inspect(call, 0)
         call("ui.cell.click", cell="A1")
         call("ui.edit.text", text=new_input)
@@ -125,10 +127,9 @@ def native(program, folder, data, new_input, output_name, number_equal):
             inspect(call, state)
         call("app.save", path=str(output))
     assert not differences(cells(output), states[1], number_equal)
-    client, session = launch("reopen")
+    client, session = launch("reopen", output)
     with session as proc:
         client.wait(lambda s: s["perf"]["frame"] > 1, "new window opened", proc)
-        client.call("app.open", path=str(output))
         inspect(client.call, 1)
     assert CALENDAR["digest"](original) == source_hash
     return {"changedCells": len(changed), "checkedPerState": len(indices), "states": 5,

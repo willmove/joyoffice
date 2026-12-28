@@ -1,0 +1,149 @@
+{
+  "platform": "macOS-27.2.1-arm64-arm-64bit-Mach-O",
+  "cliSha256": "8c89fabaaf36d55a26da83218930afa17e8cedf9694958fd914bee8af22e1b70",
+  "workbooks": {
+    "conditional-aggregates-base": {
+      "formulas": 104,
+      "matched": 104,
+      "differences": [],
+      "reopenMatched": 104,
+      "reopenDifferences": [],
+      "sourceSha256": "01dcfcd7d0730d90eaf6ee43b84120835a09fcd788fabeae174151d995fe487c",
+      "reopenedSha256": "44f343a54798d48f6aaa1e47ca5debc5951a50bf19a5a7a0e1515fa460682c1d",
+      "exportedSha256": "1abbf7be29990559712ac84c1d0c9b06c8e21045c87dcf405e2c0816de7002f6",
+      "excelSha256": "93287472ff07b279281a7cc912b890e7cee85c9e04eddc525e7e632f4c67013c",
+      "portableSha256": "f799c7c0ca01e5f4786ae7bb204e5aa629e2c29c5083326f773f733dc7b2521a"
+    },
+    "conditional-aggregates-edit": {
+      "formulas": 104,
+      "matched": 104,
+      "differences": [],
+      "reopenMatched": 104,
+      "reopenDifferences": [],
+      "sourceSha256": "ccc708dee5a222d3f57442dd29fa9b91d72e848b5cafc7a32a65082bb3e46b3e",
+      "reopenedSha256": "3e79b8261ebd6eaf0b3b1cf3c95c659a97a2139418a62d07d5581e36d29f5867",
+      "exportedSha256": "0c34e8a464f542d9e69976f900b91ad82cd582ef79ec0fb3b72a2fbedefddb9e",
+      "excelSha256": "926b3024d146ecf92d6e84a72d333ab46316615c3aaf4ededf0d4b24aa983901",
+      "portableSha256": "0585967e016bdd0a9d89b1706a5be0af74271b06a458c44ead243a6b7227d055"
+    },
+    "matrix-classic-text-base": {
+      "formulas": 59,
+      "matched": 59,
+      "differences": [],
+      "reopenMatched": 59,
+      "reopenDifferences": [],
+      "sourceSha256": "cfd12308246251159aff60a049ba113256ba7bc7391312182c5caa3e4d781e60",
+      "reopenedSha256": "a45f4155526e130e85ad3d7863f86515890d9890d8308296f9638c47e075d889",
+      "exportedSha256": "a8980c82580d4176ecefd6d2d393a697389d6fadd0ca41cb70413108facdefbb",
+      "excelSha256": "d94e74f86b6fb3a29c25779f0a3355ac1afed218fb41913c8a07307675f2dd6c",
+      "portableSha256": "954fb51400d2872e717215165237d51c5a4e017904705e46c47b2ae45cc79ecf"
+    },
+    "matrix-classic-text-edit": {
+      "formulas": 59,
+      "matched": 59,
+      "differences": [],
+      "reopenMatched": 59,
+      "reopenDifferences": [],
+      "sourceSha256": "5e24c7c7b79271522f2f1cb333ae2ac765041caec687ca483eb3518adf5d0d0d",
+      "reopenedSha256": "7d82b8693bfd3772122494c6970e276111d05a42c704413f929d0aa14f436603",
+      "exportedSha256": "7bd070bb7ab59e5d7f51072f5649af28410da896565bc0f25f8585a513e95c9b",
+      "excelSha256": "595aec4e3cdfb316f6b6246f53ff77fefdf72ab4d26e5face0bd4a2a1bfccef6",
+      "portableSha256": "0d9ec453c2b96628603af3592279ecaa54f2341297f9519c929b3dbc199c3b2b"
+    },
+    "modern-text-date-base": {
+      "formulas": 59,
+      "matched": 59,
+      "differences": [],
+      "reopenMatched": 59,
+      "reopenDifferences": [],
+      "sourceSha256": "b313e491124d4b961e146f14b4edc996811ef84016610e3939e4ebadd4ffca68",
+      "reopenedSha256": "ab9f70e0c521c270899fd72d023f94127a3a50c354d91f5584794064e439a336",
+      "exportedSha256": "6163f65b0c9bb828918e3749842e3b9fa4c7259e7984fea67a3de9fe3f6aface",
+      "excelSha256": "4763aac12a7e58c250d831794a28329649028d3cdbff14d97254254c04727c03",
+      "portableSha256": "9a1ffabb5cea8f37a3497a18a29fad9015b75fd62da93338c5a77957bfe5ddc1"
+    },
+    "modern-text-date-edit": {
+      "formulas": 59,
+      "matched": 59,
+      "differences": [],
+      "reopenMatched": 59,
+      "reopenDifferences": [],
+      "sourceSha256": "78bc4d387ed8698fd399453a9a26ffb5d2c07e40997b48c14d7bb47775df1371",
+      "reopenedSha256": "0c1f8c6739ef51d92a09c5e505c95046d46e68daf06687251fcc34a00d9fcc3e",
+      "exportedSha256": "0102f4d30806aed935322d987266add74bc3bf3bce5c6295108bced65583f6d7",
+      "excelSha256": "142778daa5b7dca6d45e173d6cac91395aa7653fbabf9694dde73151cb66d293",
+      "portableSha256": "0735f8079b741b34d6b126832c93fbbe25742096411b48d5c6631269f204bc77"
+    },
+    "engineering-depreciation-base": {
+      "formulas": 80,
+      "matched": 80,
+      "differences": [],
+      "reopenMatched": 80,
+      "reopenDifferences": [],
+      "sourceSha256": "147fafe29c1e3076f5b144b478ef99cd8b1e86976c9baf133398296d55265840",
+      "reopenedSha256": "bde5b08991aa792cc6d63c3838b2fb86af00907a07b89c41a17dab179dda41da",
+      "exportedSha256": "3f83a0087a9d1325d4bc5cc77bad795d9540d907636bb52ece121940e20417d2",
+      "excelSha256": "4002916e44b768d1f4afa627bf02c531e0838421c53360156324bfaf5e8e07dc",
+      "portableSha256": "fbf6de08ab885a7a1a1ccfcb9d438fffdeca47209df70ab54520fea51a80057f"
+    },
+    "engineering-depreciation-edit": {
+      "formulas": 80,
+      "matched": 80,
+      "differences": [],
+      "reopenMatched": 80,
+      "reopenDifferences": [],
+      "sourceSha256": "4df256880e0ef8c6d44c62f2599d4033c6af34294bf1f3b62dc80d0c8b3da4f5",
+      "reopenedSha256": "d3d322cf33fd40c165e358419a1874eb434c6ca2ea721fe0bf6b31dd83602a1d",
+      "exportedSha256": "44c9fddf1487eb661355810cd0beab7f31b879810dfdfb2e8b93a5dcf71cadf7",
+      "excelSha256": "d2f30799ef0d99ec325ee1dd22c2f868f09592ec89c33d67de1d30d20091cfb2",
+      "portableSha256": "21342ca06318e12028d5cdcfcd821b7251341ad41e714dacc91724425f1a91e9"
+    }
+  },
+  "excelVersion": "16.118.1",
+  "supplemental": {
+    "formulas": 578,
+    "matched": 578,
+    "differences": [],
+    "reopenMatched": 578,
+    "reopenDifferences": [],
+    "sourceSha256": "39e4bffa2c0fd61ccd2ad6b58def4bdf1cc7f514dea2eddfc7f038c815195258",
+    "reopenedSha256": "033b865cbdfbf2e16bed9fcd9905d9011edd27029842fd4950b3c7b56981a8c8",
+    "exportedSha256": "76fa1c58677e75c1c8eed2c5add5f067d5a089981ff30abf0f54d2dd9ca3ea63",
+    "excelSha256": "2bb14c22398acd62fdaa8d75a376b312ae88132a70735a06ed1d796f590059ce"
+  },
+  "desktopSha256": "57bcf878a2aca49adf7d1aae3e50286a0bef0a8857ec1529adc8c57b13179774",
+  "desktop": {
+    "conditional-aggregates": {
+      "changedCells": 17,
+      "checkedPerState": 104,
+      "states": 5,
+      "savedTypedCaches": 104,
+      "undoRedoAndFreshReopen": true,
+      "originalUnchanged": true
+    },
+    "matrix-classic-text": {
+      "changedCells": 21,
+      "checkedPerState": 59,
+      "states": 5,
+      "savedTypedCaches": 59,
+      "undoRedoAndFreshReopen": true,
+      "originalUnchanged": true
+    },
+    "modern-text-date": {
+      "changedCells": 21,
+      "checkedPerState": 59,
+      "states": 5,
+      "savedTypedCaches": 59,
+      "undoRedoAndFreshReopen": true,
+      "originalUnchanged": true
+    },
+    "engineering-depreciation": {
+      "changedCells": 30,
+      "checkedPerState": 80,
+      "states": 5,
+      "savedTypedCaches": 80,
+      "undoRedoAndFreshReopen": true,
+      "originalUnchanged": true
+    }
+  }
+}

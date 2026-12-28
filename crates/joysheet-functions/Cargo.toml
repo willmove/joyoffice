@@ -16,5 +16,6 @@ too_many_arguments = "allow"
 type_complexity = "allow"
 
 [dependencies]
+encoding_rs.workspace = true
 joysheet-core = { workspace = true }
 regex = { workspace = true }

@@ -14,6 +14,8 @@
 
 use super::*;
 
+mod excel_mac;
+
 const MAX_BESSEL_ORDER: f64 = 100_000.0;
 const MAX_QUADRATURE_POINTS: f64 = 2_000_000.0;
 const EULER_GAMMA: f64 = std::f64::consts::EULER_GAMMA;
@@ -283,28 +285,42 @@ fn bessel_args(args: &[Arg]) -> R<(f64, u32)> {
     Ok((x, n as u32))
 }
 
-pub(super) fn besselj(args: &[Arg], _ctx: &mut dyn Ctx) -> R<Value> {
+// For extreme arguments use the scaled kernels above: Miller's multiplier
+// can overflow for tiny x and exp(±x) in the modified seeds loses range.
+pub(super) fn besselj(args: &[Arg], ctx: &mut dyn Ctx) -> R<Value> {
     let (x, n) = bessel_args(args)?;
+    if ctx.calculation_profile().excel_mac() && (n < 2 || x.abs() > 1e-90) {
+        return num_val(excel_mac::j_or_i(n, x, false));
+    }
     num_val(bessel_j(n, x).ok_or(CellError::Num)?)
 }
 
-pub(super) fn bessely(args: &[Arg], _ctx: &mut dyn Ctx) -> R<Value> {
+pub(super) fn bessely(args: &[Arg], ctx: &mut dyn Ctx) -> R<Value> {
     let (x, n) = bessel_args(args)?;
     if x <= 0.0 {
         return Err(CellError::Num);
     }
+    if ctx.calculation_profile().excel_mac() {
+        return num_val(excel_mac::y(n, x));
+    }
     num_val(bessel_y(n, x).ok_or(CellError::Num)?)
 }
 
-pub(super) fn besseli(args: &[Arg], _ctx: &mut dyn Ctx) -> R<Value> {
+pub(super) fn besseli(args: &[Arg], ctx: &mut dyn Ctx) -> R<Value> {
     let (x, n) = bessel_args(args)?;
+    if ctx.calculation_profile().excel_mac() && (1e-90..700.0).contains(&x.abs()) {
+        return num_val(excel_mac::j_or_i(n, x, true));
+    }
     num_val(bessel_i(n, x).ok_or(CellError::Num)?)
 }
 
-pub(super) fn besselk(args: &[Arg], _ctx: &mut dyn Ctx) -> R<Value> {
+pub(super) fn besselk(args: &[Arg], ctx: &mut dyn Ctx) -> R<Value> {
     let (x, n) = bessel_args(args)?;
     if x <= 0.0 {
         return Err(CellError::Num);
+    }
+    if ctx.calculation_profile().excel_mac() && x < 700.0 {
+        return num_val(excel_mac::k(n, x));
     }
     num_val(bessel_k(n, x).ok_or(CellError::Num)?)
 }

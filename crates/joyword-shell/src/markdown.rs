@@ -507,6 +507,42 @@ mod tests {
     }
 
     #[test]
+    fn markdown_unrepresentable_formatting_blocks_overwrite_until_undo()
+    -> Result<(), Box<dyn std::error::Error>> {
+        let dir = tempfile::tempdir()?;
+        let path = dir.path().join("original.md");
+        let original = "<!-- keep -->\r\n\r\n正文 text\r\n";
+        std::fs::write(&path, original)?;
+        let cancel = AtomicBool::new(false);
+        for (command, params) in [
+            ("format.underline", json!({})),
+            ("format.size", json!({"size":18})),
+            (
+                "format.font",
+                json!({"name":"Source Serif 4","eastAsia":"SimSun"}),
+            ),
+            ("para.align", json!({"value":"center"})),
+        ] {
+            let mut reader = Reader::open(&path, &cancel)?;
+            reader.edit_command("select.all", &json!({}))?;
+            reader.edit_command(command, &params)?;
+            assert!(reader.markdown_requires_review(), "{command}");
+            assert!(reader.edit_markdown()?.2, "{command}");
+            assert!(reader.save_job(path.clone(), false).is_err(), "{command}");
+            assert_eq!(std::fs::read_to_string(&path)?, original);
+            reader.edit_command("edit.undo", &json!({}))?;
+            assert!(!reader.markdown_requires_review(), "{command}");
+            assert_eq!(reader.markdown_text()?.0, original);
+            reader
+                .save_job(path.clone(), false)?
+                .confirm_original()
+                .run()?;
+            assert_eq!(std::fs::read_to_string(&path)?, original);
+        }
+        Ok(())
+    }
+
+    #[test]
     fn markdown_rich_edit_review_and_stale_drafts() -> Result<(), Box<dyn std::error::Error>> {
         let dir = tempfile::tempdir()?;
         let path = dir.path().join("copy.md");

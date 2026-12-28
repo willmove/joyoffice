@@ -1,0 +1,186 @@
+{
+  "lockSha256": "8b72282f269ecbef6fba8f7b49f728d9796b127ae97f727e855d444dd63900fe",
+  "strict": true,
+  "matrix": [
+    {
+      "product": "joydeck",
+      "target": "aarch64-apple-darwin",
+      "roots": [
+        "joydeck",
+        "joydeck-cli"
+      ],
+      "passed": true,
+      "packages": 497
+    },
+    {
+      "product": "joysheet",
+      "target": "aarch64-apple-darwin",
+      "roots": [
+        "joysheet",
+        "joysheet-cli"
+      ],
+      "passed": true,
+      "packages": 476
+    },
+    {
+      "product": "joyword",
+      "target": "aarch64-apple-darwin",
+      "roots": [
+        "joyword",
+        "joyword-cli"
+      ],
+      "passed": true,
+      "packages": 540
+    },
+    {
+      "product": "joydeck",
+      "target": "x86_64-apple-darwin",
+      "roots": [
+        "joydeck",
+        "joydeck-cli"
+      ],
+      "passed": true,
+      "packages": 499
+    },
+    {
+      "product": "joysheet",
+      "target": "x86_64-apple-darwin",
+      "roots": [
+        "joysheet",
+        "joysheet-cli"
+      ],
+      "passed": true,
+      "packages": 477
+    },
+    {
+      "product": "joyword",
+      "target": "x86_64-apple-darwin",
+      "roots": [
+        "joyword",
+        "joyword-cli"
+      ],
+      "passed": true,
+      "packages": 542
+    },
+    {
+      "product": "joydeck",
+      "target": "x86_64-pc-windows-msvc",
+      "roots": [
+        "joydeck",
+        "joydeck-cli"
+      ],
+      "passed": true,
+      "packages": 483
+    },
+    {
+      "product": "joysheet",
+      "target": "x86_64-pc-windows-msvc",
+      "roots": [
+        "joysheet",
+        "joysheet-cli"
+      ],
+      "passed": true,
+      "packages": 453
+    },
+    {
+      "product": "joyword",
+      "target": "x86_64-pc-windows-msvc",
+      "roots": [
+        "joyword",
+        "joyword-cli"
+      ],
+      "passed": true,
+      "packages": 517
+    },
+    {
+      "product": "joydeck",
+      "target": "aarch64-pc-windows-msvc",
+      "roots": [
+        "joydeck",
+        "joydeck-cli"
+      ],
+      "passed": true,
+      "packages": 484
+    },
+    {
+      "product": "joysheet",
+      "target": "aarch64-pc-windows-msvc",
+      "roots": [
+        "joysheet",
+        "joysheet-cli"
+      ],
+      "passed": true,
+      "packages": 455
+    },
+    {
+      "product": "joyword",
+      "target": "aarch64-pc-windows-msvc",
+      "roots": [
+        "joyword",
+        "joyword-cli"
+      ],
+      "passed": true,
+      "packages": 518
+    },
+    {
+      "product": "joydeck",
+      "target": "x86_64-unknown-linux-gnu",
+      "roots": [
+        "joydeck",
+        "joydeck-cli"
+      ],
+      "passed": true,
+      "packages": 596
+    },
+    {
+      "product": "joysheet",
+      "target": "x86_64-unknown-linux-gnu",
+      "roots": [
+        "joysheet",
+        "joysheet-cli"
+      ],
+      "passed": true,
+      "packages": 577
+    },
+    {
+      "product": "joyword",
+      "target": "x86_64-unknown-linux-gnu",
+      "roots": [
+        "joyword",
+        "joyword-cli"
+      ],
+      "passed": true,
+      "packages": 634
+    },
+    {
+      "product": "joydeck",
+      "target": "aarch64-unknown-linux-gnu",
+      "roots": [
+        "joydeck",
+        "joydeck-cli"
+      ],
+      "passed": true,
+      "packages": 594
+    },
+    {
+      "product": "joysheet",
+      "target": "aarch64-unknown-linux-gnu",
+      "roots": [
+        "joysheet",
+        "joysheet-cli"
+      ],
+      "passed": true,
+      "packages": 575
+    },
+    {
+      "product": "joyword",
+      "target": "aarch64-unknown-linux-gnu",
+      "roots": [
+        "joyword",
+        "joyword-cli"
+      ],
+      "passed": true,
+      "packages": 632
+    }
+  ]
+}

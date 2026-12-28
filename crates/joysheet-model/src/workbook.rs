@@ -151,6 +151,9 @@ pub struct Workbook {
     pub styles: StyleTable,
     pub theme: Theme,
     pub date_system: DateSystem,
+    /// Excel compatibility version of an imported XLSX. Older files implicitly use v1.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub xlsx_compatibility_version: Option<u32>,
     pub calc: CalcSettings,
     #[serde(default, skip_serializing_if = "is_all")]
     pub show_objects: ShowObjects,
@@ -273,6 +276,7 @@ impl Workbook {
             styles: StyleTable::default(),
             theme: Theme::default(),
             date_system: DateSystem::D1900,
+            xlsx_compatibility_version: None,
             calc: CalcSettings::default(),
             show_objects: ShowObjects::All,
             active_sheet: ActiveSheet::default(),

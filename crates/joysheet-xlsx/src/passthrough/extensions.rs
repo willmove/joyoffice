@@ -139,6 +139,35 @@ pub(crate) fn collect(bytes: &[u8], workbook: bool, has_list: bool) -> Result<Ve
     Ok(out)
 }
 
+/// MS-XLSX §2.6.259. Resolve the namespace on the already bounded, self-contained
+/// extension, so an unrelated vendor's version element cannot change calculation.
+pub(crate) fn compatibility_version(extensions: &[PreservedXml]) -> Option<u32> {
+    const NS: &[u8] = b"http://schemas.microsoft.com/office/spreadsheetml/2024/workbookCompatibilityVersion";
+    for part in extensions.iter().filter(|part| part.slot == "opaqueExt") {
+        let mut reader = quick_xml::NsReader::from_str(&part.xml);
+        let mut depth = 0usize;
+        while let Ok((ns, event)) = reader.read_resolved_event() {
+            match event {
+                Event::Start(ref el) | Event::Empty(ref el) => {
+                    if depth == 1
+                        && el.local_name().as_ref() == b"version"
+                        && matches!(ns, quick_xml::name::ResolveResult::Bound(uri) if uri.as_ref() == NS)
+                    {
+                        return attrs(el).ok()?.get("setVersion")?.trim().parse::<u32>().ok().filter(|v| *v > 0);
+                    }
+                    if matches!(event, Event::Start(_)) {
+                        depth += 1;
+                    }
+                }
+                Event::End(_) => depth = depth.checked_sub(1)?,
+                Event::Eof => break,
+                _ => {}
+            }
+        }
+    }
+    None
+}
+
 pub(crate) fn payload(p: Option<&Preserved>, slot: &str) -> String {
     p.into_iter().flat_map(|p| &p.elements).filter(|e| e.slot == slot).map(|e| e.xml.as_str()).collect()
 }

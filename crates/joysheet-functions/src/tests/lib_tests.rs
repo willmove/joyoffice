@@ -1,5 +1,7 @@
 use super::*;
 
+mod excel_mac;
+
 #[test]
 fn registry_is_consistent() {
     let mut seen = std::collections::HashSet::new();

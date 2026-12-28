@@ -1,0 +1,42 @@
+{
+  "passed": true,
+  "product": "word",
+  "checks": [
+    "candidate shown",
+    "selected Chinese",
+    "Escape discarded second preedit",
+    "one native undo and redo",
+    "cancel kept draft",
+    "rejected format kept draft",
+    "retry to Chinese/space path",
+    "ordinary save to copy",
+    "original hash unchanged",
+    "fresh desktop process readback"
+  ],
+  "system": "27.2.1",
+  "binarySha256": "f19de7674027986c8fff5c4b776f67ec8ff311f7329b32230fd937cec8228a63",
+  "events": "System Events keyboard through macOS Pinyin",
+  "inputMethod": "com.apple.inputmethod.SCIM.ITABC",
+  "candidateBoundsInWindow": [
+    711,
+    390,
+    397,
+    28
+  ],
+  "saveShortcuts": "CGEvent.postToPid to focused Word test process",
+  "trace": [
+    "picker-requested",
+    "picker-cancelled",
+    "picker-requested",
+    "picker-selected",
+    "job-rejected",
+    "picker-requested",
+    "picker-selected",
+    "write-start",
+    "readback-verified",
+    "write-start",
+    "readback-verified"
+  ],
+  "sourceSha256": "7f234d546783332adac448fecd8132cd0dc71900fa208e0b94021b33bdaf8cfb",
+  "copySha256": "eed37c8d331835925b5980370ecf77edc778c88c6653dd624cc82694a2dec598"
+}

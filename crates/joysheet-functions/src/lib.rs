@@ -102,8 +102,36 @@ impl Arg {
     }
 }
 
+/// Calculation conventions selected by the host for an imported workbook.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum CalculationProfile {
+    #[default]
+    Portable,
+    ExcelMac {
+        legacy_utf16: bool,
+        mainland_china: bool,
+    },
+}
+
+impl CalculationProfile {
+    pub(crate) fn excel_mac(self) -> bool {
+        matches!(self, Self::ExcelMac { .. })
+    }
+
+    pub(crate) fn legacy_utf16(self) -> bool {
+        matches!(self, Self::ExcelMac { legacy_utf16: true, .. })
+    }
+
+    pub(crate) fn mainland_china(self) -> bool {
+        matches!(self, Self::ExcelMac { mainland_china: true, .. })
+    }
+}
+
 /// Services a function may need from the host.
 pub trait Ctx {
+    fn calculation_profile(&self) -> CalculationProfile {
+        CalculationProfile::Portable
+    }
     /// TYPE can distinguish an array with one element from a scalar of the same value.
     fn preserve_singleton_arrays(&self) -> bool {
         false

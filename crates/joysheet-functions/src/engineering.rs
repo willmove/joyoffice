@@ -61,7 +61,9 @@ im1!(imexp, |z: Cx| Ok(z.exp()));
 im1!(imln, |z: Cx| z.ln());
 im1!(imlog10, |z: Cx| z.ln().map(|l| Cx::new(l.re / std::f64::consts::LN_10, l.im / std::f64::consts::LN_10)));
 im1!(imlog2, |z: Cx| z.ln().map(|l| Cx::new(l.re / std::f64::consts::LN_2, l.im / std::f64::consts::LN_2)));
-im1!(imsqrt, |z: Cx| Ok(z.sqrt()));
+fn imsqrt(a: &[Arg], ctx: &mut dyn Ctx) -> R<Value> {
+    if ctx.calculation_profile().excel_mac() { im_unary(a, |z| z.powf(0.5)) } else { im_unary(a, |z| Ok(z.sqrt())) }
+}
 im1!(imsin, |z: Cx| Ok(z.sin()));
 im1!(imcos, |z: Cx| Ok(z.cos()));
 im1!(imtan, |z: Cx| z.sin().div(z.cos()));

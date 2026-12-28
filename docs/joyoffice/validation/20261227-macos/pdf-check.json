@@ -1,0 +1,75 @@
+{
+  "cli_sha256": "50e643cae7d25422fb8ff8f71cceaf595c1eabbf0992022afe816ec97a22bfda",
+  "pdf": [
+    {
+      "layout": "slides",
+      "pages": 3,
+      "geometry": [
+        0.0,
+        0.0,
+        720.0,
+        405.0
+      ],
+      "fonts": [
+        "/AZBLFW+ArialMT",
+        "/JNAAPZ+Calibri",
+        "/VUUXJQ+MicrosoftYaHei"
+      ],
+      "embedded": true,
+      "to_unicode": true,
+      "bookmarks": 3,
+      "links": [
+        "https://example.com/joydeck"
+      ],
+      "text": "R6 / R7 · 真实 PPTX 1\n中文 · é ·  עברית· public OOXML\nOfficial project documentation\nR6 / R7 · 真实 PPTX 2\n中文 · é ·  עברית· public OOXML\nR6 / R7 · 真实 PPTX 3\n中文 · é ·  עברית· public OOXML\nEnd / 结束（隐藏的第二页应被跳过）"
+    },
+    {
+      "layout": "notes",
+      "pages": 3,
+      "geometry": [
+        0.0,
+        0.0,
+        612.0,
+        792.0
+      ],
+      "fonts": [
+        "/AZBLFW+ArialMT",
+        "/BLPXDB+MicrosoftYaHei",
+        "/DKNVUA+Calibri",
+        "/MQSNQA+HelveticaNeue"
+      ],
+      "embedded": true,
+      "to_unicode": true,
+      "bookmarks": 3,
+      "links": [
+        "https://example.com/joydeck"
+      ],
+      "text": "R6 / R7 · 真实 PPTX 1\n中文 · é ·  עברית· public OOXML\nOfficial project documentation\nPRIVATE SPEAKER NOTES 1 / 中文备注：仅演示者可见。\n12/27/2026\n1\nR6 / R7 · 真实 PPTX 2\n中文 · é ·  עברית· public OOXML\nPRIVATE SPEAKER NOTES 2 / 中文备注：仅演示者可见。\n12/27/2026\n2\nR6 / R7 · 真实 PPTX 3\n中文 · é ·  עברית· public OOXML\nEnd / 结束（隐藏的第二页应被跳过）\nPRIVATE SPEAKER NOTES 3 / 中文备注：仅演示者可见。\n12/27/2026\n3"
+    },
+    {
+      "layout": "handouts-3",
+      "pages": 1,
+      "geometry": [
+        0.0,
+        0.0,
+        612.0,
+        792.0
+      ],
+      "fonts": [
+        "/AZBLFW+ArialMT",
+        "/JNAAPZ+Calibri",
+        "/TCFJWT+HelveticaNeue",
+        "/VUUXJQ+MicrosoftYaHei"
+      ],
+      "embedded": true,
+      "to_unicode": true,
+      "bookmarks": 3,
+      "links": [
+        "https://example.com/joydeck"
+      ],
+      "text": "R6 / R7 · 真实 PPTX 1\n中文 · é ·  עברית· public OOXML\nOfficial project documentation\nR6 / R7 · 真实 PPTX 2\n中文 · é ·  עברית· public OOXML\nR6 / R7 · 真实 PPTX 3\n中文 · é ·  עברית· public OOXML\nEnd / 结束（隐藏的第二页应被跳过）\n1"
+    }
+  ],
+  "poppler_cpu_mean_absolute_channel_error": 1.9670290352080475,
+  "scope": "PDF only, MP4 and Windows decoder not tested"
+}

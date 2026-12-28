@@ -1,0 +1,40 @@
+{
+  "system": "macOS-27.2.1-arm64-arm-64bit-Mach-O",
+  "rows": 100000,
+  "binarySha256": "1ecf3e1362420dbcce1ef4a75ce50eb95bb0b7bf64049a09f6653704ec1bd4eb",
+  "method": "ScreenCaptureKit WindowServer displayTime",
+  "origin": "immediately before sending the edit.commit request over the loopback control transport",
+  "crop": [
+    118,
+    226,
+    60,
+    58
+  ],
+  "alternatingCellPixelHashes": [
+    5728247353281213075,
+    3242618728003727417
+  ],
+  "samplesMs": [
+    138.2692,
+    145.0155,
+    123.3145,
+    146.0764,
+    91.5155,
+    72.8662,
+    58.9262,
+    73.2536,
+    128.7586,
+    161.9647,
+    131.6118,
+    149.6244,
+    135.9803,
+    84.05,
+    64.0718,
+    61.5922,
+    133.1638,
+    116.525,
+    124.47,
+    148.5648
+  ],
+  "p95Ms": 149.6244
+}

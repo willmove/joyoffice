@@ -122,7 +122,7 @@ R6 的预算、原件保护和新 schema 已在 R1/R2 实施。这里收口旧�
 | 进行中 | JD-601 | .deckcraft 与历史原生输入导入、媒体/图表 sidecar 映射 | 同一上游文件独立读回比对；原件保留；另存新格式并可重开 | JD-600 |
 | 进行中 | JD-602 | PPTX 保留写回与新建导出两条路径，兼容/损失报告 | 未知 XML、关系与部件保留。正文与链接同改时重绑新增链接关系并保留未改运行节点，遇到无法保真的改动拒绝。固定日期和新链接的保留另存及重开已有回归。保留形状树组属性和扩展位置，PowerPoint 实测打开新的三页产物。[P1 续验](../joyoffice/validation/20261109-p1-followup/README.md) · [当前状态](STATUS.md) | JD-102、JD-500–JD-507 |
 | 进行中 | JD-603 | 接入共享 DrawingML 适用部分并收口格式分层 | 已接入几何公式、椭圆弧与 sRGB。继续核对默认值、单位和往返契约。[核对记录](../joyoffice/GAP-BACKLOG-20261225.md) | JD-602 |
-| 进行中 | JD-604 | PDF 后端与统一场景对齐、字体子集、文本/链接、备注/讲义 | 独立 PDF 阅读器检查页几何、可检索 Unicode 与嵌字；已统一至工作区 Krilla 0.8.2 | JD-400、JD-003 |
+| 进行中 | JD-604 | PDF 后端与统一场景对齐、字体子集、文本/链接、备注/讲义 | 独立 PDF 阅读器检查页几何、可检索 Unicode 与嵌字；已统一至工作区 Krilla 0.8.2。[macOS 三种版式独立读回](../joyoffice/validation/20261227-macos/pdf-check.json) | JD-400、JD-003 |
 | 进行中 | JD-605 | PNG/JPEG、动画 GIF、提纲及已支持文本输出 | 页范围、尺寸、透明/背景、时序和错误路径可验证。GIF 分配整百分之一秒帧延时，图片导出拒绝重复页，已独立解码复验。桌面和 CLI 同参数核对继续开放。[P2 验证](../joyoffice/validation/20261106-p2/README.md) | JD-604 |
 | 进行中 | JD-606 | 打印内容与平台打印对话框，取消/失败/缺 helper 行为 | 每平台独立验证；取消无文件/文档副作用；未支持平台明确报告 | JD-604 |
 | 进行中 | JD-607 | 原生格式未来版本、缺资源/损坏/未知字段与保存冲突故障矩阵 | 保留/只读/拒绝有契约，旧读取器拒绝新能力，压缩/XML/图片预算均生效。macOS Debug 后台重开富文字项目触发反序列化线程栈保护，已保留样例。[复现](evidence/R3-EXTERNAL-RICH/README.md) | JD-600–JD-606 |
@@ -160,9 +160,9 @@ R7 当前切片：独立观众/演示者窗口、已有动画/触发/转场采�
 | 完成 | JD-801 | macOS Metal、菜单/文件事件、App 资源与应用生命周期 | 正常发布构建与开发 runtime_shaders 分开验证；实际 App 移位启动。[首次本机验证](../joyoffice/validation/20261104-macos/README.md) · [系统文件打开与菜单补验](../joyoffice/validation/20261105-macos-open/README.md) · [原生对话框补验](../joyoffice/validation/20261105-macos-desktop/README.md#原生文件对话框) | R7 |
 | 进行中 | JD-802 | Linux Wayland/X11、字体与图形后端诊断、桌面集成 | 2026-12-15 UOS 25 X11／DDE `0.5.0`（`24df66ea`）已复验搜狗中文输入、DDE 原生另存、冲突另存默认 `.pptx`、`updates.conf` 持久化、Release `.deb`/`.tar.gz` 仓库外启动联网检查、`RADV GFX1150` Vulkan 925 帧离屏（两档）与 `cube/l`、`orbit/u` 实窗转场读回。Wayland、完整 IME／读屏／DPI 及其余桌面组合继续开放。[2026-12-15 证据](../joyoffice/validation/20261215-v050-uos/README.md) · [2026-11-27 证据](../joyoffice/validation/20261127-uos-native-refactor/README.md) | R7 |
 | 进行中 | JD-803 | ARM64 等架构、UOS/麒麟/LoongArch 构建及无界面验证 | 2026-12-15 UOS 25 x86_64 真机 `0.5.0`（`24df66ea` + `097f0669`）Debug／Release 构建、1,154 项产品检查、`scripts/check_gates.py`、无界面闭包与 R1/R2 CLI 已复验；`PIL`/`python-pptx` 缺失导致 `verify-r6-r7.py` 未跑；UOS 20（`glibc 2.28`）、ARM64、LoongArch、麒麟及其他硬件继续分别标注。[UOS 证据](../joyoffice/validation/20261215-v050-uos/README.md) | JD-802 |
-| 进行中 | JD-804 | 键盘全流程、本地化、对比度、读屏、焦点与高 DPI | 窄窗口/高 DPI 无关键控件不可达；系统 IME 和读屏有平台记录 | JD-800–JD-802 |
+| 进行中 | JD-804 | 键盘全流程、本地化、对比度、读屏、焦点与高 DPI | 窄窗口/高 DPI 无关键控件不可达；系统 IME 和读屏有平台记录。[macOS arm64 实测](../joyoffice/validation/20261227-macos/README.md)覆盖系统拼音、深色窄窗和六个上下文页，读屏与多 DPI 未验 | JD-800–JD-802 |
 | 进行中 | JD-805 | 解析/保存/恢复/后台任务的故障注入与长时间编辑压力 | Windows 复跑检查点进程终止、恢复副本读回和源文稿校验。其余取消／失败组合和长时间压力继续开放。[P2 验证](../joyoffice/validation/20261106-p2/README.md) | JD-607、JD-707 |
-| 待开始 | JD-806 | 三平台性能、字体、显存/内存和大型文稿资格化 | 使用固定 release 场景与真实呈现；目标未达有具体定位和处理任务 | JD-408、JD-800–JD-802 |
+| 进行中 | JD-806 | 三平台性能、字体、显存/内存和大型文稿资格化 | [macOS arm64 实测](../joyoffice/validation/20261227-macos/README.md)已记录固定发布版场景的显示时间。其余平台、字体、内存、显存和大型文稿仍待核查 | JD-408、JD-800–JD-802 |
 | 进行中 | JD-807 | 统一开发包、图标/资源、关联/卸载、许可/SBOM/hash 与诊断 | 2026-11-27 Windows 开发包已按 ZIP 校验 1,975 个成员和 491 项 SPDX 依赖。两项标准正文及声明指纹通过核对，精确上游许可正文继续追溯。macOS arm64、Linux x64／arm64 已更新源树依赖清单，实际包与设备状态单列。[阶段 5 核查](../joyoffice/validation/20261127-craft-stage5-deck/README.md) · [历史完整性校验](evidence/R9-LICENSE-INTEGRITY/README.md) | JD-800–JD-803 |
 | 进行中 | JD-808 | 版本、joydeck-v* 发布路由、签名/公证/升级回退流程 | 未签名开发包可交付；正式发行资格单独记录；有实际回退演练 | JD-807 |
 | 进行中 | JD-809 | R8 平台开发包与资格化报告 | 已实测平台可复现构建/启动；未覆盖平台和硬件条件准确登记 | JD-804–JD-808 |

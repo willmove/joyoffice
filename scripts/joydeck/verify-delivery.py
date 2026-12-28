@@ -18,7 +18,18 @@ def build_media_fixture(directory):
 
 
 def main():
-    ap=argparse.ArgumentParser(description=__doc__);ap.add_argument('--verification',type=Path,required=True);ap.add_argument('--evidence',type=Path,required=True);args=ap.parse_args();run=json.loads(args.verification.read_text(encoding='utf-8'));work=Path(run['work']);out=args.evidence.parent/'pdf';out.mkdir(exist_ok=True);records=[]
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument('--verification', type=Path, required=True)
+    ap.add_argument('--evidence', type=Path, required=True)
+    ap.add_argument('--pdf-only', action='store_true', help='Verify PDF output without running the Windows media decoder')
+    args = ap.parse_args()
+    if not __debug__:
+        ap.error("Run without -O so validation assertions are enabled")
+    run = json.loads(args.verification.read_text(encoding='utf-8'))
+    work = Path(run['work'])
+    out = args.evidence.parent / 'pdf'
+    out.mkdir(parents=True, exist_ok=True)
+    records = []
     for layout,pages in [('slides',3),('notes',3),('handouts-3',1)]:
         path=work/f'pdf-{layout}.pdf';pdf=PdfReader(path);assert len(pdf.pages)==pages
         alltext='\n'.join(p.extract_text() or '' for p in pdf.pages);assert '真实' in alltext,alltext
@@ -35,9 +46,24 @@ def main():
         prefix=out/layout;subprocess.run(['pdftoppm','-r','72','-f','1','-singlefile','-png',str(path),str(prefix)],check=True,capture_output=True)
         records.append(dict(layout=layout,pages=pages,geometry=[float(v) for v in pdf.pages[0].mediabox],fonts=sorted(set(fonts)),embedded=True,to_unicode=True,bookmarks=len(pdf.outline),links=links,text=alltext))
     # Read the same page through Poppler; compare its artwork to the CPU reference at 72 dpi.
-    cli=run['cli'];ref=work/'pdf-reference';subprocess.run([cli,'render',str(ROOT/'tests/fixtures/joydeck/r6-r7/delivery-media.pptx'),'--page','1','--output',str(ref)],check=True,capture_output=True)
-    a=Image.open(out/'slides.png').convert('RGB');b=Image.open(ref/'slide-0001.png').convert('RGB');assert a.size==b.size
+    cli = Path(run['cli'])
+    with cli.open('rb') as binary:
+        assert hashlib.file_digest(binary, 'sha256').hexdigest() == run['cli_sha256']
+    with tempfile.TemporaryDirectory(prefix='pdf-reference-', dir=work) as scratch:
+        ref = Path(scratch) / 'render'
+        subprocess.run([cli, 'render', ROOT / 'tests/fixtures/joydeck/r6-r7/delivery-media.pptx',
+                        '--page', '1', '--output', ref], check=True, stdout=subprocess.DEVNULL)
+        with Image.open(ref / 'slide-0001.png') as rendered:
+            b = rendered.convert('RGB')
+    a = Image.open(out / 'slides.png').convert('RGB')
+    assert a.size == b.size
     diff=ImageChops.difference(a,b);mean=sum(ImageStat.Stat(diff).mean)/3;assert mean<5,mean
+    report = dict(cli_sha256=run['cli_sha256'], pdf=records, poppler_cpu_mean_absolute_channel_error=mean)
+    if args.pdf_only:
+        report['scope'] = 'PDF only, MP4 and Windows decoder not tested'
+        args.evidence.write_text(json.dumps(report, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
+        print('Independent PDF/artwork/font/link checks passed', mean)
+        return
     # ISO BMFF metadata is read independently of the producer. The static MP4 has video and no audio.
     data=(work/'mp4-slides.mp4').read_bytes()
     def boxes(blob):
@@ -70,6 +96,6 @@ def main():
         helper = build_media_fixture(Path(scratch))
         media = decode(helper, ROOT/'tests/fixtures/joydeck/r6-r7/original-h264-aac.mp4')
         video = decode(helper, work/'mp4-slides.mp4')
-    report=dict(cli_sha256=run['cli_sha256'],pdf=records,poppler_cpu_mean_absolute_channel_error=mean,mp4=dict(bytes=len(data),tracks=tracks,decoder=video),media=media)
+    report.update(mp4=dict(bytes=len(data),tracks=tracks,decoder=video),media=media)
     args.evidence.write_bytes((json.dumps(report,ensure_ascii=False,indent=2)+'\n').encode());print('Independent PDF/artwork/font/link and MP4/media decode passed',mean)
 if __name__=='__main__':main()

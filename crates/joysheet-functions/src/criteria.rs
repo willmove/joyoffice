@@ -44,7 +44,10 @@ enum AsciiTok {
 
 /// Pre-compiled case-insensitive Excel wildcard pattern (`*`, `?`, and `~` escapes).
 #[derive(Clone, Debug)]
-pub(crate) struct WildcardPattern(WildKind);
+pub(crate) struct WildcardPattern {
+    kind: WildKind,
+    excel_mac: bool,
+}
 
 #[derive(Clone, Debug)]
 enum WildKind {
@@ -58,7 +61,12 @@ enum WildKind {
 
 impl WildcardPattern {
     pub(crate) fn compile(pattern: &str) -> Self {
-        let tokens = compile_tokens(pattern);
+        Self::compile_criterion(pattern, false)
+    }
+
+    fn compile_criterion(pattern: &str, excel_mac: bool) -> Self {
+        // A Mac criterion with no wildcard characters is literal, including repeated tildes.
+        let tokens = compile_tokens(pattern, excel_mac, !excel_mac || pattern.contains(['*', '?']));
         let kind = match tokens.as_slice() {
             [WildTok::Star] => WildKind::AnyText,
             _ => {
@@ -91,11 +99,11 @@ impl WildcardPattern {
                 }
             }
         };
-        Self(kind)
+        Self { kind, excel_mac }
     }
 
     pub(crate) fn matches(&self, text: &str) -> bool {
-        match &self.0 {
+        match &self.kind {
             WildKind::AnyText => true,
             WildKind::Exact { chars, ascii } => {
                 if text.is_ascii()
@@ -103,7 +111,7 @@ impl WildcardPattern {
                 {
                     return text.len() == pat.len() && text.as_bytes().iter().zip(pat).all(|(a, b)| a.to_ascii_lowercase() == *b);
                 }
-                let mut it = text.chars().map(fold_char);
+                let mut it = text.chars().map(|c| fold_char(c, self.excel_mac));
                 for &expected in chars {
                     if it.next() != Some(expected) {
                         return false;
@@ -117,7 +125,7 @@ impl WildcardPattern {
                 {
                     return text.as_bytes().get(..pat.len()).is_some_and(|head| head.iter().zip(pat).all(|(a, b)| a.to_ascii_lowercase() == *b));
                 }
-                let mut it = text.chars().map(fold_char);
+                let mut it = text.chars().map(|c| fold_char(c, self.excel_mac));
                 chars.iter().all(|&expected| it.next() == Some(expected))
             }
             WildKind::Suffix { chars, ascii } => {
@@ -130,7 +138,7 @@ impl WildcardPattern {
                         .and_then(|start| text.as_bytes().get(start..))
                         .is_some_and(|tail| tail.iter().zip(pat).all(|(a, b)| a.to_ascii_lowercase() == *b));
                 }
-                let mut it = text.chars().rev().map(fold_char);
+                let mut it = text.chars().rev().map(|c| fold_char(c, self.excel_mac));
                 chars.iter().rev().all(|&expected| it.next() == Some(expected))
             }
             WildKind::Contains { chars, ascii } => {
@@ -151,7 +159,7 @@ impl WildcardPattern {
                     return false;
                 }
                 let Some((&first, rest)) = chars.split_first() else { return true };
-                with_folded_chars(text, |hay| {
+                with_folded_chars(text, self.excel_mac, |hay| {
                     let Some(last_start) = hay.len().checked_sub(chars.len()) else { return false };
                     for i in 0..=last_start {
                         if hay.get(i) == Some(&first) && hay.get(i + 1..i + chars.len()) == Some(rest) {
@@ -171,7 +179,7 @@ impl WildcardPattern {
                     let mut budget = MAX_STEPS;
                     return match_ascii(pat, text.as_bytes(), true, &mut budget).is_some();
                 }
-                with_folded_chars(text, |hay| {
+                with_folded_chars(text, self.excel_mac, |hay| {
                     if hay.len() < *min_len {
                         return false;
                     }
@@ -207,6 +215,7 @@ pub(crate) struct Criterion {
     /// Bare `""` (empty text literal or empty-string cell): matches both blank cells and `""`.
     bare_empty: bool,
     date_system: DateSystem,
+    excel_mac: bool,
 }
 
 impl Criterion {
@@ -219,21 +228,26 @@ impl Criterion {
     /// Compiles a criterion value using the workbook's date system.
     pub(crate) fn parse_in(v: &Value, date_system: DateSystem) -> Criterion {
         match v {
-            Value::Number(n) => Criterion { op: Op::Eq, operand: Operand::Number(*n), bare_empty: false, date_system },
-            Value::Bool(b) => Criterion { op: Op::Eq, operand: Operand::Bool(*b), bare_empty: false, date_system },
-            Value::Error(e) => Criterion { op: Op::Eq, operand: Operand::Error(*e), bare_empty: false, date_system },
-            Value::Empty => Criterion { op: Op::Eq, operand: Operand::Number(0.0), bare_empty: false, date_system },
+            Value::Number(n) => Criterion { op: Op::Eq, operand: Operand::Number(*n), bare_empty: false, date_system, excel_mac: false },
+            Value::Bool(b) => Criterion { op: Op::Eq, operand: Operand::Bool(*b), bare_empty: false, date_system, excel_mac: false },
+            Value::Error(e) => Criterion { op: Op::Eq, operand: Operand::Error(*e), bare_empty: false, date_system, excel_mac: false },
+            Value::Empty => Criterion { op: Op::Eq, operand: Operand::Number(0.0), bare_empty: false, date_system, excel_mac: false },
             Value::Array(a) => Criterion::parse_in(a.data.first().unwrap_or(&Value::Empty), date_system),
-            Value::Text(t) => Criterion::parse_text(t, date_system),
+            Value::Text(t) => Criterion::parse_text(t, date_system, false),
         }
     }
 
-    /// Compiles the criterion argument of `COUNTIF`, `SUMIF`, `AVERAGEIF`, or a single-pair
-    /// `*IFS` call: text exceeding 255 UTF-16 code units returns `#VALUE!`.
-    pub(crate) fn parse_arg_in(v: &Value, date_system: DateSystem) -> Result<Criterion, CellError> {
+    /// Excel for Mac enforces the 255-unit limit on every pair, including multi-pair *IFS.
+    pub(crate) fn aggregate(v: &Value, ctx: &dyn crate::Ctx, multi: bool) -> Result<Criterion, CellError> {
+        let date_system = ctx.date_system();
+        let excel_mac = ctx.calculation_profile().excel_mac();
+        if multi && !excel_mac {
+            return Ok(Self::parse_arg_truncated_in(v, date_system));
+        }
         match v {
-            Value::Array(a) => Criterion::parse_arg_in(a.data.first().unwrap_or(&Value::Empty), date_system),
+            Value::Array(a) => Self::aggregate(a.data.first().unwrap_or(&Value::Empty), ctx, multi),
             Value::Text(t) if exceeds_utf16_limit(t, MAX_CRITERION_UTF16_UNITS) => Err(CellError::Value),
+            Value::Text(t) => Ok(Self::parse_text(t, date_system, excel_mac)),
             other => Ok(Criterion::parse_in(other, date_system)),
         }
     }
@@ -249,22 +263,22 @@ impl Criterion {
                     let step = ch.len_utf16();
                     if units + step > MAX_CRITERION_UTF16_UNITS {
                         if units == MAX_CRITERION_UTF16_UNITS {
-                            return Criterion::parse_text(&t[..byte_idx], date_system);
+                            return Criterion::parse_text(&t[..byte_idx], date_system, false);
                         }
                         let (op, rest) = split_op(&t[..byte_idx]);
-                        return Criterion { op, operand: Operand::CutText(rest.to_owned()), bare_empty: false, date_system };
+                        return Criterion { op, operand: Operand::CutText(rest.to_owned()), bare_empty: false, date_system, excel_mac: false };
                     }
                     units += step;
                 }
-                Criterion::parse_text(t, date_system)
+                Criterion::parse_text(t, date_system, false)
             }
             other => Criterion::parse_in(other, date_system),
         }
     }
 
-    fn parse_text(t: &str, date_system: DateSystem) -> Criterion {
+    fn parse_text(t: &str, date_system: DateSystem, excel_mac: bool) -> Criterion {
         if t.is_empty() {
-            return Criterion { op: Op::Eq, operand: Operand::Blank, bare_empty: true, date_system };
+            return Criterion { op: Op::Eq, operand: Operand::Blank, bare_empty: true, date_system, excel_mac };
         }
         let (op, rest) = split_op(t);
         let operand = if rest.is_empty() {
@@ -278,11 +292,11 @@ impl Criterion {
         } else if let Some(e) = CellError::parse(rest) {
             Operand::Error(e)
         } else if matches!(op, Op::Eq | Op::Ne) {
-            Operand::Pattern(WildcardPattern::compile(rest))
+            Operand::Pattern(WildcardPattern::compile_criterion(rest, excel_mac))
         } else {
             Operand::Text(rest.to_owned())
         };
-        Criterion { op, operand, bare_empty: false, date_system }
+        Criterion { op, operand, bare_empty: false, date_system, excel_mac }
     }
 
     /// Evaluates the predicate against a borrowed cell value without cloning or heap allocation.
@@ -298,12 +312,13 @@ impl Criterion {
             Operand::Blank => match self.op {
                 Op::Eq => matches!(cell, Value::Empty),
                 Op::Ne => !matches!(cell, Value::Empty),
+                _ if self.excel_mac => false,
                 _ => matches!(cell, Value::Text(t) if !t.is_empty() && cmp_op(self.op, compare_text(t, ""))),
             },
             Operand::Number(n) => {
                 let candidate = match cell {
                     Value::Number(x) => Some(*x),
-                    Value::Text(t) if matches!(self.op, Op::Eq | Op::Ne) => parse_number_text_in(t, self.date_system),
+                    Value::Text(t) if self.op == Op::Eq || (self.op == Op::Ne && !self.excel_mac) => parse_number_text_in(t, self.date_system),
                     _ => None,
                 };
                 match candidate {
@@ -379,19 +394,24 @@ fn cmp_op(op: Op, ord: Ordering) -> bool {
 }
 
 /// Folds one Unicode scalar to a single lowercase scalar so character indices stay aligned
-/// (e.g. U+0130 `İ` folds to `'i'`).
+/// Excel for Mac keeps expanding mappings such as U+0130 distinct from an ASCII i.
 #[inline]
-fn fold_char(c: char) -> char {
-    if c.is_ascii() { c.to_ascii_lowercase() } else { c.to_lowercase().next().unwrap_or(c) }
+fn fold_char(c: char, excel_mac: bool) -> char {
+    if c.is_ascii() {
+        return c.to_ascii_lowercase();
+    }
+    let mut lower = c.to_lowercase();
+    let first = lower.next().unwrap_or(c);
+    if excel_mac && lower.next().is_some() { c } else { first }
 }
 
-fn compile_tokens(pattern: &str) -> Vec<WildTok> {
+fn compile_tokens(pattern: &str, excel_mac: bool, escapes: bool) -> Vec<WildTok> {
     let mut out = Vec::with_capacity(pattern.len());
     let mut chars = pattern.chars();
     while let Some(c) = chars.next() {
         match c {
-            '~' => match chars.next() {
-                Some(escaped) => out.push(WildTok::Char(fold_char(escaped))),
+            '~' if escapes => match chars.next() {
+                Some(escaped) => out.push(WildTok::Char(fold_char(escaped, excel_mac))),
                 None => out.push(WildTok::Char('~')),
             },
             '*' => {
@@ -400,7 +420,7 @@ fn compile_tokens(pattern: &str) -> Vec<WildTok> {
                 }
             }
             '?' => out.push(WildTok::Any),
-            other => out.push(WildTok::Char(fold_char(other))),
+            other => out.push(WildTok::Char(fold_char(other, excel_mac))),
         }
     }
     out
@@ -427,19 +447,19 @@ fn to_ascii_tokens(tokens: &[WildTok]) -> Option<Vec<AsciiTok>> {
     Some(out)
 }
 
-fn with_folded_chars<R>(text: &str, f: impl FnOnce(&[char]) -> R) -> R {
+fn with_folded_chars<R>(text: &str, excel_mac: bool, f: impl FnOnce(&[char]) -> R) -> R {
     if text.len() <= STACK_CHARS {
         let mut buf = ['\0'; STACK_CHARS];
         let mut len = 0usize;
         for ch in text.chars() {
             if let Some(slot) = buf.get_mut(len) {
-                *slot = fold_char(ch);
+                *slot = fold_char(ch, excel_mac);
                 len += 1;
             }
         }
         f(buf.get(..len).unwrap_or(&[]))
     } else {
-        let folded: Vec<char> = text.chars().map(fold_char).collect();
+        let folded: Vec<char> = text.chars().map(|c| fold_char(c, excel_mac)).collect();
         f(&folded)
     }
 }
@@ -524,8 +544,13 @@ pub(crate) fn wildcard_match(pattern: &str, text: &str) -> bool {
 
 /// `SEARCH`-style find: 0-based character index of the first position at or after `start` where
 /// the wildcard pattern matches case-insensitively.
+#[cfg(test)]
 pub(crate) fn wildcard_find(pattern: &str, text: &str, start: usize) -> Option<usize> {
-    let tokens = compile_tokens(pattern);
+    wildcard_find_for(pattern, text, start, false)
+}
+
+pub(crate) fn wildcard_find_for(pattern: &str, text: &str, start: usize, excel_mac: bool) -> Option<usize> {
+    let tokens = compile_tokens(pattern, excel_mac, true);
     let p = match tokens.first() {
         Some(WildTok::Star) => tokens.get(1..).unwrap_or(&[]),
         _ => tokens.as_slice(),
@@ -556,7 +581,7 @@ pub(crate) fn wildcard_find(pattern: &str, text: &str, start: usize) -> Option<u
         return None;
     }
 
-    with_folded_chars(text, |hay| {
+    with_folded_chars(text, excel_mac, |hay| {
         if p.is_empty() {
             return (start <= hay.len()).then_some(start);
         }

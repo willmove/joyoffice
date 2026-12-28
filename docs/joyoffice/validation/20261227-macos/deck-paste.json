@@ -1,0 +1,45 @@
+{
+  "A": {
+    "sha256": "898ed61339935f0d1b74779fea620cfd977451cc882042349f2886f0ba77168b",
+    "shapes": 6,
+    "payload": {
+      "table": [
+        [
+          "Test",
+          ""
+        ],
+        [
+          "",
+          ""
+        ]
+      ],
+      "picture": "53b8dd766a9a5cdb1cb82e14f56b403088abdccb5376ef366edd2bf208f718ab",
+      "text": "SOURCE",
+      "bold": true
+    }
+  },
+  "B": {
+    "sha256": "d637598da214c306b2e15e64d3d5f02c84cdb620b1c576da0151c73b5a5e4050",
+    "shapes": 0
+  },
+  "copy": {
+    "sha256": "232a1d8cd12a39b024363e193d70cab2befa9d75e57f1ceadd09c7d279adb48b",
+    "shapes": 3,
+    "payload": {
+      "table": [
+        [
+          "Test",
+          ""
+        ],
+        [
+          "",
+          ""
+        ]
+      ],
+      "picture": "53b8dd766a9a5cdb1cb82e14f56b403088abdccb5376ef366edd2bf208f718ab",
+      "text": "SOURCE",
+      "bold": true
+    }
+  },
+  "reopened": 3
+}

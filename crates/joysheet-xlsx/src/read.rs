@@ -231,6 +231,7 @@ pub fn read_xlsx(bytes: &[u8]) -> Result<(Workbook, ReadReport), IoError> {
         };
     }
     wb.date_system = cx.date_system;
+    wb.xlsx_compatibility_version = Some(wb_extensions.as_deref().ok().and_then(crate::passthrough::extensions::compatibility_version).unwrap_or(1));
     if let Some(c) = wb_xml.child("calcPr") {
         wb.calc.mode = match c.attr("calcMode") {
             Some("manual") => CalcMode::Manual,

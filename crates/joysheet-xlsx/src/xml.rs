@@ -385,12 +385,27 @@ fn is_xml_char(c: char) -> bool {
 /// `_xHHHH_`, and literal `_xHHHH_` sequences are protected with `_x005F_`. The result still needs
 /// [`esc`].
 pub fn encode_xstring(s: &str) -> String {
+    encode_string(s, false)
+}
+
+/// Formula caches can contain a single UTF-16 unit after a compatibility-v1
+/// slice. The reader keeps such a unit as its escape. Preserve it on save,
+/// but still protect literal escape sequences that would decode as scalars.
+pub fn encode_formula_cache(s: &str) -> String {
+    encode_string(s, true)
+}
+
+fn encode_string(s: &str, cache: bool) -> String {
     let mut o = String::with_capacity(s.len());
     let chars: Vec<char> = s.chars().collect();
     for (i, &c) in chars.iter().enumerate() {
         if c == '_' && looks_like_escape(&chars, i) {
-            o.push_str("_x005F_");
-        } else if !is_xml_char(c) || (c.is_control() && !matches!(c, '\t' | '\n')) {
+            if cache && escape_unit(&chars, i).is_some_and(|unit| (0xD800..=0xDFFF).contains(&unit) && surrogate_pair(&chars, i, unit).is_none()) {
+                o.push('_');
+            } else {
+                o.push_str("_x005F_");
+            }
+        } else if !is_xml_char(c) || c == '\r' || (!cache && c.is_control() && !matches!(c, '\t' | '\n')) {
             o.push_str(&format!("_x{:04X}_", c as u32 & 0xFFFF));
         } else {
             o.push(c);

@@ -195,6 +195,20 @@ pub struct ClipboardContent {
     pub html: Option<String>,
 }
 
+// arboard 3.7.0 wraps the fragment in a UTF-8 document on NSPasteboard.
+// Predict exactly what we wrote. Reading back here could remember another
+// application's intervening copy as our own, even with different HTML.
+fn exported_html(fragment: &str) -> String {
+    #[cfg(target_os = "macos")]
+    {
+        format!(r#"<html><head><meta http-equiv="content-type" content="text/html; charset=utf-8"></head><body>{fragment}</body></html>"#)
+    }
+    #[cfg(not(target_os = "macos"))]
+    {
+        fragment.to_owned()
+    }
+}
+
 // Windows on the same engine share its rich clipboard, even with separate native handles.
 static LAST_WRITTEN: std::sync::Mutex<Option<ClipboardContent>> = std::sync::Mutex::new(None);
 impl Clipboard {
@@ -210,7 +224,7 @@ impl Clipboard {
             None => self.native()?.set_text(text).map_err(|e| e.to_string())?,
         }
         *LAST_WRITTEN.lock().unwrap_or_else(std::sync::PoisonError::into_inner) =
-            Some(ClipboardContent { text: text.into(), html: html.map(str::to_owned) });
+            Some(ClipboardContent { text: text.into(), html: html.map(exported_html) });
         Ok(())
     }
     pub fn read_external(&mut self) -> Option<ClipboardContent> {

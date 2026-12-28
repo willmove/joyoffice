@@ -1,5 +1,13 @@
 # JoySheet 实施状态
 
+## 2026-12-28 Excel for Mac 兼容修复
+
+原有 80 格差异已修复。macOS 打开 XLSX 默认使用 Excel for Mac 计算规则，兼容版本决定补充字符计数，中文地区另适配字符编码与货币。Excel 16.118.1 在本机完整重算 8 份文件，原有 604 格全部相符，另测 578 格也全部相符。JoySheet 回读与新进程重开通过。[实测记录与适用范围](validation/20261228-excel-mac.md)。
+
+## 2026-12-27 macOS 剪贴板与 Excel 复核
+
+[macOS arm64 实测](../joyoffice/validation/20261227-macos/README.md)复现并修复 C6 只粘贴值的缺陷。修复后的开发构建在粘贴、重算及重开时都保留 `=B6*2`，原生冒烟 13 项通过。发布版另验标签页、两份未保存工作簿异常退出恢复和 WindowServer 呈现。Excel 16.118.1 重算 8 份导出副本，604 个公式结果中 524 个相符，[80 个差异](../joyoffice/validation/20261227-macos/real-excel.json)作为修复前基线保留。
+
 ## 2026-12-27 联合复核
 
 0.6.1 已验证[财务公式](validation/20261226-financial.md)、[地区格式](validation/20261226-regional-formats.md)、[文档属性与 Windows 实窗保存](../joyoffice/validation/20261226-061/README.md)。以 Excel 为数值和格式参照，WPS 差异单列。macOS C6 仍需同机复测。
