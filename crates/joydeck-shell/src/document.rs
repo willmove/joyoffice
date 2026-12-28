@@ -65,9 +65,18 @@ pub struct Document {
     pub original: Arc<[u8]>,
     pub info: DocumentInfo,
     pub(crate) project_origin: Option<Arc<crate::native::ProjectOrigin>>,
+    /// Missing/corrupt model members may be inspected, but cannot be regenerated.
+    model_damage: Option<String>,
 }
 
 impl Document {
+    pub(crate) fn require_complete_model(&self) -> Result<(), String> {
+        if let Some(issue) = &self.model_damage {
+            return Err(format!("incomplete native model: {issue}"));
+        }
+        Ok(())
+    }
+
     pub fn open(path: &Path, cancel: &Cancellation) -> Result<Self, String> {
         cancel.check()?;
         let file = std::fs::File::open(path).map_err(|e| format!("{}: {e}", path.display()))?;
@@ -181,11 +190,15 @@ impl Document {
                 verified.insert(name.clone(), part);
             }
         }
+        // The model reader reports failed embedded media and chart members.
+        // Keep these separate from ordinary import and font substitution notices.
+        let mut model_damage = None;
         let (format, p, mut warnings) = if manifest {
             let (p, w) = joydeck_format::load_parts(verified).map_err(|error| match error {
                 joydeck_format::FormatError::NotOurs(reason) => reason,
                 error => error.to_string(),
             })?;
+            model_damage = w.first().cloned();
             ("deckcraft", p, w)
         } else if pptx {
             let (p, w) = joydeck_pptx::import_parts(verified).map_err(|e| e.to_string())?;
@@ -254,6 +267,7 @@ impl Document {
             original: bytes.into(),
             info,
             project_origin: None,
+            model_damage,
         })
     }
 
@@ -363,6 +377,7 @@ impl Document {
             original: Arc::from([]),
             info,
             project_origin: None,
+            model_damage: None,
         })
     }
 }

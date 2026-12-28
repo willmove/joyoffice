@@ -52,11 +52,18 @@ struct State {
     dest: Destination,
     props: RunProps,
     font: Option<i32>,
+    charset: Option<&'static Encoding>,
+    cpg: Option<&'static Encoding>,
     align: Option<Align>,
     uc: usize,
     hidden: bool,
     starred: bool,
     first: bool,
+}
+
+struct Font {
+    name: String,
+    encoding: Option<&'static Encoding>,
 }
 
 struct Reader {
@@ -68,7 +75,7 @@ struct Reader {
     bytes: Vec<u8>,
     high_surrogate: Option<u16>,
     fallback: usize,
-    fonts: BTreeMap<i32, String>,
+    fonts: BTreeMap<i32, Font>,
     font_name: String,
     default_font: Option<i32>,
     colors: Vec<Option<Rgba>>,
@@ -180,10 +187,23 @@ impl Reader {
         self.state.first = false;
     }
 
+    fn active_font(&self) -> Option<&Font> {
+        self.fonts.get(&self.state.font.or(self.default_font)?)
+    }
+
     fn flush_bytes(&mut self) {
         if !self.bytes.is_empty() {
             let bytes = std::mem::take(&mut self.bytes);
-            let (value, _) = self.encoding.decode_without_bom_handling(&bytes);
+            // RTF 1.9.1, Font Table: an explicit \cpg overrides \fcharset.
+            // Resolve at flush time, before a font change or a group pop.
+            let encoding = if self.state.dest == Destination::FontTable {
+                self.state.cpg.or(self.state.charset)
+            } else {
+                self.active_font().and_then(|font| font.encoding)
+            };
+            let (value, _) = encoding
+                .unwrap_or(self.encoding)
+                .decode_without_bom_handling(&bytes);
             self.text(&value);
         }
     }
@@ -201,13 +221,8 @@ impl Reader {
                     return;
                 }
                 let mut props = self.state.props.clone();
-                if let Some(font) = self
-                    .state
-                    .font
-                    .or(self.default_font)
-                    .and_then(|i| self.fonts.get(&i))
-                {
-                    props.font = Some(font.clone());
+                if let Some(font) = self.active_font() {
+                    props.font = Some(font.name.clone());
                 }
                 self.out.current.props.align = self.state.align;
                 self.out.text(value, &props);
@@ -232,7 +247,13 @@ impl Reader {
                             && !name.chars().any(char::is_control)
                             && self.fonts.len() < 256
                         {
-                            self.fonts.insert(id, name.into());
+                            self.fonts.insert(
+                                id,
+                                Font {
+                                    name: name.into(),
+                                    encoding: self.state.cpg.or(self.state.charset),
+                                },
+                            );
                         }
                         self.font_name.clear();
                     }
@@ -310,8 +331,12 @@ impl Reader {
         match self.state.dest {
             Destination::FontTable if name == "f" => {
                 self.state.font = arg;
+                self.state.charset = None;
+                self.state.cpg = None;
                 self.font_name.clear();
             }
+            Destination::FontTable if name == "fcharset" => self.state.charset = charset(number),
+            Destination::FontTable if name == "cpg" => self.state.cpg = codepage(number),
             Destination::ColorTable => {
                 let index = match name {
                     "red" => 0,
@@ -448,8 +473,31 @@ fn word(input: &[u8]) -> Option<(&str, Option<i32>, &[u8])> {
     ))
 }
 
+fn charset(id: i32) -> Option<&'static Encoding> {
+    codepage(match id {
+        77 => 10000,
+        128 => 932,
+        129 => 949,
+        134 => 936,
+        136 => 950,
+        161 => 1253,
+        162 => 1254,
+        163 => 1258,
+        177 => 1255,
+        178 => 1256,
+        186 => 1257,
+        204 => 1251,
+        222 => 874,
+        238 => 1250,
+        // ANSI/default and unsupported charsets keep the document code page.
+        _ => return None,
+    })
+}
+
 fn codepage(page: i32) -> Option<&'static Encoding> {
     let label = match page {
+        874 => "windows-874",
+        10000 => "macintosh",
         932 => "shift_jis",
         936 => "gbk",
         949 => "euc-kr",

@@ -324,6 +324,9 @@ fn read_media(
         }
         match members.take(&name, budget.total.min(ENTRY_LIMIT)) {
             Ok(bytes) => {
+                if bytes.is_empty() && media.link.is_none() {
+                    warnings.push(format!("{name}: empty embedded media"));
+                }
                 budget.total -= bytes.len() as u64;
                 media.data = Arc::new(bytes);
             }
