@@ -132,6 +132,20 @@ pub enum ContentAction {
         brightness: f64,
         contrast: f64,
     },
+    /// Insert an editable chart. Desktop clients can supply localized sample labels.
+    InsertChart {
+        chart_type: chart::ChartType,
+        #[serde(default)]
+        title: Option<String>,
+        #[serde(default)]
+        series_names: Vec<String>,
+    },
+    /// Replace the contents of a small, dense category chart without resizing its ranges.
+    ChartData {
+        categories: Vec<String>,
+        series_names: Vec<String>,
+        rows: Vec<Vec<f64>>,
+    },
     ChartValue {
         series: usize,
         index: usize,
@@ -195,6 +209,95 @@ fn category_chart(c: &Chart) -> Result<(), String> {
     {
         return Err("editable category chart exceeds type/data budget".into());
     }
+    Ok(())
+}
+fn chart_label(label: &str) -> Result<(), String> {
+    short(label)?;
+    if label.trim().is_empty() || label.chars().any(char::is_control) {
+        return Err("invalid chart label".into());
+    }
+    Ok(())
+}
+
+fn insertable(kind: chart::ChartType) -> bool {
+    matches!(
+        kind,
+        chart::ChartType::Column | chart::ChartType::Line | chart::ChartType::Pie
+    )
+}
+
+impl ContentAction {
+    /// Sparse, date and large category ranges keep the individual value editor.
+    pub fn chart_grid_editable(c: &Chart) -> bool {
+        insertable(c.kind)
+            && (1..=3).contains(&c.series.len())
+            && (1..=8).contains(&c.categories.len())
+            && c.category_levels.is_empty()
+            && !c.date_categories
+            && c.categories.iter().all(|name| chart_label(name).is_ok())
+            && c.series.iter().all(|s| {
+                chart_label(&s.name).is_ok()
+                    && s.values.len() == c.categories.len()
+                    && s.values
+                        .iter()
+                        .all(|v| v.is_some_and(|n| n.is_finite() && n.abs() <= 1e12))
+            })
+    }
+}
+
+fn insert_chart(
+    st: &mut EditorSnapshot,
+    kind: chart::ChartType,
+    title: Option<&str>,
+    names: &[String],
+) -> Result<(), String> {
+    if !insertable(kind) {
+        return Err("insert a column, line or pie chart".into());
+    }
+    let mut chart = Chart::sample(kind);
+    if !names.is_empty() && names.len() != chart.series.len() {
+        return Err("chart labels must match the series count".into());
+    }
+    for label in title.into_iter().chain(names.iter().map(String::as_str)) {
+        chart_label(label)?;
+    }
+    if let Some(title) = title {
+        chart.title = Some(title.into());
+    }
+    for (series, name) in chart.series.iter_mut().zip(names) {
+        series.name.clone_from(name);
+    }
+
+    let p = Arc::make_mut(&mut st.model);
+    let page = st.selection.page;
+    let width = checked(p.slide_size.width)?;
+    let height = checked(p.slide_size.height)?;
+    if width < 2.0 || height < 2.0 {
+        return Err("slide too small to insert a chart".into());
+    }
+    // Keep the chart inside portrait and custom slides. Stagger repeated insertions
+    // so the previous chart can still be selected from the canvas.
+    let count = p.slides[page]
+        .shapes
+        .iter()
+        .filter(|shape| matches!(shape.kind, ShapeKind::Chart(_)))
+        .count();
+    let shift = (width.min(height) / 36.0).min(12.0) * (count % 5) as f64;
+    let frame = Xfrm::new(
+        width / 6.0 + shift,
+        height / 6.0 + shift,
+        width * 2.0 / 3.0,
+        height * 2.0 / 3.0,
+    );
+    let id = ShapeId(next_id(p)?);
+    Arc::make_mut(&mut p.slides[page]).shapes.push(Shape {
+        id,
+        name: format!("Chart {}", id.0),
+        xfrm: Some(frame),
+        kind: ShapeKind::Chart(Box::new(chart)),
+        ..Default::default()
+    });
+    st.selection.shapes = vec![id];
     Ok(())
 }
 fn selected(st: &EditorSnapshot) -> Result<ShapeId, String> {
@@ -439,6 +542,13 @@ fn reset_slide_placeholders(st: &mut EditorSnapshot) -> Result<(), String> {
 
 fn edit(st: &mut EditorSnapshot, action: &ContentAction) -> Result<(), String> {
     match action {
+        ContentAction::InsertChart {
+            chart_type,
+            title,
+            series_names,
+        } => {
+            return insert_chart(st, *chart_type, title.as_deref(), series_names);
+        }
         ContentAction::ApplyPlaceholderGeometry { to_master } => {
             return placeholder_geometry(st, Some(*to_master));
         }
@@ -793,6 +903,36 @@ fn edit(st: &mut EditorSnapshot, action: &ContentAction) -> Result<(), String> {
                     fill.alpha = Some(*alpha);
                     fill.adjust.brightness = *brightness;
                     fill.adjust.contrast = *contrast;
+                }
+                ContentAction::ChartData {
+                    categories,
+                    series_names,
+                    rows,
+                } => {
+                    let ShapeKind::Chart(chart) = &mut s.kind else {
+                        return Err("select a chart".into());
+                    };
+                    if !ContentAction::chart_grid_editable(chart)
+                        || categories.len() != chart.categories.len()
+                        || series_names.len() != chart.series.len()
+                        || rows.len() != categories.len()
+                        || rows.iter().any(|row| {
+                            row.len() != series_names.len()
+                                || row.iter().any(|v| !v.is_finite() || v.abs() > 1e12)
+                        })
+                    {
+                        return Err("invalid chart data grid".into());
+                    }
+                    for name in categories.iter().chain(series_names) {
+                        chart_label(name)?;
+                    }
+                    chart.categories.clone_from(categories);
+                    for (index, (series, name)) in
+                        chart.series.iter_mut().zip(series_names).enumerate()
+                    {
+                        series.name.clone_from(name);
+                        series.values = rows.iter().map(|row| Some(row[index])).collect();
+                    }
                 }
                 ContentAction::ChartValue {
                     series,
@@ -1277,6 +1417,93 @@ mod tests {
             .is_err()
         );
         assert!(Arc::ptr_eq(&changed.model, &s.snapshot().model));
+    }
+    #[test]
+    fn insert_chart_selects_an_editable_frame_and_undo_restores_the_previous_selection()
+    -> Result<(), String> {
+        use chart::ChartType;
+        let mut s = session();
+        s.execute(Command::Content {
+            action: ContentAction::SlideSize {
+                width: 260.,
+                height: 540.,
+            },
+        })?;
+        let insert = |chart_type| Command::Content {
+            action: ContentAction::InsertChart {
+                chart_type,
+                title: Some("季度目标".into()),
+                series_names: vec![],
+            },
+        };
+        let mut last = None;
+        for kind in [ChartType::Column, ChartType::Line, ChartType::Pie] {
+            let before = s.snapshot();
+            assert!(s.validate(insert(kind))?);
+            assert!(Arc::ptr_eq(&before.model, &s.snapshot().model));
+            assert!(s.execute(insert(kind))?);
+            let created = s.snapshot();
+            let [id] = created.selection.shapes.as_slice() else {
+                return Err("new chart must be the only selected object".into());
+            };
+            let shape = created.model.slides[0].shape(*id).ok_or("missing shape")?;
+            let frame = shape.xfrm.ok_or("missing chart frame")?;
+            assert!(frame.x >= 0. && frame.x + frame.w <= 260.);
+            assert!(frame.y >= 0. && frame.y + frame.h <= 540.);
+            assert_ne!(last, Some(frame));
+            last = Some(frame);
+            let ShapeKind::Chart(chart) = &shape.kind else {
+                return Err("missing chart".into());
+            };
+            assert_eq!(chart.kind, kind);
+            assert_eq!(chart.title.as_deref(), Some("季度目标"));
+            assert_eq!(
+                chart.series.len(),
+                if kind == ChartType::Pie { 1 } else { 3 }
+            );
+            assert_eq!(chart.categories.len(), 4);
+            assert!(s.execute(Command::Undo)?);
+            assert_eq!(s.selection(), &before.selection);
+            assert!(Arc::ptr_eq(&before.model, &s.snapshot().model));
+            assert!(s.execute(Command::Redo)?);
+            assert_eq!(s.selection(), &created.selection);
+            assert!(Arc::ptr_eq(&created.model, &s.snapshot().model));
+            assert!(s.execute(Command::Content {
+                action: ContentAction::ChartValue {
+                    series: 0,
+                    index: 0,
+                    value: 92.0
+                }
+            })?);
+        }
+        Ok(())
+    }
+    #[test]
+    fn invalid_chart_insert_does_not_consume_ids_or_history() {
+        use chart::ChartType;
+        let mut s = session();
+        let before = s.snapshot();
+        for (kind, names) in [
+            (ChartType::Combo, vec![]),
+            (ChartType::Column, vec!["one".into()]),
+            (ChartType::Pie, vec!["control\0".into()]),
+            (ChartType::Pie, vec!["x".repeat(4097)]),
+        ] {
+            assert!(
+                s.execute(Command::Content {
+                    action: ContentAction::InsertChart {
+                        chart_type: kind,
+                        title: None,
+                        series_names: names
+                    }
+                })
+                .is_err()
+            );
+            assert!(Arc::ptr_eq(&before.model, &s.snapshot().model));
+            assert_eq!(s.selection(), &before.selection);
+            assert!(!s.can_undo());
+            assert!(!s.dirty());
+        }
     }
     #[test]
     fn gradient_and_chart_cells_are_bounded_atomic_transactions() {

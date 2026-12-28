@@ -1,4 +1,4 @@
-//! Copy-on-write edits of chart values and their original SpreadsheetML cells.
+//! Copy-on-write edits of chart values, labels and their original SpreadsheetML cells.
 
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -17,16 +17,23 @@ struct Cell {
     address: String,
 }
 
+#[derive(PartialEq)]
+enum Edit {
+    Number(f64),
+    Text { old: String, new: String },
+}
+
 #[derive(Default)]
-struct Changes(BTreeMap<Cell, f64>);
+struct Changes(BTreeMap<Cell, Edit>);
 
 impl Changes {
-    fn set(&mut self, formula: &str, index: usize, value: f64) -> Result<(), PptxError> {
+    fn set(&mut self, formula: &str, index: usize, value: Edit) -> Result<(), PptxError> {
         let cell = address(formula, index)
             .ok_or_else(|| error("unsupported chart workbook reference; save .joydeck instead"))?;
-        if self.0.insert(cell, value).is_some_and(|old| old != value) {
+        if self.0.get(&cell).is_some_and(|old| *old != value) {
             return Err(error("chart edits disagree on one workbook cell"));
         }
+        self.0.insert(cell, value);
         Ok(())
     }
 }
@@ -45,11 +52,27 @@ pub(super) fn apply(
     if comparable.series.len() != before.series.len() {
         return Ok(false);
     }
+    let labels = matches!(
+        before.kind,
+        joydeck_model::chart::ChartType::Column
+            | joydeck_model::chart::ChartType::Line
+            | joydeck_model::chart::ChartType::Pie
+    ) && !before.date_categories
+        && before.category_levels.is_empty()
+        && before.categories.len() == after.categories.len()
+        && before.categories.len() <= 8
+        && before.series.len() <= 3;
+    if labels {
+        comparable.categories.clone_from(&before.categories);
+    }
     for (series, original) in comparable.series.iter_mut().zip(&before.series) {
         if series.values.len() != original.values.len() {
             return Ok(false);
         }
         series.values.clone_from(&original.values);
+        if labels {
+            series.name.clone_from(&original.name);
+        }
     }
     if &comparable != before || before == after {
         return Ok(false);
@@ -197,11 +220,24 @@ fn edit_classic(
         source_series.sort_by_key(|node| node.child("order").and_then(|order| order.u32("val")));
     }
     let mut changes = Changes::default();
+    let changed_categories: Vec<_> = before
+        .categories
+        .iter()
+        .zip(&after.categories)
+        .enumerate()
+        .filter(|(_, (old, new))| old != new)
+        .collect();
     for ((source, old), new) in source_series
         .into_iter()
         .zip(&before.series)
         .zip(&after.series)
     {
+        if old.name != new.name {
+            write_label(source, "tx", 0, &old.name, &new.name, &mut changes)?;
+        }
+        for &(index, (old, new)) in &changed_categories {
+            write_label(source, "cat", index, old, new, &mut changes)?;
+        }
         for value in changed_values(&old.values, &new.values) {
             let (index, value) = value?;
             write_point(source, index, value, &mut changes)?;
@@ -298,7 +334,7 @@ fn edit_extended(
         for value in changed_values(&old.values, &new.values) {
             let (index, value) = value?;
             if let Some(formula) = formula.as_ref() {
-                changes.set(formula, index, value)?;
+                changes.set(formula, index, Edit::Number(value))?;
             }
             let point = level
                 .elements_mut()
@@ -357,6 +393,42 @@ fn set_text(node: &mut El, value: String) {
     node.children.insert(0, Node::Text(value));
 }
 
+fn write_label(
+    series: &mut El,
+    role: &str,
+    index: usize,
+    old: &str,
+    new: &str,
+    changes: &mut Changes,
+) -> Result<(), PptxError> {
+    let unsupported = || error("chart label binding is not editable; save .joydeck instead");
+    let reference = child_mut(series, role)
+        .and_then(|node| child_mut(node, "strRef"))
+        .ok_or_else(unsupported)?;
+    let formula = reference.child("f").ok_or_else(unsupported)?.text();
+    let cache = child_mut(reference, "strCache").ok_or_else(unsupported)?;
+    let mut points = cache
+        .elements_mut()
+        .filter(|node| node.is("pt") && node.u32("idx") == Some(index as u32));
+    let label = points
+        .next()
+        .and_then(|pt| child_mut(pt, "v"))
+        .ok_or_else(unsupported)?;
+    if points.next().is_some() || label.text() != old || label.elements().next().is_some() {
+        return Err(unsupported());
+    }
+    changes.set(
+        &formula,
+        index,
+        Edit::Text {
+            old: old.into(),
+            new: new.into(),
+        },
+    )?;
+    set_text(label, new.into());
+    Ok(())
+}
+
 fn write_point(
     series: &mut El,
     index: usize,
@@ -369,7 +441,7 @@ fn write_point(
             .child("f")
             .ok_or_else(|| error("chart value formula missing"))?
             .text();
-        changes.set(&formula, index, value)?;
+        changes.set(&formula, index, Edit::Number(value))?;
         child_mut(reference, "numCache")
     } else {
         child_mut(values, "numLit")
@@ -504,6 +576,85 @@ fn rewrite_workbook(
     Ok(relations.into_xml())
 }
 
+// A shared string may also be used outside the chart. Change only this cell's
+// reference and leave every original string and all other references in place.
+fn shared_label(
+    cell: &mut El,
+    old: &str,
+    new: String,
+    workbook: &opc::Package,
+    links: &opc::Rels,
+    strings: &mut Option<(String, crate::xml::Doc)>,
+) -> Result<(), PptxError> {
+    let unsupported = || error("ambiguous or stale shared chart label; save .joydeck instead");
+    if strings.is_none() {
+        let mut refs = links.all_of("sharedStrings");
+        let part = refs
+            .next()
+            .filter(|r| !r.external)
+            .ok_or_else(unsupported)?;
+        if refs.next().is_some() {
+            return Err(unsupported());
+        }
+        let doc = crate::read::load(workbook, &part.target)
+            .filter(|d| d.root.is("sst"))
+            .ok_or_else(unsupported)?;
+        *strings = Some((part.target.clone(), doc));
+    }
+    let (_, doc) = strings.as_mut().ok_or_else(unsupported)?;
+    let v = child_mut(cell, "v").ok_or_else(unsupported)?;
+    let index: usize = v.text().parse().map_err(|_| unsupported())?;
+    let plain = |item: &El, value: &str| {
+        item.elements().count() == 1
+            && item
+                .child("t")
+                .is_some_and(|t| t.elements().next().is_none() && t.text() == value)
+    };
+    if !doc
+        .root
+        .children_named("si")
+        .nth(index)
+        .is_some_and(|si| plain(si, old))
+    {
+        return Err(unsupported());
+    }
+    let existing = doc.root.children_named("si").position(|si| plain(si, &new));
+    let next = if let Some(index) = existing {
+        index
+    } else {
+        let root = &mut doc.root;
+        let count = root.children_named("si").count();
+        let name = |local: &str| {
+            if root.prefix().is_empty() {
+                local.to_owned()
+            } else {
+                format!("{}:{local}", root.prefix())
+            }
+        };
+        let item = El {
+            name: name("si"),
+            children: vec![Node::El(El {
+                name: name("t"),
+                attrs: vec![("xml:space".into(), "preserve".into())],
+                children: vec![Node::Text(new)],
+            })],
+            ..El::default()
+        };
+        let at = root
+            .children
+            .iter()
+            .position(|node| matches!(node, Node::El(e) if e.is("extLst")))
+            .unwrap_or(root.children.len());
+        root.children.insert(at, Node::El(item));
+        if root.attr("uniqueCount").is_some() {
+            root.set_attr("uniqueCount", &(count + 1).to_string());
+        }
+        count
+    };
+    set_text(v, next.to_string());
+    Ok(())
+}
+
 fn write_sheets(workbook: &opc::Package, changes: Changes) -> Result<Vec<u8>, PptxError> {
     let main = workbook
         .rels("")
@@ -517,7 +668,7 @@ fn write_sheets(workbook: &opc::Package, changes: Changes) -> Result<Vec<u8>, Pp
         .root
         .child("sheets")
         .ok_or_else(|| error("embedded workbook sheets missing"))?;
-    let mut pending = BTreeMap::<String, BTreeMap<String, f64>>::new();
+    let mut pending = BTreeMap::<String, BTreeMap<String, Edit>>::new();
     for (cell, value) in changes.0 {
         pending
             .entry(cell.sheet)
@@ -525,6 +676,7 @@ fn write_sheets(workbook: &opc::Package, changes: Changes) -> Result<Vec<u8>, Pp
             .insert(cell.address, value);
     }
     let links = workbook.rels(&main.target);
+    let mut strings = None;
     let mut changed = PartEdits::new(workbook);
     let mut used = BTreeSet::new();
     for (name, mut updates) in pending {
@@ -549,19 +701,37 @@ fn write_sheets(workbook: &opc::Package, changes: Changes) -> Result<Vec<u8>, Pp
             let Some(value) = cell.attr("r").and_then(|address| updates.remove(address)) else {
                 continue;
             };
-            if cell.child("f").is_some() || cell.attr("t").is_some_and(|kind| kind != "n") {
-                return Err(error(
-                    "editing a formula or nonnumeric chart cell requires .joydeck Save As",
-                ));
+            if cell.child("f").is_some() {
+                return Err(error("editing a formula requires .joydeck Save As"));
             }
-            let target =
-                child_mut(cell, "v").ok_or_else(|| error("numeric workbook cell is empty"))?;
-            set_text(target, crate::chart_cache::format_number(value));
+            match value {
+                Edit::Text { old, new } if cell.attr("t") == Some("s") => {
+                    shared_label(cell, &old, new, workbook, &links, &mut strings)?;
+                }
+                Edit::Text { old, new } if cell.attr("t") == Some("inlineStr") => {
+                    let target = child_mut(cell, "is")
+                        .filter(|is| is.elements().count() == 1)
+                        .and_then(|is| child_mut(is, "t"))
+                        .filter(|t| t.text() == old && t.elements().next().is_none())
+                        .ok_or_else(|| error("ambiguous or stale chart label cell"))?;
+                    target.set_attr("xml:space", "preserve");
+                    set_text(target, new);
+                }
+                Edit::Number(value) if cell.attr("t").is_none_or(|kind| kind == "n") => {
+                    let target = child_mut(cell, "v")
+                        .ok_or_else(|| error("numeric workbook cell is empty"))?;
+                    set_text(target, crate::chart_cache::format_number(value));
+                }
+                _ => return Err(error("unsupported chart cell type; save .joydeck instead")),
+            }
         }
         if !updates.is_empty() {
             return Err(error("referenced workbook cell missing"));
         }
         changed.insert(sheet.into(), doc.into_xml());
+    }
+    if let Some((path, table)) = strings {
+        changed.insert(path, table.into_xml());
     }
     changed.finish()
 }
