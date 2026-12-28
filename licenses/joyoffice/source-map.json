@@ -686,7 +686,7 @@
     "source_path": "apps/joydeck/src/chrome.rs",
     "target_path": "crates/joydeck-ui-gpui/src/chrome_nav.rs",
     "source_sha256": "68b6b3800e63f68f65ccab43e81304728295aa7aaa407c3ba4a46408666e6328",
-    "adapted_sha256": "d9a2a6e3ac98bec25f1d670a2eeb189583f20f0367b7d699afc115a89c1b6c41",
+    "adapted_sha256": "6dac7cb81a41704ad6ec5f8858f75a4ebf27862b9b2f1c36eb05d27f09dcff97",
     "notes_pane_resize": "2026-12-24: draggable notes divider with the row-resize cursor, pane height clamping and the Windows cursor refresh.",
     "local_changes": "R8 native Save As prompt and deferred window update pattern adapted to v2 save jobs; own notes/placeholder/navigation implementation; 2026-11-11: shared application theme catalog, persistent preset selection and palette projection; preserve document colors and original source identity; 2026-12-14: default new files and copies to PPTX and retain explicit JoyDeck saves",
     "r9_ui2_adaptation": "Selection formatting, native workspace/review/control and migration changes; source fingerprint retained.",
@@ -694,7 +694,8 @@
     "shared_document_view": "Separate window selection and state from the shared editor session and preserve revision guards.",
     "native_save_target": "Bind the native save panel and its callback to the originating document.",
     "l10n": "2026-11-26: shared joyoffice-l10n locale architecture and JoyDeck bilingual UI localization",
-    "document_tabs": "2026-12-25: notify the tab host when Save As is cancelled during tab close."
+    "document_tabs": "2026-12-25: notify the tab host when Save As is cancelled during tab close.",
+    "chart_overlay": "JD-503: hide overlapping empty placeholder buttons behind visible foreground charts."
   },
   {
     "source_commit": "a973f75d7d58ab8dd5f05b0e3db5f0c53137d57d",

@@ -6,6 +6,38 @@ use joydeck_engine::{Command, TextTarget};
 
 const DEFAULT_EXTENSION: &str = "pptx";
 
+// Placeholder buttons are drawn after the scene and consume clicks across their
+// entire frame. Let the canvas's normal back-to-front hit test handle an empty
+// placeholder that sits behind a chart, including its still-exposed area.
+fn visible_prompts<'a>(
+    ctx: &joydeck_model::resolve::Ctx<'_>,
+    shapes: &'a [joydeck_model::Shape],
+    selected: &[joydeck_model::ShapeId],
+) -> Vec<(&'a joydeck_model::Shape, joydeck_model::Xfrm)> {
+    use joydeck_model::{ShapeKind, resolve};
+    let mut charts = Vec::new();
+    let mut prompts = Vec::new();
+    for shape in shapes.iter().rev().filter(|s| !s.hidden) {
+        if matches!(shape.kind, ShapeKind::Chart(_)) {
+            charts.push(resolve::xfrm(ctx, shape).bounds());
+        } else if shape.ph.is_some()
+            && shape.text.as_ref().is_some_and(|t| t.text().is_empty())
+            && !selected.contains(&shape.id)
+        {
+            let frame = resolve::xfrm(ctx, shape);
+            let bounds = frame.rect();
+            if !charts
+                .iter()
+                .any(|chart| bounds.intersect(*chart).area() > 0.0)
+            {
+                prompts.push((shape, frame));
+            }
+        }
+    }
+    prompts.reverse();
+    prompts
+}
+
 fn save_as_name_for(source: Option<&std::path::Path>, locale: joyoffice_ui::UiLocale) -> String {
     let name = source
         .and_then(std::path::Path::file_stem)
@@ -321,16 +353,9 @@ impl Viewer {
         let Some(ctx) = joydeck_model::resolve::Ctx::for_slide(p, slide) else {
             return vec![];
         };
-        slide
-            .shapes
-            .iter()
-            .filter(|s| {
-                s.ph.is_some()
-                    && s.text.as_ref().is_some_and(|t| t.text().is_empty())
-                    && !e.session.selection().shapes.contains(&s.id)
-            })
-            .map(|s| {
-                let b = joydeck_model::resolve::xfrm(&ctx, s);
+        visible_prompts(&ctx, &slide.shapes, &e.session.selection().shapes)
+            .into_iter()
+            .map(|(s, b)| {
                 let id = s.id;
                 let title = s.ph.as_ref().is_some_and(|p| {
                     matches!(
@@ -652,9 +677,46 @@ impl Viewer {
 
 #[cfg(test)]
 mod tests {
-    use super::{DEFAULT_EXTENSION, save_as_name_for};
+    use super::{DEFAULT_EXTENSION, save_as_name_for, visible_prompts};
     use joyoffice_ui::UiLocale;
     use std::path::Path;
+
+    #[test]
+    fn foreground_chart_hides_only_overlapping_empty_prompts() -> Result<(), String> {
+        use joydeck_model::{Presentation, Shape, ShapeId, ShapeKind, Xfrm, resolve};
+        let p = Presentation::default();
+        let slide = &p.slides[0];
+        let ctx = resolve::Ctx::for_slide(&p, slide).ok_or("layout")?;
+        let placeholder = slide
+            .shapes
+            .iter()
+            .find(|s| s.ph.is_some())
+            .ok_or("title")?
+            .clone();
+        let frame = resolve::xfrm(&ctx, &placeholder);
+        let mut objects = vec![
+            placeholder,
+            Shape {
+                id: ShapeId(999),
+                xfrm: Some(frame),
+                kind: ShapeKind::Chart(Default::default()),
+                ..Shape::default()
+            },
+        ];
+        let count = |shapes: &[Shape]| visible_prompts(&ctx, shapes, &[]).len();
+        assert_eq!(count(&objects[..1]), 1);
+        assert_eq!(count(&objects), 0);
+        objects[1].hidden = true;
+        assert_eq!(count(&objects), 1);
+        objects[1].hidden = false;
+        objects[1].xfrm = Some(Xfrm::new(frame.x, frame.y + frame.h + 5., 40., 20.));
+        assert_eq!(count(&objects), 1);
+        objects[1].xfrm = Some(frame);
+        objects.swap(0, 1);
+        assert_eq!(count(&objects), 1);
+        assert!(visible_prompts(&ctx, &objects, &[objects[1].id]).is_empty());
+        Ok(())
+    }
 
     #[test]
     fn new_and_copy_suggestions_default_to_powerpoint() {
