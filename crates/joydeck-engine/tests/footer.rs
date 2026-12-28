@@ -255,10 +255,21 @@ fn missing_footer_rejects_ambiguity_without_touching_document_or_history() {
             0 => layout.placeholder_visibility = None,
             1 => layout.placeholder_visibility.as_mut().unwrap().footer = Some(false),
             2 => layout.shapes.push(layout.shapes[i].clone()),
-            3 => layout.shapes[i].xfrm = None,
+            3 => {
+                layout.shapes[i].xfrm = None;
+                master
+                    .shapes
+                    .iter_mut()
+                    .find(|s| s.ph_type() == Some(PhType::Footer))
+                    .unwrap()
+                    .xfrm = None;
+            }
             4 => layout.shapes[i].locked = true,
             5 => layout.shapes[i].raw_ext = Some("<unknown/>".into()),
-            6 => layout.kind = joydeck_model::LayoutType::Title,
+            6 => {
+                layout.kind = joydeck_model::LayoutType::Title;
+                p.header_footer.hide_on_title = true;
+            }
             7 => layout.shapes[i].xfrm.as_mut().unwrap().w = f64::NAN,
             8 => master.placeholder_visibility = None,
             9 => {
@@ -350,7 +361,8 @@ fn all_missing_footers_reject_later_unsafe_page_atomically() {
     let mut p = insertable_deck();
     let mut extra = (*p.slides[2]).clone();
     extra.id = SlideId(p.alloc_id().unwrap());
-    extra.layout = p.masters[0].layouts[1].id; // unknown visibility
+    extra.layout = p.masters[0].layouts[1].id;
+    Arc::make_mut(&mut p.masters[0]).layouts[1].placeholder_visibility = None;
     p.slides.push(Arc::new(extra));
     let mut s = session(p.clone());
     assert!(
@@ -384,5 +396,150 @@ fn all_missing_footers_enforce_target_text_and_output_budgets() {
         assert!(s.execute(all_command(&text)).is_err());
         assert_eq!(s.model(), &p);
         assert!(!s.can_undo());
+    }
+}
+
+#[test]
+fn ordinary_templates_inherit_the_master_box_without_cloning_template_metadata() {
+    use joydeck_model::{PlaceholderVisibility, resolve};
+    let mut p = Presentation::default();
+    let master = Arc::make_mut(&mut p.masters[0]);
+    let template = master
+        .shapes
+        .iter_mut()
+        .find(|s| s.ph_type() == Some(PhType::Footer))
+        .unwrap();
+    let expected = template.xfrm.unwrap();
+    template.ph.as_mut().unwrap().idx = 3;
+    template.tags.push(("KSO_WM_UNIT_ID".into(), "_1**".into()));
+    let layout = &mut master.layouts[0];
+    let placeholder = layout
+        .shapes
+        .iter_mut()
+        .find(|s| s.ph_type() == Some(PhType::Footer))
+        .unwrap();
+    placeholder.xfrm = None;
+    Arc::make_mut(&mut p.slides[0]).show_master_shapes = false;
+    for flags in [
+        PlaceholderVisibility::implicit(),
+        PlaceholderVisibility::default(),
+    ] {
+        Arc::make_mut(&mut p.masters[0]).layouts[0].placeholder_visibility = Some(flags);
+        let mut s = session(p.clone());
+        assert!(s.execute(add_command()).unwrap());
+        let slide = &s.model().slides[0];
+        let footer = slide.shapes.last().unwrap();
+        assert_eq!(footer.ph.as_ref().unwrap().idx, 11);
+        assert_eq!(footer.xfrm, None);
+        let ctx = resolve::Ctx::for_slide(s.model(), slide).unwrap();
+        assert_eq!(resolve::xfrm(&ctx, footer), expected);
+        assert!(footer.tags.is_empty());
+        assert_eq!(s.model().masters, p.masters);
+    }
+    let mut disabled = p.clone();
+    Arc::make_mut(&mut disabled.masters[0]).placeholder_visibility = Some(PlaceholderVisibility {
+        footer: Some(false),
+        ..Default::default()
+    });
+    assert!(session(disabled).execute(add_command()).is_err());
+    Arc::make_mut(&mut p.masters[0])
+        .shapes
+        .iter_mut()
+        .find(|s| s.ph_type() == Some(PhType::Footer))
+        .unwrap()
+        .tags
+        .push(("custom".into(), "value".into()));
+    assert!(session(p).execute(add_command()).is_err());
+}
+
+fn visibility(visible: bool, all: bool) -> Command {
+    Command::SetFooterVisibility { visible, all }
+}
+
+#[test]
+fn footer_commands_are_discoverable_through_the_live_engine_catalog() {
+    for command in [
+        add_command(),
+        all_command("All"),
+        command(),
+        visibility(false, false),
+    ] {
+        assert!(joydeck_engine::COMMANDS.contains(&command.id()));
+    }
+}
+
+#[test]
+fn footer_visibility_handles_mixed_runs_preserves_missing_pages_and_undo_selection() {
+    let mut p = deck();
+    Arc::make_mut(&mut p.slides[0]).shapes[0]
+        .text
+        .as_mut()
+        .unwrap()
+        .paragraphs[0]
+        .runs
+        .push(Run::new("追加"));
+    let mut s = session(p.clone());
+    s.select(0, vec![p.slides[0].shapes[0].id]).unwrap();
+    let sel = s.selection().clone();
+    let current: Command =
+        serde_json::from_str(r#"{"command":"set-footer-visibility","visible":false}"#).unwrap();
+    assert!(s.validate(current.clone()).unwrap());
+    assert_eq!(s.model(), &p);
+    assert!(s.execute(current.clone()).unwrap());
+    assert!(s.selection().shapes.is_empty());
+    assert_eq!(s.model().slides[1..], p.slides[1..]);
+    let mut before = p.slides[0].shapes[0].clone();
+    before.hidden = true;
+    assert_eq!(s.model().slides[0].shapes[0], before);
+    assert!(!s.execute(current).unwrap());
+    assert_eq!(s.revision(), 1);
+    assert!(s.execute(Command::Undo).unwrap());
+    assert_eq!(s.selection(), &sel);
+    assert_eq!(s.model(), &p);
+    assert!(s.execute(Command::Redo).unwrap());
+    let hidden = s.model().clone();
+    assert!(s.execute(visibility(false, true)).unwrap());
+    assert!(s.model().slides[1].shapes[0].hidden);
+    assert_eq!(s.model().slides[2], p.slides[2]);
+    assert!(s.execute(Command::Undo).unwrap());
+    assert_eq!(s.model(), &hidden);
+    assert!(s.execute(Command::Redo).unwrap());
+    assert!(s.execute(visibility(true, true)).unwrap());
+    assert_eq!(s.model(), &p);
+    assert!(!s.execute(visibility(true, true)).unwrap());
+}
+
+#[test]
+fn footer_visibility_preflights_later_locked_grouped_and_oversized_edits() {
+    for case in 0..3 {
+        let mut p = deck();
+        let slide = Arc::make_mut(&mut p.slides[1]);
+        let original = slide.shapes[0].clone();
+        match case {
+            0 => slide.shapes[0].locked = true,
+            1 => {
+                slide.shapes[0].ph = None;
+                slide.shapes[0].kind = ShapeKind::Group {
+                    children: vec![original],
+                    child: Default::default(),
+                };
+            }
+            _ => {
+                for id in 1000..1255 {
+                    slide.shapes.push(Shape {
+                        id: ShapeId(id),
+                        ..original.clone()
+                    });
+                }
+            }
+        }
+        let mut s = session(p.clone());
+        let mut draft = s.snapshot();
+        assert!(draft.stage_edit(visibility(false, true)).is_err());
+        assert_eq!(*draft.model, p);
+        assert!(s.execute(visibility(false, true)).is_err());
+        assert_eq!(s.model(), &p);
+        assert!(!s.can_undo());
+        assert!(s.execute(visibility(false, false)).unwrap());
     }
 }

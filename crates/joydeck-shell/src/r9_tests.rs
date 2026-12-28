@@ -376,6 +376,99 @@ fn missing_footer_insert_roundtrips_imported_pptx_without_changing_other_pages()
     footer_insertion_roundtrip(true)
 }
 
+#[test]
+fn inherited_footers_add_hide_reopen_and_show_without_modifying_template_parts()
+-> Result<(), Box<dyn std::error::Error>> {
+    use joydeck_model::{PhType, Presentation, resolve};
+    use std::sync::Arc;
+    let mut model = Presentation::default();
+    let master = Arc::make_mut(&mut model.masters[0]);
+    let placeholder = master
+        .shapes
+        .iter_mut()
+        .find(|s| s.ph_type() == Some(PhType::Footer))
+        .ok_or("master footer")?;
+    placeholder.ph.as_mut().ok_or("footer identity")?.idx = 3;
+    let expected = placeholder.xfrm.ok_or("master box")?;
+    master.layouts[0]
+        .shapes
+        .iter_mut()
+        .find(|s| s.ph_type() == Some(PhType::Footer))
+        .ok_or("layout footer")?
+        .xfrm = None;
+    let mut source = joydeck_pptx::export(&model)?;
+    for (command, hidden) in [
+        (
+            Command::AddMissingFooterText {
+                text: "内部资料".into(),
+            },
+            false,
+        ),
+        (
+            Command::SetFooterVisibility {
+                visible: false,
+                all: false,
+            },
+            true,
+        ),
+        (
+            Command::SetFooterVisibility {
+                visible: true,
+                all: true,
+            },
+            false,
+        ),
+    ] {
+        let base = joydeck_pptx::import(&source)?;
+        let mut session = Session::new(base.clone(), original_bindings(&base), true);
+        assert!(session.execute(command)?);
+        let snapshot = session.snapshot();
+        let bindings = snapshot
+            .origins
+            .iter()
+            .map(|(slide, origin)| joydeck_pptx::SlideBinding {
+                slide: *slide,
+                source: origin.slide,
+                shapes: origin.shapes.clone(),
+            })
+            .collect::<Vec<_>>();
+        let saved = joydeck_pptx::export_preserving(&source, &base, &snapshot.model, &bindings)?;
+        for name in [
+            "ppt/slideMasters/slideMaster1.xml",
+            "ppt/slideLayouts/slideLayout1.xml",
+        ] {
+            assert_eq!(part(&source, name)?, part(&saved, name)?);
+        }
+        for reopened in [
+            joydeck_pptx::import(&saved)?,
+            joydeck_pptx::import(&joydeck_pptx::export(&snapshot.model)?)?,
+            joydeck_format::load(&joydeck_format::save(&snapshot.model)?)?,
+        ] {
+            let slide = &reopened.slides[0];
+            let mut footers = slide
+                .shapes
+                .iter()
+                .filter(|s| s.ph_type() == Some(PhType::Footer));
+            let footer = footers.next().ok_or("missing footer")?;
+            assert!(footers.next().is_none());
+            assert_eq!(footer.hidden, hidden);
+            assert_eq!(
+                footer.text.as_ref().ok_or("missing text")?.text(),
+                "内部资料"
+            );
+            assert_eq!(footer.xfrm, None);
+            let ctx = resolve::Ctx::for_slide(&reopened, slide).ok_or("missing context")?;
+            assert_eq!(resolve::xfrm(&ctx, footer), expected);
+        }
+        assert!(session.execute(Command::Undo)?);
+        assert_eq!(session.model(), &base);
+        assert!(session.execute(Command::Redo)?);
+        assert_eq!(session.model(), snapshot.model.as_ref());
+        source = saved;
+    }
+    Ok(())
+}
+
 fn footer_insertion_roundtrip(all: bool) -> Result<(), Box<dyn std::error::Error>> {
     use joydeck_model::{LayoutType, PhType, PlaceholderVisibility, Presentation, SlideId};
     use std::sync::Arc;

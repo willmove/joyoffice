@@ -249,8 +249,23 @@ pub(super) fn read_override(root: &El) -> Option<Vec<(String, String)>> {
 }
 
 fn read_visibility(root: &El) -> Option<PlaceholderVisibility> {
+    // Missing attributes on a recognized owner may inherit. Keep unsupported
+    // namespaces, wrapped flags and malformed/duplicate nodes unclassified.
+    if !matches!(root.name.as_str(), "p:sldLayout" | "p:sldMaster")
+        || !root
+            .attrs
+            .iter()
+            .any(|(name, uri)| name == "xmlns:p" && uri == NS_P)
+        || root
+            .elements()
+            .any(|e| !e.is("hf") && e.find("hf").is_some())
+    {
+        return None;
+    }
     let mut matches = root.children_named("hf");
-    let node = matches.next()?;
+    let Some(node) = matches.next() else {
+        return Some(PlaceholderVisibility::implicit());
+    };
     // Only attribute-only PresentationML flags may authorize creation of footer placeholders.
     if matches.next().is_some()
         || node.name != "p:hf"
@@ -361,6 +376,9 @@ pub(super) fn write_override(writer: &mut W, mapping: Option<&[(String, String)]
 
 fn write_visibility(writer: &mut W, visibility: Option<&PlaceholderVisibility>) {
     if let Some(visibility) = visibility {
+        if *visibility == PlaceholderVisibility::implicit() {
+            return;
+        }
         let attrs = [
             ("dt", visibility.date),
             ("ftr", visibility.footer),

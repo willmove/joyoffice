@@ -1043,6 +1043,10 @@ fn presentation_xml(
         "p:presentation",
         A::new()
             .a("saveSubsetFonts", 1)
+            .o(
+                "showSpecialPlsOnTitleSld",
+                p.header_footer.hide_on_title.then_some("0"),
+            )
             .t("embedTrueTypeFonts", !fonts.is_empty())
             .o("firstSlideNum", first),
     );

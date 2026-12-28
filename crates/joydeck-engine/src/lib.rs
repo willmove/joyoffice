@@ -188,6 +188,12 @@ pub enum Command {
     SetExistingFooterText {
         text: String,
     },
+    /// Change only existing footer shapes. By default, target the current slide.
+    SetFooterVisibility {
+        visible: bool,
+        #[serde(default)]
+        all: bool,
+    },
     SetTexts {
         edits: Vec<TextEdit>,
     },
@@ -241,6 +247,7 @@ impl Command {
             Self::AddAllMissingFooterText { .. } => "add-all-missing-footer-text",
             Self::AddMissingFooterText { .. } => "add-missing-footer-text",
             Self::SetExistingFooterText { .. } => "set-existing-footer-text",
+            Self::SetFooterVisibility { .. } => "set-footer-visibility",
             Self::EditText { .. } => "edit-text",
             Self::InsertTable { .. } => "insert-table",
             Self::Table { .. } => "table",
@@ -273,6 +280,10 @@ pub const COMMANDS: &[&str] = &[
     "replace-text",
     "set-text",
     "set-texts",
+    "add-all-missing-footer-text",
+    "add-missing-footer-text",
+    "set-existing-footer-text",
+    "set-footer-visibility",
     "edit-text",
     "insert-table",
     "table",
@@ -467,6 +478,9 @@ fn apply(st: &mut EditorSnapshot, cmd: Command) -> std::result::Result<(), Strin
     }
     if let Command::SetExistingFooterText { text } = &cmd {
         return footer::set_existing(st, text);
+    }
+    if let Command::SetFooterVisibility { visible, all } = cmd {
+        return footer::set_visibility(st, visible, all);
     }
     if let Command::At { page, shapes, edit } = cmd {
         if matches!(
