@@ -923,13 +923,14 @@
       "source_path": "crates/text/src/breaking.rs",
       "source_sha256": "f2c3aa4b2331033a1d106598315edc844e3cf8d4c3d7228b46f2b52007305426",
       "target_path": "crates/joydeck-text/src/breaking.rs",
-      "adapted_sha256": "477878e1eb02b1595d6572b9a1695d34f51c93e5224ff4fd31ce5b0fd9dec97f",
+      "adapted_sha256": "76396bea5df949bd20c9a3e29e618067f36c8437be04724df980edc6eb868404",
       "changes": [
         "namespace and dependency alignment",
         "test assertion scope",
         "PPTX engine-dependent integration/CFB tests retained for R2 in tests-upstream",
         "R1: JoyOffice pinned APIs; scoped test/style lint adaptation; rustfmt/LF; see R1 evidence for renderer budgets, font asset replacement and deferred engine integration tests",
-        "Track legal wrap positions while merging Unicode breaks with shaping clusters and presentation overrides."
+        "Track legal wrap positions while merging Unicode breaks with shaping clusters and presentation overrides.",
+        "JD-305: keep left tabs with their first word and fit aligned fields within the wrapping edge."
       ]
     },
     {
@@ -949,7 +950,7 @@
       "source_path": "crates/text/src/layout.rs",
       "source_sha256": "f7e5603ebd9908f0e769373d1e67c26a219162bdefeb49b31e9fe0e310bde0de",
       "target_path": "crates/joydeck-text/src/layout.rs",
-      "adapted_sha256": "e61e753f6a0087862d3ff6a5fcbeb18cb897d084ecb805e44c4c1c137c204278",
+      "adapted_sha256": "e3104218884a5f92d2ca3d9946720146e360ae9b6ddf8fb81057d8af531cd632",
       "changes": [
         "namespace and dependency alignment",
         "test assertion scope",
@@ -957,7 +958,8 @@
         "R1: JoyOffice pinned APIs; scoped test/style lint adaptation; rustfmt/LF; see R1 evidence for renderer budgets, font asset replacement and deferred engine integration tests",
         "Preserve invisible whitespace while reporting missing visible glyphs",
         "Stage 2: consume list ordinals from the JoyDeck model before layout.",
-        "Separate saved fit settings from the bounded layout search and preserve existing shrink behavior."
+        "Separate saved fit settings from the bounded layout search and preserve existing shrink behavior.",
+        "JD-305: wrap multi-column text and share paragraph geometry between line breaking and placement."
       ],
       "dynamic_text_fields": "Support atomic dynamic text fields, native authoring, and separate rendered/source offsets."
     },
@@ -1031,7 +1033,7 @@
       "source_path": "crates/text/src/tests.rs",
       "source_sha256": "0c590583364dc4eddd26d838f4ab5f54c966525b5ed23cf78ec21577580a7cc8",
       "target_path": "crates/joydeck-text/src/tests.rs",
-      "adapted_sha256": "e119e13f87c5037c2e759ccf0074e0ff04b84bef6214e2967c061f2a80fc215c",
+      "adapted_sha256": "eaf8223f9d5bb5c9cfc9c5674b4a4b5217f1b384c6a026e958392e7d6aa41125",
       "changes": [
         "namespace and dependency alignment",
         "test assertion scope",
@@ -1039,7 +1041,8 @@
         "R1: JoyOffice pinned APIs; scoped test/style lint adaptation; rustfmt/LF; see R1 evidence for renderer budgets, font asset replacement and deferred engine integration tests",
         "Preserve invisible whitespace while reporting missing visible glyphs",
         "Use the text layout transform for rotated and vertical editing, hit testing and caret visibility",
-        "Check bidi navigation and visual glyph boxes through the replacement caret implementation."
+        "Check bidi navigation and visual glyph boxes through the replacement caret implementation.",
+        "JD-305: check column flow, tab alignment and caret hit testing at a soft wrap."
       ]
     },
     {
