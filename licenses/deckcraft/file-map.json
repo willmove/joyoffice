@@ -291,13 +291,14 @@
       "source_path": "crates/model/src/defaults.rs",
       "source_sha256": "a0778227fc80ff263fcefa12d581f6527de18858883d63ca2dc3d0d1952397eb",
       "target_path": "crates/joydeck-model/src/defaults.rs",
-      "adapted_sha256": "0dfb87d2c89418bba1d68fabfc2e541b7a140c993710f473e76c1e11023e68c5",
+      "adapted_sha256": "dd0abde993d3a74b44aa498acab19910c76a75c612b5a01467bd5919e7ba677e",
       "changes": [
         "crate/import namespace deckcraft -> joydeck",
         "LF normalization",
         "package description credits origin",
         "rustfmt using repository Unix newline policy",
-        "preserve recognized layout and master header/footer visibility flags without resolving inheritance"
+        "preserve recognized layout and master header/footer visibility flags without resolving inheritance",
+        "JD-305: mark known template owners as using implicit footer flags."
       ]
     },
     {
@@ -318,7 +319,7 @@
       "source_path": "crates/model/src/lib.rs",
       "source_sha256": "4b5a99b737768e630d877382837063a3f43ca12f9385ee8834e9437ed53b16d2",
       "target_path": "crates/joydeck-model/src/lib.rs",
-      "adapted_sha256": "b9ce0587c6f15ea9b5fa8eb0996921ffe0ff1622673d9c4c2b59f9de3ff0f0c4",
+      "adapted_sha256": "1f427a7fdf6fad62a099eb3dd406523ae035876163b92f018cad3331cb933247",
       "changes": [
         "crate/import namespace deckcraft -> joydeck",
         "LF normalization",
@@ -332,7 +333,8 @@
         "Stage 2: expose the JoyDeck slide-coordinate and connector attachment solver.",
         "Stage 2: register the JoyDeck rich text model, editing, and style resolution.",
         "Move compatible shape records into shape.rs and replace tree traversal and preset editing. Use the JoyDeck theme role mapper.",
-        "JD-701: keep motion preset direction and bound expanded paragraph effects"
+        "JD-701: keep motion preset direction and bound expanded paragraph effects",
+        "JD-305: distinguish absence of standard footer flags from unknown and malformed template metadata."
       ],
       "r9_ui2_adaptation": "Selection formatting, native workspace/review/control and migration changes; source fingerprint retained."
     },
@@ -2124,7 +2126,7 @@
       "source_path": "crates/pptx/src/read.rs",
       "source_sha256": "db5e0ece9be0db36fedf36fbd6efa95d9536be8060cce414b28ee94e298640ff",
       "target_path": "crates/joydeck-pptx/src/read.rs",
-      "adapted_sha256": "4db98bd419ffb2d077afe6b00f8f70937fda0fd5b07a6a3e6739d0c98b82f3fe",
+      "adapted_sha256": "e82cda29246e85f9f17b02538d2e7ae6a9ca26fefc7e95ad3ee441fd16cf55e4",
       "changes": [
         "namespace and dependency alignment",
         "test assertion scope",
@@ -2138,7 +2140,8 @@
         "Read slide, notes, and handout masters, layout inheritance, and background and color mappings through the master part codec.",
         "Move DrawingML table style regions and the ChartEx reader to JoyOffice codecs.",
         "Route shape geometry, rich text, diagrams and Office 3-D payloads through the DrawingML exchange codecs.",
-        "Pass the package slide and drawing ids to the modern comment reader."
+        "Pass the package slide and drawing ids to the modern comment reader.",
+        "JD-305: retain the presentation title-slide footer policy on import."
       ],
       "r9_ui2_adaptation": "Selection formatting, native workspace/review/control and migration changes; source fingerprint retained.",
       "safety_integration": "Retain header flag and automatic date format in footer summaries without changing per-slide shapes (d28049dc)."
@@ -2239,7 +2242,7 @@
       "source_path": "crates/pptx/src/write.rs",
       "source_sha256": "ca721cabd36b0853a69a1f2e69cf02211100fe1b4f499ced1c066a3321a92e65",
       "target_path": "crates/joydeck-pptx/src/write.rs",
-      "adapted_sha256": "37ef1c95803aeef5d32ec1ee00886cbd53fb7039a33c29ef2997deb1a2935a3e",
+      "adapted_sha256": "240e21ecd65fc87552dd8ecaf028f7d478b71aac9c6b702475339791690ddb7f",
       "changes": [
         "namespace and dependency alignment",
         "test assertion scope",
@@ -2253,7 +2256,8 @@
         "Route shape geometry, rich text, diagrams and Office 3-D payloads through the DrawingML exchange codecs.",
         "Route object effects and their timing nodes through the PresentationML sequence codec.",
         "Use one comment representation per presentation and share the actual slide shape id mapping with the thread writer.",
-        "JD-701: keep motion preset direction and bound expanded paragraph effects"
+        "JD-701: keep motion preset direction and bound expanded paragraph effects",
+        "JD-305: retain the suppressed title-slide footer policy in new PPTX output."
       ],
       "dynamic_text_fields": "Support atomic dynamic text fields, native authoring, and separate rendered/source offsets."
     },

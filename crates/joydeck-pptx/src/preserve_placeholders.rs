@@ -82,6 +82,14 @@ pub(super) fn edit(
     previous: &Shape,
     current: &Shape,
 ) -> Result<(), PptxError> {
+    if previous.hidden != current.hidden {
+        let nv = shape
+            .elements_mut()
+            .find(|node| node.local().starts_with("nv"))
+            .and_then(|node| child_mut(node, "cNvPr"))
+            .ok_or_else(|| error("visibility target has no drawing properties"))?;
+        nv.set_attr("hidden", if current.hidden { "1" } else { "0" });
+    }
     if previous.ph != current.ph {
         let target = shape
             .elements_mut()

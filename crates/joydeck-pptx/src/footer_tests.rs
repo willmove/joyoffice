@@ -404,6 +404,7 @@ fn unrecognized_layout_visibility_is_not_treated_as_permission()
         "<p:hf><p:extLst/></p:hf>",
         "<p:hf/><p:hf/>",
         "<p:hf xmlns:p=\"urn:not-presentation\" ftr=\"1\"/>",
+        "<p:unsupported><p:hf ftr=\"0\"/></p:unsupported>",
     ] {
         let source = with_visibility_xml(
             &plain,
@@ -438,10 +439,71 @@ fn unrecognized_layout_visibility_is_not_treated_as_permission()
         empty.masters[0].layouts[0].placeholder_visibility,
         Some(Default::default())
     );
-    assert!(
-        import(&plain)?.masters[0].layouts[0]
-            .placeholder_visibility
-            .is_none()
+    let original = import(&plain)?;
+    assert_eq!(
+        original.masters[0].layouts[0].placeholder_visibility,
+        Some(joydeck_model::PlaceholderVisibility::implicit())
     );
+    assert_eq!(
+        original.masters[0].placeholder_visibility,
+        Some(joydeck_model::PlaceholderVisibility::implicit())
+    );
+    assert_eq!(
+        import(&export(&original)?)?.masters[0].layouts[0].placeholder_visibility,
+        original.masters[0].layouts[0].placeholder_visibility
+    );
+    Ok(())
+}
+
+#[test]
+fn title_footer_policy_survives_fresh_export_and_import() -> Result<(), Box<dyn std::error::Error>>
+{
+    let mut model = Presentation::default();
+    for hide in [true, false] {
+        model.header_footer.hide_on_title = hide;
+        assert_eq!(import(&export(&model)?)?.header_footer.hide_on_title, hide);
+    }
+    Ok(())
+}
+
+#[test]
+fn footer_visibility_patch_keeps_unmodeled_nonvisual_xml() -> Result<(), Box<dyn std::error::Error>>
+{
+    let mut source = rewrite_xml(&fixture(), "ppt/slides/slide1.", |xml| {
+        xml.replace(
+            "<p:cNvPr ",
+            "<p:cNvPr xmlns:z=\"urn:footer\" z:marker=\"retained\" ",
+        )
+    })?;
+    for hidden in [true, false] {
+        let base = import(&source)?;
+        let mut model = base.clone();
+        let slide = Arc::make_mut(&mut model.slides[0]);
+        slide.shapes[0].hidden = hidden;
+        let bindings = base
+            .slides
+            .iter()
+            .map(|slide| SlideBinding {
+                slide: slide.id,
+                source: slide.id,
+                shapes: slide
+                    .shapes
+                    .iter()
+                    .map(|shape| (shape.id, shape.id))
+                    .collect(),
+            })
+            .collect::<Vec<_>>();
+        let saved = export_preserving(&source, &base, &model, &bindings)?;
+        let pkg = crate::opc::Package::open(&saved)?;
+        let doc = pkg.xml("ppt/slides/slide1.xml").ok_or("slide not saved")?;
+        let footer = doc
+            .root
+            .path(&["cSld", "spTree", "sp", "nvSpPr", "cNvPr"])
+            .ok_or("missing footer properties")?;
+        assert_eq!(footer.attr("z:marker"), Some("retained"));
+        assert_eq!(footer.bool("hidden"), Some(hidden));
+        assert_eq!(import(&saved)?.slides, model.slides);
+        source = saved;
+    }
     Ok(())
 }

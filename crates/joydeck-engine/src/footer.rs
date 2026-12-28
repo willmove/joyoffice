@@ -105,6 +105,46 @@ fn check_grouped(shapes: &[Shape]) -> Result<(), String> {
     Ok(())
 }
 
+/// Visibility is independent of the text-edit preflight. Even a rich or empty
+/// footer can be hidden and restored without replacing the shape or its runs.
+pub(super) fn set_visibility(
+    st: &mut EditorSnapshot,
+    visible: bool,
+    all: bool,
+) -> Result<(), String> {
+    let mut changes = Vec::new();
+    for (page, slide) in st.model.slides.iter().enumerate() {
+        if !all && st.selection.page != page {
+            continue;
+        }
+        check_grouped(&slide.shapes).map_err(|e| format!("page {}: {e}", page + 1))?;
+        for (index, shape) in slide.shapes.iter().enumerate() {
+            if shape.ph_type() != Some(PhType::Footer) || shape.hidden != visible {
+                continue;
+            }
+            if shape.locked || !matches!(shape.kind, ShapeKind::Shape) {
+                return Err(format!("page {}: locked or non-text footer", page + 1));
+            }
+            changes.push((page, index));
+            if changes.len() > 256 {
+                return Err("footer visibility exceeds 256 targets".into());
+            }
+        }
+    }
+    if changes.is_empty() {
+        return Ok(());
+    }
+    let model = Arc::make_mut(&mut st.model);
+    for (page, index) in changes {
+        let shape = &mut Arc::make_mut(&mut model.slides[page]).shapes[index];
+        shape.hidden = !visible;
+        if shape.hidden && st.selection.page == page {
+            st.selection.shapes.retain(|id| *id != shape.id);
+        }
+    }
+    Ok(())
+}
+
 fn editable_body(shape: &Shape) -> Result<TextBody, String> {
     if shape.locked || shape.hidden || !matches!(shape.kind, ShapeKind::Shape) {
         return Err("locked, hidden or non-text footers require individual editing".into());
@@ -154,15 +194,16 @@ pub(super) fn add_missing(st: &mut EditorSnapshot, value: &str) -> Result<(), St
     if layouts.next().is_some() || model.masters.iter().filter(|m| m.id == master.id).count() != 1 {
         return Err("footer layout or master is ambiguous".into());
     }
+    // None is unclassified, including unrecognized XML. An omitted attribute
+    // defaults to enabled, but do not override an explicit denial at either level.
     let enabled = |v: &Option<joydeck_model::PlaceholderVisibility>| {
-        v.as_ref().is_some_and(|f| f.footer == Some(true))
+        v.as_ref().is_some_and(|f| f.footer != Some(false))
     };
     if !enabled(&layout.placeholder_visibility)
         || !enabled(&master.placeholder_visibility)
-        || !slide.show_master_shapes
-        || !layout.show_master_shapes
         || slide.hidden
-        || matches!(layout.kind, LayoutType::Title | LayoutType::SectionHeader)
+        || (matches!(layout.kind, LayoutType::Title | LayoutType::SectionHeader)
+            && model.header_footer.hide_on_title)
         || slide.raw_ext.is_some()
         || layout.raw_ext.is_some()
         || master.raw_ext.is_some()
@@ -193,7 +234,9 @@ pub(super) fn add_missing(st: &mut EditorSnapshot, value: &str) -> Result<(), St
         editable_body(candidate)?;
         if candidate.raw_ext.is_some()
             || candidate.diagram.is_some()
-            || !candidate.tags.is_empty()
+            // WPS writes template-local beautification tags even on its
+            // standard master. They stay on that part, never on the new shape.
+            || candidate.tags.iter().any(|(name, _)| !name.starts_with("KSO_WM_"))
             || candidate.click.is_some()
             || candidate.hover.is_some()
         {
@@ -216,11 +259,12 @@ pub(super) fn add_missing(st: &mut EditorSnapshot, value: &str) -> Result<(), St
     {
         return Err("footer placeholder has ambiguous identity or unsupported metadata".into());
     }
-    // Do not copy any layout-owned relationships or XML into the slide. A new
-    // placeholder inherits formatting by index; only its explicit box is copied.
+    // Validate the effective box, without freezing it as a local override.
+    // The layout is matched by index, the master by placeholder type.
     let xfrm = template
         .xfrm
-        .ok_or("footer geometry is inherited or missing")?;
+        .or(master_footer.xfrm)
+        .ok_or("footer geometry is missing")?;
     for v in [xfrm.x, xfrm.y, xfrm.w, xfrm.h, xfrm.rot] {
         crate::checked(v)?;
     }
@@ -230,7 +274,6 @@ pub(super) fn add_missing(st: &mut EditorSnapshot, value: &str) -> Result<(), St
     let mut shape = Shape {
         name: "Footer".into(),
         ph: Some(ph.clone()),
-        xfrm: Some(xfrm),
         text: Some(TextBody::from_text(value)),
         ..Default::default()
     };

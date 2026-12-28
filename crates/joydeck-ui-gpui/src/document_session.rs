@@ -126,7 +126,7 @@ fn remap_selection(old: &ViewSession, model: &Presentation) -> Selection {
                     model.slides[page]
                         .shapes
                         .iter()
-                        .any(|shape| shape.id == *id)
+                        .any(|shape| shape.id == *id && !shape.hidden)
                 })
                 .collect()
         })
@@ -475,6 +475,30 @@ fn save_path(path: Option<&std::path::Path>) -> String {
 mod tests {
     use super::{Presentation, Session, ViewSession, remap_selection};
     use joydeck_engine::{Command, Selection, WorkspaceAction};
+
+    #[test]
+    fn hiding_a_footer_removes_it_from_the_other_windows_selection() -> Result<(), String> {
+        let mut session = Session::new(Presentation::default(), Default::default(), true);
+        session.execute(Command::AddMissingFooterText {
+            text: "页脚".into(),
+        })?;
+        let shapes = &session.model().slides[0].shapes;
+        let title = shapes[0].id;
+        let footer = shapes.last().ok_or("missing footer")?.id;
+        let view = ViewSession::new(
+            &session,
+            Selection {
+                page: 0,
+                shapes: vec![title, footer],
+            },
+        );
+        session.execute(Command::SetFooterVisibility {
+            visible: false,
+            all: false,
+        })?;
+        assert_eq!(remap_selection(&view, session.model()).shapes, vec![title]);
+        Ok(())
+    }
 
     #[test]
     fn peer_reorder_and_deletion_preserve_only_existing_view_targets() -> Result<(), String> {

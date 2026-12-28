@@ -548,6 +548,9 @@ pub(super) fn import_package(pkg: Package) -> Result<(Presentation, Vec<String>)
     inherit_placeholder_geometry(&mut p);
     default_text_anchor(&mut p);
     p.header_footer = header_footer(&p);
+    p.header_footer.hide_on_title = pres_el
+        .attr("showSpecialPlsOnTitleSld")
+        .is_some_and(|_| pres_el.bool("showSpecialPlsOnTitleSld") != Some(true));
     p.embedded_fonts = read_embedded_fonts(&mut imp, &pres_part, pres_el);
     p.media = std::mem::take(&mut imp.media);
     p.next_id = imp.next;
