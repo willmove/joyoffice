@@ -158,14 +158,35 @@ fn imported_chart_labels_keep_shared_strings_and_reject_stale_workbooks() {
     let table = "xl/sharedStrings.xml";
     let sheet = "xl/worksheets/sheet1.xml";
     let cells = parts(data);
-    for issue in ["ok", "stale", "formula"] {
+    for issue in ["ok", "stale", "formula", "duplicate", "alias", "bad-index"] {
         let mut package = original.clone();
-        if issue != "ok" {
+        if issue == "alias" {
+            let path = "ppt/charts/chart1.xml";
+            let chart = String::from_utf8(original[path].clone())
+                .unwrap()
+                .replace("$C$1", "$B$1")
+                .replace(">Actual<", ">Plan<");
+            package.insert(path.into(), chart.into_bytes());
+        } else if issue != "ok" {
             let mut workbook = cells.clone();
-            let (part, from, to) = if issue == "stale" {
-                (table, "Beta", "Oops")
-            } else {
-                (sheet, "<v>18</v>", "<f>9+9</f><v>18</v>")
+            if issue == "bad-index" {
+                // B1 will append "计划" at index 6. A3 must refer to an
+                // original entry even if the appended text matches its cache.
+                let path = "ppt/charts/chart1.xml";
+                let chart = String::from_utf8(original[path].clone())
+                    .unwrap()
+                    .replace(">Beta<", ">计划<");
+                package.insert(path.into(), chart.into_bytes());
+            }
+            let (part, from, to) = match issue {
+                "stale" => (table, "Beta", "Oops"),
+                "bad-index" => (sheet, "<v>1</v>", "<v>6</v>"),
+                "duplicate" => (
+                    sheet,
+                    r#"<c r="B1""#,
+                    r#"<c r="B1" t="s"><v>4</v></c><c r="B1""#,
+                ),
+                _ => (sheet, "<v>18</v>", "<f>9+9</f><v>18</v>"),
             };
             let edited = String::from_utf8(cells[part].clone())
                 .unwrap()
@@ -190,7 +211,10 @@ fn imported_chart_labels_keep_shared_strings_and_reject_stale_workbooks() {
             .execute(Command::Content {
                 action: ContentAction::ChartData {
                     categories: ["Alpha", "乙", "Gamma", "Delta"].map(String::from).to_vec(),
-                    series_names: vec!["计划".into(), "Actual".into()],
+                    series_names: vec![
+                        "计划".into(),
+                        if issue == "alias" { "Plan" } else { "Actual" }.into(),
+                    ],
                     rows: vec![vec![10., 12.], vec![19., 16.], vec![14., 0.], vec![24., 1.]],
                 },
             })
