@@ -4,6 +4,92 @@ from io import BytesIO
 import argparse,hashlib,json,subprocess,sys,tempfile,zipfile
 from xml.etree import ElementTree as ET
 ROOT=Path(__file__).resolve().parents[2]
+
+
+def verify_inserted_charts(edit, content, source, work):
+    """Check public chart data and each embedded workbook without the JoyDeck reader."""
+    from pptx import Presentation
+    from pptx.enum.chart import XL_CHART_TYPE
+    from pptx.opc.constants import RELATIONSHIP_TYPE as RT
+    from pptx.oxml.ns import qn
+
+    cases = [
+        ("column", XL_CHART_TYPE.COLUMN_CLUSTERED, ["收入", "成本", "利润"]),
+        ("line", XL_CHART_TYPE.LINE, ["收入", "成本", "利润"]),
+        ("pie", XL_CHART_TYPE.PIE, ["收入"]),
+    ]
+    script = []
+    for page, (kind, _, names) in enumerate(cases, 1):
+        script.extend([
+            dict(command="select", page=page, shapes=[]),
+            content("insert-chart", chart_type=kind, series_names=names),
+            dict(command="undo"),
+            dict(command="redo"),
+            content("chart-title", title=f"季度对比 {page}"),
+            content("chart-value", series=0, index=1, value=60.5 + page),
+        ])
+    inserted = work / "inserted-charts.pptx"
+    edit(script, inserted, source)
+    with zipfile.ZipFile(source) as original, zipfile.ZipFile(inserted) as result:
+        # Slide two already contains a foreign chart with its own workbook.
+        for member in original.namelist():
+            if member.startswith(("ppt/charts/", "ppt/embeddings/")):
+                assert original.read(member) == result.read(member), member
+    reopened = Presentation(inserted)
+    first = reopened.slides[0].shapes[-1].shape_id
+    foreign = next(s.shape_id for s in reopened.slides[1].shapes if s.has_chart)
+    rows = [[17., 12., 5.], [92.5, 70., 22.5], [42., 35., 7.], [19., 13., 6.]]
+    categories = ["春", "夏", "秋", "冬"]
+    renamed = ["销售", "支出", "毛利"]
+    edited = work / "edited-charts.pptx"
+    edit([
+        dict(command="select", page=1, shapes=[first]),
+        content("chart-data", series_names=renamed, categories=categories, rows=rows),
+        dict(command="select", page=2, shapes=[foreign]),
+        content("chart-data", series_names=renamed[:2], categories=categories,
+                rows=[row[:2] for row in rows]),
+    ], edited, inserted)
+    for path in [inserted, edited]:
+        used = set()
+        deck = Presentation(path)
+        for page, (_, expected_type, names) in enumerate(cases, 1):
+            frame = deck.slides[page - 1].shapes[-1]
+            chart = frame.chart
+            assert chart.chart_type == expected_type, (page, chart.chart_type)
+            assert chart.chart_title.text_frame.text == f"季度对比 {page}"
+            modified = path == edited and page == 1
+            labels = renamed if modified else names
+            assert [series.name for series in chart.series] == labels
+            expected = 92.5 if modified else 60.5 + page
+            assert list(chart.series[0].values)[1] == expected
+            external = chart.part._element.find(qn("c:externalData"))
+            rel = chart.part.rels[external.get(qn("r:id"))]
+            assert rel.reltype == RT.PACKAGE and not rel.is_external
+            assert rel.target_part.partname not in used
+            used.add(rel.target_part.partname)
+            with zipfile.ZipFile(BytesIO(rel.target_part.blob)) as workbook:
+                sheet = ET.fromstring(workbook.read("xl/worksheets/sheet1.xml"))
+                assert sheet.find(".//{*}c[@r='B1']/{*}is/{*}t").text == labels[0]
+                assert sheet.find(".//{*}c[@r='A3']/{*}is/{*}t").text == ("夏" if modified else "Q2")
+                assert float(sheet.find(".//{*}c[@r='B3']/{*}v").text) == expected
+    # The imported chart uses a shared string table. All series need the new
+    # category cache, and the old entries must remain available to unrelated cells.
+    chart = next(s.chart for s in Presentation(edited).slides[1].shapes if s.shape_id == foreign)
+    assert [s.name for s in chart.series] == renamed[:2]
+    for series in chart.part._element.iter(qn("c:ser")):
+        cache = series.find(qn("c:cat"))
+        assert [v.text for v in cache.iter(qn("c:v"))] == categories
+    rid = chart.part._element.find(qn("c:externalData")).get(qn("r:id"))
+    with zipfile.ZipFile(BytesIO(chart.part.rels[rid].target_part.blob)) as workbook:
+        sheet = ET.fromstring(workbook.read("xl/worksheets/sheet1.xml"))
+        strings = ET.fromstring(workbook.read("xl/sharedStrings.xml"))
+        text = [si.find("{*}t").text for si in strings.findall("{*}si")]
+        for cell, name in [("B1", "销售"), ("C1", "支出"), ("A3", "夏")]:
+            idx = sheet.find(f".//{{*}}c[@r='{cell}']/{{*}}v")
+            assert text[int(idx.text)] == name
+        assert text[:6] == ["Alpha", "Beta", "Gamma", "Delta", "Plan", "Actual"]
+
+
 def main():
     parser=argparse.ArgumentParser(description=__doc__);parser.add_argument('--cli',type=Path,default=ROOT/'target/debug/joydeck-cli.exe');parser.add_argument('--evidence',type=Path,default=ROOT/'docs/joydeck/evidence/R4-R5/cli-verification.json');parser.add_argument('--iterations',type=int,default=40);args=parser.parse_args()
     sys.path.insert(0,str(ROOT/'target/corpus-tools'))
@@ -15,6 +101,7 @@ def main():
     def edit(script,output,input_path=source,expected=0):
         path=work/f'script-{len(records)}.json';path.write_text(json.dumps(script,ensure_ascii=False),encoding='utf-8');return run(['edit',input_path,'--script',path,'--output',output],expected)
     def content(kind,**values):return dict(command='content',action=dict(kind=kind,**values))
+    verify_inserted_charts(edit, content, source, work)
     model=json.loads(run(['content',source]));info=json.loads(run(['inspect',source]));layouts=model['masters'][0]['layouts'];shape=info['slides'][0]['objects'][2]['id'];picture=next(s['id'] for s in info['slides'][1]['objects'] if s['kind']=='picture');chart=next(s['id'] for s in info['slides'][1]['objects'] if s['kind']=='chart')
     script=[content('theme-accent',slot=1,rgb=0x2578d0),content('theme-fonts',major='Arial',minor='Arial'),content('master-background',rgb=0xe8eff8),content('slide-size',width=1024.,height=576.),content('metadata',title='R5 edited corpus',author='JoyDeck tests'),dict(command='select',page=1,shapes=[shape]),content('shape-fill',rgb=0x22aa66),content('shape-preset',name='ellipse'),content('layout',id=layouts[0]['id']),dict(command='select',page=2,shapes=[picture]),content('picture',crop=[.12,.05,.08,.05],alpha=.75,brightness=.12,contrast=.05),dict(command='select',page=2,shapes=[chart]),content('chart-value',series=0,index=1,value=45.),content('chart-title',title='R5 live chart'),content('chart-type',chart_type='line'),dict(command='undo'),dict(command='redo'),dict(command='select',page=3,shapes=[]),content('background',rgb=0xfff1da),content('master-visibility',visible=False),dict(command='select',page=1,shapes=[shape]),content('shape-gradient',start_rgb=0x2266cc,end_rgb=0xaaddff,angle=45.)]
     outputs=[]

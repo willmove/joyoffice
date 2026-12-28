@@ -702,7 +702,7 @@
     "target_path": "crates/joydeck-ui-gpui/src/chrome.rs",
     "source_sha256": "efd229d2bca36c8887fa16026f4946bbe3240cd9ea9b1b9b65c8c83c11933438",
     "local_changes": "R8 per-tab bounded GPUI construction frames follow the old JoyDeck ribbon pattern; split Home into groups and keep intrinsic horizontal scroll width on default MSVC stack.; 2026-11-11: shared application theme catalog, persistent preset selection and palette projection; preserve document colors and original source identity Build the ribbon from typed tab and command routes, with shared GPUI controls and bounded viewport scrolling.",
-    "adapted_sha256": "1f856f62f5984bf5b962214861f13a374c5544144960e95ad72ff8b65b74d5b9",
+    "adapted_sha256": "93408a0a7337281c99fadac3ce530624e7214d6a11f70c972df8bdb8789a7a5d",
     "r9_ui2_adaptation": "Selection formatting, native workspace/review/control and migration changes; source fingerprint retained.",
     "cancellable_open": "Add an explicit cancel action to the status bar while opening a document.",
     "shared_document_view": "Separate window selection and state from the shared editor session and preserve revision guards.",
@@ -719,7 +719,8 @@
     "gpui_kit_1_1_0": "Use Kit search controls, font match highlighting and report asynchronous slideshow failures.",
     "document_tabs": "2026-12-25: omit the macOS window-control inset in the title bar when the tab bar supplies it.",
     "changes": [
-      "JD-305: wire format painter, slide placeholder reset and change case into the Home ribbon (2026-12-25)"
+      "JD-305: wire format painter, slide placeholder reset and change case into the Home ribbon (2026-12-25)",
+      "JD-503 / JD-508: insert editable category charts from the bilingual ribbon and open Chart Design."
     ]
   }
 ]

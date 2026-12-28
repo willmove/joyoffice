@@ -5,6 +5,9 @@ use joydeck_engine::{AlignEdge, Command, ContentAction, DistributeAxis};
 use joydeck_model::{ShapeKind, resolve};
 use joyoffice_ui::UiLocale;
 
+#[path = "chart_grid.rs"]
+mod chart_grid;
+
 #[derive(Clone, Copy)]
 pub(super) enum Form {
     Background,
@@ -323,6 +326,10 @@ impl Viewer {
             fallback.to_owned()
         };
         let preview_label = t(locale, "form.chart_data_preview");
+        let grid = match (form, shape.map(|s| &s.kind)) {
+            (Form::ChartValue, Some(ShapeKind::Chart(chart))) => chart_grid::Grid::new(chart),
+            _ => None,
+        };
         let (title, fields): (String, Vec<(&'static str, String)>) = match form {
             Form::Background => (
                 t(locale, "form.slide_bg").into(),
@@ -542,50 +549,54 @@ impl Viewer {
                     cx.notify();
                     return;
                 };
-                let mut grid = String::new();
-                let empty_label = t(locale, "common.empty");
-                for (i, s) in c.series.iter().enumerate().take(8) {
-                    let num = (i + 1).to_string();
-                    let values = s
-                        .values
-                        .iter()
-                        .take(8)
-                        .map(|v| {
-                            v.map(|n| n.to_string())
-                                .unwrap_or_else(|| empty_label.into())
-                        })
-                        .collect::<Vec<_>>()
-                        .join(" / ");
-                    grid.push_str(&tf(
-                        locale,
-                        "form.chart_series_preview",
-                        &[("num", &num), ("name", &s.name), ("values", &values)],
-                    ));
-                }
-                let series_count = c.series.len().to_string();
-                let cats_count = c.categories.len().to_string();
-                (
-                    tf(
-                        locale,
-                        "form.chart_data_title",
-                        &[("series", &series_count), ("cats", &cats_count)],
-                    ),
-                    vec![
-                        (t(locale, "form.chart_series_idx"), "1".into()),
-                        (t(locale, "form.chart_cat_idx"), "1".into()),
-                        (
-                            t(locale, "form.chart_new_val"),
-                            c.series
-                                .first()
-                                .and_then(|s| s.values.first())
-                                .copied()
-                                .flatten()
-                                .unwrap_or(0.)
-                                .to_string(),
+                if let Some(layout) = grid {
+                    layout.fields(locale, c)
+                } else {
+                    let mut grid = String::new();
+                    let empty_label = t(locale, "common.empty");
+                    for (i, s) in c.series.iter().enumerate().take(8) {
+                        let num = (i + 1).to_string();
+                        let values = s
+                            .values
+                            .iter()
+                            .take(8)
+                            .map(|v| {
+                                v.map(|n| n.to_string())
+                                    .unwrap_or_else(|| empty_label.into())
+                            })
+                            .collect::<Vec<_>>()
+                            .join(" / ");
+                        grid.push_str(&tf(
+                            locale,
+                            "form.chart_series_preview",
+                            &[("num", &num), ("name", &s.name), ("values", &values)],
+                        ));
+                    }
+                    let series_count = c.series.len().to_string();
+                    let cats_count = c.categories.len().to_string();
+                    (
+                        tf(
+                            locale,
+                            "form.chart_data_title",
+                            &[("series", &series_count), ("cats", &cats_count)],
                         ),
-                        (preview_label, grid),
-                    ],
-                )
+                        vec![
+                            (t(locale, "form.chart_series_idx"), "1".into()),
+                            (t(locale, "form.chart_cat_idx"), "1".into()),
+                            (
+                                t(locale, "form.chart_new_val"),
+                                c.series
+                                    .first()
+                                    .and_then(|s| s.values.first())
+                                    .copied()
+                                    .flatten()
+                                    .unwrap_or(0.)
+                                    .to_string(),
+                            ),
+                            (preview_label, grid),
+                        ],
+                    )
+                }
             }
         };
         let inputs: Vec<_> = fields
@@ -612,10 +623,14 @@ impl Viewer {
                 .flex()
                 .flex_col()
                 .gap_2();
-            for ((label, _), input) in fields.iter().zip(&inputs) {
-                content = content
-                    .child(div().text_sm().child(*label))
-                    .child(Input::new(input).disabled(*label == preview_label));
+            if let Some(grid) = grid {
+                content = content.child(grid.render(locale, &inputs));
+            } else {
+                for ((label, _), input) in fields.iter().zip(&inputs) {
+                    content = content
+                        .child(div().text_sm().child(*label))
+                        .child(Input::new(input).disabled(*label == preview_label));
+                }
             }
             let error_label = error.read(cx).clone();
             let error = error.clone();
@@ -643,7 +658,10 @@ impl Viewer {
                                 .iter()
                                 .map(|i| i.read(cx).value().to_string())
                                 .collect();
-                            let parsed = parse(locale, form, &values);
+                            let parsed = match grid {
+                                Some(grid) => grid.parse(locale, &values).map(Some),
+                                None => parse(locale, form, &values),
+                            };
                             let _ = view.update(cx, |s, cx| {
                                 if s.generation != generation
                                     || s.editor.as_ref().is_none_or(|e| {
