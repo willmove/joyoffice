@@ -1,0 +1,33 @@
+{
+  "verifiedArchives": [
+    {
+      "name": "joydeck-0.6.1-macos-aarch64-release.zip",
+      "sha256": "795d22a1cf6303594382deb04a3b07273ef5d86890c99a8e60479279ec255a3c"
+    },
+    {
+      "name": "joysheet-0.6.1-macos-aarch64-release.zip",
+      "sha256": "77a91bb0405c7c26f6c54ff5948c15f7647fd2992cfe05fd8b105348e3326a4c"
+    },
+    {
+      "name": "joyword-0.6.1-macos-aarch64-release.zip",
+      "sha256": "b7d7139c36ffdd6f0d2f24ff35f06da55c9d58a3f22cebf42e9c2c3e3e2d6189"
+    }
+  ],
+  "wordAppReplacement": [
+    {
+      "version": "0.6.0",
+      "binarySha256": "b566ce7bd7820b02bf4b3ce4f527d53385fd6f318875ff1c3c79be9c779d375a",
+      "documentSha256": "20682266a6a38f5f6339bf9549caadbdb54a7d14c0419ffcafe698c6416dc3d6"
+    },
+    {
+      "version": "0.6.1",
+      "binarySha256": "81aece2f18b6bb5c7d2d67b26e4f256bb57c1b7530840f3fa0d786ebe92726ab",
+      "documentSha256": "20682266a6a38f5f6339bf9549caadbdb54a7d14c0419ffcafe698c6416dc3d6"
+    },
+    {
+      "version": "0.6.0",
+      "binarySha256": "b566ce7bd7820b02bf4b3ce4f527d53385fd6f318875ff1c3c79be9c779d375a",
+      "documentSha256": "20682266a6a38f5f6339bf9549caadbdb54a7d14c0419ffcafe698c6416dc3d6"
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "A.docx": {
+    "sha256": "20682266a6a38f5f6339bf9549caadbdb54a7d14c0419ffcafe698c6416dc3d6",
+    "readback": "77合作协议"
+  },
+  "B.md": {
+    "sha256": "b50db58d5bf32b1a2b4330cc60663690855db033145dc6714396b341def0354f",
+    "readback": "# 0实窗复核\n\n样本 $x+27$ 保留。\n\n```mermaid\nflowchart LR\nA[Alpha7] --> B[Beta]\n```\n"
+  },
+  "A.pptx": {
+    "sha256": "094d0177877ec45c9a39a95b3301f998f50838d87fbf8fc8f6e456f4f21cc4de",
+    "readback": 3
+  },
+  "B.pptx": {
+    "sha256": "31676798c4ac1bfcad2158ea70bd6c4db3570da9042e369b126cff9ca850c1cf",
+    "readback": 2
+  },
+  "A.xlsx": {
+    "sha256": "9e978e430167588aff72f1596537baf2481a8baf61582f3382728c78eb793cfd",
+    "readback": "88"
+  },
+  "B.xlsx": {
+    "sha256": "1a4df17a9052a36df3b88bc4ee50ce477985c8a8ca0d2e1684dd723410031e45",
+    "readback": "77"
+  }
+}

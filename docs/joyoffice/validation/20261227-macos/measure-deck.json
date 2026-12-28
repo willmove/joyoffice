@@ -1,0 +1,41 @@
+{
+  "platform": "macOS-27.2.1-arm64-arm-64bit-Mach-O",
+  "binarySha256": "ee789d6c09d00b72b285bfffa6c09b10e0c9b72cc14bb899f6910f5d14fff769",
+  "fixtureSha256": "2644d3e6925aa788f7a4629c9a639ecfb4a5f9ba37951135a08db35102949067",
+  "operation": "undo and redo a background-color edit on the first media-rich slide",
+  "start": "immediately before sending the guarded mutation to the live desktop",
+  "end": "WindowServer displayTime",
+  "crop": [
+    395,
+    305,
+    230,
+    125
+  ],
+  "canvasHashes": {
+    "document.undo": 14218423489387046148,
+    "document.redo": 11251354785981564673
+  },
+  "samplesMs": [
+    60.3764,
+    62.2016,
+    60.8174,
+    62.1465,
+    83.2508,
+    64.5324,
+    64.5667,
+    66.0336,
+    75.3953,
+    77.5617,
+    78.8299,
+    69.9897,
+    67.1155,
+    64.0676,
+    63.5282,
+    62.0277,
+    69.9465,
+    72.5541,
+    67.6855,
+    61.25
+  ],
+  "p95Ms": 78.8299
+}

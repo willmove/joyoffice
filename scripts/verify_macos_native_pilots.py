@@ -101,9 +101,26 @@ def word(binary, out, helper, report):
         wait(lambda: inspect()["text"] == expected, "redo one commit", p)
         report["checks"].append("one native undo and redo")
 
+        def save_shortcut(*, save_as=False):
+            # System Events can route these shortcuts to a system service.
+            # Keep the real key equivalent, scoped to the focused test process.
+            flags = "[.maskCommand, .maskShift]" if save_as else "[.maskCommand]"
+            run("swift", "-e", f"""
+                import AppKit
+                let pid: pid_t = {p.pid}
+                guard NSRunningApplication(processIdentifier: pid)?.isActive == true else {{ exit(1) }}
+                for down in [true, false] {{
+                    let key = CGEvent(keyboardEventSource: nil, virtualKey: 1, keyDown: down)!
+                    key.flags = {flags}
+                    key.postToPid(pid)
+                    usleep(50000)
+                }}
+            """)
+
+        report["saveShortcuts"] = "CGEvent.postToPid to focused Word test process"
         focus = f'(value of attribute "AXFocusedUIElement" of {mac_target(p.pid)})'
         def panel():
-            key("1 using {command down, shift down}")
+            save_shortcut(save_as=True)
             wait(lambda: system_events(f"return role of {focus}") in ("AXTextField", "AXComboBox"), "Save As name field", p)
         def save_name(name):
             system_events(f'set value of attribute "AXValue" of {focus} to "{name}"')
@@ -126,7 +143,7 @@ def word(binary, out, helper, report):
         assert "".join(e.text or "" for e in root.iter("{http://schemas.openxmlformats.org/wordprocessingml/2006/main}t")).endswith("中文")
         command("caret.docEnd")
         command("text.insert", text="复核")
-        key("1 using command down")
+        save_shortcut()
         time.sleep(.4)
         if trace().count("readback-verified") == 1:
             # Ordinary save exposes a metadata-protection banner in the main window.

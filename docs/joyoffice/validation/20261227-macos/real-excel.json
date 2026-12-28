@@ -1,0 +1,1039 @@
+{
+  "platform": "macOS-27.2.1-arm64-arm-64bit-Mach-O",
+  "cliSha256": "4943c4d189e46e0fa316aeb32ee0e08225ec179d906365a5788e6cb2ee37e13c",
+  "workbooks": {
+    "conditional-aggregates-base": {
+      "formulas": 104,
+      "matched": 86,
+      "differences": [
+        {
+          "cell": "G8",
+          "formula": "COUNTIF(J2:J17,\"a~~b\")",
+          "joysheet": [
+            "n",
+            "1"
+          ],
+          "excel": [
+            "n",
+            "0"
+          ]
+        },
+        {
+          "cell": "G9",
+          "formula": "COUNTIF(J2:J17,\"i*\")",
+          "joysheet": [
+            "n",
+            "1"
+          ],
+          "excel": [
+            "n",
+            "0"
+          ]
+        },
+        {
+          "cell": "G10",
+          "formula": "COUNTIF(J2:J17,\"*istanbul*\")",
+          "joysheet": [
+            "n",
+            "1"
+          ],
+          "excel": [
+            "n",
+            "0"
+          ]
+        },
+        {
+          "cell": "G17",
+          "formula": "COUNTIF(J2:J17,\">=\")",
+          "joysheet": [
+            "n",
+            "10"
+          ],
+          "excel": [
+            "n",
+            "0"
+          ]
+        },
+        {
+          "cell": "G22",
+          "formula": "COUNTIF(J2:J17,\"<>10\")",
+          "joysheet": [
+            "n",
+            "13"
+          ],
+          "excel": [
+            "n",
+            "15"
+          ]
+        },
+        {
+          "cell": "G90",
+          "formula": "COUNTIFS(N2:N9,P3,O2:O9,\">0\")",
+          "joysheet": [
+            "n",
+            "1"
+          ],
+          "excel": [
+            "e",
+            "#VALUE!"
+          ]
+        },
+        {
+          "cell": "G91",
+          "formula": "SUMIFS(O2:O9,N2:N9,P3,O2:O9,\">0\")",
+          "joysheet": [
+            "n",
+            "1"
+          ],
+          "excel": [
+            "e",
+            "#VALUE!"
+          ]
+        },
+        {
+          "cell": "G92",
+          "formula": "SUMIFS(O2:O9,N2:N9,P5,O2:O9,\">0\")",
+          "joysheet": [
+            "n",
+            "0"
+          ],
+          "excel": [
+            "e",
+            "#VALUE!"
+          ]
+        },
+        {
+          "cell": "G93",
+          "formula": "SUMIFS(O2:O9,N2:N9,P7,O2:O9,\">0\")",
+          "joysheet": [
+            "n",
+            "0"
+          ],
+          "excel": [
+            "e",
+            "#VALUE!"
+          ]
+        },
+        {
+          "cell": "G94",
+          "formula": "SUMIFS(O2:O9,N2:N9,P8,O2:O9,\">0\")",
+          "joysheet": [
+            "n",
+            "3"
+          ],
+          "excel": [
+            "e",
+            "#VALUE!"
+          ]
+        },
+        {
+          "cell": "G95",
+          "formula": "SUMIFS(O2:O9,N2:N9,P9,O2:O9,\">0\")",
+          "joysheet": [
+            "n",
+            "36"
+          ],
+          "excel": [
+            "e",
+            "#VALUE!"
+          ]
+        },
+        {
+          "cell": "G96",
+          "formula": "SUMIFS(O2:O9,N2:N9,P10,O2:O9,\">0\")",
+          "joysheet": [
+            "n",
+            "7"
+          ],
+          "excel": [
+            "e",
+            "#VALUE!"
+          ]
+        },
+        {
+          "cell": "G97",
+          "formula": "SUMIFS(O2:O9,N2:N9,P11,O2:O9,\">0\")",
+          "joysheet": [
+            "n",
+            "21"
+          ],
+          "excel": [
+            "e",
+            "#VALUE!"
+          ]
+        },
+        {
+          "cell": "G98",
+          "formula": "SUMIFS(O2:O9,N2:N9,P12,O2:O9,\">0\")",
+          "joysheet": [
+            "n",
+            "0"
+          ],
+          "excel": [
+            "e",
+            "#VALUE!"
+          ]
+        },
+        {
+          "cell": "G99",
+          "formula": "AVERAGEIFS(O2:O9,N2:N9,P3,O2:O9,\">0\")",
+          "joysheet": [
+            "n",
+            "1"
+          ],
+          "excel": [
+            "e",
+            "#VALUE!"
+          ]
+        },
+        {
+          "cell": "G100",
+          "formula": "MAXIFS(O2:O9,N2:N9,P3,O2:O9,\">0\")",
+          "joysheet": [
+            "n",
+            "1"
+          ],
+          "excel": [
+            "e",
+            "#VALUE!"
+          ]
+        },
+        {
+          "cell": "G101",
+          "formula": "MINIFS(O2:O9,N2:N9,P3,O2:O9,\">0\")",
+          "joysheet": [
+            "n",
+            "1"
+          ],
+          "excel": [
+            "e",
+            "#VALUE!"
+          ]
+        },
+        {
+          "cell": "G103",
+          "formula": "SEARCH(\"i*\",J7)",
+          "joysheet": [
+            "n",
+            "1"
+          ],
+          "excel": [
+            "e",
+            "#VALUE!"
+          ]
+        }
+      ],
+      "sourceSha256": "01dcfcd7d0730d90eaf6ee43b84120835a09fcd788fabeae174151d995fe487c",
+      "exportedSha256": "f32423c3a21717f1b4489857654d45cb266f50b7bdec9251186d930448068b68",
+      "excelSha256": "454e30b38b9a67a422e5e057942606925e3e2025ca5eeaf32c4d0d7124c9e5aa"
+    },
+    "conditional-aggregates-edit": {
+      "formulas": 104,
+      "matched": 86,
+      "differences": [
+        {
+          "cell": "G8",
+          "formula": "COUNTIF(J2:J17,\"a~~b\")",
+          "joysheet": [
+            "n",
+            "1"
+          ],
+          "excel": [
+            "n",
+            "0"
+          ]
+        },
+        {
+          "cell": "G9",
+          "formula": "COUNTIF(J2:J17,\"i*\")",
+          "joysheet": [
+            "n",
+            "1"
+          ],
+          "excel": [
+            "n",
+            "0"
+          ]
+        },
+        {
+          "cell": "G10",
+          "formula": "COUNTIF(J2:J17,\"*istanbul*\")",
+          "joysheet": [
+            "n",
+            "1"
+          ],
+          "excel": [
+            "n",
+            "0"
+          ]
+        },
+        {
+          "cell": "G17",
+          "formula": "COUNTIF(J2:J17,\">=\")",
+          "joysheet": [
+            "n",
+            "10"
+          ],
+          "excel": [
+            "n",
+            "0"
+          ]
+        },
+        {
+          "cell": "G22",
+          "formula": "COUNTIF(J2:J17,\"<>10\")",
+          "joysheet": [
+            "n",
+            "13"
+          ],
+          "excel": [
+            "n",
+            "15"
+          ]
+        },
+        {
+          "cell": "G90",
+          "formula": "COUNTIFS(N2:N9,P3,O2:O9,\">0\")",
+          "joysheet": [
+            "n",
+            "1"
+          ],
+          "excel": [
+            "e",
+            "#VALUE!"
+          ]
+        },
+        {
+          "cell": "G91",
+          "formula": "SUMIFS(O2:O9,N2:N9,P3,O2:O9,\">0\")",
+          "joysheet": [
+            "n",
+            "1"
+          ],
+          "excel": [
+            "e",
+            "#VALUE!"
+          ]
+        },
+        {
+          "cell": "G92",
+          "formula": "SUMIFS(O2:O9,N2:N9,P5,O2:O9,\">0\")",
+          "joysheet": [
+            "n",
+            "0"
+          ],
+          "excel": [
+            "e",
+            "#VALUE!"
+          ]
+        },
+        {
+          "cell": "G93",
+          "formula": "SUMIFS(O2:O9,N2:N9,P7,O2:O9,\">0\")",
+          "joysheet": [
+            "n",
+            "0"
+          ],
+          "excel": [
+            "e",
+            "#VALUE!"
+          ]
+        },
+        {
+          "cell": "G94",
+          "formula": "SUMIFS(O2:O9,N2:N9,P8,O2:O9,\">0\")",
+          "joysheet": [
+            "n",
+            "3"
+          ],
+          "excel": [
+            "e",
+            "#VALUE!"
+          ]
+        },
+        {
+          "cell": "G95",
+          "formula": "SUMIFS(O2:O9,N2:N9,P9,O2:O9,\">0\")",
+          "joysheet": [
+            "n",
+            "36"
+          ],
+          "excel": [
+            "e",
+            "#VALUE!"
+          ]
+        },
+        {
+          "cell": "G96",
+          "formula": "SUMIFS(O2:O9,N2:N9,P10,O2:O9,\">0\")",
+          "joysheet": [
+            "n",
+            "7"
+          ],
+          "excel": [
+            "e",
+            "#VALUE!"
+          ]
+        },
+        {
+          "cell": "G97",
+          "formula": "SUMIFS(O2:O9,N2:N9,P11,O2:O9,\">0\")",
+          "joysheet": [
+            "n",
+            "21"
+          ],
+          "excel": [
+            "e",
+            "#VALUE!"
+          ]
+        },
+        {
+          "cell": "G98",
+          "formula": "SUMIFS(O2:O9,N2:N9,P12,O2:O9,\">0\")",
+          "joysheet": [
+            "n",
+            "0"
+          ],
+          "excel": [
+            "e",
+            "#VALUE!"
+          ]
+        },
+        {
+          "cell": "G99",
+          "formula": "AVERAGEIFS(O2:O9,N2:N9,P3,O2:O9,\">0\")",
+          "joysheet": [
+            "n",
+            "1"
+          ],
+          "excel": [
+            "e",
+            "#VALUE!"
+          ]
+        },
+        {
+          "cell": "G100",
+          "formula": "MAXIFS(O2:O9,N2:N9,P3,O2:O9,\">0\")",
+          "joysheet": [
+            "n",
+            "1"
+          ],
+          "excel": [
+            "e",
+            "#VALUE!"
+          ]
+        },
+        {
+          "cell": "G101",
+          "formula": "MINIFS(O2:O9,N2:N9,P3,O2:O9,\">0\")",
+          "joysheet": [
+            "n",
+            "1"
+          ],
+          "excel": [
+            "e",
+            "#VALUE!"
+          ]
+        },
+        {
+          "cell": "G103",
+          "formula": "SEARCH(\"i*\",J7)",
+          "joysheet": [
+            "n",
+            "1"
+          ],
+          "excel": [
+            "e",
+            "#VALUE!"
+          ]
+        }
+      ],
+      "sourceSha256": "ccc708dee5a222d3f57442dd29fa9b91d72e848b5cafc7a32a65082bb3e46b3e",
+      "exportedSha256": "66ddfce8c84bda661a6f6a741dcaf2ee3685847afdc852de91862b5e20595c17",
+      "excelSha256": "3d7f408119d0c6d6ce7acd7063307038de938e8d15e0dd2c02e6ae1252d1e5b7"
+    },
+    "matrix-classic-text-base": {
+      "formulas": 59,
+      "matched": 53,
+      "differences": [
+        {
+          "cell": "G30",
+          "formula": "MID(I3,2,3)",
+          "joysheet": [
+            "str",
+            "乙😀丙"
+          ],
+          "excel": [
+            "str",
+            "乙😀"
+          ]
+        },
+        {
+          "cell": "G32",
+          "formula": "LEN(I3)",
+          "joysheet": [
+            "n",
+            "5"
+          ],
+          "excel": [
+            "n",
+            "6"
+          ]
+        },
+        {
+          "cell": "G44",
+          "formula": "REPLACE(I3,3,1,\"★\")",
+          "joysheet": [
+            "str",
+            "甲乙★丙丁"
+          ],
+          "excel": [
+            "str",
+            "甲乙★_xDE00_丙丁"
+          ]
+        },
+        {
+          "cell": "G47",
+          "formula": "FIND(\"丙\",I3,2)",
+          "joysheet": [
+            "n",
+            "4"
+          ],
+          "excel": [
+            "n",
+            "5"
+          ]
+        },
+        {
+          "cell": "G55",
+          "formula": "CHAR(128)",
+          "joysheet": [
+            "str",
+            "€"
+          ],
+          "excel": [
+            "str",
+            ""
+          ]
+        },
+        {
+          "cell": "G56",
+          "formula": "CODE(\"€\")",
+          "joysheet": [
+            "n",
+            "128"
+          ],
+          "excel": [
+            "n",
+            "95"
+          ]
+        }
+      ],
+      "sourceSha256": "cfd12308246251159aff60a049ba113256ba7bc7391312182c5caa3e4d781e60",
+      "exportedSha256": "1c9101aa6a3098fb397c7cfaa5fdcc4c0786e31bffc6226770f2e903260ffb3b",
+      "excelSha256": "1575db98ae92e45c505e0b8d81d510b69843ab8ba9fd11c560396c73b844df12"
+    },
+    "matrix-classic-text-edit": {
+      "formulas": 59,
+      "matched": 53,
+      "differences": [
+        {
+          "cell": "G30",
+          "formula": "MID(I3,2,3)",
+          "joysheet": [
+            "str",
+            "乙😀丙"
+          ],
+          "excel": [
+            "str",
+            "乙😀"
+          ]
+        },
+        {
+          "cell": "G32",
+          "formula": "LEN(I3)",
+          "joysheet": [
+            "n",
+            "5"
+          ],
+          "excel": [
+            "n",
+            "6"
+          ]
+        },
+        {
+          "cell": "G44",
+          "formula": "REPLACE(I3,3,1,\"★\")",
+          "joysheet": [
+            "str",
+            "甲乙★丙丁"
+          ],
+          "excel": [
+            "str",
+            "甲乙★_xDE00_丙丁"
+          ]
+        },
+        {
+          "cell": "G47",
+          "formula": "FIND(\"丙\",I3,2)",
+          "joysheet": [
+            "n",
+            "4"
+          ],
+          "excel": [
+            "n",
+            "5"
+          ]
+        },
+        {
+          "cell": "G55",
+          "formula": "CHAR(128)",
+          "joysheet": [
+            "str",
+            "€"
+          ],
+          "excel": [
+            "str",
+            ""
+          ]
+        },
+        {
+          "cell": "G56",
+          "formula": "CODE(\"€\")",
+          "joysheet": [
+            "n",
+            "128"
+          ],
+          "excel": [
+            "n",
+            "95"
+          ]
+        }
+      ],
+      "sourceSha256": "5e24c7c7b79271522f2f1cb333ae2ac765041caec687ca483eb3518adf5d0d0d",
+      "exportedSha256": "56869ed6960b764bc35a8e9719a609ef955cfb69531ecf36c564dacab4b93429",
+      "excelSha256": "b0f91e6cef06a0021c09bb841c5aac1ac14ddb49169ee9897200ddf93e36b732"
+    },
+    "modern-text-date-base": {
+      "formulas": 59,
+      "matched": 57,
+      "differences": [
+        {
+          "cell": "G9",
+          "formula": "DOLLAR(A1+0.5,2)",
+          "joysheet": [
+            "str",
+            "$2,023.50"
+          ],
+          "excel": [
+            "str",
+            "¥2,023.50"
+          ]
+        },
+        {
+          "cell": "G10",
+          "formula": "DOLLAR(-1234.567,1)",
+          "joysheet": [
+            "str",
+            "($1,234.6)"
+          ],
+          "excel": [
+            "str",
+            "(¥1,234.6)"
+          ]
+        }
+      ],
+      "sourceSha256": "b313e491124d4b961e146f14b4edc996811ef84016610e3939e4ebadd4ffca68",
+      "exportedSha256": "119fd6ee62c8172a54b8e58f9f010e102a9f0497940bf7206a4f03447358daff",
+      "excelSha256": "a9527b36cd96f7e4e3180b9ca052ceb17b14454da8dc92ea63ad94f2c4d2ae38"
+    },
+    "modern-text-date-edit": {
+      "formulas": 59,
+      "matched": 57,
+      "differences": [
+        {
+          "cell": "G9",
+          "formula": "DOLLAR(A1+0.5,2)",
+          "joysheet": [
+            "str",
+            "$2,024.50"
+          ],
+          "excel": [
+            "str",
+            "¥2,024.50"
+          ]
+        },
+        {
+          "cell": "G10",
+          "formula": "DOLLAR(-1234.567,1)",
+          "joysheet": [
+            "str",
+            "($1,234.6)"
+          ],
+          "excel": [
+            "str",
+            "(¥1,234.6)"
+          ]
+        }
+      ],
+      "sourceSha256": "78bc4d387ed8698fd399453a9a26ffb5d2c07e40997b48c14d7bb47775df1371",
+      "exportedSha256": "3e20f155d00b57cbe28b33bb4cd0d6802b40c965c3ca0bd1ecd10c0c4513838b",
+      "excelSha256": "dba44440317e6a9d7f14a60c5bb92fa1767013999cda48a573e110ab1babb9f1"
+    },
+    "engineering-depreciation-base": {
+      "formulas": 80,
+      "matched": 65,
+      "differences": [
+        {
+          "cell": "G21",
+          "formula": "IMREAL(IMSQRT(\"-1e16+i\"))",
+          "joysheet": [
+            "n",
+            "5E-9"
+          ],
+          "excel": [
+            "n",
+            "6.1232339957367696E-9"
+          ]
+        },
+        {
+          "cell": "G23",
+          "formula": "IMSQRT(\"-4\")",
+          "joysheet": [
+            "str",
+            "2i"
+          ],
+          "excel": [
+            "str",
+            "1.22464679914735E-16+2i"
+          ]
+        },
+        {
+          "cell": "G25",
+          "formula": "IMPOWER(\"2+3i\",3)",
+          "joysheet": [
+            "str",
+            "-46+9i"
+          ],
+          "excel": [
+            "str",
+            "-46+9.00000000000001i"
+          ]
+        },
+        {
+          "cell": "G26",
+          "formula": "IMPOWER(\"1+i\",16)",
+          "joysheet": [
+            "str",
+            "256"
+          ],
+          "excel": [
+            "str",
+            "256-1.25403832232689E-13i"
+          ]
+        },
+        {
+          "cell": "G46",
+          "formula": "BESSELJ(A1/2,0)",
+          "joysheet": [
+            "n",
+            "-0.17759677131433838"
+          ],
+          "excel": [
+            "n",
+            "-0.17759677411234329"
+          ]
+        },
+        {
+          "cell": "G47",
+          "formula": "BESSELJ(A1/2,2)",
+          "joysheet": [
+            "n",
+            "0.04656511627775225"
+          ],
+          "excel": [
+            "n",
+            "4.656511868579799E-2"
+          ]
+        },
+        {
+          "cell": "G48",
+          "formula": "BESSELJ(-A1/2,1)",
+          "joysheet": [
+            "n",
+            "0.3275791375914653"
+          ],
+          "excel": [
+            "n",
+            "0.32757913856636323"
+          ]
+        },
+        {
+          "cell": "G49",
+          "formula": "BESSELJ(A1*4,3)",
+          "joysheet": [
+            "n",
+            "-0.12614481550582074"
+          ],
+          "excel": [
+            "n",
+            "-0.12614481515516443"
+          ]
+        },
+        {
+          "cell": "G50",
+          "formula": "BESSELY(A1/2,2)",
+          "joysheet": [
+            "n",
+            "0.3676628826055246"
+          ],
+          "excel": [
+            "n",
+            "0.36766287898699429"
+          ]
+        },
+        {
+          "cell": "G51",
+          "formula": "BESSELJ(A1/2,1)*BESSELY(A1/2,0)-BESSELJ(A1/2,0)*BESSELY(A1/2,1)",
+          "joysheet": [
+            "n",
+            "0.12732395447351633"
+          ],
+          "excel": [
+            "n",
+            "0.12732395383949752"
+          ]
+        },
+        {
+          "cell": "G52",
+          "formula": "BESSELJ(A1*4,1)*BESSELY(A1*4,0)-BESSELJ(A1*4,0)*BESSELY(A1*4,1)",
+          "joysheet": [
+            "n",
+            "0.01591549430918953"
+          ],
+          "excel": [
+            "n",
+            "1.5915494261730757E-2"
+          ]
+        },
+        {
+          "cell": "G53",
+          "formula": "BESSELI(A1/2,1)",
+          "joysheet": [
+            "n",
+            "24.335642142450524"
+          ],
+          "excel": [
+            "n",
+            "24.335641845705506"
+          ]
+        },
+        {
+          "cell": "G54",
+          "formula": "BESSELK(A1/2,1)",
+          "joysheet": [
+            "n",
+            "0.0040446134454521585"
+          ],
+          "excel": [
+            "n",
+            "4.044613383208274E-3"
+          ]
+        },
+        {
+          "cell": "G56",
+          "formula": "BESSELI(A1/2,1)*BESSELK(A1/2,0)+BESSELI(A1/2,0)*BESSELK(A1/2,1)",
+          "joysheet": [
+            "n",
+            "0.19999999999999973"
+          ],
+          "excel": [
+            "n",
+            "0.19999999866159762"
+          ]
+        },
+        {
+          "cell": "G57",
+          "formula": "BESSELI(A1*4,1)*BESSELK(A1*4,0)+BESSELI(A1*4,0)*BESSELK(A1*4,1)",
+          "joysheet": [
+            "n",
+            "0.025000000000000022"
+          ],
+          "excel": [
+            "n",
+            "2.4999999943371397E-2"
+          ]
+        }
+      ],
+      "sourceSha256": "147fafe29c1e3076f5b144b478ef99cd8b1e86976c9baf133398296d55265840",
+      "exportedSha256": "4f7357b4afff5c095b6b2ca6e854bdfac24dbf7b6c7498b69cd5aec94ea43e29",
+      "excelSha256": "2a5ae55fd18a0d5254e886c82e0f48018d9956b68fcc8617c57c733ffa4bd75f"
+    },
+    "engineering-depreciation-edit": {
+      "formulas": 80,
+      "matched": 67,
+      "differences": [
+        {
+          "cell": "G21",
+          "formula": "IMREAL(IMSQRT(\"-1e16+i\"))",
+          "joysheet": [
+            "n",
+            "5E-9"
+          ],
+          "excel": [
+            "n",
+            "6.1232339957367696E-9"
+          ]
+        },
+        {
+          "cell": "G23",
+          "formula": "IMSQRT(\"-4\")",
+          "joysheet": [
+            "str",
+            "2i"
+          ],
+          "excel": [
+            "str",
+            "1.22464679914735E-16+2i"
+          ]
+        },
+        {
+          "cell": "G25",
+          "formula": "IMPOWER(\"2+3i\",3)",
+          "joysheet": [
+            "str",
+            "-46+9i"
+          ],
+          "excel": [
+            "str",
+            "-46+9.00000000000001i"
+          ]
+        },
+        {
+          "cell": "G26",
+          "formula": "IMPOWER(\"1+i\",16)",
+          "joysheet": [
+            "str",
+            "256"
+          ],
+          "excel": [
+            "str",
+            "256-1.25403832232689E-13i"
+          ]
+        },
+        {
+          "cell": "G46",
+          "formula": "BESSELJ(A1/2,0)",
+          "joysheet": [
+            "n",
+            "0.15064525725099687"
+          ],
+          "excel": [
+            "n",
+            "0.15064525949185048"
+          ]
+        },
+        {
+          "cell": "G47",
+          "formula": "BESSELJ(A1/2,2)",
+          "joysheet": [
+            "n",
+            "-0.24287320996018538"
+          ],
+          "excel": [
+            "n",
+            "-0.24287321254500593"
+          ]
+        },
+        {
+          "cell": "G48",
+          "formula": "BESSELJ(-A1/2,1)",
+          "joysheet": [
+            "n",
+            "0.2766838581275655"
+          ],
+          "excel": [
+            "n",
+            "0.27668385915946636"
+          ]
+        },
+        {
+          "cell": "G49",
+          "formula": "BESSELJ(A1*4,3)",
+          "joysheet": [
+            "n",
+            "0.02084918996948938"
+          ],
+          "excel": [
+            "n",
+            "2.0849189863357882E-2"
+          ]
+        },
+        {
+          "cell": "G50",
+          "formula": "BESSELY(A1/2,2)",
+          "joysheet": [
+            "n",
+            "0.22985790254811314"
+          ],
+          "excel": [
+            "n",
+            "0.2298579080310249"
+          ]
+        },
+        {
+          "cell": "G51",
+          "formula": "BESSELJ(A1/2,1)*BESSELY(A1/2,0)-BESSELJ(A1/2,0)*BESSELY(A1/2,1)",
+          "joysheet": [
+            "n",
+            "0.10610329539459687"
+          ],
+          "excel": [
+            "n",
+            "0.10610329878247213"
+          ]
+        },
+        {
+          "cell": "G53",
+          "formula": "BESSELI(A1/2,1)",
+          "joysheet": [
+            "n",
+            "61.34193677764025"
+          ],
+          "excel": [
+            "n",
+            "61.341936937309839"
+          ]
+        },
+        {
+          "cell": "G56",
+          "formula": "BESSELI(A1/2,1)*BESSELK(A1/2,0)+BESSELI(A1/2,0)*BESSELK(A1/2,1)",
+          "joysheet": [
+            "n",
+            "0.1666666666666666"
+          ],
+          "excel": [
+            "n",
+            "0.16666666706810887"
+          ]
+        },
+        {
+          "cell": "G57",
+          "formula": "BESSELI(A1*4,1)*BESSELK(A1*4,0)+BESSELI(A1*4,0)*BESSELK(A1*4,1)",
+          "joysheet": [
+            "n",
+            "0.020833333333333398"
+          ],
+          "excel": [
+            "n",
+            "2.0833333480208209E-2"
+          ]
+        }
+      ],
+      "sourceSha256": "4df256880e0ef8c6d44c62f2599d4033c6af34294bf1f3b62dc80d0c8b3da4f5",
+      "exportedSha256": "8a50bf8eac2c18724270fdac242be55caff30aff61991f92972dd1a633d03149",
+      "excelSha256": "75949cc87e19ea3266e5ccff17ffa7ec3b63619a3978343f7cab2e8cafb78ae1"
+    }
+  },
+  "excelVersion": "16.118.1"
+}

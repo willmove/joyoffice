@@ -1,5 +1,9 @@
 # JoySheet 实施状态
 
+## 2026-12-27 macOS 剪贴板与 Excel 复核
+
+[macOS arm64 实测](../joyoffice/validation/20261227-macos/README.md)复现并修复 C6 只粘贴值的缺陷。修复后的开发构建在粘贴、重算及重开时都保留 `=B6*2`，原生冒烟 13 项通过。发布版另验标签页、两份未保存工作簿异常退出恢复和 WindowServer 呈现。Excel 16.118.1 重算 8 份导出副本，604 个公式结果中 524 个相符，[80 个差异](../joyoffice/validation/20261227-macos/real-excel.json)保留待查。
+
 ## 2026-12-27 联合复核
 
 0.6.1 已验证[财务公式](validation/20261226-financial.md)、[地区格式](validation/20261226-regional-formats.md)、[文档属性与 Windows 实窗保存](../joyoffice/validation/20261226-061/README.md)。以 Excel 为数值和格式参照，WPS 差异单列。macOS C6 仍需同机复测。

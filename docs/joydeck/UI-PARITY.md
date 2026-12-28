@@ -1,5 +1,17 @@
 # JoyDeck 界面与功能对照
 
+## 2026-12-27 macOS 0.6.1 对照
+
+[macOS arm64 实测](../joyoffice/validation/20261227-macos/README.md)记录了 1× 下的 820 × 720 深色窗口和 1420 × 900 的六个上下文页。已检查对象选择、页签激活和可见控件。图库内容、全部宽度的键盘可达性和其他缩放档仍待验收。
+
+| 页签 | 已区分的入口和缺口 | 归属 |
+| --- | --- | --- |
+| [插入](../joyoffice/validation/20261227-macos/deck-insert.png) | 截图、Cameo、图标库、3D 模型、SmartArt、新建图表、缩放定位、动作、艺术字、对象、公式、符号、视频、音频均禁用并延期。已有图表编辑与创建图表分开跟踪。 | JD-504、JD-508 |
+| [审阅](../joyoffice/validation/20261227-macos/deck-review.png) | 拼写与更正、同义词库、翻译、语言及完整辅助功能检查延期。替代文字和文稿兼容性检查是独立功能。 | JD-507 |
+| [录制](../joyoffice/validation/20261227-macos/deck-record.png) | Cameo、从头开始、从当前幻灯片开始、清除录制、重置为 Cameo 五项均禁用并延期。 | JD-509、JD-704 |
+
+对照 [Ribbon 实现](../../crates/joydeck-ui-gpui/src/chrome.rs)、[录制页](../../crates/joydeck-ui-gpui/src/ribbon_reference.rs)和[协议探测](../joyoffice/validation/20261227-macos/deck-registry.json)。[命令清单](COMMANDS.csv)只保留上游 329 个静态 ID。截图、公式、翻译和录制等没有同名静态项的入口列在上表。两种编辑协议拒绝某个旧 ID，只说明该 ID 无法直接调用，其他入口的等价行为仍需另验。
+
 2026-12-15：UOS 25 x86_64（`0.5.0` / `24df66ea` + `097f0669`）已复验 `scripts/check_gates.py`、1,154 项产品检查、搜狗中文选词与候选框、DDE 原生另存与过时路径拒绝、`v0.5.0` 冲突另存默认 `.pptx`、`updates.conf` 持久化、Release 启动 GitHub 检查，以及 `AMD Radeon 890M` Vulkan 离屏与 `cube/l`/`orbit/u` 实窗转场读回；缺 `PIL`/`python-pptx` 未跑 `verify-r6-r7.py`。完整 UI 对齐、Wayland 与 JD-906 仍开放。[证据与边界](../joyoffice/validation/20261215-v050-uos/README.md)
 
 2026-11-23：UOS 真机已补验输入、原生另存和四种放映窗口场景；49 类转场的 Vulkan 对照与剩余文件选项读回通过。该结果覆盖重构切片，不关闭本页的完整 UI 对齐或 JD-906；当时 98 项任务为完成 41、进行中 50、已实现待验收 4、待开始 3。[证据与边界](../joyoffice/validation/20261123-uos-refactor/README.md)

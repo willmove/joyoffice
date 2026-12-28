@@ -1,0 +1,32 @@
+{
+  "passed": true,
+  "product": "sheet",
+  "checks": [
+    "candidate shown",
+    "selected Chinese",
+    "Escape discarded second preedit",
+    "candidate shown",
+    "selected Chinese",
+    "Escape discarded second preedit",
+    "typed directly into selected cell",
+    "Tab committed cell",
+    "one native undo and redo",
+    "Pinyin formula retains reference row digits",
+    "Pinyin formula bar retains reference row digits",
+    "quoted Chinese formula uses system candidates",
+    "independent XLSX formula and cached value",
+    "fresh desktop process readback",
+    "complete Pinyin visible on one line"
+  ],
+  "system": "27.2.1",
+  "binarySha256": "40710a2bd57e398a2decf376ca05ebb99b29b7c3c1ae3fd9534351c9ff4f6903",
+  "events": "System Events keyboard through macOS Pinyin",
+  "inputMethod": "com.apple.inputmethod.SCIM.ITABC",
+  "candidateBoundsInWindow": [
+    319,
+    293,
+    397,
+    28
+  ],
+  "copySha256": "16655a05099a72709b569c3811eb3f19b8fd5cec0430b564e64d0c8f53066267"
+}

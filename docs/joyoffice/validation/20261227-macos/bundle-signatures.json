@@ -1,0 +1,35 @@
+{
+  "joyword": {
+    "displayExit": 0,
+    "verifyExit": 0,
+    "summary": [
+      "Identifier=dev.joyoffice.joyword",
+      "Format=app bundle with Mach-O thin (arm64)",
+      "CodeDirectory v=20400 size=616110 flags=0x2(adhoc) hashes=19247+3 location=embedded",
+      "Signature=adhoc",
+      "TeamIdentifier=not set"
+    ]
+  },
+  "joydeck": {
+    "displayExit": 0,
+    "verifyExit": 0,
+    "summary": [
+      "Identifier=dev.joyoffice.joydeck",
+      "Format=app bundle with Mach-O thin (arm64)",
+      "CodeDirectory v=20400 size=433550 flags=0x2(adhoc) hashes=13542+3 location=embedded",
+      "Signature=adhoc",
+      "TeamIdentifier=not set"
+    ]
+  },
+  "joysheet": {
+    "displayExit": 0,
+    "verifyExit": 0,
+    "summary": [
+      "Identifier=org.joysheet.desktop",
+      "Format=app bundle with Mach-O thin (arm64)",
+      "CodeDirectory v=20400 size=321453 flags=0x2(adhoc) hashes=10039+3 location=embedded",
+      "Signature=adhoc",
+      "TeamIdentifier=not set"
+    ]
+  }
+}

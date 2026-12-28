@@ -140,23 +140,23 @@ guide.list,query,Guides,crates/engine/src/cmd/arrange.rs,26,R5,待分类,待验�
 guide.move,action,Move Guide,crates/engine/src/cmd/arrange.rs,24,R5,待分类,待验证,,
 handout.placeholders,action,Handout Placeholders,crates/engine/src/cmd/design.rs,98,R5,待分类,待验证,,
 insert.actionButton,action,Action Buttons,crates/engine/src/cmd/insert.rs,152,R5,待分类,待验证,,
-insert.audio,action,Audio from File…,crates/engine/src/cmd/insert.rs,92,R5,待分类,待验证,,
-insert.chart,action,Chart…,crates/engine/src/cmd/insert.rs,83,R5,待分类,待验证,,
+insert.audio,action,Audio from File…,crates/engine/src/cmd/insert.rs,92,R5,UI 延期（JD-508）,两种编辑协议均拒绝旧 ID,插入 / 音频,docs/joydeck/UI-PARITY.md; docs/joyoffice/validation/20261227-macos/deck-registry.json
+insert.chart,action,Chart…,crates/engine/src/cmd/insert.rs,83,R5,UI 延期（JD-508）,两种编辑协议均拒绝旧 ID,插入 / 新建图表,docs/joydeck/UI-PARITY.md; docs/joyoffice/validation/20261227-macos/deck-registry.json
 insert.dateTime,action,Date & Time,crates/engine/src/cmd/insert.rs,96,R5,已接入文本框内动态日期和时间；固定日期及整份页脚开放,macOS 短日期实屏、撤销和两种格式另存；13 种格式自动测试,插入 / 字段 / 日期和时间,docs/joydeck/evidence/R3-TEXT-FIELDS/README.md
 insert.hyperlink,action,Link,crates/engine/src/cmd/insert.rs,115,R5,已接入既有文字选区的网页、邮件与页内链接，支持编辑、移除与屏幕提示,macOS 桌面与两种格式独立读回；页序变化及放映跳转通过,插入 / 链接；Cmd/Ctrl+K,docs/joydeck/evidence/R3-TEXT-LINKS/README.md
-insert.icon,action,Icons,crates/engine/src/cmd/insert.rs,43,R5,待分类,待验证,,
-insert.icons,query,Icon Gallery,crates/engine/src/cmd/insert.rs,52,R5,待分类,待验证,,
+insert.icon,action,Icons,crates/engine/src/cmd/insert.rs,43,R5,UI 延期（JD-508）,两种编辑协议均拒绝旧 ID,插入 / 图标,docs/joydeck/UI-PARITY.md; docs/joyoffice/validation/20261227-macos/deck-registry.json
+insert.icons,query,Icon Gallery,crates/engine/src/cmd/insert.rs,52,R5,UI 延期（JD-508）,两种编辑协议均拒绝旧 ID,插入 / 图标库,docs/joydeck/UI-PARITY.md; docs/joyoffice/validation/20261227-macos/deck-registry.json
 insert.photoAlbum,action,Photo Album…,crates/engine/src/cmd/insert.rs,64,R5,待分类,待验证,,
 insert.photoAlbumEdit,action,Edit Photo Album…,crates/engine/src/cmd/insert.rs,73,R5,待分类,待验证,,
 insert.picture,action,Picture from File…,crates/engine/src/cmd/insert.rs,55,R5,基础插入已接入；完整上游图库与交互未验收,CLI/公开格式独立读取通过；桌面子集见记录；完整命令待覆盖,插入 / 原生图片选择,docs/joydeck/evidence/R8/README.md; docs/joydeck/UI-PARITY.md
 insert.slideNumber,action,Slide Number,crates/engine/src/cmd/insert.rs,95,R5,已接入文本框内动态幻灯片编号；应用到全部页面开放,macOS 实屏插入、光标及重排后页码；PPTX 独立 XML 验证,插入 / 字段 / 幻灯片编号,docs/joydeck/evidence/R3-TEXT-FIELDS/README.md
-insert.smartArt,action,SmartArt,crates/engine/src/cmd/insert.rs,143,R5,待分类,待验证,,
-insert.symbol,action,Symbol,crates/engine/src/cmd/insert.rs,105,R5,待分类,待验证,,
+insert.smartArt,action,SmartArt,crates/engine/src/cmd/insert.rs,143,R5,UI 延期（JD-508）,两种编辑协议均拒绝旧 ID,插入 / SmartArt,docs/joydeck/UI-PARITY.md; docs/joyoffice/validation/20261227-macos/deck-registry.json
+insert.symbol,action,Symbol,crates/engine/src/cmd/insert.rs,105,R5,UI 延期（JD-508）,两种编辑协议均拒绝旧 ID,插入 / 符号,docs/joydeck/UI-PARITY.md; docs/joyoffice/validation/20261227-macos/deck-registry.json
 insert.table,action,Table…,crates/engine/src/cmd/insert.rs,82,R5,表格插入对话框及行列尺寸校验,3×3 插入与无效尺寸实屏；PPTX 与原生重开,插入 / 表格,docs/joydeck/evidence/R3-TABLE-QUALIFICATION/README.md
-insert.textBox,action,Text Box,crates/engine/src/cmd/insert.rs,54,R5,基础插入已接入；完整上游图库与交互未验收,待验证,插入 / 原生图片选择,docs/joydeck/evidence/R8/README.md; docs/joydeck/UI-PARITY.md
-insert.video,action,Video from File…,crates/engine/src/cmd/insert.rs,93,R5,待分类,待验证,,
-insert.wordArt,action,WordArt,crates/engine/src/cmd/insert.rs,94,R5,待分类,待验证,,
-insert.zoom,action,Zoom,crates/engine/src/cmd/zoom.rs,20,R5,待分类,待验证,,
+insert.textBox,action,Text Box,crates/engine/src/cmd/insert.rs,54,R5,基础插入已接入；完整上游图库与交互未验收,待验证,插入 / 文本框,docs/joydeck/evidence/R8/README.md; docs/joydeck/UI-PARITY.md
+insert.video,action,Video from File…,crates/engine/src/cmd/insert.rs,93,R5,UI 延期（JD-508）,两种编辑协议均拒绝旧 ID,插入 / 视频,docs/joydeck/UI-PARITY.md; docs/joyoffice/validation/20261227-macos/deck-registry.json
+insert.wordArt,action,WordArt,crates/engine/src/cmd/insert.rs,94,R5,UI 延期（JD-508）,两种编辑协议均拒绝旧 ID,插入 / 艺术字,docs/joydeck/UI-PARITY.md; docs/joyoffice/validation/20261227-macos/deck-registry.json
+insert.zoom,action,Zoom,crates/engine/src/cmd/zoom.rs,20,R5,UI 延期（JD-508）,两种编辑协议均拒绝旧 ID,插入 / 缩放定位,docs/joydeck/UI-PARITY.md; docs/joyoffice/validation/20261227-macos/deck-registry.json
 master.deleteLayout,action,Delete Layout,crates/engine/src/cmd/design.rs,128,R5,待分类,待验证,,
 master.insertLayout,action,Insert Layout,crates/engine/src/cmd/design.rs,126,R5,待分类,待验证,,
 master.insertPlaceholder,action,Insert Placeholder,crates/engine/src/cmd/design.rs,129,R5,待分类,待验证,,
@@ -186,7 +186,7 @@ picture.style,action,Picture Styles,crates/engine/src/cmd/picture_style.rs,14,R5
 picture.styles,query,Picture Style Gallery,crates/engine/src/cmd/picture_style.rs,23,R5,待分类,待验证,,
 picture.transparentColor,action,Set Transparent Color,crates/engine/src/cmd/recolor.rs,26,R5,待分类,待验证,,
 review.accept,action,Accept Revision,crates/engine/src/cmd/review.rs,63,R5,待分类,待验证,,
-review.accessibility,query,Check Accessibility,crates/engine/src/cmd/review.rs,38,R5,待分类,待验证,,
+review.accessibility,query,Check Accessibility,crates/engine/src/cmd/review.rs,38,R5,UI 仅支持替代文字，完整检查延期（JD-507）,两种编辑协议均拒绝旧 ID,审阅 / 辅助功能检查,docs/joydeck/UI-PARITY.md; docs/joyoffice/validation/20261227-macos/deck-registry.json
 review.addToDictionary,noundo,Add to Dictionary,crates/engine/src/cmd/review.rs,49,R5,待分类,待验证,,
 review.compare,noundo,Compare,crates/engine/src/cmd/review.rs,61,R5,待分类,待验证,,
 review.dictionary,query,Spelling Dictionary,crates/engine/src/cmd/review.rs,50,R5,待分类,待验证,,
@@ -194,9 +194,9 @@ review.endCompare,noundo,End Review,crates/engine/src/cmd/review.rs,81,R5,待分
 review.reject,noundo,Reject Revision,crates/engine/src/cmd/review.rs,72,R5,待分类,待验证,,
 review.replaceWord,action,Insert Synonym,crates/engine/src/cmd/review.rs,52,R5,待分类,待验证,,
 review.revisions,query,Revisions,crates/engine/src/cmd/review.rs,62,R5,待分类,待验证,,
-review.spelling,query,Spelling,crates/engine/src/cmd/review.rs,39,R5,待分类,待验证,,
-review.spellingChange,action,Change Spelling,crates/engine/src/cmd/review.rs,40,R5,待分类,待验证,,
-review.thesaurus,query,Thesaurus,crates/engine/src/cmd/review.rs,51,R5,待分类,待验证,,
+review.spelling,query,Spelling,crates/engine/src/cmd/review.rs,39,R5,UI 延期（JD-507）,两种编辑协议均拒绝旧 ID,审阅 / 拼写,docs/joydeck/UI-PARITY.md; docs/joyoffice/validation/20261227-macos/deck-registry.json
+review.spellingChange,action,Change Spelling,crates/engine/src/cmd/review.rs,40,R5,UI 延期（JD-507）,两种编辑协议均拒绝旧 ID,审阅 / 拼写更正,docs/joydeck/UI-PARITY.md; docs/joyoffice/validation/20261227-macos/deck-registry.json
+review.thesaurus,query,Thesaurus,crates/engine/src/cmd/review.rs,51,R5,UI 延期（JD-507）,两种编辑协议均拒绝旧 ID,审阅 / 同义词库,docs/joydeck/UI-PARITY.md; docs/joyoffice/validation/20261227-macos/deck-registry.json
 section.add,action,Add Section,crates/engine/src/cmd/slide.rs,55,R5,待分类,待验证,,
 section.move,action,Move Section,crates/engine/src/cmd/slide.rs,67,R5,待分类,待验证,,
 section.remove,action,Remove Section,crates/engine/src/cmd/slide.rs,57,R5,待分类,待验证,,

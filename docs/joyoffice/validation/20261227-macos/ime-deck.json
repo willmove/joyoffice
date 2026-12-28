@@ -1,0 +1,26 @@
+{
+  "passed": true,
+  "product": "deck",
+  "checks": [
+    "candidate shown",
+    "selected Chinese",
+    "Escape discarded second preedit",
+    "notes persisted after Tab",
+    "one native undo and redo",
+    "independent PPTX notes XML",
+    "original hash unchanged",
+    "fresh desktop process readback"
+  ],
+  "system": "27.2.1",
+  "binarySha256": "5dcd5bb3f4798fcd53f714cc1c51d0065cda29570c4a867a996ef5943fb11ea4",
+  "events": "System Events keyboard through macOS Pinyin",
+  "inputMethod": "com.apple.inputmethod.SCIM.ITABC",
+  "candidateBoundsInWindow": [
+    238,
+    861,
+    397,
+    28
+  ],
+  "sourceSha256": "d6f81497635b517ae63c071f987d3da57449072939630456303871474950e691",
+  "copySha256": "6a26c4c40dd3c65f765f06e57b5d5a5d72e9e95c2bb76005755339ad8bae656d"
+}

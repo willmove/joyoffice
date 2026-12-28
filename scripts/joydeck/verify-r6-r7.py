@@ -100,6 +100,19 @@ def main():
     def call(method,params=None,rev=None,rid=None):
         request=dict(protocolVersion='joydeck-control-1',requestId=rid or f'r-{seq}',method=method,params=params or {},target=target,expectedRevision=revision if rev is None else rev)
         r=rpc('tools/call',dict(name='joydeck.control',arguments=request));return r['result']['structuredContent']
+    def wait_job(job_id):
+        # Encoding can take longer than 150 short polls on a busy Mac.
+        # Use the same time budget as a CLI export and bound the poll rate.
+        deadline = time.monotonic() + 150
+        delay = .03
+        while True:
+            state = call('jobs.get', dict(jobId=job_id))['result']
+            if state['state'] != 'running':
+                return state
+            if time.monotonic() >= deadline:
+                raise TimeoutError(f'Export did not finish: {state}')
+            time.sleep(delay)
+            delay = min(.5, delay * 1.5)
     try:
         assert rpc('tools/list')['error']['code']==-32002
         assert rpc('initialize',dict(protocolVersion='2025-11-25',capabilities={},clientInfo=dict(name='qa',version='1')))['result']['protocolVersion']=='2025-11-25'
@@ -116,20 +129,14 @@ def main():
         saved=call('document.save',dict(path=str(work/'control.pptx')))['result'];revision=saved['revision'];assert not saved['dirty']
         assert call('document.exchange',dict(path=str(work/'control-regenerated.pptx'),mode='regenerate'))['result']['sourceUnchanged']
         job=call('export.start',dict(path=str(work/'control.pdf'),options=dict(format='pdf',pages=[0])))['result']['jobId']
-        for _ in range(150):
-            state=call('jobs.get',dict(jobId=job))['result']
-            if state['state']!='running':break
-            time.sleep(.03)
+        state=wait_job(job)
         assert state['state']=='completed',state
         release=call('jobs.release',dict(jobId=job),rid='release-pdf')
         assert release['result']==dict(jobId=job,released=True)
         assert call('jobs.release',dict(jobId=job),rid='release-pdf')==release
         assert 'error' in call('jobs.get',dict(jobId=job))
         image_job=call('export.start',dict(path=str(work/'control-images'),options=dict(format='png',pages=[2,0],scale=.25)))['result']['jobId']
-        for _ in range(150):
-            state=call('jobs.get',dict(jobId=image_job))['result']
-            if state['state']!='running':break
-            time.sleep(.03)
+        state=wait_job(image_job)
         assert state['state']=='completed' and state['progress']==dict(completed=2,total=2,unit='pages'),state
         assert state['result']['pages']==[3,1]
         show=call('show.start')['result'];assert show['order']==[1,3]
@@ -139,10 +146,7 @@ def main():
         with Image.open(work/'black.png') as im:assert im.convert('RGB').getextrema()==((0,0),(0,0),(0,0))
         # Export cancellation has deterministic pre-publication refusal; the worker is joined on EOF.
         job=call('export.start',dict(path=str(work/'cancel.gif'),options=dict(format='gif',pages=[0],seconds=15,fps=10,scale=.5)))['result']['jobId'];call('jobs.cancel',dict(jobId=job))
-        for _ in range(150):
-            state=call('jobs.get',dict(jobId=job))['result']
-            if state['state']!='running':break
-            time.sleep(.03)
+        state=wait_job(job)
         assert state['state']=='cancelled' and not (work/'cancel.gif').exists(),state
     finally:
         proc.stdin.close();proc.wait(timeout=30);assert proc.returncode==0,proc.stderr.read()
