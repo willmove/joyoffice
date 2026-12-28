@@ -2,6 +2,7 @@ use super::*;
 use gpui::component::WindowExt;
 use gpui::{Entity, RenderImage, img};
 use joyword_shell::printing::PrintJob;
+#[cfg(windows)]
 use serde_json::{Value, json};
 use std::sync::Arc;
 
@@ -63,6 +64,9 @@ fn preview_page(state: &Entity<Preview>, index: usize, cx: &mut App) {
 
 impl JoyWord {
     pub(super) fn open_print_preview(&mut self, w: &mut Window, cx: &mut Context<Self>) {
+        if !self.file_change_available() || w.has_active_dialog(cx) {
+            return;
+        }
         let Some(reader) = self.canvas.reader.as_ref() else {
             return;
         };
@@ -137,6 +141,7 @@ impl JoyWord {
         cx.notify();
     }
 
+    #[cfg(windows)]
     pub(super) fn open_print(&mut self, w: &mut Window, cx: &mut Context<Self>) {
         if self.printing {
             return;

@@ -1,0 +1,99 @@
+{
+  "good": {
+    "inspect": 0,
+    "edit": 0,
+    "published": true,
+    "unchanged": true,
+    "parts": [
+      "manifest.json",
+      "mimetype",
+      "model.deckcraft",
+      "retained-original-model.deckcraft",
+      "source.package"
+    ],
+    "extra": null,
+    "hasMedia": true
+  },
+  "future": {
+    "inspect": 1,
+    "edit": 1,
+    "published": false,
+    "unchanged": true,
+    "error": "JoyDeck CLI: unsupported JoyDeck version/required capability; file kept unchanged"
+  },
+  "required": {
+    "inspect": 1,
+    "edit": 1,
+    "published": false,
+    "unchanged": true,
+    "error": "JoyDeck CLI: unsupported JoyDeck version/required capability; file kept unchanged"
+  },
+  "missing": {
+    "inspect": 1,
+    "edit": 1,
+    "published": false,
+    "unchanged": true,
+    "error": "JoyDeck CLI: incomplete native model: damaged file: media/38: specified file not found in archive"
+  },
+  "truncated": {
+    "inspect": 1,
+    "edit": 1,
+    "published": false,
+    "unchanged": true,
+    "error": "JoyDeck CLI: invalid package: NotZip"
+  },
+  "bad-json": {
+    "inspect": 1,
+    "edit": 1,
+    "published": false,
+    "unchanged": true,
+    "error": "JoyDeck CLI: damaged file: invalid native manifest: EOF while parsing an object at line 1 column 1"
+  },
+  "unknown": {
+    "inspect": 0,
+    "edit": 0,
+    "published": true,
+    "unchanged": true,
+    "parts": [
+      "manifest.json",
+      "mimetype",
+      "model.deckcraft",
+      "qa/proof.data",
+      "retained-original-model.deckcraft",
+      "source.package"
+    ],
+    "extra": {
+      "known": false,
+      "value": "保留"
+    },
+    "hasMedia": true
+  },
+  "missing-model": {
+    "inspect": 1,
+    "edit": 1,
+    "published": false,
+    "unchanged": true,
+    "error": "JoyDeck CLI: missing model payload"
+  },
+  "missing-source": {
+    "inspect": 1,
+    "edit": 1,
+    "published": false,
+    "unchanged": true,
+    "error": "JoyDeck CLI: missing source package"
+  },
+  "zero": {
+    "inspect": 1,
+    "edit": 1,
+    "published": false,
+    "unchanged": true,
+    "error": "JoyDeck CLI: incomplete native model: media/38: empty embedded media"
+  },
+  "wrong-format": {
+    "inspect": 1,
+    "edit": 1,
+    "published": false,
+    "unchanged": true,
+    "error": "JoyDeck CLI: unexpected native model format"
+  }
+}

@@ -517,11 +517,21 @@ impl JoyWord {
             .iter()
             .filter(|(_, b)| point.y >= b.top() && point.y <= b.bottom())
             .min_by_key(|(_, b)| ((f32::from(point.x - b.origin.x)).abs() * 100.0) as u32)?;
+        let y = f32::from(point.y - bounds.origin.y) / scale;
+        let story = if reader.engine().in_header_footer() {
+            let (story, _) = reader.geometry().header_footer_at(*page, y)?;
+            if story != reader.engine().story() {
+                return None;
+            }
+            story
+        } else {
+            joyword_shell::editing::BodyStory
+        };
         reader.geometry().hit(
             *page,
             f32::from(point.x - bounds.origin.x) / scale,
-            f32::from(point.y - bounds.origin.y) / scale,
-            joyword_shell::editing::BodyStory,
+            y,
+            story,
         )
     }
     pub(super) fn mouse_selection(

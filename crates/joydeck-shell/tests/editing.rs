@@ -553,6 +553,52 @@ fn recovery_clean_blocks_stale_checkpoints() {
     assert!(e.recovery.list().unwrap().is_empty());
 }
 #[test]
+fn incomplete_model_is_inspectable_but_cannot_be_resaved_as_an_editable_project() {
+    let root = work();
+    let bytes = editor(&root)
+        .save_job(root.join("original.joydeck"))
+        .unwrap()
+        .native_bytes()
+        .unwrap();
+    let mut outer = parts(&bytes);
+    let model = parts(&outer["model.deckcraft"]);
+    let media = model
+        .keys()
+        .find(|name| name.starts_with("media/"))
+        .unwrap();
+    for missing in [true, false] {
+        let mut broken = model.clone();
+        if missing {
+            broken.remove(media);
+        } else {
+            broken.insert(media.clone(), Vec::new());
+        }
+        let inner = zip(broken);
+        let inspected = Document::from_bytes(
+            "damaged.deckcraft".into(),
+            inner.clone(),
+            &Cancellation::default(),
+        )
+        .unwrap();
+        assert!(inspected.info.read_only);
+        assert!(
+            inspected
+                .info
+                .warnings
+                .iter()
+                .any(|warning| warning.contains(media))
+        );
+        assert!(Editor::from_document(inspected, root.join("incomplete")).is_err());
+        outer.insert("model.deckcraft".into(), inner);
+        let path = root.join("damaged.joydeck");
+        let damaged = zip(outer.clone());
+        std::fs::write(&path, &damaged).unwrap();
+        assert!(Editor::open(&path, root.join("damaged")).is_err());
+        assert_eq!(std::fs::read(path).unwrap(), damaged);
+    }
+}
+
+#[test]
 fn unknown_native_parts_survive_resave() {
     let root = work();
     let e = editor(&root);

@@ -30,7 +30,6 @@ mod objects;
 mod page_index;
 mod page_setup;
 mod perf;
-#[cfg(windows)]
 mod printing;
 mod reference_ribbon;
 mod review_ribbon;
@@ -76,6 +75,7 @@ actions!(
         OpenDocument,
         SaveDocument,
         SaveAsDocument,
+        PrintPreview,
         Undo,
         Redo,
         SelectAll,
@@ -856,6 +856,7 @@ impl Render for JoyWord {
                 .on_action(cx.listener(|v, _: &FindDocument, w, cx| v.open_find(false, w, cx)))
                 .on_action(cx.listener(|v, _: &ReplaceDocument, w, cx| v.open_find(true, w, cx)))
                 .on_action(cx.listener(|v, _: &GoToPage, w, cx| v.open_go_to(w, cx)))
+                .on_action(cx.listener(|v, _: &PrintPreview, w, cx| v.open_print_preview(w, cx)))
                 .on_action(cx.listener(|v, _: &DocumentTab, w, cx| v.document_tab(false, w, cx)))
                 .on_action(cx.listener(|v, _: &DocumentBackTab, w, cx| v.document_tab(true, w, cx)))
                 .on_action(cx.listener(|this, _: &NewDocument, window, cx| {
@@ -1123,6 +1124,8 @@ fn bind_document_keys(cx: &mut App) {
         KeyBinding::new("cmd-f", FindDocument, Some("JoyWordEditor")),
         KeyBinding::new("ctrl-h", ReplaceDocument, Some("JoyWordEditor")),
         KeyBinding::new("f5", GoToPage, Some("JoyWordEditor")),
+        KeyBinding::new("ctrl-p", PrintPreview, Some("JoyWordEditor")),
+        KeyBinding::new("cmd-p", PrintPreview, Some("JoyWordEditor")),
     ]);
 }
 
@@ -1222,6 +1225,7 @@ pub fn try_run() -> Result<(), String> {
                         MenuItem::action("打开文档…", OpenDocument),
                         MenuItem::action("保存", SaveDocument),
                         MenuItem::action("另存为…", SaveAsDocument),
+                        MenuItem::action("打印预览…", PrintPreview),
                         MenuItem::separator(),
                         MenuItem::action("关闭标签页", CloseTab),
                         #[cfg(not(target_os = "macos"))]

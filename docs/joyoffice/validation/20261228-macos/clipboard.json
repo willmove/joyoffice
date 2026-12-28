@@ -1,0 +1,102 @@
+{
+  "word-local-rtf": {
+    "text": "Native RTF42",
+    "pictures": 0,
+    "sha256": "fad1e5b3785bd664e722c54f941bbb6a644af896d963500d15a22cc4290024b2",
+    "firstBold": true,
+    "firstSize": 22.0,
+    "firstRgb": "CC1420",
+    "lastItalic": true
+  },
+  "word-local-wordrtf": {
+    "text": "JoyOffice 中文 Italic42",
+    "pictures": 0,
+    "sha256": "bbedef7cd64932c0e5b7b7484622ca8ca8b6dcf485baa441f2abe0bf31df0986",
+    "firstBold": true,
+    "firstSize": 22.0,
+    "firstRgb": "CC1420",
+    "lastItalic": true
+  },
+  "word-local-rich": {
+    "text": "JoyOffice 中文 Italic42",
+    "pictures": 0,
+    "sha256": "bbedef7cd64932c0e5b7b7484622ca8ca8b6dcf485baa441f2abe0bf31df0986",
+    "firstBold": true,
+    "firstSize": 22.0,
+    "firstRgb": "CC1420",
+    "lastItalic": true
+  },
+  "word-local-html": {
+    "text": "Native HTML42",
+    "pictures": 0,
+    "sha256": "6587db300de75ef6f84e15a26ca0a3ac44b56b1475f4152d90112342a1afca3b",
+    "firstBold": true,
+    "firstSize": 22.0,
+    "firstRgb": "CC1420",
+    "lastItalic": true
+  },
+  "word-local-image": {
+    "text": "",
+    "pictures": 1,
+    "sha256": "5fbbb243e30af6d0466739da7b1ca48f23d676cff590da23a93397552b8b9112"
+  },
+  "word-local-safari": {
+    "text": "JoyOffice 网页 Italic42",
+    "pictures": 0,
+    "sha256": "17f0276072bebb81020af03ecc96700b3ac321388c0a5a373d8372b48a662139",
+    "firstBold": true,
+    "firstSize": 22.0,
+    "firstRgb": "CC1420",
+    "lastItalic": true
+  },
+  "deck-local-rtf": {
+    "text": "Native RTF42",
+    "pictures": 0,
+    "sha256": "dc3f7bdd8756f44aa63ff8c40d3b0d0e45511a092f22cce4a2f2d85a233000d7",
+    "firstBold": true,
+    "firstSize": 22.0,
+    "firstRgb": "CC1420",
+    "lastItalic": true
+  },
+  "deck-local-wordrtf": {
+    "text": "JoyOffice 中文 Italic42",
+    "pictures": 0,
+    "sha256": "fd57f59b967b9d3cb2418b873082306288d899b3ad7e8054ea6853ba5b335e72",
+    "firstBold": true,
+    "firstSize": 22.0,
+    "firstRgb": "CC1420",
+    "lastItalic": true
+  },
+  "deck-local-rich": {
+    "text": "JoyOffice 中文 Italic42",
+    "pictures": 0,
+    "sha256": "e32cbc49c2019df7ce23ac71e9a85a840f87d6bc35e5ae2d5f6bb5c60e403fc4",
+    "firstBold": true,
+    "firstSize": 22.0,
+    "firstRgb": "CC1420",
+    "lastItalic": true
+  },
+  "deck-local-html": {
+    "text": "Native HTML42",
+    "pictures": 0,
+    "sha256": "6c154547c723eaf284b20b06c5f8a9a2c0184cbfc4f7bd523b8dfcabd8ac2557",
+    "firstBold": true,
+    "firstSize": 22.0,
+    "firstRgb": "CC1420",
+    "lastItalic": true
+  },
+  "deck-local-image": {
+    "text": "",
+    "pictures": 1,
+    "sha256": "cc551fc4eb9f2e748dcfe03efe715693487c413b25a89fe0497878e7ef1c085c"
+  },
+  "deck-local-safari": {
+    "text": "JoyOffice 网页 Italic42",
+    "pictures": 0,
+    "sha256": "6508836ca4f267f25806337783ce05bad8120bb4f967001de9f408eee53c0acd",
+    "firstBold": true,
+    "firstSize": 22.0,
+    "firstRgb": "CC1420",
+    "lastItalic": true
+  }
+}

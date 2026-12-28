@@ -4441,6 +4441,7 @@ name = "joydeck-format"
 version = "0.6.1"
 dependencies = [
  "encoding_rs",
+ "flate2",
  "html5ever",
  "joydeck-model",
  "serde",
@@ -5239,6 +5240,8 @@ dependencies = [
  "joyword-agent",
  "joyword-render",
  "joyword-shell",
+ "objc2-app-kit 0.3.2",
+ "objc2-foundation 0.3.2",
  "serde_json",
  "url",
 ]

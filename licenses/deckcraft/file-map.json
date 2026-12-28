@@ -1807,8 +1807,9 @@
       "source_path": "crates/format/Cargo.toml",
       "source_sha256": "a3bc629279e17b7c45e818c15eb7394a21735c66285841715d010d664c7cc72c",
       "target_path": "crates/joydeck-format/Cargo.toml",
-      "adapted_sha256": "9842ceb29a4109b8ea39a0309ce1e01dd5e7c031f82cc2a2577b31bbca326f6f",
+      "adapted_sha256": "ca0ad77c630ae44d68604f73e13159b1914c0d6261ca742a8121e01185dd1b37",
       "changes": [
+        "Enable the workspace Rust deflate backend for standalone format builds",
         "namespace and dependency alignment",
         "test assertion scope",
         "PPTX engine-dependent integration/CFB tests retained for R2 in tests-upstream",

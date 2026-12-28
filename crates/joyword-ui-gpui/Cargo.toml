@@ -19,9 +19,11 @@ joyoffice-ui.workspace = true
 joyword-shell.workspace = true
 
 [target.'cfg(target_os = "macos")'.dependencies]
+objc2-app-kit = { version = "=0.3.2", default-features = false, features = ["std", "NSPasteboard"] }
+objc2-foundation = { version = "=0.3.2", default-features = false, features = ["std", "NSData", "NSString"] }
 url.workspace = true
 
-[target.'cfg(any(target_os = "linux", target_os = "macos"))'.dependencies]
+[target.'cfg(target_os = "linux")'.dependencies]
 arboard.workspace = true
 
 [target.'cfg(target_os = "windows")'.dependencies]

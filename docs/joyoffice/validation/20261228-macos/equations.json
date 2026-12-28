@@ -1,0 +1,209 @@
+{
+  "mixed": {
+    "release": "验证  完成。",
+    "fixed": "验证 x+2 完成。",
+    "saved": "验证 x+2 完成。",
+    "inputRevisions": [
+      [
+        "A",
+        "2026-12-28T01:10:00Z"
+      ],
+      [
+        "B",
+        "2026-12-28T01:10:00Z"
+      ]
+    ],
+    "savedRevisions": [
+      [
+        "A",
+        "2026-12-28T01:10:00Z"
+      ],
+      [
+        "B",
+        "2026-12-28T01:10:00Z"
+      ]
+    ],
+    "wordResaved": "验证 x+2 完成。",
+    "wordRevisions": [
+      [
+        "A",
+        "2026-12-28T01:10:00Z"
+      ],
+      [
+        "B",
+        "2026-12-28T01:10:00Z"
+      ]
+    ],
+    "wps": {
+      "text": "验证 x+2 完成。",
+      "insertions": [
+        "A",
+        "B"
+      ],
+      "sha256": "1443eafc4a82039e6d99fe30f7a5144ab042182d4fe7f12e75cd0c906ab74e25",
+      "markers": [
+        [
+          "oMath",
+          "A",
+          "2026-12-28T01:10:00Z",
+          "x"
+        ],
+        [
+          "oMath",
+          "B",
+          "2026-12-28T01:10:00Z",
+          "+2"
+        ]
+      ],
+      "acceptAll": "preserved",
+      "rejectAll": "preserved"
+    }
+  },
+  "partial": {
+    "release": "验证 +2 完成。",
+    "fixed": "验证 x+2 完成。",
+    "saved": "验证 x+2 完成。",
+    "inputRevisions": [
+      [
+        "A",
+        "2026-12-28T01:10:00Z"
+      ]
+    ],
+    "savedRevisions": [
+      [
+        "A",
+        "2026-12-28T01:10:00Z"
+      ]
+    ],
+    "wordResaved": "验证 x+2 完成。",
+    "wordRevisions": [
+      [
+        "A",
+        "2026-12-28T01:10:00Z"
+      ]
+    ],
+    "wps": {
+      "text": "验证 x+2 完成。",
+      "insertions": [
+        "A"
+      ],
+      "sha256": "99d74122c30a93a24975ae3672a6c4350a0b3929ccc179ba99c03b6153f93ab1",
+      "markers": [
+        [
+          "oMath",
+          "A",
+          "2026-12-28T01:10:00Z",
+          "x"
+        ]
+      ],
+      "acceptAll": "preserved",
+      "rejectAll": "preserved"
+    }
+  },
+  "complex": {
+    "release": "验证 ()/(√()) 完成。",
+    "fixed": "验证 (x+2)/(√y) 完成。",
+    "saved": "验证 (x+2)/(√y) 完成。",
+    "inputRevisions": [
+      [
+        "A",
+        "2026-12-28T01:10:00Z"
+      ],
+      [
+        "A",
+        "2026-12-28T01:10:00Z"
+      ],
+      [
+        "A",
+        "2026-12-28T01:10:00Z"
+      ]
+    ],
+    "savedRevisions": [
+      [
+        "A",
+        "2026-12-28T01:10:00Z"
+      ],
+      [
+        "A",
+        "2026-12-28T01:10:00Z"
+      ],
+      [
+        "A",
+        "2026-12-28T01:10:00Z"
+      ]
+    ],
+    "wordResaved": "验证 (x+2)/(√y) 完成。",
+    "wordRevisions": [
+      [
+        "A",
+        "2026-12-28T01:10:00Z"
+      ],
+      [
+        "A",
+        "2026-12-28T01:10:00Z"
+      ],
+      [
+        "A",
+        "2026-12-28T01:10:00Z"
+      ]
+    ],
+    "wps": {
+      "text": "验证 (x+2)/(√y) 完成。",
+      "insertions": [
+        "A",
+        "A"
+      ],
+      "sha256": "f7e4655b02e8139f51c0f7844afa6952235a0578636f81fb0cd6f086f712992b",
+      "markers": [
+        [
+          "num",
+          "A",
+          "2026-12-28T01:10:00Z",
+          "x+2"
+        ],
+        [
+          "e",
+          "A",
+          "2026-12-28T01:10:00Z",
+          "y"
+        ]
+      ],
+      "acceptAll": "preserved",
+      "rejectAll": "preserved"
+    }
+  },
+  "whole": {
+    "release": "验证 x+2 完成。",
+    "fixed": "验证 x+2 完成。",
+    "saved": "验证 x+2 完成。",
+    "inputRevisions": [
+      [
+        "A",
+        "2026-12-28T01:10:00Z"
+      ],
+      [
+        "A",
+        "2026-12-28T01:10:00Z"
+      ]
+    ],
+    "savedRevisions": [],
+    "wordResaved": "验证 x+2 完成。",
+    "wordRevisions": [],
+    "rejected": "验证  完成。",
+    "wps": {
+      "text": "验证 x+2 完成。",
+      "insertions": [],
+      "sha256": "2c08e9a2b81485ce321146ffaf8004624bc17c3b38f29aefab1fa0880756083e",
+      "markers": [],
+      "acceptAll": "preserved",
+      "rejectAll": "preserved"
+    }
+  },
+  "math": {
+    "release": "验证 (x+2)/(√y) 完成。",
+    "fixed": "验证 (x+2)/(√y) 完成。",
+    "saved": "验证 (x+2)/(√y) 完成。",
+    "inputRevisions": [],
+    "savedRevisions": []
+  }
+}

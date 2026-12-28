@@ -213,13 +213,13 @@ fn node(k: &El, depth: usize, out: &mut Arg) {
     let d = depth + 1;
     match k.name.as_str() {
         "m:r" => {
-            if let Some(r) = run(k) {
+            if let Some(r) = run(k, depth) {
                 out.push(MNode::Run(r));
             }
         }
         // Word puts ordinary runs in math zones for normal text in some files.
         "w:r" => {
-            let text = run_text(k);
+            let text = run_text(k, depth);
             if !text.is_empty() {
                 let mut r = MRun {
                     text,
@@ -447,15 +447,25 @@ fn node(k: &El, depth: usize, out: &mut Arg) {
 /// `m:t` (and `w:t`) text of a run, with symbol characters (`w:sym`) and special hyphens.
 /// Text in a symbol font (Symbol, Wingdings…) becomes its Unicode equivalent: the math font has
 /// no glyphs at those private-use codes (#1273).
-fn run_text(r: &El) -> String {
+fn run_text(r: &El, depth: usize) -> String {
+    let mut text = String::new();
+    append_run_text(r, "", depth, &mut text);
+    text
+}
+
+fn append_run_text(r: &El, inherited_font: &str, depth: usize, s: &mut String) {
     let font = r
         .child("w:rPr")
         .and_then(|p| p.child("w:rFonts"))
         .and_then(|f| f.attr("w:ascii").or_else(|| f.attr("w:hAnsi")))
-        .unwrap_or("");
-    let mut s = String::new();
+        .unwrap_or(inherited_font);
     for c in r.els() {
         match c.name.as_str() {
+            // Word also puts revision markers *inside* m:r. Project the final
+            // text without lifting partial revisions or changing the stored OMML.
+            "w:ins" | "w:moveTo" if depth < MAX_DEPTH => {
+                append_run_text(c, font, depth + 1, s);
+            }
             "m:t" | "w:t" => s.push_str(&symbol_fonts::map_text(font, &c.text())),
             "w:tab" => s.push('\t'),
             "w:noBreakHyphen" => s.push('\u{2011}'),
@@ -473,11 +483,10 @@ fn run_text(r: &El) -> String {
             _ => {}
         }
     }
-    s
 }
 
-fn run(r: &El) -> Option<MRun> {
-    let text = run_text(r);
+fn run(r: &El, depth: usize) -> Option<MRun> {
+    let text = run_text(r, depth);
     if text.is_empty() {
         return None;
     }
@@ -774,6 +783,17 @@ mod tests {
             !got.contains("picture"),
             "the math choice wins over the fallback: {got}"
         );
+    }
+
+    #[test]
+    fn run_revisions_show_only_current_text_and_respect_symbol_fonts_and_depth() {
+        let e = omath(
+            r#"<m:r><m:t>x</m:t><w:del><m:t>old</m:t></w:del><w:ins><w:rPr><w:rFonts w:ascii="Symbol"/></w:rPr><m:t>&#xF061;</m:t><w:moveTo><w:t>&#xF062;</w:t></w:moveTo></w:ins><w:moveFrom><m:t>old</m:t></w:moveFrom><m:t>y</m:t></m:r>"#,
+        );
+        let r = e.child("m:r").unwrap();
+        assert_eq!(run_text(r, 0), "xαβy");
+        assert_eq!(run_text(r, MAX_DEPTH - 1), "xαy");
+        assert_eq!(run_text(r, MAX_DEPTH), "xy");
     }
 
     /// #1273: deleted text stays out; symbol characters and symbol-font text become Unicode.

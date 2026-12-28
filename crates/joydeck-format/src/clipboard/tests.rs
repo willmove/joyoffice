@@ -77,6 +77,32 @@ fn rtf_fragment_preserves_styles_codepages_and_unicode() {
 }
 
 #[test]
+fn rtf_uses_each_fonts_encoding_before_the_document_code_page() {
+    // Word for Mac: Chinese text in an MS Mincho run, Shift JIS inside a GBK document.
+    let input = br"{\rtf1\ansi\ansicpg936\deff0{\fonttbl{\f0\fcharset0 Arial;}{\fdbminor\f31505\fcharset128 MS Mincho;}}\'d6\'d0{\b\dbch\f31505 \'92\'86\'95\'b6}\'ce\'c4}";
+    let body = import_rtf(input).expect("valid Word RTF with mixed code pages");
+    assert_eq!(body.text(), "中中文文");
+    let run = &body.paragraphs[0].runs[1];
+    assert_eq!(run.props.font.as_deref(), Some("MS Mincho"));
+    assert_eq!(run.props.bold, Some(true));
+    assert_eq!(
+        import_rtf_for_table(input)
+            .expect("visible table text")
+            .text(),
+        body.text()
+    );
+}
+
+#[test]
+fn rtf_font_cpg_takes_precedence_and_plain_restores_the_default_font() {
+    let input = br"{\rtf1\ansi\ansicpg1252\deff1{\fonttbl{\f1\fcharset204 Cyrillic;}{\f2\cpg936\fcharset128 Chinese;}{\f3\fcharset128\cpg936 Chinese;}}\'c4\'e0 \f2 \'d6\'d0\f3 \'ce\'c4 \plain \'c4\'e0}";
+    assert_eq!(
+        import_rtf(input).expect("explicit font code pages").text(),
+        "Да 中文 Да"
+    );
+}
+
+#[test]
 fn malformed_and_oversized_fragments_do_not_escape_the_budget() {
     assert!(import_rtf(br#"{\rtf1\ansi{\pict\bin999 x}}"#).is_none());
     assert!(import_rtf(br#"{\rtf1\ansi open"#).is_none());

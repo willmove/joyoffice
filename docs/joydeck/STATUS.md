@@ -1,5 +1,9 @@
 # JoyDeck 当前状态
 
+## 2026-12-28 macOS 富粘贴与原生文稿
+
+[本机实测](../joyoffice/validation/20261228-macos/README.md)覆盖格式刷、重置、大小写、Word 与 Safari 剪贴板、隐藏文字保护及 PowerPoint 再保存。修复 Word RTF 字体代码页解码和原生文稿缺失图片后仍可编辑写出的问题。JD-607 的 Debug 富文字重开旧例、11 组 CLI 故障注入和保存冲突已复验，仍需覆盖资源预算及其他损坏组合。
+
 ## 2026-12-27 macOS 补验
 
 [macOS arm64 实测](../joyoffice/validation/20261227-macos/README.md)覆盖发布包标签页、异常退出恢复、跨进程表格与图片剪贴板、六个深色上下文页、820 点宽窗口、R6/R7 和三种 PDF 版式。开发构建另验系统拼音备注。JD-806 已开始，固定场景下从桌面命令到 WindowServer 呈现的 p95 为 78.83 ms。尚缺显存、大文稿和多机数据。[命令清单](COMMANDS.csv)补记 13 个延期项，仍有 226 个待分类。

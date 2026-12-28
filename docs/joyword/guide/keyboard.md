@@ -15,6 +15,7 @@
 | 加粗／倾斜／下划线 | Ctrl+B ／ Ctrl+I ／ Ctrl+U | Cmd+B ／ Cmd+I ／ Cmd+U | `edit.bold`／`edit.italic`／`edit.underline` |
 | 左对齐／居中／右对齐／两端对齐 | Ctrl+L ／ Ctrl+E ／ Ctrl+R ／ Ctrl+J | Cmd+L ／ Cmd+E ／ Cmd+R ／ Cmd+J | `edit.align_left`／`edit.align_center`／`edit.align_right`／`edit.justify` |
 | 分页符 | Ctrl+Enter | Cmd+Enter | `page.break` |
+| 打印预览 | Ctrl+P | Cmd+P | 桌面编辑窗口 |
 | 替换 | Ctrl+H | Control+H | `find.replace` |
 | 字体对话框 | Ctrl+D | Cmd+D | `format.font` |
 

@@ -99,6 +99,7 @@ impl Editor {
         cancel: &Cancellation,
     ) -> Result<Self, String> {
         cancel.check()?;
+        doc.require_complete_model()?;
         let mut import_warnings = doc.info.warnings.clone();
         let mut template = doc.original.clone();
         let migration = if doc.info.format == "joydeck-v1" {
