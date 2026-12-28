@@ -226,6 +226,46 @@ impl JoyWord {
             cx.notify();
             return;
         }
+        // Enter/leave through the engine so the page's section, protection,
+        // empty-part cleanup and return selection follow the ribbon commands.
+        let editing_hf = r.engine().in_header_footer();
+        if e.click_count == 2
+            && !e.modifiers.shift
+            && !e.modifiers.control
+            && !e.modifiers.alt
+            && !e.modifiers.platform
+            && !self.saving
+            && !r.engine().view.read_mode
+            && r.engine().math.is_none()
+            && !r.is_markdown()
+        {
+            let command = match r.geometry().header_footer_zone(page, y) {
+                Some((Some(story), _)) if story == r.engine().story() => None,
+                Some((_, true)) => Some("insert.editHeader"),
+                Some((_, false)) => Some("insert.editFooter"),
+                None if editing_hf => Some("insert.closeHeader"),
+                None => None,
+            };
+            if let Some(command) = command {
+                self.dragging = false;
+                if self.format_ready(command) {
+                    self.apply_input(w, cx, |r| {
+                        r.require_editable_source()?;
+                        r.edit_command(command, &json!({"page":page}))?;
+                        if let Some(pos) = r.geometry().hit(page, x, y, r.engine().story()) {
+                            r.select_positions(pos.clone(), pos)?;
+                        }
+                        Ok(())
+                    });
+                }
+                return;
+            }
+        }
+        if editing_hf {
+            // Body object/table hit tests must not steal a header selection.
+            self.mouse_selection(e.position, e.modifiers.shift, e.click_count, w, cx);
+            return;
+        }
         if e.click_count == 1
             && !e.modifiers.shift
             && !e.modifiers.control
@@ -901,6 +941,79 @@ mod tests {
         let long = eraser_samples(&[[0., 0.], [10000., 0.], [10000., 10000.]]);
         assert!(long.len() <= 512);
         assert_eq!(long.last(), Some(&[10000., 10000.]));
+    }
+
+    #[gpui::test]
+    fn header_footer_clicks_never_redirect_typing_to_the_body(cx: &mut TestAppContext) {
+        cx.update(gpui_kit::init);
+        let (view, cx) = cx.add_window_view(JoyWord::new);
+        view.update(cx, |v, cx| {
+            let mut r = Reader::blank(&AtomicBool::new(false)).unwrap();
+            r.edit_command("document.setText", &json!({"text":"Body"}))
+                .unwrap();
+            r.edit_command("insert.editHeader", &json!({})).unwrap();
+            r.edit_command("text.insert", &json!({"text":"Header"}))
+                .unwrap();
+            let doc = r.engine().document_id();
+            v.canvas.reader = Some(r);
+            v.install_input(doc, cx);
+        });
+        cx.update(|w, cx| w.draw(cx).clear(cx));
+        view.update_in(cx, |v, w, cx| {
+            let r = v.canvas.reader.as_ref().unwrap();
+            let header = r.engine().story();
+            let page = &r.geometry().pages[0];
+            let scale = v.canvas.factor(v.shell.zoom);
+            let bounds = v.page_bounds[&0];
+            let at = |y: f32| {
+                point(
+                    bounds.origin.x + px(page.body.x * scale),
+                    bounds.origin.y + px(y * scale),
+                )
+            };
+            let head = at(page.body.y * 0.5);
+            let body = at(page.body.y + 6.);
+            let foot = at((page.h + page.body.bottom()) * 0.5);
+            let click = |v: &mut JoyWord,
+                         position,
+                         click_count,
+                         w: &mut Window,
+                         cx: &mut Context<JoyWord>| {
+                v.pointer_down(
+                    0,
+                    &MouseDownEvent {
+                        position,
+                        click_count,
+                        ..Default::default()
+                    },
+                    w,
+                    cx,
+                );
+            };
+            click(v, head, 1, w, cx);
+            let r = v.canvas.reader.as_mut().unwrap();
+            assert_eq!(r.engine().story(), header);
+            assert_eq!(r.engine().sel.focus.off, 0);
+            r.replace_text(None, "7").unwrap();
+            assert_eq!(r.engine().doc.plain_text(header), "7Header");
+            assert!(r.scene().options.display.dim_body);
+            click(v, body, 1, w, cx);
+            assert_eq!(v.canvas.reader.as_ref().unwrap().engine().story(), header);
+            click(v, foot, 2, w, cx);
+            let r = v.canvas.reader.as_mut().unwrap();
+            assert!(r.engine().in_header_footer());
+            let footer = r.engine().story();
+            assert_ne!(footer, header);
+            r.replace_text(None, "Footer").unwrap();
+            click(v, body, 2, w, cx);
+            let r = v.canvas.reader.as_ref().unwrap();
+            assert_eq!(r.engine().story(), StoryRef::Body);
+            assert_eq!(r.engine().doc.plain_text(StoryRef::Body), "Body");
+            assert_eq!(r.engine().doc.plain_text(footer), "Footer");
+            assert!(!r.scene().options.display.dim_body);
+            click(v, head, 2, w, cx);
+            assert_eq!(v.canvas.reader.as_ref().unwrap().engine().story(), header);
+        });
     }
 
     #[gpui::test]

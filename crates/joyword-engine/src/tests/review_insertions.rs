@@ -165,6 +165,39 @@ fn native_equation_insertions_are_one_reviewable_object() {
 }
 
 #[test]
+fn opaque_equation_revisions_show_final_text_without_becoming_reviewable() {
+    let mixed = format!("{MATH_X}{}", MATH_PLUS.replace('甲', "乙"));
+    let partial = format!("{MATH_X}<m:r><m:t>+2</m:t></m:r>");
+    let y = MATH_X.replace(">x<", ">y<").replace("id=\"0\"", "id=\"2\"");
+    let fraction = format!(
+        r#"<m:f><m:num>{MATH_X}{MATH_PLUS}</m:num><m:den><m:rad><m:radPr><m:degHide m:val="1"/></m:radPr><m:deg/><m:e>{y}</m:e></m:rad></m:den></m:f>"#
+    );
+    for (inner, expected) in [(mixed, "x+2"), (partial, "x+2"), (fraction, "(x+2)/(√y)")] {
+        for display in [false, true] {
+            let mut s = native_equation(&inner, display);
+            let xml = document_xml(&s);
+            let (_, rest) = xml.split_once("<m:oMath>").unwrap();
+            let (omml, _) = rest.split_once("</m:oMath>").unwrap();
+            assert_eq!(
+                run(&mut s, "review.changes", json!({}))
+                    .as_array()
+                    .unwrap()
+                    .len(),
+                1
+            );
+            for (action, suffix) in [("review.acceptAll", "。"), ("review.rejectAll", "原条款。")]
+            {
+                let mut test = reopen(&s);
+                run(&mut test, action, json!({}));
+                assert_eq!(text(&test), format!("甲方同意{expected}{suffix}"));
+                assert!(document_xml(&test).contains(omml));
+                assert_eq!(text(&reopen(&test)), text(&test));
+            }
+        }
+    }
+}
+
+#[test]
 fn partial_unrecognised_and_mixed_equation_revisions_remain_opaque() {
     let word = format!("{MATH_X}{MATH_PLUS}");
     for inner in [

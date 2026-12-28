@@ -65,8 +65,8 @@ impl JoyWord {
             }
             return;
         }
-        #[cfg(target_os = "windows")]
-        let sequence = clipboard_win::raw::seq_num();
+        #[cfg(any(target_os = "windows", target_os = "macos"))]
+        let sequence = clipboard_sequence();
         let item = cx.read_from_clipboard();
         let text = item
             .as_ref()
@@ -79,8 +79,8 @@ impl JoyWord {
             return;
         }
         if id == "edit.pasteText" {
-            #[cfg(target_os = "windows")]
-            if sequence != clipboard_win::raw::seq_num() {
+            #[cfg(any(target_os = "windows", target_os = "macos"))]
+            if sequence != clipboard_sequence() {
                 return;
             }
             if let Some(text) = text.filter(|text| !text.is_empty()) {
@@ -99,8 +99,8 @@ impl JoyWord {
         }
 
         let (html, rtf) = native_rich();
-        #[cfg(target_os = "windows")]
-        if sequence != clipboard_win::raw::seq_num() {
+        #[cfg(any(target_os = "windows", target_os = "macos"))]
+        if sequence != clipboard_sequence() {
             return;
         }
         if text.is_some() || html.is_some() || rtf.is_some() {
@@ -122,6 +122,9 @@ impl JoyWord {
         }
     }
 }
+
+#[cfg(target_os = "windows")]
+use clipboard_win::raw::seq_num as clipboard_sequence;
 
 #[cfg(target_os = "windows")]
 fn native_rich() -> (Option<String>, Option<String>) {
@@ -155,7 +158,37 @@ fn native_rich() -> (Option<String>, Option<String>) {
     (html, rtf)
 }
 
-#[cfg(any(target_os = "macos", target_os = "linux"))]
+#[cfg(target_os = "macos")]
+fn clipboard_sequence() -> isize {
+    objc2_app_kit::NSPasteboard::generalPasteboard().changeCount()
+}
+
+#[cfg(target_os = "macos")]
+fn native_rich() -> (Option<String>, Option<String>) {
+    use objc2_app_kit::NSPasteboard;
+    use objc2_foundation::NSString;
+
+    let board = NSPasteboard::generalPasteboard();
+    let html = board
+        .stringForType(&NSString::from_str("public.html"))
+        .filter(|html| html.len() <= MAX_CLIPBOARD_BYTES)
+        .map(|html| html.to_string());
+    // Word sometimes terminates public.rtf with a NUL. Keep the RTF bytes
+    // intact until after the size check, including any code-page escapes.
+    let rtf = board
+        .dataForType(&NSString::from_str("public.rtf"))
+        .filter(|data| data.len() <= MAX_CLIPBOARD_BYTES)
+        .and_then(|data| {
+            let mut bytes = data.to_vec();
+            if bytes.last() == Some(&0) {
+                bytes.pop();
+            }
+            String::from_utf8(bytes).ok()
+        });
+    (html, rtf)
+}
+
+#[cfg(target_os = "linux")]
 fn native_rich() -> (Option<String>, Option<String>) {
     let html = arboard::Clipboard::new()
         .ok()

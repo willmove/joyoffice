@@ -361,6 +361,7 @@ impl Reader {
         let rollback = (command == "tools.macros" && params["run"].is_string())
             .then(|| self.session.edit_snapshot());
         let was_editing_math = self.session.math.is_some();
+        let was_editing_header = self.session.in_header_footer();
         let before = self.session.rev();
         let identity = self.session.document_id();
         let result = match self.session.run(command, params) {
@@ -383,6 +384,7 @@ impl Reader {
         if self.session.rev() != before
             || self.session.document_id() != identity
             || was_editing_math != self.session.math.is_some()
+            || was_editing_header != self.session.in_header_footer()
             || visual_command(command)
         {
             self.refresh();
@@ -429,6 +431,8 @@ impl Reader {
     fn screen_options(&self) -> joyword_render::RenderOptions {
         let mut options = self.display_options();
         options.display.placeholders = self.session.math.is_some();
+        options.display.dim_body = self.session.in_header_footer();
+        options.display.dim_header = !options.display.dim_body;
         options
     }
     pub fn scene(&self) -> RasterScene {

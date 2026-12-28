@@ -29,6 +29,8 @@ enum SidebarAction {
     Section(FileSection),
     Save,
     SaveAs,
+    #[cfg(not(windows))]
+    PrintPreview,
     Close,
 }
 
@@ -232,7 +234,7 @@ impl JoyWord {
         cx.notify();
     }
 
-    fn file_change_available(&self) -> bool {
+    pub(super) fn file_change_available(&self) -> bool {
         !self.saving
             && !self.canvas.loading
             && !self.confirm_discard
@@ -411,6 +413,14 @@ impl JoyWord {
                 IconName::Printer,
                 Section(Print),
             ),
+            #[cfg(not(windows))]
+            (
+                "print-preview",
+                "打印预览…",
+                "Print preview…",
+                IconName::Printer,
+                SidebarAction::PrintPreview,
+            ),
             (
                 "file-export",
                 "导出",
@@ -498,6 +508,10 @@ impl JoyWord {
         let enabled = match action {
             SidebarAction::Back => self.canvas.reader.is_some(),
             SidebarAction::Save | SidebarAction::SaveAs => self.save_available(),
+            #[cfg(not(windows))]
+            SidebarAction::PrintPreview => {
+                self.canvas.reader.is_some() && self.file_change_available()
+            }
             SidebarAction::Close => self.canvas.reader.is_some() && self.file_change_available(),
             SidebarAction::Section(_) => true,
         };
@@ -531,6 +545,8 @@ impl JoyWord {
             move |v, w, cx| match action {
                 SidebarAction::Back => v.return_to_document(w, cx),
                 SidebarAction::Section(section) => v.select_file_section(section, cx),
+                #[cfg(not(windows))]
+                SidebarAction::PrintPreview => v.open_print_preview(w, cx),
                 SidebarAction::Save | SidebarAction::SaveAs => {
                     v.save_document(action == SidebarAction::SaveAs, w, cx);
                 }

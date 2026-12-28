@@ -24,12 +24,17 @@ impl Reader {
         scene
     }
 
-    #[cfg(windows)]
     pub fn print_preview_job(&self) -> Result<(PrintJob, usize), String> {
         if self.is_composing() {
             return Err("Finish or cancel the composition before previewing".into());
         }
-        let scene = self.print_scene();
+        let mut scene = self.print_scene();
+        // Match the PDF display list, not the editor's dimming, marks or prompts.
+        scene.options.display = joyword_layout::display::DisplayOptions {
+            markup: scene.options.display.markup,
+            dim_header: false,
+            ..Default::default()
+        };
         let engine = self.engine();
         let page = scene
             .layout
@@ -58,9 +63,15 @@ impl Reader {
 }
 
 impl PrintJob {
-    #[cfg(windows)]
     pub fn page_count(&self) -> usize {
         self.pages.len()
+    }
+
+    #[cfg(not(windows))]
+    pub fn preview_png(&self, index: usize) -> Result<Vec<u8>, String> {
+        let page = *self.pages.get(index).ok_or("Page is out of range")?;
+        // RasterScene enforces the same per-page pixel budget as the editor.
+        Ok(self.scene.raster(page, 1.5)?.to_png())
     }
 
     #[cfg(windows)]
@@ -396,10 +407,8 @@ mod tests {
         Ok(())
     }
 
-    #[cfg(windows)]
     #[test]
-    fn windows_print_pipeline_validates_the_selected_page_without_a_queue() -> Result<(), String> {
-        use std::{fs, process::Command};
+    fn preview_uses_current_page_and_a_stable_print_snapshot() -> Result<(), String> {
         let mut reader = Reader::blank(&AtomicBool::new(false))?;
         reader.execute("text.insert", &json!({"text":"First page"}))?;
         reader.execute("text.pageBreak", &json!({}))?;
@@ -416,6 +425,20 @@ mod tests {
         assert_eq!(reader.engine().rev(), revision);
         assert!(reader.scene().options.display.marks);
         assert_eq!(reader.print_preview_job()?.0.preview_png(1)?, second);
+        reader.execute("text.insert", &json!({"text":" later edit"}))?;
+        assert_eq!(preview.preview_png(1)?, second);
+        assert_ne!(reader.print_preview_job()?.0.preview_png(1)?, second);
+        Ok(())
+    }
+
+    #[cfg(windows)]
+    #[test]
+    fn windows_print_pipeline_validates_the_selected_page_without_a_queue() -> Result<(), String> {
+        use std::{fs, process::Command};
+        let mut reader = Reader::blank(&AtomicBool::new(false))?;
+        reader.execute("text.insert", &json!({"text":"First page"}))?;
+        reader.execute("text.pageBreak", &json!({}))?;
+        reader.execute("text.insert", &json!({"text":"Second page"}))?;
         let dir = tempfile::tempdir().map_err(|e| e.to_string())?;
         let pdf = dir.path().join("document.pdf");
         fs::write(&pdf, reader.print_job("2")?.pdf(false)?).map_err(|e| e.to_string())?;
