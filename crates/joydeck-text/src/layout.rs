@@ -1,9 +1,6 @@
 use joydeck_model::text::ListNumbering;
 
-use super::breaking::{
-    BreakParams, RawLine, Tab, break_lines, line_metrics, measure_str, tab_advance, tab_segment,
-    tabs_of,
-};
+use super::breaking::{BreakParams, RawLine, break_lines, line_metrics, measure_str, tabs_of};
 use super::run::{Deco, DecoLine, GlyphRun};
 use super::shape::{SUB_SUPER, Upright, shape_para};
 use super::style::{Cell, Opts, ParaShaped, Style, spacing_pts};
@@ -81,7 +78,7 @@ struct BoxGeom {
 }
 
 impl BoxGeom {
-    fn new(shape: &Shape, bp: &BodyProps, text_rect: Rect) -> Self {
+    fn new(bp: &BodyProps, text_rect: Rect) -> Self {
         let vert = bp.vert.unwrap_or(TextDir::Horizontal);
         let rotation = match vert {
             TextDir::Vertical
@@ -115,10 +112,9 @@ impl BoxGeom {
             .warp
             .as_deref()
             .is_some_and(joydeck_geom::warp::is_follow);
-        let wrap = bp.wrap.unwrap_or(true)
-            && !follow
-            && !matches!(bp.autofit, Some(AutoFit::Shape) if shape.text_box && !bp.wrap.unwrap_or(true));
         let ncols = bp.columns.unwrap_or(1).clamp(1, 16) as usize;
+        // PowerPoint and WPS flow text within each column even with wrap="none".
+        let wrap = !follow && (ncols > 1 || bp.wrap.unwrap_or(true));
         let col_gap = bp.col_spacing.unwrap_or(0.0).max(0.0);
         let col_w = ((inner.width() - col_gap * (ncols as f64 - 1.0)) / ncols as f64).max(1.0);
         let rtl_cols = bp.rtl_col.unwrap_or(false) && ncols > 1;
@@ -209,15 +205,7 @@ struct ParaEnv<'a> {
     indent: f64,
     mr: f64,
     bullet_w: f64,
-    first_x: f64,
-    rest_x: f64,
-    tabs: &'a [Tab],
-}
-
-impl ParaEnv<'_> {
-    fn start_x(&self, li: usize) -> f64 {
-        if li == 0 { self.first_x } else { self.rest_x }
-    }
+    breaks: BreakParams<'a>,
 }
 
 pub(crate) fn layout_scaled(
@@ -231,7 +219,7 @@ pub(crate) fn layout_scaled(
 ) -> TextLayout {
     #[cfg(test)]
     LAYOUT_PASSES.with(|n| n.set(n.get() + 1));
-    let g = BoxGeom::new(shape, bp, opts.rect);
+    let g = BoxGeom::new(bp, opts.rect);
     let shaped_paras = shape_paragraphs(ctx, shape, body, opts, scale, g.upright());
     let mut out = TextLayout {
         inner: g.inner,
@@ -338,23 +326,15 @@ fn place_paragraph(
         .as_ref()
         .map(|(s, st)| measure_str(&st.face, st.size, s).0)
         .unwrap_or(0.0);
-    let first_x = first_line_start(p.bullet.is_some(), margin, indent, bullet_w);
-    let rest_x = margin;
     let tabs = tabs_of(props);
-    let first_w = (g.col_w - first_x - mr).max(1.0);
-    let rest_w = (g.col_w - rest_x - mr).max(1.0);
-    let raw = break_lines(
-        p,
-        &BreakParams {
-            first_w,
-            rest_w,
-            wrap: g.wrap,
-            tab_stops: &tabs,
-            default_tab: props.default_tab.unwrap_or(72.0),
-            x0_first: first_x,
-            x0_rest: rest_x,
-        },
-    );
+    let breaks = BreakParams {
+        wrap_edge: g.wrap.then_some(g.col_w - mr),
+        tab_stops: &tabs,
+        default_tab: props.default_tab.unwrap_or(72.0),
+        x0_first: first_line_start(p.bullet.is_some(), margin, indent, bullet_w),
+        x0_rest: margin,
+    };
+    let raw = break_lines(p, &breaks);
     // The first paragraph's space before counts only when the body says so.
     let before = if pi == 0 && !first_last {
         0.0
@@ -371,9 +351,7 @@ fn place_paragraph(
         indent,
         mr,
         bullet_w,
-        first_x,
-        rest_x,
-        tabs: &tabs,
+        breaks,
     };
     for (li, rl) in raw.iter().enumerate() {
         let is_last = li + 1 == raw.len();
@@ -443,12 +421,8 @@ fn line_advances(env: &ParaEnv, rl: &RawLine, is_last: bool, x0: f64) -> (Vec<f6
                 .map(|(f, st)| measure_str(f, st.size, "-").0)
                 .unwrap_or(0.0)
         } else if c.ch == '\t' {
-            tab_advance(
-                x0 + x,
-                env.tabs,
-                p.props.default_tab.unwrap_or(72.0),
-                tab_segment(&p.cells, rl.start + k),
-            )
+            // Alignment uses only the visible part of a field that broke across lines.
+            env.breaks.tab_advance(x0 + x, line_cells, k)
         } else {
             c.adv
         };
@@ -586,7 +560,7 @@ fn line_bullet(
         };
         let shifted = align == Align::Center || end_aligned;
         let b = if shifted && p.cells.is_empty() {
-            content_shift + env.first_x - env.bullet_w
+            content_shift + env.breaks.x0_first - env.bullet_w
         } else {
             (env.margin + env.indent).max(0.0) + if shifted { content_shift } else { 0.0 }
         };
@@ -636,7 +610,7 @@ fn place_line(
         0.0
     };
     flow.y += lh;
-    let x0 = env.start_x(li);
+    let x0 = env.breaks.start_x(li);
     let avail = (g.col_w - x0 - env.mr).max(0.0);
     let n = rl.end.saturating_sub(rl.start);
     let line_cells = p.cells.get(rl.start..rl.end).unwrap_or(&[]);
