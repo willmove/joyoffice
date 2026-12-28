@@ -128,7 +128,7 @@ impl Grid {
 
 #[cfg(test)]
 mod tests {
-    use super::*;
+    use super::{Chart, Command, ContentAction, Grid, UiLocale};
     use joydeck_model::chart::ChartType;
 
     #[test]
