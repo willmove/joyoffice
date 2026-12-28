@@ -5,14 +5,18 @@ use crate::{Arg, Ctx};
 /// Fixed clock (2026-10-07 12:00) and a deterministic random generator.
 pub struct TestCtx {
     pub state: u64,
+    pub profile: crate::CalculationProfile,
     pub sys: DateSystem,
 }
 impl Default for TestCtx {
     fn default() -> Self {
-        TestCtx { state: 0x2545_F491_4F6C_DD1D, sys: DateSystem::D1900 }
+        TestCtx { profile: crate::CalculationProfile::Portable, state: 0x2545_F491_4F6C_DD1D, sys: DateSystem::D1900 }
     }
 }
 impl Ctx for TestCtx {
+    fn calculation_profile(&self) -> crate::CalculationProfile {
+        self.profile
+    }
     fn date_system(&self) -> DateSystem {
         self.sys
     }

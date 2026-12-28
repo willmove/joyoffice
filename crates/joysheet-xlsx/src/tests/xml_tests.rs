@@ -140,3 +140,25 @@ fn numbers() {
     assert_eq!(num(1.5e20), "1.5E20");
     assert_eq!("1.5E20".parse::<f64>().unwrap(), 1.5e20);
 }
+
+#[test]
+fn formula_caches_keep_unpaired_units_and_protect_literal_escapes() {
+    assert_eq!(encode_formula_cache("★_xDE00_\u{80}"), "★_xDE00_\u{80}");
+    for s in ["_x0041_", "_xD83D__xDE00_", "_x005F_xDE00_", "a\rb\u{1}", "_xDE00_"] {
+        assert_eq!(decode_xstring(&encode_formula_cache(s)), s);
+    }
+    assert_eq!(encode_xstring("_xDE00_"), "_x005F_xDE00_");
+}
+
+#[test]
+fn workbook_version_resolves_namespace_and_roundtrips() {
+    use crate::{read_xlsx, tests::minimal, write_xlsx};
+    let other = r#"<ext uri="other" xmlns:x="urn:other"><x:version setVersion="9"/></ext>"#;
+    let cv = r#"<ext uri="cv" xmlns:v="http://schemas.microsoft.com/office/spreadsheetml/2024/workbookCompatibilityVersion"><v:version setVersion="2"/></ext>"#;
+    for (fragment, expected) in [(String::new(), 1), (format!("<extLst>{other}</extLst>"), 1), (format!("<extLst>{other}{cv}</extLst>"), 2)] {
+        let (book, _) = read_xlsx(&minimal("<sheetData/>", &[], "", &fragment)).unwrap();
+        assert_eq!(book.xlsx_compatibility_version, Some(expected));
+        let (reopened, _) = read_xlsx(&write_xlsx(&book).unwrap()).unwrap();
+        assert_eq!(reopened.xlsx_compatibility_version, Some(expected));
+    }
+}

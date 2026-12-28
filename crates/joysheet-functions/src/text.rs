@@ -2,6 +2,7 @@
 
 mod classic;
 mod format;
+mod mac_chinese;
 mod modern;
 
 use crate::util::{A, S};
@@ -10,7 +11,7 @@ use classic::{
     char_fn, clean, code, concat, concatenate, exact, find, identity, left, len, lower, mid, proper, replace, rept, right, search, substitute, t_fn,
     textjoin, trim, unichar, unicode, upper,
 };
-use format::{arraytotext, bahttext, dollar, fixed, numbervalue, value, valuetotext};
+use format::{arraytotext, bahttext, dollar, fixed, numbervalue, usdollar, value, valuetotext};
 #[cfg(test)]
 use modern::{expand_capped, template};
 use modern::{regexextract, regexreplace, regextest, textafter, textbefore, textsplit};
@@ -100,7 +101,7 @@ pub(crate) fn specs() -> Vec<FnSpec> {
             fixed
         ),
         f!("DOLLAR", 1, 2, Text, S, "DOLLAR(number, [decimals])", "Formats a number as currency text.", dollar),
-        f!("USDOLLAR", 1, 2, Compatibility, S, "USDOLLAR(number, [decimals])", "Formats a number as currency text, like DOLLAR.", dollar),
+        f!("USDOLLAR", 1, 2, Compatibility, S, "USDOLLAR(number, [decimals])", "Formats a number as US dollar text.", usdollar),
         f!("BAHTTEXT", 1, 1, Text, S, "BAHTTEXT(number)", "Spells out a number in Thai words with Baht.", bahttext),
         f!("T", 1, 1, Text, S, "T(value)", "Returns the value if it is text, otherwise empty text.", t_fn),
         f!(

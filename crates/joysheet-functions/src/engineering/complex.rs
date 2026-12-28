@@ -118,7 +118,7 @@ impl Cx {
         acc
     }
 
-    fn powf(self, exponent: f64) -> R<Self> {
+    pub(super) fn powf(self, exponent: f64) -> R<Self> {
         if self.is_zero() {
             return if exponent > 0.0 { Ok(Self::new(0.0, 0.0)) } else { Err(CellError::Num) };
         }
@@ -286,10 +286,10 @@ pub(super) fn imsub(args: &[Arg], _ctx: &mut dyn Ctx) -> R<Value> {
     im_binary(args, |x, y| Ok(x.sub(y)))
 }
 
-pub(super) fn impower(args: &[Arg], _ctx: &mut dyn Ctx) -> R<Value> {
+pub(super) fn impower(args: &[Arg], ctx: &mut dyn Ctx) -> R<Value> {
     let (z, sfx) = complex_arg(args, 0)?;
     let exponent = num(args, 1)?;
-    let res = if exponent == exponent.trunc() && exponent.abs() <= 64.0 && !z.is_zero() {
+    let res = if !ctx.calculation_profile().excel_mac() && exponent == exponent.trunc() && exponent.abs() <= 64.0 && !z.is_zero() {
         let powered = z.pow_int(exponent.abs() as u32);
         if exponent < 0.0 { ONE.div(powered)? } else { powered }
     } else {

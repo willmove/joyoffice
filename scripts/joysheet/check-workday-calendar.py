@@ -64,7 +64,10 @@ def board(cli, book, rows, language):
     return [row[0] for row in grid]
 
 
-def save(cli, book, dest, language, *, edit_cell="L1"):
+def save(cli, book, dest, language, *, edit_cell="L1", profile=None):
+    env = {**os.environ, "LC_ALL": REGIONS[language]}
+    if profile is not None:
+        env["JOYSHEET_CALC_PROFILE"] = profile
     subprocess.run(
         [
             cli,
@@ -77,7 +80,7 @@ def save(cli, book, dest, language, *, edit_cell="L1"):
             dest,
             "--quiet",
         ],
-        env={**os.environ, "LC_ALL": REGIONS[language]},
+        env=env,
         check=True,
         capture_output=True,
         timeout=60,

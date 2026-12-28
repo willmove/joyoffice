@@ -28,7 +28,8 @@
 [实测记录与复跑入口](validation/20261227-macos/README.md)区分正式包、开发构建、系统输入、自动化和仍需人工或其他硬件验证的范围。
 
 - [x] **Sheet macOS C6 公式粘贴** 复现、修复并复测，公式和值在粘贴、重算和重开时均正确。修复尚未发布。
-- [x] **S-CALC · Excel 实时重算复核** 本机 Excel 16.118.1 对 4 族 8 个导出文件执行完整重算，[524/604 相符](validation/20261227-macos/real-excel.json)。历史 16.115 未复装，差异处理保留在 B2。
+- [x] **S-CALC · Excel 实时重算复核** 本机 Excel 16.118.1 对 4 族 8 个导出文件执行完整重算，[524/604 相符](validation/20261227-macos/real-excel.json)。历史 16.115 未复装。
+- [x] **S-CALC · Excel 重算差异** 2026-12-28 修复原有 80 格差异。原样本、公式及数值容差不变，Excel 16.118.1 完整重算、JoySheet 回读各 [604/604 相符](../joysheet/validation/20261228-excel-mac.md)。另测中文地区边界 578 格。
 - [x] **Markdown 回写可靠性清单** [指南](../joyword/guide/text-exchange.md)列出格式、结构、旧草稿和源文件变化时的处理方式。四类格式已补覆盖保护与撤销回归。
 - [x] **SUITE-04 更新命名** [指引](RELEASE-PLATFORMS.md)已明确 0.5.0 需手动升级一次，0.6.0 实窗识别 0.6.1 的新命名。在线安装仍属于 SUITE-02。
 - [x] **SUITE-06 v0.6.0 产物核对** [48 个包及配套校验文件](validation/20261227-macos/release-review.json)通过，18 组安装与便携产物的对应 GUI/CLI 一致。macOS 以应用包内程序为准，额外独立副本的摘要差异已单列。
@@ -67,7 +68,6 @@
 
 - [ ] **S-CALC · 公式长尾** 已修正 AMORDEGRC 与 ACCRINT 并完成[原生实测](../joysheet/validation/20261226-financial.md)。仍需覆盖其余概率分布、ETS、证券与货币时间价值、工程单位换算及逐族迁移回退。修复两项计算不代表整族迁移完成。出处：[REFACTOR-ROADMAP S-CALC 行](REFACTOR-ROADMAP.md)、[CRAFT-REPLACEMENT-PLAN](CRAFT-REPLACEMENT-PLAN.md)。
 - [ ] **S-CALC · 文件对象** 已验证 XLSX 创建时间、最后修改时间和修改人保留、明确地区格式、两种日期系统及 Office/WPS 副本读回。继续核查未覆盖的 XLS、XLSB、XLSX 对象及原格式保留。出处：[REFACTOR-ROADMAP S-CALC 文件对象行](REFACTOR-ROADMAP.md)。
-- [ ] **S-CALC · Excel 重算差异** 逐族核查[80 个差异](validation/20261227-macos/real-excel.json)，区分条件与通配符、补充字符和编码、地区货币符号、复数与贝塞尔数值误差。保持参考文件与原有容差。
 - [ ] **M8 总验收** 高级图库/向导与 Excel 的保留差异收口或明确归类；M0–M8 阶段验收条件逐项关闭。出处：[EXCEL-RIBBON-PARITY](../joysheet/EXCEL-RIBBON-PARITY.md)、[MIGRATION](../joysheet/MIGRATION.md)、[M8](../joysheet/M8.md)。
 - [x] **M7.4 / 更新源口径核对** [共享更新器](../../crates/joyoffice-update/src/lib.rs) 已接入固定 GitHub Releases，Windows 与 UOS 有设置保存和联网检查记录。已同步 CONTROL、STATUS 和 MIGRATION，真实提权升级和签名仍归 C 组。出处：[MIGRATION M7.4 行](../joysheet/MIGRATION.md)、[STATUS 12-15](../joysheet/STATUS.md)。
 
@@ -110,7 +110,7 @@
 ## 建议执行顺序
 
 1. **A 组 JoyDeck UI 切片** 优先完成 JD-305 制表位与页脚和 JD-508 插入页缺项。JD-701 继续补动画创作及切换声音。每个切片都应构建、实窗操作、保存重开。
-2. **B2 Sheet 公式长尾** 以 [财务函数原生对照](../joysheet/validation/20261226-financial.md) 为起点，继续覆盖其他证券和概率分布函数，处理 Excel 实时重算差异并补回退登记。
+2. **B2 Sheet 公式长尾** 以 [财务函数原生对照](../joysheet/validation/20261226-financial.md) 为起点，继续覆盖其他证券和概率分布函数，补充新样本的 Excel 实时重算和回退登记。
 3. **B3 Word 打印闭环 + JW-810/899 收尾**：打印队列/出纸验收后，清理重复实现并推进宿主替换总验收。
 4. **C 组分发资格**：签名/公证、安装/升级回退、许可正文——正式发行的共同前置，可与 1–3 并行。
 5. **D/E 组**：按环境可得性补真机与性能资格，继续验证 Linux 外部剪贴板。

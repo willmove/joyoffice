@@ -2,7 +2,7 @@
 //! `AVERAGEIF`, `AVERAGEIFS`, `MAXIFS`, `MINIFS`) using pre-compiled criteria and constant-space
 //! accumulators.
 
-use joysheet_core::{CellError, DateSystem, Value};
+use joysheet_core::{CellError, Value};
 
 use crate::criteria::Criterion;
 use crate::util::{R, arg, has, num_val};
@@ -97,7 +97,7 @@ impl Fold {
     }
 }
 
-fn compile_pairs<'a>(a: &'a [Arg], first_pair: usize, rows: usize, cols: usize, date_system: DateSystem) -> R<Vec<(GridView<'a>, Criterion)>> {
+fn compile_pairs<'a>(a: &'a [Arg], first_pair: usize, rows: usize, cols: usize, c: &dyn Ctx) -> R<Vec<(GridView<'a>, Criterion)>> {
     let rest = a.get(first_pair..).unwrap_or(&[]);
     if rest.is_empty() || rest.len() % 2 != 0 {
         return Err(CellError::Value);
@@ -116,8 +116,7 @@ fn compile_pairs<'a>(a: &'a [Arg], first_pair: usize, rows: usize, cols: usize, 
             Value::Array(arr) => arr.data.first().unwrap_or(&Value::Empty),
             other => other,
         };
-        let criterion =
-            if single_pair { Criterion::parse_arg_in(crit_val, date_system)? } else { Criterion::parse_arg_truncated_in(crit_val, date_system) };
+        let criterion = Criterion::aggregate(crit_val, c, !single_pair)?;
         pairs.push((grid, criterion));
     }
     Ok(pairs)
@@ -134,9 +133,9 @@ fn all_match(pairs: &[(GridView<'_>, Criterion)], idx: usize) -> bool {
     true
 }
 
-fn fold_ifs(a: &[Arg], kind: Aggregate, date_system: DateSystem) -> R<Value> {
+fn fold_ifs(a: &[Arg], kind: Aggregate, c: &dyn Ctx) -> R<Value> {
     let target = GridView::from_value(&arg(a, 0)?.value);
-    let pairs = compile_pairs(a, 1, target.rows, target.cols, date_system)?;
+    let pairs = compile_pairs(a, 1, target.rows, target.cols, c)?;
     let mut fold = Fold::new(kind);
     let total = target.len().min(target.cells.len());
     if let [(grid, criterion)] = pairs.as_slice() {
@@ -155,13 +154,13 @@ fn fold_ifs(a: &[Arg], kind: Aggregate, date_system: DateSystem) -> R<Value> {
     fold.finish()
 }
 
-fn fold_if(a: &[Arg], kind: Aggregate, date_system: DateSystem) -> R<Value> {
+fn fold_if(a: &[Arg], kind: Aggregate, c: &dyn Ctx) -> R<Value> {
     let range = GridView::from_value(&arg(a, 0)?.value);
     let crit_val = match &arg(a, 1)?.value {
         Value::Array(arr) => arr.data.first().unwrap_or(&Value::Empty),
         other => other,
     };
-    let criterion = Criterion::parse_arg_in(crit_val, date_system)?;
+    let criterion = Criterion::aggregate(crit_val, c, false)?;
     let mut fold = Fold::new(kind);
     if !has(a, 2) {
         for cell in range.cells.iter().take(range.len()) {
@@ -199,7 +198,7 @@ pub(super) fn countif(a: &[Arg], c: &mut dyn Ctx) -> R<Value> {
         Value::Array(arr) => arr.data.first().unwrap_or(&Value::Empty),
         other => other,
     };
-    let criterion = Criterion::parse_arg_in(crit_val, c.date_system())?;
+    let criterion = Criterion::aggregate(crit_val, c, false)?;
     let mut count = 0usize;
     for cell in range.cells.iter().take(range.len()) {
         if criterion.matches(cell) {
@@ -211,7 +210,7 @@ pub(super) fn countif(a: &[Arg], c: &mut dyn Ctx) -> R<Value> {
 
 pub(super) fn countifs(a: &[Arg], c: &mut dyn Ctx) -> R<Value> {
     let first = GridView::from_value(&arg(a, 0)?.value);
-    let pairs = compile_pairs(a, 0, first.rows, first.cols, c.date_system())?;
+    let pairs = compile_pairs(a, 0, first.rows, first.cols, c)?;
     let total = first.len().min(first.cells.len());
     let mut count = 0usize;
     if let [(grid, criterion)] = pairs.as_slice() {
@@ -231,25 +230,25 @@ pub(super) fn countifs(a: &[Arg], c: &mut dyn Ctx) -> R<Value> {
 }
 
 pub(super) fn sumif(a: &[Arg], c: &mut dyn Ctx) -> R<Value> {
-    fold_if(a, Aggregate::Sum, c.date_system())
+    fold_if(a, Aggregate::Sum, c)
 }
 
 pub(super) fn averageif(a: &[Arg], c: &mut dyn Ctx) -> R<Value> {
-    fold_if(a, Aggregate::Average, c.date_system())
+    fold_if(a, Aggregate::Average, c)
 }
 
 pub(super) fn sumifs(a: &[Arg], c: &mut dyn Ctx) -> R<Value> {
-    fold_ifs(a, Aggregate::Sum, c.date_system())
+    fold_ifs(a, Aggregate::Sum, c)
 }
 
 pub(super) fn averageifs(a: &[Arg], c: &mut dyn Ctx) -> R<Value> {
-    fold_ifs(a, Aggregate::Average, c.date_system())
+    fold_ifs(a, Aggregate::Average, c)
 }
 
 pub(super) fn maxifs(a: &[Arg], c: &mut dyn Ctx) -> R<Value> {
-    fold_ifs(a, Aggregate::Max, c.date_system())
+    fold_ifs(a, Aggregate::Max, c)
 }
 
 pub(super) fn minifs(a: &[Arg], c: &mut dyn Ctx) -> R<Value> {
-    fold_ifs(a, Aggregate::Min, c.date_system())
+    fold_ifs(a, Aggregate::Min, c)
 }

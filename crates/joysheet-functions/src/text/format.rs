@@ -119,10 +119,18 @@ pub(super) fn fixed(a: &[Arg], _c: &mut dyn Ctx) -> R<Value> {
     text_val(if r < 0.0 { format!("-{body}") } else { body })
 }
 
-pub(super) fn dollar(a: &[Arg], _c: &mut dyn Ctx) -> R<Value> {
+pub(super) fn dollar(a: &[Arg], ctx: &mut dyn Ctx) -> R<Value> {
+    currency(a, if ctx.calculation_profile().mainland_china() { "¥" } else { "$" })
+}
+
+pub(super) fn usdollar(a: &[Arg], _ctx: &mut dyn Ctx) -> R<Value> {
+    currency(a, "$")
+}
+
+fn currency(a: &[Arg], symbol: &str) -> R<Value> {
     let (r, d) = rounded(a, 2.0)?;
     let body = format_fixed(r, d, true);
-    text_val(if r < 0.0 { format!("(${body})") } else { format!("${body}") })
+    text_val(if r < 0.0 { format!("({symbol}{body})") } else { format!("{symbol}{body}") })
 }
 
 // ---------------------------------------------------------------------------------------------

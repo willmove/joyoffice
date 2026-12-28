@@ -13,7 +13,7 @@
 
 use joysheet_core::{CellError, Value};
 
-use crate::criteria::wildcard_find;
+use crate::criteria::wildcard_find_for;
 use crate::util::{MAX_TEXT, R, arg, boolean, has, num, num_val, opt_num, scalar, text, text_val};
 use crate::{Arg, Ctx};
 
@@ -186,12 +186,57 @@ pub(super) fn right(a: &[Arg], _c: &mut dyn Ctx) -> R<Value> {
     text_val(s.get(start..).unwrap_or(""))
 }
 
-pub(super) fn mid(a: &[Arg], _c: &mut dyn Ctx) -> R<Value> {
+// Unpaired UTF-16 units survive nested calls as ST_Xstring escapes. Never
+// decode ordinary _xHHHH_ literals here or interpret arbitrary user text as XML.
+fn legacy_units(mut s: &str) -> impl Iterator<Item = u16> + '_ {
+    let mut trail = None;
+    std::iter::from_fn(move || {
+        if let Some(unit) = trail.take() {
+            return Some(unit);
+        }
+        if s.starts_with("_x")
+            && s.as_bytes().get(6) == Some(&b'_')
+            && let Some(unit) = s.get(2..6).and_then(|hex| u16::from_str_radix(hex, 16).ok())
+            && (0xD800..=0xDFFF).contains(&unit)
+        {
+            s = &s[7..];
+            return Some(unit);
+        }
+        let ch = s.chars().next()?;
+        s = &s[ch.len_utf8()..];
+        let mut buf = [0; 2];
+        let encoded = ch.encode_utf16(&mut buf);
+        trail = encoded.get(1).copied();
+        encoded.first().copied()
+    })
+}
+
+// Version 1 slices code units. If the cut separates a surrogate pair, retain
+// the unmatched unit in the same ST_Xstring form used by the XLSX reader.
+fn from_units(units: impl Iterator<Item = u16>) -> R<Value> {
+    use std::fmt::Write;
+    let mut out = String::new();
+    for ch in char::decode_utf16(units) {
+        match ch {
+            Ok(c) => out.push(c),
+            Err(e) => write!(out, "_x{:04X}_", e.unpaired_surrogate()).map_err(|_| CellError::Value)?,
+        }
+        if out.len() > MAX_TEXT * 4 {
+            return Err(CellError::Value);
+        }
+    }
+    check_len(out)
+}
+
+pub(super) fn mid(a: &[Arg], ctx: &mut dyn Ctx) -> R<Value> {
     let s = text(a, 0)?;
     let start = start_arg(a, 1)? - 1;
     let n = count_arg(a, 2, 0.0)?;
     if n == 0 || s.is_empty() {
         return text_val("");
+    }
+    if ctx.calculation_profile().legacy_utf16() && (!s.is_ascii() || s.contains("_x")) {
+        return from_units(legacy_units(&s).skip(start).take(n));
     }
     if s.is_ascii() {
         let b0 = start.min(s.len());
@@ -206,8 +251,10 @@ pub(super) fn mid(a: &[Arg], _c: &mut dyn Ctx) -> R<Value> {
     text_val(s.get(b0..b1).unwrap_or(""))
 }
 
-pub(super) fn len(a: &[Arg], _c: &mut dyn Ctx) -> R<Value> {
-    num_val(char_len(&text(a, 0)?) as f64)
+pub(super) fn len(a: &[Arg], ctx: &mut dyn Ctx) -> R<Value> {
+    let s = text(a, 0)?;
+    let len = if ctx.calculation_profile().legacy_utf16() { legacy_units(&s).count() } else { char_len(&s) };
+    num_val(len as f64)
 }
 
 pub(super) fn lower(a: &[Arg], _c: &mut dyn Ctx) -> R<Value> {
@@ -311,11 +358,14 @@ pub(super) fn substitute(a: &[Arg], _c: &mut dyn Ctx) -> R<Value> {
     }
 }
 
-pub(super) fn replace(a: &[Arg], _c: &mut dyn Ctx) -> R<Value> {
+pub(super) fn replace(a: &[Arg], ctx: &mut dyn Ctx) -> R<Value> {
     let s = text(a, 0)?;
     let start = start_arg(a, 1)? - 1;
     let n = count_arg(a, 2, 0.0)?;
     let new = text(a, 3)?;
+    if ctx.calculation_profile().legacy_utf16() && (!s.is_ascii() || s.contains("_x")) {
+        return from_units(legacy_units(&s).take(start).chain(legacy_units(&new)).chain(legacy_units(&s).skip(start.saturating_add(n))));
+    }
     let (b0, b1) = if s.is_ascii() {
         let b0 = start.min(s.len());
         let b1 = b0.saturating_add(n).min(s.len());
@@ -354,9 +404,26 @@ pub(super) fn rept(a: &[Arg], _c: &mut dyn Ctx) -> R<Value> {
     text_val(s.repeat(n as usize))
 }
 
-fn find_impl(a: &[Arg], wild: bool) -> R<Value> {
-    let needle = text(a, 0)?;
-    let hay = text(a, 1)?;
+// Map each surrogate to a distinct supplementary scalar for matching only.
+// All input, including private-use characters, goes through UTF-16 first, so
+// no real scalar can collide. A wildcard then consumes exactly one unit.
+fn search_units(s: String) -> String {
+    if s.is_ascii() && !s.contains("_x") {
+        return s;
+    }
+    legacy_units(&s)
+        .map(|u| {
+            let unit = u32::from(u);
+            char::from_u32(unit).or_else(|| char::from_u32(0x10000 + unit)).unwrap_or(char::REPLACEMENT_CHARACTER)
+        })
+        .collect()
+}
+
+fn find_impl(a: &[Arg], wild: bool, ctx: &dyn Ctx) -> R<Value> {
+    let profile = ctx.calculation_profile();
+    let units = |s| if profile.legacy_utf16() { search_units(s) } else { s };
+    let needle = units(text(a, 0)?);
+    let hay = units(text(a, 1)?);
     let start_f = opt_num(a, 2, 1.0)?;
     let hay_chars = char_len(&hay);
     if start_f.is_nan() || start_f < 1.0 || start_f > hay_chars.max(1) as f64 {
@@ -367,7 +434,7 @@ fn find_impl(a: &[Arg], wild: bool) -> R<Value> {
         return num_val((start + 1) as f64);
     }
     let pos = if wild {
-        wildcard_find(&needle, &hay, start)
+        wildcard_find_for(&needle, &hay, start, profile.excel_mac())
     } else {
         let start_byte = char_byte_offset(&hay, start);
         hay.get(start_byte..).and_then(|slice| {
@@ -381,20 +448,26 @@ fn find_impl(a: &[Arg], wild: bool) -> R<Value> {
     }
 }
 
-pub(super) fn find(a: &[Arg], _c: &mut dyn Ctx) -> R<Value> {
-    find_impl(a, false)
+pub(super) fn find(a: &[Arg], c: &mut dyn Ctx) -> R<Value> {
+    find_impl(a, false, c)
 }
 
-pub(super) fn search(a: &[Arg], _c: &mut dyn Ctx) -> R<Value> {
-    find_impl(a, true)
+pub(super) fn search(a: &[Arg], c: &mut dyn Ctx) -> R<Value> {
+    find_impl(a, true, c)
 }
 
 pub(super) fn exact(a: &[Arg], _c: &mut dyn Ctx) -> R<Value> {
     Ok(Value::Bool(text(a, 0)? == text(a, 1)?))
 }
 
-pub(super) fn char_fn(a: &[Arg], _c: &mut dyn Ctx) -> R<Value> {
+pub(super) fn char_fn(a: &[Arg], ctx: &mut dyn Ctx) -> R<Value> {
     let n = num(a, 0)?.trunc();
+    if ctx.calculation_profile().mainland_china() {
+        if !(1.0..=65535.0).contains(&n) {
+            return Err(CellError::Value);
+        }
+        return text_val(super::mac_chinese::decode(n as u16).ok_or(CellError::Value)?.to_string());
+    }
     if !(1.0..=255.0).contains(&n) {
         return Err(CellError::Value);
     }
@@ -403,10 +476,13 @@ pub(super) fn char_fn(a: &[Arg], _c: &mut dyn Ctx) -> R<Value> {
     text_val(char::from_u32(cp).map(String::from).unwrap_or_default())
 }
 
-pub(super) fn code(a: &[Arg], _c: &mut dyn Ctx) -> R<Value> {
+pub(super) fn code(a: &[Arg], ctx: &mut dyn Ctx) -> R<Value> {
     let s = text(a, 0)?;
     let ch = s.chars().next().ok_or(CellError::Value)?;
     let cp = ch as u32;
+    if ctx.calculation_profile().mainland_china() {
+        return num_val(f64::from(super::mac_chinese::encode(ch)));
+    }
     let code = if cp < 128 || (160..256).contains(&cp) {
         cp
     } else if let Some(i) = CP1252.iter().position(|&x| x == cp) {

@@ -38,3 +38,12 @@ class ExcelRecalculation(unittest.TestCase):
         before = [("BETA.DIST(1E-10,1,5,TRUE)", "n", "0")]
         after = [("BETA.DIST(0.0000000001,1,5,TRUE)", "n", "1")]
         self.assertEqual(self.compare(before, after)["matched"], 0)
+
+    def test_reopen_and_supplemental_mismatches_fail_the_run(self):
+        book = {"differences": [], "reopenDifferences": []}
+        report = {"workbooks": {"base": book}}
+        self.assertEqual(probe.failure_count(report), 0)
+        book["reopenDifferences"].append("G2")
+        self.assertEqual(probe.failure_count(report), 1)
+        report["supplemental"] = {"differences": ["G4"], "reopenDifferences": []}
+        self.assertEqual(probe.failure_count(report), 2)
