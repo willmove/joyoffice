@@ -70,6 +70,7 @@ pub struct Dispatcher {
     revision: u64,
     jobs: BTreeMap<u64, Job>,
     next_job: u64,
+    first_visible_job: u64,
     completed: BTreeMap<String, ([u8; 32], Value)>,
     completed_bytes: usize,
     _scratch: Scratch,
@@ -92,6 +93,7 @@ impl Dispatcher {
             revision: 0,
             jobs: BTreeMap::new(),
             next_job: 1,
+            first_visible_job: 1,
             completed: BTreeMap::new(),
             completed_bytes: 0,
             _scratch: Scratch::new()?,
@@ -142,6 +144,7 @@ impl Dispatcher {
             self.comparison = None;
             self.cancel_jobs();
             self.show = None;
+            self.first_visible_job = self.next_job;
             self.completed.clear();
             self.completed_bytes = 0;
             self.attached_generation = Some(generation);
@@ -153,6 +156,11 @@ impl Dispatcher {
             self.document_id = (u64::from_le_bytes(nonce) & ((1 << 53) - 1)).max(1);
             self.revision = 0;
         }
+        // Invalidate old handles immediately, without joining a busy renderer on
+        // the GUI thread. Until it exits it still counts against the job budget.
+        self.jobs.retain(|id, job| {
+            *id >= self.first_visible_job || job.thread.as_ref().is_some_and(|t| !t.is_finished())
+        });
         self.editor = live.take();
         let state = self.live_state();
         if self.attached_state.is_some_and(|old| old != state) {
@@ -176,6 +184,11 @@ impl Dispatcher {
     }
     fn cancel_jobs(&mut self) {
         for job in self.jobs.values() {
+            if let Ok(mut status) = job.status.lock()
+                && status["state"] == "running"
+            {
+                status["cancelRequested"] = json!(true);
+            }
             job.cancel.cancel();
         }
     }
@@ -264,6 +277,9 @@ impl Dispatcher {
             "jobs.get" | "jobs.cancel" | "jobs.release"
         ) {
             let id = p["jobId"].as_u64().ok_or("missing jobId")?;
+            if id < self.first_visible_job {
+                return Err("job missing".into());
+            }
             let job = self.jobs.get(&id).ok_or("job missing")?;
             let mut status = job.status.lock().map_err(|_| "job status unavailable")?;
             if r.method == "jobs.release" {

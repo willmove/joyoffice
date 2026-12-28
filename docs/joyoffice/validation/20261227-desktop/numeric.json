@@ -1,0 +1,110 @@
+{
+  "1900-baseline": {
+    "tests": 774,
+    "binarySha256": "f5083e7a08de6150156db0fa86ceef6986bf2cabfe65373654dc61d193662be5",
+    "mismatches": {
+      "BINOM.INV": 155,
+      "CONFIDENCE.NORM": 5,
+      "CONFIDENCE": 5,
+      "FISHER": 4,
+      "HYPGEOM.DIST": 2,
+      "TBILLEQ": 8,
+      "DISC": 12,
+      "YIELDDISC": 12,
+      "FORECAST.ETS.STAT": 2,
+      "FORECAST.ETS": 2
+    },
+    "reopenedMismatches": {
+      "BINOM.INV": 155,
+      "CONFIDENCE.NORM": 5,
+      "CONFIDENCE": 5,
+      "FISHER": 4,
+      "HYPGEOM.DIST": 2,
+      "TBILLEQ": 8,
+      "DISC": 12,
+      "YIELDDISC": 12,
+      "FORECAST.ETS.STAT": 2,
+      "FORECAST.ETS": 2
+    }
+  },
+  "1900-candidate": {
+    "tests": 774,
+    "binarySha256": "e7c48a12ffb1e1e2cf0726d6ae81d9c4c201baab05652e700078082b1b7c324b",
+    "mismatches": {},
+    "reopenedMismatches": {}
+  },
+  "1900-external": {
+    "tests": 774,
+    "sourceSha256": "9831f989a1fee28fd5320ab79b5b9d76a5eb0020a3f133b433cac6b416ef84e6",
+    "mismatches": {
+      "CONFIDENCE.NORM": 7,
+      "FISHER": 4,
+      "HYPGEOM.DIST": 143,
+      "TBILLEQ": 19,
+      "TBILLPRICE": 18,
+      "YIELDDISC": 13,
+      "INTRATE": 12,
+      "FORECAST.ETS.STAT": 5,
+      "FORECAST.ETS": 3
+    },
+    "mismatchTypes": {
+      "#NAME?": 220,
+      "number": 4
+    },
+    "candidateMismatches": {}
+  },
+  "1904-baseline": {
+    "tests": 774,
+    "binarySha256": "f5083e7a08de6150156db0fa86ceef6986bf2cabfe65373654dc61d193662be5",
+    "mismatches": {
+      "BINOM.INV": 155,
+      "CONFIDENCE.NORM": 5,
+      "CONFIDENCE": 5,
+      "FISHER": 4,
+      "HYPGEOM.DIST": 2,
+      "TBILLEQ": 8,
+      "DISC": 12,
+      "YIELDDISC": 12,
+      "FORECAST.ETS.STAT": 2,
+      "FORECAST.ETS": 2
+    },
+    "reopenedMismatches": {
+      "BINOM.INV": 155,
+      "CONFIDENCE.NORM": 5,
+      "CONFIDENCE": 5,
+      "FISHER": 4,
+      "HYPGEOM.DIST": 2,
+      "TBILLEQ": 8,
+      "DISC": 12,
+      "YIELDDISC": 12,
+      "FORECAST.ETS.STAT": 2,
+      "FORECAST.ETS": 2
+    }
+  },
+  "1904-candidate": {
+    "tests": 774,
+    "binarySha256": "e7c48a12ffb1e1e2cf0726d6ae81d9c4c201baab05652e700078082b1b7c324b",
+    "mismatches": {},
+    "reopenedMismatches": {}
+  },
+  "1904-external": {
+    "tests": 774,
+    "sourceSha256": "38fbdbec1e0d06a8a90121880a252c4a2e0cec212ff308c1608f5fb703e5ea16",
+    "mismatches": {
+      "CONFIDENCE.NORM": 7,
+      "FISHER": 4,
+      "HYPGEOM.DIST": 143,
+      "TBILLEQ": 19,
+      "TBILLPRICE": 18,
+      "YIELDDISC": 13,
+      "INTRATE": 12,
+      "FORECAST.ETS.STAT": 5,
+      "FORECAST.ETS": 3
+    },
+    "mismatchTypes": {
+      "#NAME?": 220,
+      "number": 4
+    },
+    "candidateMismatches": {}
+  }
+}

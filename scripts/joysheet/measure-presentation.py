@@ -49,7 +49,7 @@ def main():
         schedule=[17,88,17,88]+[17,88]*10
         hashes={}
         samples=[]
-        with display_stream(args.observer.resolve(),proc.pid,crop,out) as (frames,match):
+        with display_stream(args.observer.resolve(),proc.pid,crop,out) as (frames,match,timing):
             time.sleep(1)
             for i,v in enumerate(schedule):
                 call("ui.cell.click",cell="A1")
@@ -68,10 +68,10 @@ def main():
                     stamp,_=match(begin,hashes[v])
                     if i>=4:
                         samples.append(round((stamp-begin)/1e6,4))
-    method="ScreenCaptureKit WindowServer displayTime" if platform.system()=="Darwin" else "X Present pixmap CompleteNotify UST, crop read at event delivery"
+    method="ScreenCaptureKit WindowServer displayTime" if platform.system()=="Darwin" else "X Present pixmap CompleteNotify UST (lead <= 1 ms clamped to receipt), crop read at event delivery"
     report={"system":platform.platform(),"rows":args.rows,"binarySha256":digest(args.binary),"method":method,
             "origin":"immediately before sending the edit.commit request over the loopback control transport",
-            "crop":crop,"alternatingCellPixelHashes":list(hashes.values()),"samplesMs":samples,"p95Ms":sorted(samples)[18]}
+            "crop":crop,"alternatingCellPixelHashes":list(hashes.values()),"observerTiming":timing,"samplesMs":samples,"p95Ms":sorted(samples)[18]}
     (out/"report.json").write_text(json.dumps(report,indent=2)+"\n")
 
 

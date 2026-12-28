@@ -443,10 +443,39 @@ pub(super) fn binom_dist_range(a: &[Arg], _: C) -> R<Value> {
     num_val(range.clamp(0.0, 1.0))
 }
 
+/// At a CDF boundary a rounded beta integral can select the next integer.
+/// For small dyadic distributions the entire probability space fits in the
+/// 53-bit significand. Accumulate exact event counts and compare inclusively.
+fn exact_binomial_quantile(n: u32, p: f64, alpha: f64) -> Option<u32> {
+    if n == 0 {
+        return Some(0);
+    }
+    let bits = (1..=53 / n).find(|&b| (p * (1_u64 << b) as f64).fract() == 0.0)?;
+    let denominator = 1_u64 << bits;
+    let good = (p * denominator as f64) as u64;
+    let bad = denominator - good;
+    let threshold = alpha * (1_u64 << (n * bits)) as f64;
+    let mut choose = 1_u64;
+    let mut total = 0_u64;
+    for k in 0..=n {
+        total += choose * good.pow(k) * bad.pow(n - k);
+        if total as f64 >= threshold {
+            return Some(k);
+        }
+        choose = choose * u64::from(n - k) / u64::from(k + 1);
+    }
+    None
+}
+
 pub(super) fn binom_inv(a: &[Arg], _: C) -> R<Value> {
     let (n, p, alpha) = (num(a, 0)?.trunc(), num(a, 1)?, num(a, 2)?);
     if n < 0.0 || !open_probability(p) || !open_probability(alpha) {
         return Err(CellError::Num);
+    }
+    if n <= 53.0
+        && let Some(k) = exact_binomial_quantile(n as u32, p, alpha)
+    {
+        return num_val(f64::from(k));
     }
     // At the median of the symmetric distribution an exact CDF tie can
     // round to either side of one half. Its lower median is floor(n / 2).
@@ -514,34 +543,41 @@ pub(super) fn hypgeom_dist(a: &[Arg], _: C) -> R<Value> {
     if !cumulative {
         return num_val(mass(hits));
     }
-    if hits - first > 1e6 || hits + 1.0 == hits {
-        return Err(CellError::Num);
-    }
     if hits == last {
         return num_val(1.0);
+    }
+    if hits + 1.0 == hits {
+        return Err(CellError::Num);
     }
 
     // Start at the largest term in the requested interval, then use adjacent
     // mass ratios in each direction so an underflow at an end cannot erase the sum.
     let mode = ((draws + 1.0) * ((marked + 1.0) / (population + 2.0))).floor();
-    let pivot = mode.clamp(first, hits);
+    // Beyond the mode we can sum the smaller upper interval and take
+    // its complement. Apply the work budget to the interval actually used.
+    let upper = hits >= mode && last - hits < hits - first;
+    let (start, end) = if upper { (hits + 1.0, last) } else { (first, hits) };
+    if end - start > 1e6 || end >= (1_u64 << 53) as f64 {
+        return Err(CellError::Num);
+    }
+    let pivot = mode.clamp(start, end);
     let peak = mass(pivot);
     let mut total = peak;
     let mut term = peak;
     let mut k = pivot;
-    while k > first {
+    while k > start {
         term *= (k / (marked - k + 1.0)) * ((misses - (draws - k)) / (draws - k + 1.0));
         total += term;
         k -= 1.0;
     }
     term = peak;
     k = pivot;
-    while k < hits {
+    while k < end {
         term *= ((marked - k) / (k + 1.0)) * ((draws - k) / (misses - (draws - k) + 1.0));
         total += term;
         k += 1.0;
     }
-    num_val(total.min(1.0))
+    num_val(if upper { 1.0 - total.min(1.0) } else { total.min(1.0) })
 }
 
 fn confidence_parameters(a: &[Arg]) -> R<(f64, f64, f64)> {
@@ -554,7 +590,8 @@ fn confidence_parameters(a: &[Arg]) -> R<(f64, f64, f64)> {
 
 pub(super) fn confidence_norm(a: &[Arg], _: C) -> R<Value> {
     let (tail, standard_error, _) = confidence_parameters(a)?;
-    num_val(normal_quantile(1.0 - tail) * standard_error)
+    // Invert the small tail directly. Subtracting it from 1 can round to 1.
+    num_val(-norm_inv(tail) * standard_error)
 }
 
 pub(super) fn confidence_t(a: &[Arg], _: C) -> R<Value> {
@@ -662,7 +699,7 @@ pub(super) fn fisher(a: &[Arg], _: C) -> R<Value> {
     if correlation <= -1.0 || correlation >= 1.0 {
         return Err(CellError::Num);
     }
-    num_val(((1.0 + correlation) / (1.0 - correlation)).ln() * 0.5)
+    num_val(correlation.atanh())
 }
 
 pub(super) fn gauss(a: &[Arg], _: C) -> R<Value> {

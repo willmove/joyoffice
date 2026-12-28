@@ -1,0 +1,1607 @@
+{
+  "summary": {
+    "typedValues": 24916,
+    "checkedPerState": 1405,
+    "changed": 1013
+  },
+  "formulaFamilies": {
+    "cashflows": {
+      "binaries": [
+        "24fbbe50ff1645f5e9ffa9e47997356c4ff5e1a3f2ff961708e89de2a03f81cc",
+        "f5083e7a08de6150156db0fa86ceef6986bf2cabfe65373654dc61d193662be5"
+      ],
+      "excel": {
+        "base": {
+          "sourceSha256": "90d2b5a9cd29df076c382c6e739f5762799acd17e71ce79a2f8daf8bc42a23b3",
+          "independentByFunction": {
+            "NPV": 226,
+            "XNPV": 224,
+            "IRR": 149,
+            "XIRR": 150,
+            "MIRR": 153
+          },
+          "baselineDifferences": [],
+          "candidateDifferences": 0,
+          "bothGenerationsRecalculatedBothWriters": true
+        },
+        "edit": {
+          "sourceSha256": "c6636d9cdd68b0dfb61faf62f06dd9b03dc9741f5f7d6ca50282838da2ac9495",
+          "independentByFunction": {
+            "NPV": 226,
+            "XNPV": 224,
+            "IRR": 149,
+            "XIRR": 150,
+            "MIRR": 153
+          },
+          "baselineDifferences": [],
+          "candidateDifferences": 0,
+          "bothGenerationsRecalculatedBothWriters": true
+        }
+      },
+      "native": {
+        "changedCells": 21,
+        "checkedPerState": 52,
+        "states": 5,
+        "savedTypedCaches": 902,
+        "undoRedoAndFreshReopen": true,
+        "originalUnchanged": true
+      }
+    },
+    "conditional-aggregates": {
+      "binaries": [
+        "24fbbe50ff1645f5e9ffa9e47997356c4ff5e1a3f2ff961708e89de2a03f81cc",
+        "f5083e7a08de6150156db0fa86ceef6986bf2cabfe65373654dc61d193662be5"
+      ],
+      "excel": {
+        "base": {
+          "sourceSha256": "01dcfcd7d0730d90eaf6ee43b84120835a09fcd788fabeae174151d995fe487c",
+          "independentByFunction": {
+            "COUNTIF": 39,
+            "SUMIF": 12,
+            "AVERAGEIF": 6,
+            "COUNTIFS": 7,
+            "SUMIFS": 16,
+            "AVERAGEIFS": 6,
+            "MAXIFS": 7,
+            "MINIFS": 7,
+            "SEARCH": 4
+          },
+          "baselineDifferences": [],
+          "candidateDifferences": 0,
+          "bothGenerationsRecalculatedBothWriters": true
+        },
+        "edit": {
+          "sourceSha256": "ccc708dee5a222d3f57442dd29fa9b91d72e848b5cafc7a32a65082bb3e46b3e",
+          "independentByFunction": {
+            "COUNTIF": 39,
+            "SUMIF": 12,
+            "AVERAGEIF": 6,
+            "COUNTIFS": 7,
+            "SUMIFS": 16,
+            "AVERAGEIFS": 6,
+            "MAXIFS": 7,
+            "MINIFS": 7,
+            "SEARCH": 4
+          },
+          "baselineDifferences": [],
+          "candidateDifferences": 0,
+          "bothGenerationsRecalculatedBothWriters": true
+        }
+      },
+      "native": {
+        "changedCells": 17,
+        "checkedPerState": 20,
+        "states": 5,
+        "savedTypedCaches": 104,
+        "undoRedoAndFreshReopen": true,
+        "originalUnchanged": true
+      }
+    },
+    "engineering-depreciation": {
+      "binaries": [
+        "24fbbe50ff1645f5e9ffa9e47997356c4ff5e1a3f2ff961708e89de2a03f81cc",
+        "f5083e7a08de6150156db0fa86ceef6986bf2cabfe65373654dc61d193662be5"
+      ],
+      "excel": {
+        "base": {
+          "sourceSha256": "147fafe29c1e3076f5b144b478ef99cd8b1e86976c9baf133398296d55265840",
+          "independentByFunction": {
+            "COMPLEX": 5,
+            "IMABS": 1,
+            "IMREAL": 16,
+            "IMAGINARY": 5,
+            "IMARGUMENT": 2,
+            "IMCONJUGATE": 1,
+            "IMSUM": 3,
+            "IMSUB": 1,
+            "IMPRODUCT": 2,
+            "IMDIV": 4,
+            "IMSQRT": 2,
+            "IMPOWER": 2,
+            "BESSELJ": 6,
+            "BESSELY": 2,
+            "BESSELI": 3,
+            "BESSELK": 3,
+            "SLN": 2,
+            "SYD": 2,
+            "DB": 2,
+            "DDB": 1,
+            "VDB": 5,
+            "AMORLINC": 1,
+            "AMORDEGRC": 1,
+            "GAMMA": 2,
+            "GAMMALN.PRECISE": 1,
+            "ERF": 1,
+            "ERFC": 1,
+            "NORM.S.DIST": 1,
+            "BETA.DIST": 1,
+            "CHISQ.DIST": 1
+          },
+          "baselineDifferences": [],
+          "candidateDifferences": 0,
+          "bothGenerationsRecalculatedBothWriters": true
+        },
+        "edit": {
+          "sourceSha256": "4df256880e0ef8c6d44c62f2599d4033c6af34294bf1f3b62dc80d0c8b3da4f5",
+          "independentByFunction": {
+            "COMPLEX": 5,
+            "IMABS": 1,
+            "IMREAL": 16,
+            "IMAGINARY": 5,
+            "IMARGUMENT": 2,
+            "IMCONJUGATE": 1,
+            "IMSUM": 3,
+            "IMSUB": 1,
+            "IMPRODUCT": 2,
+            "IMDIV": 4,
+            "IMSQRT": 2,
+            "IMPOWER": 2,
+            "BESSELJ": 6,
+            "BESSELY": 2,
+            "BESSELI": 3,
+            "BESSELK": 3,
+            "SLN": 2,
+            "SYD": 2,
+            "DB": 2,
+            "DDB": 1,
+            "VDB": 5,
+            "AMORLINC": 1,
+            "AMORDEGRC": 1,
+            "GAMMA": 2,
+            "GAMMALN.PRECISE": 1,
+            "ERF": 1,
+            "ERFC": 1,
+            "NORM.S.DIST": 1,
+            "BETA.DIST": 1,
+            "CHISQ.DIST": 1
+          },
+          "baselineDifferences": [],
+          "candidateDifferences": 0,
+          "bothGenerationsRecalculatedBothWriters": true
+        }
+      },
+      "native": {
+        "changedCells": 30,
+        "checkedPerState": 31,
+        "states": 5,
+        "savedTypedCaches": 80,
+        "undoRedoAndFreshReopen": true,
+        "originalUnchanged": true
+      }
+    },
+    "integer-formulas": {
+      "binaries": [
+        "24fbbe50ff1645f5e9ffa9e47997356c4ff5e1a3f2ff961708e89de2a03f81cc",
+        "f5083e7a08de6150156db0fa86ceef6986bf2cabfe65373654dc61d193662be5"
+      ],
+      "excel": {
+        "base": {
+          "sourceSha256": "cbe47fcb985a097868b12a42b31d43f5d9710891b61a0ecdaf704bd4c4e7236b",
+          "independentByFunction": {
+            "DEC2BIN": 168,
+            "DEC2OCT": 168,
+            "DEC2HEX": 337,
+            "BIN2DEC": 54,
+            "BIN2OCT": 168,
+            "BIN2HEX": 168,
+            "OCT2DEC": 54,
+            "OCT2BIN": 168,
+            "OCT2HEX": 168,
+            "HEX2DEC": 130,
+            "HEX2BIN": 168,
+            "HEX2OCT": 168,
+            "BITAND": 119,
+            "BITOR": 196,
+            "BITXOR": 119,
+            "BITLSHIFT": 1435,
+            "BITRSHIFT": 1435,
+            "BASE": 1296,
+            "DECIMAL": 1803
+          },
+          "baselineDifferences": [],
+          "candidateDifferences": 0,
+          "bothGenerationsRecalculatedBothWriters": true
+        },
+        "edit": {
+          "sourceSha256": "9c962f0ac86ef57945264e191dc7436c1d302bf6d503488004ad40228ec6693e",
+          "independentByFunction": {
+            "DEC2BIN": 168,
+            "DEC2OCT": 168,
+            "DEC2HEX": 337,
+            "BIN2DEC": 54,
+            "BIN2OCT": 168,
+            "BIN2HEX": 168,
+            "OCT2DEC": 54,
+            "OCT2BIN": 168,
+            "OCT2HEX": 168,
+            "HEX2DEC": 130,
+            "HEX2BIN": 168,
+            "HEX2OCT": 168,
+            "BITAND": 119,
+            "BITOR": 196,
+            "BITXOR": 119,
+            "BITLSHIFT": 1435,
+            "BITRSHIFT": 1435,
+            "BASE": 1296,
+            "DECIMAL": 1803
+          },
+          "baselineDifferences": [],
+          "candidateDifferences": 0,
+          "bothGenerationsRecalculatedBothWriters": true
+        }
+      },
+      "native": {
+        "changedCells": 236,
+        "checkedPerState": 510,
+        "states": 5,
+        "savedTypedCaches": 8322,
+        "undoRedoAndFreshReopen": true,
+        "originalUnchanged": true
+      }
+    },
+    "matrix-classic-text": {
+      "binaries": [
+        "24fbbe50ff1645f5e9ffa9e47997356c4ff5e1a3f2ff961708e89de2a03f81cc",
+        "f5083e7a08de6150156db0fa86ceef6986bf2cabfe65373654dc61d193662be5"
+      ],
+      "excel": {
+        "base": {
+          "sourceSha256": "cfd12308246251159aff60a049ba113256ba7bc7391312182c5caa3e4d781e60",
+          "independentByFunction": {
+            "MDETERM": 3,
+            "INDEX": 11,
+            "SUM": 2,
+            "MINVERSE": 1,
+            "MMULT": 1,
+            "MUNIT": 1,
+            "CONCATENATE": 1,
+            "CONCAT": 1,
+            "TEXTJOIN": 3,
+            "LEFT": 2,
+            "RIGHT": 2,
+            "MID": 2,
+            "LEN": 2,
+            "LOWER": 1,
+            "UPPER": 1,
+            "PROPER": 1,
+            "TRIM": 2,
+            "CLEAN": 2,
+            "SUBSTITUTE": 3,
+            "REPLACE": 2,
+            "REPT": 1,
+            "FIND": 4,
+            "SEARCH": 2,
+            "EXACT": 2,
+            "CHAR": 1,
+            "CODE": 1,
+            "UNICHAR": 1,
+            "UNICODE": 1,
+            "T": 2
+          },
+          "baselineDifferences": [],
+          "candidateDifferences": 0,
+          "bothGenerationsRecalculatedBothWriters": true
+        },
+        "edit": {
+          "sourceSha256": "5e24c7c7b79271522f2f1cb333ae2ac765041caec687ca483eb3518adf5d0d0d",
+          "independentByFunction": {
+            "MDETERM": 3,
+            "INDEX": 11,
+            "SUM": 2,
+            "MINVERSE": 1,
+            "MMULT": 1,
+            "MUNIT": 1,
+            "CONCATENATE": 1,
+            "CONCAT": 1,
+            "TEXTJOIN": 3,
+            "LEFT": 2,
+            "RIGHT": 2,
+            "MID": 2,
+            "LEN": 2,
+            "LOWER": 1,
+            "UPPER": 1,
+            "PROPER": 1,
+            "TRIM": 2,
+            "CLEAN": 2,
+            "SUBSTITUTE": 3,
+            "REPLACE": 2,
+            "REPT": 1,
+            "FIND": 4,
+            "SEARCH": 2,
+            "EXACT": 2,
+            "CHAR": 1,
+            "CODE": 1,
+            "UNICHAR": 1,
+            "UNICODE": 1,
+            "T": 2
+          },
+          "baselineDifferences": [],
+          "candidateDifferences": 0,
+          "bothGenerationsRecalculatedBothWriters": true
+        }
+      },
+      "native": {
+        "changedCells": 22,
+        "checkedPerState": 24,
+        "states": 5,
+        "savedTypedCaches": 59,
+        "undoRedoAndFreshReopen": true,
+        "originalUnchanged": true
+      }
+    },
+    "modern-text-date": {
+      "binaries": [
+        "24fbbe50ff1645f5e9ffa9e47997356c4ff5e1a3f2ff961708e89de2a03f81cc",
+        "f5083e7a08de6150156db0fa86ceef6986bf2cabfe65373654dc61d193662be5"
+      ],
+      "excel": {
+        "base": {
+          "sourceSha256": "b313e491124d4b961e146f14b4edc996811ef84016610e3939e4ebadd4ffca68",
+          "independentByFunction": {
+            "VALUE": 3,
+            "NUMBERVALUE": 2,
+            "FIXED": 2,
+            "DOLLAR": 2,
+            "USDOLLAR": 1,
+            "BAHTTEXT": 2,
+            "VALUETOTEXT": 2,
+            "ARRAYTOTEXT": 2,
+            "TEXTBEFORE": 4,
+            "TEXTAFTER": 3,
+            "INDEX": 4,
+            "REGEXTEST": 2,
+            "REGEXEXTRACT": 1,
+            "REGEXREPLACE": 2,
+            "DATE": 2,
+            "TIME": 1,
+            "YEAR": 1,
+            "MONTH": 1,
+            "DAY": 1,
+            "HOUR": 1,
+            "MINUTE": 1,
+            "SECOND": 1,
+            "WEEKDAY": 1,
+            "WEEKNUM": 1,
+            "ISOWEEKNUM": 1,
+            "EDATE": 1,
+            "EOMONTH": 1,
+            "DATEDIF": 3,
+            "DATEVALUE": 1,
+            "TIMEVALUE": 1,
+            "DAYS": 1,
+            "DAYS360": 2,
+            "YEARFRAC": 5
+          },
+          "baselineDifferences": [],
+          "candidateDifferences": 0,
+          "bothGenerationsRecalculatedBothWriters": true
+        },
+        "edit": {
+          "sourceSha256": "78bc4d387ed8698fd399453a9a26ffb5d2c07e40997b48c14d7bb47775df1371",
+          "independentByFunction": {
+            "VALUE": 3,
+            "NUMBERVALUE": 2,
+            "FIXED": 2,
+            "DOLLAR": 2,
+            "USDOLLAR": 1,
+            "BAHTTEXT": 2,
+            "VALUETOTEXT": 2,
+            "ARRAYTOTEXT": 2,
+            "TEXTBEFORE": 4,
+            "TEXTAFTER": 3,
+            "INDEX": 4,
+            "REGEXTEST": 2,
+            "REGEXEXTRACT": 1,
+            "REGEXREPLACE": 2,
+            "DATE": 2,
+            "TIME": 1,
+            "YEAR": 1,
+            "MONTH": 1,
+            "DAY": 1,
+            "HOUR": 1,
+            "MINUTE": 1,
+            "SECOND": 1,
+            "WEEKDAY": 1,
+            "WEEKNUM": 1,
+            "ISOWEEKNUM": 1,
+            "EDATE": 1,
+            "EOMONTH": 1,
+            "DATEDIF": 3,
+            "DATEVALUE": 1,
+            "TIMEVALUE": 1,
+            "DAYS": 1,
+            "DAYS360": 2,
+            "YEARFRAC": 5
+          },
+          "baselineDifferences": [],
+          "candidateDifferences": 0,
+          "bothGenerationsRecalculatedBothWriters": true
+        }
+      },
+      "native": {
+        "changedCells": 21,
+        "checkedPerState": 24,
+        "states": 5,
+        "savedTypedCaches": 59,
+        "undoRedoAndFreshReopen": true,
+        "originalUnchanged": true
+      }
+    },
+    "paired-regression": {
+      "binaries": [
+        "24fbbe50ff1645f5e9ffa9e47997356c4ff5e1a3f2ff961708e89de2a03f81cc",
+        "f5083e7a08de6150156db0fa86ceef6986bf2cabfe65373654dc61d193662be5"
+      ],
+      "excel": {
+        "base": {
+          "sourceSha256": "f9b31a301a7517f416fec62d7ac0958f196c5a9105358cb9edd2e0b69e4082b8",
+          "independentByFunction": {
+            "CORREL": 39,
+            "PEARSON": 39,
+            "RSQ": 39,
+            "SLOPE": 39,
+            "INTERCEPT": 39,
+            "STEYX": 39,
+            "FORECAST": 44,
+            "FORECAST.LINEAR": 44,
+            "COVAR": 39,
+            "COVARIANCE.P": 39,
+            "COVARIANCE.S": 39
+          },
+          "baselineDifferences": [],
+          "candidateDifferences": 0,
+          "bothGenerationsRecalculatedBothWriters": true
+        },
+        "edit": {
+          "sourceSha256": "f2e7f31ce587870c8b9bf1aec5fc332febc342ddc93eefec2a7a0318955b3e93",
+          "independentByFunction": {
+            "CORREL": 39,
+            "PEARSON": 39,
+            "RSQ": 39,
+            "SLOPE": 39,
+            "INTERCEPT": 39,
+            "STEYX": 39,
+            "FORECAST": 44,
+            "FORECAST.LINEAR": 44,
+            "COVAR": 39,
+            "COVARIANCE.P": 39,
+            "COVARIANCE.S": 39
+          },
+          "baselineDifferences": [],
+          "candidateDifferences": 0,
+          "bothGenerationsRecalculatedBothWriters": true
+        }
+      },
+      "native": {
+        "changedCells": 60,
+        "checkedPerState": 74,
+        "states": 5,
+        "savedTypedCaches": 439,
+        "undoRedoAndFreshReopen": true,
+        "originalUnchanged": true
+      }
+    },
+    "statistical-spread": {
+      "binaries": [
+        "24fbbe50ff1645f5e9ffa9e47997356c4ff5e1a3f2ff961708e89de2a03f81cc",
+        "f5083e7a08de6150156db0fa86ceef6986bf2cabfe65373654dc61d193662be5"
+      ],
+      "excel": {
+        "base": {
+          "sourceSha256": "04781be480ab8d79505e8d74403bd69187df294639034f2485b3a1ef0131f4b2",
+          "independentByFunction": {
+            "AVERAGEA": 35,
+            "MINA": 35,
+            "MAXA": 35,
+            "VAR": 35,
+            "VAR.S": 35,
+            "VAR.P": 35,
+            "VARP": 35,
+            "VARA": 35,
+            "VARPA": 35,
+            "STDEV": 35,
+            "STDEV.S": 35,
+            "STDEV.P": 35,
+            "STDEVP": 35,
+            "STDEVA": 35,
+            "STDEVPA": 35,
+            "DEVSQ": 35,
+            "AVEDEV": 35,
+            "SKEW": 35,
+            "SKEW.P": 35,
+            "KURT": 35
+          },
+          "baselineDifferences": [],
+          "candidateDifferences": 0,
+          "bothGenerationsRecalculatedBothWriters": true
+        },
+        "edit": {
+          "sourceSha256": "2f31857d0692a47385058cb745d6b242c3893d89df7fb1dcc76c29e51b0ac4cc",
+          "independentByFunction": {
+            "AVERAGEA": 35,
+            "MINA": 35,
+            "MAXA": 35,
+            "VAR": 35,
+            "VAR.S": 35,
+            "VAR.P": 35,
+            "VARP": 35,
+            "VARA": 35,
+            "VARPA": 35,
+            "STDEV": 35,
+            "STDEV.S": 35,
+            "STDEV.P": 35,
+            "STDEVP": 35,
+            "STDEVA": 35,
+            "STDEVPA": 35,
+            "DEVSQ": 35,
+            "AVEDEV": 35,
+            "SKEW": 35,
+            "SKEW.P": 35,
+            "KURT": 35
+          },
+          "baselineDifferences": [],
+          "candidateDifferences": 0,
+          "bothGenerationsRecalculatedBothWriters": true
+        }
+      },
+      "native": {
+        "changedCells": 60,
+        "checkedPerState": 83,
+        "states": 5,
+        "savedTypedCaches": 700,
+        "undoRedoAndFreshReopen": true,
+        "originalUnchanged": true
+      }
+    },
+    "value-information": {
+      "binaries": [
+        "24fbbe50ff1645f5e9ffa9e47997356c4ff5e1a3f2ff961708e89de2a03f81cc",
+        "f5083e7a08de6150156db0fa86ceef6986bf2cabfe65373654dc61d193662be5"
+      ],
+      "excel": {
+        "base": {
+          "sourceSha256": "0a187e4cff054e41517712e88325427efe46499a4658598e25a4d69d3bbd47a0",
+          "fileContract": {
+            "typeFormulas": 176,
+            "previousWriterChangedEntryModes": 0,
+            "candidateWriterChangedEntryModes": 0,
+            "checkboxMapper": "XFComplementsMapperExtRef"
+          },
+          "independentByFunction": {
+            "ISBLANK": 50,
+            "ISERR": 50,
+            "ISERROR": 50,
+            "ISNA": 50,
+            "ISNUMBER": 50,
+            "ISTEXT": 50,
+            "ISNONTEXT": 50,
+            "ISLOGICAL": 50,
+            "ISEVEN": 50,
+            "ISODD": 50,
+            "TYPE": 176,
+            "ERROR.TYPE": 50,
+            "N": 50,
+            "ISREF": 54,
+            "INDEX": 36,
+            "NA": 1
+          },
+          "baselineDifferences": [],
+          "candidateDifferences": 0,
+          "bothGenerationsRecalculatedBothWriters": true
+        },
+        "edit": {
+          "sourceSha256": "5aa4404df24526576446f34534b90edf3aee4342b503744aa4c963d08c8a9e7f",
+          "fileContract": {
+            "typeFormulas": 176,
+            "previousWriterChangedEntryModes": 0,
+            "candidateWriterChangedEntryModes": 0,
+            "checkboxMapper": "XFComplementsMapperExtRef"
+          },
+          "independentByFunction": {
+            "ISBLANK": 50,
+            "ISERR": 50,
+            "ISERROR": 50,
+            "ISNA": 50,
+            "ISNUMBER": 50,
+            "ISTEXT": 50,
+            "ISNONTEXT": 50,
+            "ISLOGICAL": 50,
+            "ISEVEN": 50,
+            "ISODD": 50,
+            "TYPE": 176,
+            "ERROR.TYPE": 50,
+            "N": 50,
+            "ISREF": 54,
+            "INDEX": 36,
+            "NA": 1
+          },
+          "baselineDifferences": [],
+          "candidateDifferences": 0,
+          "bothGenerationsRecalculatedBothWriters": true
+        }
+      },
+      "native": {
+        "changedCells": 63,
+        "checkedPerState": 91,
+        "states": 5,
+        "savedTypedCaches": 867,
+        "undoRedoAndFreshReopen": true,
+        "originalUnchanged": true
+      }
+    },
+    "multivariate-regression": {
+      "binaries": [
+        "24fbbe50ff1645f5e9ffa9e47997356c4ff5e1a3f2ff961708e89de2a03f81cc",
+        "f5083e7a08de6150156db0fa86ceef6986bf2cabfe65373654dc61d193662be5"
+      ],
+      "excel": {
+        "base": {
+          "sourceSha256": "e1a5d0e3ace9cfe411f113dea6eafc18cb409b13a08c611616d6a7393a231c60",
+          "fileContract": {
+            "decimalPrecision": 75,
+            "WWorstRelativeStatisticDifference": 5.066445041279621e-10,
+            "XWorstRelativeStatisticDifference": 1.0546024054036707e-09,
+            "largeOffsetPredictionWorstAbsoluteDifference": 1.4210854715202004e-14,
+            "strictExcelDifferences": {
+              "baseline": [
+                [
+                  "G87",
+                  "INDEX(LINEST(W2:W9,M2:N9,TRUE,TRUE),2,3)",
+                  "0.37151850434405531",
+                  "0.3715180975740326"
+                ],
+                [
+                  "G91",
+                  "INDEX(LINEST(W2:W9,M2:N9,TRUE,TRUE),4,1)",
+                  "9393.6936649621366",
+                  "9393.693668662292"
+                ],
+                [
+                  "G95",
+                  "INDEX(LINEST(W2:W9,M2:N9,TRUE,TRUE),5,2)",
+                  "1.0340727921543063",
+                  "1.0340727917470955"
+                ],
+                [
+                  "G304",
+                  "INDEX(LOGEST(X2:X9,M2:N9,TRUE,TRUE),2,1)",
+                  "57.815490735994132",
+                  "57.81549071239983"
+                ],
+                [
+                  "G305",
+                  "INDEX(LOGEST(X2:X9,M2:N9,TRUE,TRUE),2,2)",
+                  "57.815482926989382",
+                  "57.81548290339508"
+                ],
+                [
+                  "G306",
+                  "INDEX(LOGEST(X2:X9,M2:N9,TRUE,TRUE),2,3)",
+                  "4.086699975820984E-3",
+                  "0.004086699073164668"
+                ],
+                [
+                  "G308",
+                  "INDEX(LOGEST(X2:X9,M2:N9,TRUE,TRUE),3,2)",
+                  "5.0024555549213565E-3",
+                  "0.0050024555528706575"
+                ],
+                [
+                  "G310",
+                  "INDEX(LOGEST(X2:X9,M2:N9,TRUE,TRUE),4,1)",
+                  "40367.829614205883",
+                  "40367.829647304585"
+                ],
+                [
+                  "G486",
+                  "INDEX(TREND(W2:W9,Q2:R9,Q4:R7,TRUE),1,1)",
+                  "57.601020812988281",
+                  "57.601015643802654"
+                ],
+                [
+                  "G487",
+                  "INDEX(TREND(W2:W9,Q2:R9,Q4:R7,TRUE),2,1)",
+                  "47.061164855957031",
+                  "47.06116726835138"
+                ],
+                [
+                  "G488",
+                  "INDEX(TREND(W2:W9,Q2:R9,Q4:R7,TRUE),3,1)",
+                  "27.628074645996094",
+                  "27.628078820697947"
+                ],
+                [
+                  "G489",
+                  "INDEX(TREND(W2:W9,Q2:R9,Q4:R7,TRUE),4,1)",
+                  "84.123542785644531",
+                  "84.12354572803852"
+                ],
+                [
+                  "G614",
+                  "INDEX(LINEST(V2:V9,J2:J9,TRUE,TRUE),4,1)",
+                  "1.6081053328609539E+32",
+                  "1.731805743081027E32"
+                ],
+                [
+                  "G657",
+                  "INDEX(LINEST(V2:V9,AB2:AC9,TRUE,TRUE),4,1)",
+                  "1.6081053328609539E+32",
+                  "1.731805743081027E32"
+                ]
+              ],
+              "candidate": [
+                [
+                  "G87",
+                  "INDEX(LINEST(W2:W9,M2:N9,TRUE,TRUE),2,3)",
+                  "0.37151850434405531",
+                  "0.3715180975740326"
+                ],
+                [
+                  "G91",
+                  "INDEX(LINEST(W2:W9,M2:N9,TRUE,TRUE),4,1)",
+                  "9393.6936649621366",
+                  "9393.693668662292"
+                ],
+                [
+                  "G95",
+                  "INDEX(LINEST(W2:W9,M2:N9,TRUE,TRUE),5,2)",
+                  "1.0340727921543063",
+                  "1.0340727917470955"
+                ],
+                [
+                  "G304",
+                  "INDEX(LOGEST(X2:X9,M2:N9,TRUE,TRUE),2,1)",
+                  "57.815490735994132",
+                  "57.81549071239983"
+                ],
+                [
+                  "G305",
+                  "INDEX(LOGEST(X2:X9,M2:N9,TRUE,TRUE),2,2)",
+                  "57.815482926989382",
+                  "57.81548290339508"
+                ],
+                [
+                  "G306",
+                  "INDEX(LOGEST(X2:X9,M2:N9,TRUE,TRUE),2,3)",
+                  "4.086699975820984E-3",
+                  "0.004086699073164668"
+                ],
+                [
+                  "G308",
+                  "INDEX(LOGEST(X2:X9,M2:N9,TRUE,TRUE),3,2)",
+                  "5.0024555549213565E-3",
+                  "0.0050024555528706575"
+                ],
+                [
+                  "G310",
+                  "INDEX(LOGEST(X2:X9,M2:N9,TRUE,TRUE),4,1)",
+                  "40367.829614205883",
+                  "40367.829647304585"
+                ],
+                [
+                  "G486",
+                  "INDEX(TREND(W2:W9,Q2:R9,Q4:R7,TRUE),1,1)",
+                  "57.601020812988281",
+                  "57.601015643802654"
+                ],
+                [
+                  "G487",
+                  "INDEX(TREND(W2:W9,Q2:R9,Q4:R7,TRUE),2,1)",
+                  "47.061164855957031",
+                  "47.06116726835138"
+                ],
+                [
+                  "G488",
+                  "INDEX(TREND(W2:W9,Q2:R9,Q4:R7,TRUE),3,1)",
+                  "27.628074645996094",
+                  "27.628078820697947"
+                ],
+                [
+                  "G489",
+                  "INDEX(TREND(W2:W9,Q2:R9,Q4:R7,TRUE),4,1)",
+                  "84.123542785644531",
+                  "84.12354572803852"
+                ],
+                [
+                  "G614",
+                  "INDEX(LINEST(V2:V9,J2:J9,TRUE,TRUE),4,1)",
+                  "1.6081053328609539E+32",
+                  "1.731805743081027E32"
+                ],
+                [
+                  "G657",
+                  "INDEX(LINEST(V2:V9,AB2:AC9,TRUE,TRUE),4,1)",
+                  "1.6081053328609539E+32",
+                  "1.731805743081027E32"
+                ]
+              ]
+            },
+            "arrayExtents": {
+              "AH2": "AH2:AJ6",
+              "AL2": "AL2:AN6",
+              "AP2": "AP2:AP5",
+              "AR2": "AR2:AU2"
+            },
+            "arrayCellsChecked": 38
+          },
+          "independentByFunction": {
+            "INDEX": 926
+          },
+          "baselineDifferences": [],
+          "candidateDifferences": 0,
+          "bothGenerationsRecalculatedBothWriters": true
+        },
+        "edit": {
+          "sourceSha256": "1f5b06d08be89c8311e65bca8a94644092745a971f9275838086a0a192a7d2d1",
+          "fileContract": {
+            "decimalPrecision": 75,
+            "WWorstRelativeStatisticDifference": 8.654357230852838e-10,
+            "XWorstRelativeStatisticDifference": 1.8048793570812904e-09,
+            "largeOffsetPredictionWorstAbsoluteDifference": 1.7763568394002505e-14,
+            "strictExcelDifferences": {
+              "baseline": [
+                [
+                  "G85",
+                  "INDEX(LINEST(W2:W9,M2:N9,TRUE,TRUE),2,1)",
+                  "5255.9537029520789",
+                  "5255.953701193695"
+                ],
+                [
+                  "G86",
+                  "INDEX(LINEST(W2:W9,M2:N9,TRUE,TRUE),2,2)",
+                  "5255.952993042557",
+                  "5255.952991284173"
+                ],
+                [
+                  "G87",
+                  "INDEX(LINEST(W2:W9,M2:N9,TRUE,TRUE),2,3)",
+                  "0.37151850434405531",
+                  "0.3715180975651205"
+                ],
+                [
+                  "G89",
+                  "INDEX(LINEST(W2:W9,M2:N9,TRUE,TRUE),3,2)",
+                  "0.45476868678333471",
+                  "0.4547686866303537"
+                ],
+                [
+                  "G91",
+                  "INDEX(LINEST(W2:W9,M2:N9,TRUE,TRUE),4,1)",
+                  "26663.422043005579",
+                  "26663.422060946035"
+                ],
+                [
+                  "G95",
+                  "INDEX(LINEST(W2:W9,M2:N9,TRUE,TRUE),5,2)",
+                  "1.0340727923931938",
+                  "1.0340727916974843"
+                ],
+                [
+                  "G304",
+                  "INDEX(LOGEST(X2:X9,M2:N9,TRUE,TRUE),2,1)",
+                  "57.815490749957377",
+                  "57.815490709499706"
+                ],
+                [
+                  "G305",
+                  "INDEX(LOGEST(X2:X9,M2:N9,TRUE,TRUE),2,2)",
+                  "57.815482940952634",
+                  "57.81548290049495"
+                ],
+                [
+                  "G306",
+                  "INDEX(LOGEST(X2:X9,M2:N9,TRUE,TRUE),2,3)",
+                  "4.086699975820984E-3",
+                  "0.004086699072959671"
+                ],
+                [
+                  "G308",
+                  "INDEX(LOGEST(X2:X9,M2:N9,TRUE,TRUE),3,2)",
+                  "5.0024555561295203E-3",
+                  "0.005002455552619725"
+                ],
+                [
+                  "G310",
+                  "INDEX(LOGEST(X2:X9,M2:N9,TRUE,TRUE),4,1)",
+                  "115645.44282664562",
+                  "115645.44298892615"
+                ],
+                [
+                  "G486",
+                  "INDEX(TREND(W2:W9,Q2:R9,Q4:R7,TRUE),1,1)",
+                  "82.60101318359375",
+                  "82.60101564380265"
+                ],
+                [
+                  "G487",
+                  "INDEX(TREND(W2:W9,Q2:R9,Q4:R7,TRUE),2,1)",
+                  "57.0611572265625",
+                  "57.06116726835137"
+                ],
+                [
+                  "G488",
+                  "INDEX(TREND(W2:W9,Q2:R9,Q4:R7,TRUE),3,1)",
+                  "27.628067016601562",
+                  "27.628078820697937"
+                ],
+                [
+                  "G489",
+                  "INDEX(TREND(W2:W9,Q2:R9,Q4:R7,TRUE),4,1)",
+                  "119.12353515625",
+                  "119.12354572803851"
+                ],
+                [
+                  "G614",
+                  "INDEX(LINEST(V2:V9,J2:J9,TRUE,TRUE),4,1)",
+                  "1.6081053328609539E+32",
+                  "1.731805743081027E32"
+                ],
+                [
+                  "G657",
+                  "INDEX(LINEST(V2:V9,AB2:AC9,TRUE,TRUE),4,1)",
+                  "1.6081053328609539E+32",
+                  "1.731805743081027E32"
+                ]
+              ],
+              "candidate": [
+                [
+                  "G85",
+                  "INDEX(LINEST(W2:W9,M2:N9,TRUE,TRUE),2,1)",
+                  "5255.9537029520789",
+                  "5255.953701193695"
+                ],
+                [
+                  "G86",
+                  "INDEX(LINEST(W2:W9,M2:N9,TRUE,TRUE),2,2)",
+                  "5255.952993042557",
+                  "5255.952991284173"
+                ],
+                [
+                  "G87",
+                  "INDEX(LINEST(W2:W9,M2:N9,TRUE,TRUE),2,3)",
+                  "0.37151850434405531",
+                  "0.3715180975651205"
+                ],
+                [
+                  "G89",
+                  "INDEX(LINEST(W2:W9,M2:N9,TRUE,TRUE),3,2)",
+                  "0.45476868678333471",
+                  "0.4547686866303537"
+                ],
+                [
+                  "G91",
+                  "INDEX(LINEST(W2:W9,M2:N9,TRUE,TRUE),4,1)",
+                  "26663.422043005579",
+                  "26663.422060946035"
+                ],
+                [
+                  "G95",
+                  "INDEX(LINEST(W2:W9,M2:N9,TRUE,TRUE),5,2)",
+                  "1.0340727923931938",
+                  "1.0340727916974843"
+                ],
+                [
+                  "G304",
+                  "INDEX(LOGEST(X2:X9,M2:N9,TRUE,TRUE),2,1)",
+                  "57.815490749957377",
+                  "57.815490709499706"
+                ],
+                [
+                  "G305",
+                  "INDEX(LOGEST(X2:X9,M2:N9,TRUE,TRUE),2,2)",
+                  "57.815482940952634",
+                  "57.81548290049495"
+                ],
+                [
+                  "G306",
+                  "INDEX(LOGEST(X2:X9,M2:N9,TRUE,TRUE),2,3)",
+                  "4.086699975820984E-3",
+                  "0.004086699072959671"
+                ],
+                [
+                  "G308",
+                  "INDEX(LOGEST(X2:X9,M2:N9,TRUE,TRUE),3,2)",
+                  "5.0024555561295203E-3",
+                  "0.005002455552619725"
+                ],
+                [
+                  "G310",
+                  "INDEX(LOGEST(X2:X9,M2:N9,TRUE,TRUE),4,1)",
+                  "115645.44282664562",
+                  "115645.44298892615"
+                ],
+                [
+                  "G486",
+                  "INDEX(TREND(W2:W9,Q2:R9,Q4:R7,TRUE),1,1)",
+                  "82.60101318359375",
+                  "82.60101564380265"
+                ],
+                [
+                  "G487",
+                  "INDEX(TREND(W2:W9,Q2:R9,Q4:R7,TRUE),2,1)",
+                  "57.0611572265625",
+                  "57.06116726835137"
+                ],
+                [
+                  "G488",
+                  "INDEX(TREND(W2:W9,Q2:R9,Q4:R7,TRUE),3,1)",
+                  "27.628067016601562",
+                  "27.628078820697937"
+                ],
+                [
+                  "G489",
+                  "INDEX(TREND(W2:W9,Q2:R9,Q4:R7,TRUE),4,1)",
+                  "119.12353515625",
+                  "119.12354572803851"
+                ],
+                [
+                  "G614",
+                  "INDEX(LINEST(V2:V9,J2:J9,TRUE,TRUE),4,1)",
+                  "1.6081053328609539E+32",
+                  "1.731805743081027E32"
+                ],
+                [
+                  "G657",
+                  "INDEX(LINEST(V2:V9,AB2:AC9,TRUE,TRUE),4,1)",
+                  "1.6081053328609539E+32",
+                  "1.731805743081027E32"
+                ]
+              ]
+            },
+            "arrayExtents": {
+              "AH2": "AH2:AJ6",
+              "AL2": "AL2:AN6",
+              "AP2": "AP2:AP5",
+              "AR2": "AR2:AU2"
+            },
+            "arrayCellsChecked": 38
+          },
+          "independentByFunction": {
+            "INDEX": 926
+          },
+          "baselineDifferences": [],
+          "candidateDifferences": 0,
+          "bothGenerationsRecalculatedBothWriters": true
+        }
+      },
+      "native": {
+        "changedCells": 483,
+        "checkedPerState": 496,
+        "states": 5,
+        "savedTypedCaches": 926,
+        "undoRedoAndFreshReopen": true,
+        "originalUnchanged": true
+      }
+    }
+  },
+  "referenceDependencies": {
+    "binaries": [
+      "24fbbe50ff1645f5e9ffa9e47997356c4ff5e1a3f2ff961708e89de2a03f81cc",
+      "f5083e7a08de6150156db0fa86ceef6986bf2cabfe65373654dc61d193662be5"
+    ],
+    "workbooks": {
+      "0.xlsx": {
+        "sha256": "03f12f8f3af2fa10433334e82966c4e1596e38040debac21ea53983b9d9b5332",
+        "formulas": 205,
+        "baselineDifferences": [],
+        "candidateDifferences": 0,
+        "conservativeDifferences": 0,
+        "typedSavedCaches": 205,
+        "oldNewReaderWriterPairs": 4
+      },
+      "1.xlsx": {
+        "sha256": "27c1317fdf861bf03ba97d9b4188a591c2ffb5f1b210e598a72740dd3503c70c",
+        "formulas": 205,
+        "baselineDifferences": [],
+        "candidateDifferences": 0,
+        "conservativeDifferences": 0,
+        "typedSavedCaches": 205,
+        "oldNewReaderWriterPairs": 4
+      },
+      "2.xlsx": {
+        "sha256": "4c2142bcef937c5ae564e194c0fbe0cf2420e03ec4285d98f7a52b1f400f3360",
+        "formulas": 205,
+        "baselineDifferences": [],
+        "candidateDifferences": 0,
+        "conservativeDifferences": 0,
+        "typedSavedCaches": 205,
+        "oldNewReaderWriterPairs": 4
+      }
+    },
+    "desktop": {
+      "binarySha256": "23b033ee2b04e1a8b9791e941cc8dc78a13a44da1b6c4bea7e0281995987abd2",
+      "states": 6,
+      "cellsPerState": 38,
+      "editedComputedCriteria": [
+        12,
+        37
+      ],
+      "undoRedo": true,
+      "savedTypedCaches": 205,
+      "legacyBareTableInput": "SUM(Sales[])",
+      "freshProcessReopen": true,
+      "originalsUnchanged": true
+    }
+  },
+  "rollback": {
+    "previousBinarySha256": "24fbbe50ff1645f5e9ffa9e47997356c4ff5e1a3f2ff961708e89de2a03f81cc",
+    "candidateBinarySha256": "f5083e7a08de6150156db0fa86ceef6986bf2cabfe65373654dc61d193662be5",
+    "formulaExpectationsCheckedInBothVersions": {
+      "=SUM({1,\"x\",2},TRUE,\"3\")": 7,
+      "=SUM(1E16,1,-1E16)": 0,
+      "=SUMSQ({2,-3},TRUE)": 14,
+      "=PRODUCT({2,0,3})": 0,
+      "=PRODUCT({\"x\",\"y\"})": 0,
+      "=AVERAGE({1,\"x\",3})": 2,
+      "=MIN({\"x\",\"y\"})": 0,
+      "=MAX(-2,-3)": -2,
+      "=PERCENTOF({1,2},{3,3})": 0.5,
+      "=PERCENTOF(1,0)": {
+        "error": "#DIV/0!"
+      },
+      "=AND(\"TRUE\",{TRUE,\"ignore\",1})": true,
+      "=OR({0,\"TRUE\",FALSE})": false,
+      "=XOR({TRUE,FALSE,TRUE})": false,
+      "=AND(FALSE,1/0)": {
+        "error": "#DIV/0!"
+      },
+      "=OR(TRUE,NA())": {
+        "error": "#N/A"
+      },
+      "=XOR({\"x\",\"y\"})": {
+        "error": "#VALUE!"
+      },
+      "=MEDIAN(9,1,7,3)": 5,
+      "=MEDIAN(9,1,7)": 7,
+      "=MODE(7,5,7,5)": 7,
+      "=MODE.SNGL(2,3,4)": {
+        "error": "#N/A"
+      },
+      "=MODE.MULT({4,1,4,9,1,9,2})": [
+        [
+          4
+        ],
+        [
+          1
+        ],
+        [
+          9
+        ]
+      ],
+      "=LARGE({7,3,3,1},2)": 3,
+      "=SMALL({8,1,3},1.1)": 3,
+      "=FREQUENCY({1,2,3,4},{3,1,3})": [
+        [
+          2
+        ],
+        [
+          1
+        ],
+        [
+          0
+        ],
+        [
+          1
+        ]
+      ],
+      "=MATCH(\"a*\",{\"Beta\",\"Abc\",\"Ax\"},0)": 2,
+      "=MATCH(2,{1,2,2,4},1)": 3,
+      "=VLOOKUP(5,{1,10;5,20;5,30;9,40},2,TRUE)": 30,
+      "=HLOOKUP(\"A*\",{\"Cat\",\"Abc\";1,2},2,FALSE)": 2,
+      "=LOOKUP(4,{1,3,5;11,13,15})": 13,
+      "=XMATCH(3,{8,2,2,6},-1,1)": 2,
+      "=XMATCH(3,{8,2,2,6},-1,-1)": 3,
+      "=XMATCH(4,{1,2,2,6,9},1,2)": 4,
+      "=XMATCH(4,{9,6,2,2,1},1,-2)": 2,
+      "=XLOOKUP(3,{7,1,2,2},{\"a\",\"b\",\"c\",\"d\"},\"missing\",-1,-1)": "d",
+      "=XLOOKUP(5,{1;5;9},{1,2;3,4;5,6})": [
+        [
+          3,
+          4
+        ]
+      ]
+    },
+    "previousVersionReopenedCandidateCopies": [
+      {
+        "fixture": "M5-workflow.xlsx",
+        "sourceSha256": "936d4dc5fb8e2ba164cf188122f82907c94144d42bbd1a84b3751496baae8389",
+        "sheets": 3,
+        "checks": {
+          "files": 1,
+          "opened": 1,
+          "failedToOpen": 0,
+          "formulaCells": 0,
+          "checked": 0,
+          "matched": 0,
+          "mismatched": 0,
+          "noOracle": 0,
+          "volatile": 0,
+          "boolAsNumber": 0,
+          "roundTripFailed": 0,
+          "roundTripDiffering": 0,
+          "categoriesDiffering": {}
+        }
+      },
+      {
+        "fixture": "M6-workflow.xlsx",
+        "sourceSha256": "1cfbb09edbc3ddc817a84704595af48bb9076085c7c4133122a8476cd8767f28",
+        "sheets": 1,
+        "checks": {
+          "files": 1,
+          "opened": 1,
+          "failedToOpen": 0,
+          "formulaCells": 0,
+          "checked": 0,
+          "matched": 0,
+          "mismatched": 0,
+          "noOracle": 0,
+          "volatile": 0,
+          "boolAsNumber": 0,
+          "roundTripFailed": 0,
+          "roundTripDiffering": 0,
+          "categoriesDiffering": {}
+        }
+      },
+      {
+        "fixture": "M7-workflow.xlsx",
+        "sourceSha256": "31b566eff1f9e1e457a58fe29a9e7e7d42ba28e57ed1c137524d1536f2f87bc9",
+        "sheets": 1,
+        "checks": {
+          "files": 1,
+          "opened": 1,
+          "failedToOpen": 0,
+          "formulaCells": 4,
+          "checked": 4,
+          "matched": 4,
+          "mismatched": 0,
+          "noOracle": 0,
+          "volatile": 0,
+          "boolAsNumber": 0,
+          "roundTripFailed": 0,
+          "roundTripDiffering": 0,
+          "categoriesDiffering": {}
+        }
+      },
+      {
+        "fixture": "Windows-boundaries.xlsx",
+        "sourceSha256": "fcf64a910eb135efb8a06fee0c630599fe3b9a603299285562c3fdaab8578581",
+        "sheets": 3,
+        "checks": {
+          "files": 1,
+          "opened": 1,
+          "failedToOpen": 0,
+          "formulaCells": 0,
+          "checked": 0,
+          "matched": 0,
+          "mismatched": 0,
+          "noOracle": 0,
+          "volatile": 0,
+          "boolAsNumber": 0,
+          "roundTripFailed": 0,
+          "roundTripDiffering": 0,
+          "categoriesDiffering": {}
+        }
+      },
+      {
+        "fixture": "Windows-format.xlsx",
+        "sourceSha256": "cf286276d7e5bbb080d27f0fa8e1905f31d6bf4a1df040e701aa1180526415a1",
+        "sheets": 1,
+        "checks": {
+          "files": 1,
+          "opened": 1,
+          "failedToOpen": 0,
+          "formulaCells": 0,
+          "checked": 0,
+          "matched": 0,
+          "mismatched": 0,
+          "noOracle": 0,
+          "volatile": 0,
+          "boolAsNumber": 0,
+          "roundTripFailed": 0,
+          "roundTripDiffering": 0,
+          "categoriesDiffering": {}
+        }
+      },
+      {
+        "fixture": "Windows-objects.xlsx",
+        "sourceSha256": "ed91d8da8242b592bfcc0a422869871e4279e018d12c1149c6fcd45a39d97812",
+        "sheets": 1,
+        "checks": {
+          "files": 1,
+          "opened": 1,
+          "failedToOpen": 0,
+          "formulaCells": 0,
+          "checked": 0,
+          "matched": 0,
+          "mismatched": 0,
+          "noOracle": 0,
+          "volatile": 0,
+          "boolAsNumber": 0,
+          "roundTripFailed": 0,
+          "roundTripDiffering": 0,
+          "categoriesDiffering": {}
+        }
+      },
+      {
+        "fixture": "Windows-quality.xlsx",
+        "sourceSha256": "018c8fcf4b996e570ec36521dcad4f765efdeb7996b8b601554915a5003f1631",
+        "sheets": 2,
+        "checks": {
+          "files": 1,
+          "opened": 1,
+          "failedToOpen": 0,
+          "formulaCells": 1,
+          "checked": 1,
+          "matched": 1,
+          "mismatched": 0,
+          "noOracle": 0,
+          "volatile": 0,
+          "boolAsNumber": 0,
+          "roundTripFailed": 0,
+          "roundTripDiffering": 0,
+          "categoriesDiffering": {}
+        }
+      }
+    ],
+    "iterativeXlsxRoundtrips": [
+      {
+        "case": "count",
+        "options": {
+          "iterative": true,
+          "maxIterations": 3,
+          "maxChange": 0.001
+        },
+        "formulas": [
+          "=A1+1",
+          "=A1*2"
+        ],
+        "beforeSave": [
+          "3",
+          "6"
+        ],
+        "afterReopen": [
+          "6",
+          "12"
+        ],
+        "writerReaderCombinations": 4
+      },
+      {
+        "case": "change",
+        "options": {
+          "iterative": true,
+          "maxIterations": 100,
+          "maxChange": 1.0
+        },
+        "formulas": [
+          "=(A2+10)/2",
+          "=A1"
+        ],
+        "beforeSave": [
+          "9.6875",
+          "9.375"
+        ],
+        "afterReopen": [
+          "9.84375",
+          "9.6875"
+        ],
+        "writerReaderCombinations": 4
+      },
+      {
+        "case": "textAndError",
+        "options": {
+          "iterative": true,
+          "maxIterations": 10,
+          "maxChange": 0.001
+        },
+        "formulas": [
+          "=IF(ISTEXT(A1),A1&\"\",\"go\")",
+          "=A2+1/0"
+        ],
+        "beforeSave": [
+          "go",
+          "#DIV/0!"
+        ],
+        "afterReopen": [
+          "go",
+          "#DIV/0!"
+        ],
+        "writerReaderCombinations": 4
+      },
+      {
+        "case": "disabled",
+        "options": {
+          "iterative": false,
+          "maxIterations": 100,
+          "maxChange": 0.001
+        },
+        "formulas": [
+          "=A1+1",
+          "=A1*2"
+        ],
+        "beforeSave": [
+          "#CIRC!",
+          "#CIRC!"
+        ],
+        "afterReopen": [
+          "#CIRC!",
+          "#CIRC!"
+        ],
+        "writerReaderCombinations": 4
+      }
+    ],
+    "lookupXlsxRoundtrips": {
+      "formulas": {
+        "=VLOOKUP(5,A1:B4,2,TRUE)": "30",
+        "=HLOOKUP(5,A2:B3,2,FALSE)": "5",
+        "=LOOKUP(6,A1:A4,B1:B4)": "30",
+        "=MATCH(5,A1:A4,0)": "2",
+        "=XMATCH(6,A1:A4,-1,-1)": "3",
+        "=XLOOKUP(5,A1:A4,B1:B4,0,0,-1)": "30",
+        "=XLOOKUP(\"fo*\",A1:A5,B1:B5,0,2)": "50",
+        "=XMATCH(0,A1:A4,-1,1)": "#N/A"
+      },
+      "writerReaderCombinations": 4
+    }
+  },
+  "sheet-dims": {
+    "workbooks": [
+      "custom_defaults.xls",
+      "custom_defaults.xlsb",
+      "custom_defaults.xlsx",
+      "grouped_outline.xls",
+      "grouped_outline.xlsb",
+      "grouped_outline.xlsx"
+    ],
+    "originalsUnchanged": true,
+    "native": [
+      "books"
+    ]
+  },
+  "sheet-print": {
+    "workbooks": [
+      "fit_breaks.xls",
+      "fit_breaks.xlsb",
+      "fit_breaks.xlsx",
+      "landscape_a4.xls",
+      "landscape_a4.xlsb",
+      "landscape_a4.xlsx"
+    ],
+    "originalsUnchanged": true,
+    "native": [
+      "books"
+    ]
+  },
+  "sheet-protection-links": {
+    "workbooks": [
+      "open_links.xls",
+      "open_links.xlsb",
+      "open_links.xlsx",
+      "protected_links.xls",
+      "protected_links.xlsb",
+      "protected_links.xlsx"
+    ],
+    "originalsUnchanged": true,
+    "native": [
+      "books"
+    ]
+  },
+  "sheet-panes": {
+    "workbooks": [
+      "columns.xls",
+      "columns.xlsb",
+      "columns.xlsx",
+      "quadrants.xls",
+      "quadrants.xlsb",
+      "quadrants.xlsx",
+      "rows.xls",
+      "rows.xlsb",
+      "rows.xlsx",
+      "unfrozen.xls",
+      "unfrozen.xlsb",
+      "unfrozen.xlsx"
+    ],
+    "originalsUnchanged": true,
+    "desktopSha256": "23b033ee2b04e1a8b9791e941cc8dc78a13a44da1b6c4bea7e0281995987abd2",
+    "desktop": [
+      "cases",
+      "undoRedo",
+      "freshProcessReopen"
+    ]
+  },
+  "sheet-display": {
+    "workbooks": [
+      "layout_outline.xls",
+      "layout_outline.xlsb",
+      "layout_outline.xlsx",
+      "page_break.xls",
+      "page_break.xlsb",
+      "page_break.xlsx",
+      "rtl_zoom.xls",
+      "rtl_zoom.xlsb",
+      "rtl_zoom.xlsx"
+    ],
+    "originalsUnchanged": true,
+    "desktopSha256": "23b033ee2b04e1a8b9791e941cc8dc78a13a44da1b6c4bea7e0281995987abd2",
+    "desktop": [
+      "cases",
+      "undoRedo",
+      "freshProcessReopen"
+    ]
+  },
+  "workbook-view": {
+    "workbooks": [
+      "chart.xls",
+      "chart.xlsb",
+      "chart.xlsx",
+      "details.xls",
+      "details.xlsb",
+      "details.xlsx"
+    ],
+    "desktopSha256": "23b033ee2b04e1a8b9791e941cc8dc78a13a44da1b6c4bea7e0281995987abd2",
+    "native": [
+      "files",
+      "statesPerFile",
+      "freshProcessReopen",
+      "onlyActiveWorksheetModified",
+      "sourceHashesUnchanged"
+    ]
+  },
+  "workday-calendar": {
+    "binaryReaders": [
+      "scalars-1900.xls",
+      "scalars-1900.xlsb",
+      "scalars-1904.xls",
+      "scalars-1904.xlsb"
+    ],
+    "calendars": [
+      "arguments-1900.xlsx",
+      "arguments-1904.xlsx",
+      "calendar-1900.xlsx",
+      "calendar-1904.xlsx",
+      "edited-1900.xlsx",
+      "edited-1904.xlsx",
+      "limits-1900.xlsx",
+      "limits-1904.xlsx",
+      "regional-en-1900.xlsx",
+      "regional-en-1904.xlsx",
+      "regional-zh-1900.xlsx",
+      "regional-zh-1904.xlsx"
+    ],
+    "native": [
+      "1900",
+      "1904"
+    ]
+  },
+  "dynamic-references": {
+    "exchange": [
+      "en-0.xlsx",
+      "en-7.xlsx",
+      "zh-0.xlsx",
+      "zh-7.xlsx"
+    ],
+    "desktop": [
+      "en",
+      "zh"
+    ]
+  }
+}

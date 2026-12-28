@@ -130,6 +130,16 @@ def sheet(binary, out, capture):
         ready(proc)
         cells(14)
         capture(proc, out / "reopened.png")
+    # A control open replaces the only untouched workbook. The outgoing
+    # desktop must reply with the new document before the host removes it.
+    with app(binary, args, out, env, "replace-blank.log", unset) as proc:
+        ready(proc)
+        blank, = ctrl.call("ui.inspect")["windows"]
+        opened = ctrl.call("app.open", path=str(target))
+        assert opened["doc"] != blank["doc"] and opened["path"] == str(target)
+        current, = ctrl.call("ui.inspect")["windows"]
+        assert (current["doc"], current["window"]) == (opened["doc"], opened["window"])
+        cells(14)
     return target
 
 

@@ -118,6 +118,9 @@ def native(program, folder, data, new_input, output_name, number_equal, *, mac_r
         client.wait(lambda s: s["perf"]["frame"] > 1, "window opened", proc)
         call = client.call
         inspect(call, 0)
+        # The saved workbook may open scrolled to a distant result column.
+        call("engine.execute", command="edit.goTo", params={"reference": "A1"})
+        call("ui.awaitIdle")
         call("ui.cell.click", cell="A1")
         call("ui.edit.text", text=new_input)
         call("ui.edit.commit")
@@ -141,7 +144,17 @@ def run_family(description, data, new_input, output_name, number_equal, *, previ
     for name in ("baseline", "candidate", "output"):
         p.add_argument(name, type=Path)
     p.add_argument("--desktop", type=Path)
+    if previous_writer_data is not None:
+        p.add_argument("--both-current", action="store_true",
+                       help="Require both writers to preserve the original Excel formula entry modes")
     args = p.parse_args()
+    both_current = getattr(args, "both_current", False)
+    if both_current:
+        from functools import partial
+        # The historical Excel oracle describes a writer that changed entry
+        # modes. A pair of fixed writers must instead preserve the source.
+        previous_writer_data = None
+        inspect_writers = partial(inspect_writers, both_current=True)
     old, new, folder = [path.resolve() for path in (args.baseline, args.candidate, args.output)]
     folder.mkdir(parents=True)
     result = {"binaries": [CALENDAR["digest"](p) for p in (old, new)],
@@ -149,6 +162,9 @@ def run_family(description, data, new_input, output_name, number_equal, *, previ
                                              previous_writer_data / book.name if previous_writer_data else None, inspect_writers)
                         for book in sorted(data.glob("*.xlsx"))}}
     assert set(result["excel"]) == {"base", "edit"}
+    if both_current:
+        for book in result["excel"].values():
+            assert not book["baselineDifferences"], book["baselineDifferences"]
     if args.desktop:
         result["native"] = native(args.desktop.resolve(), folder, data, new_input, output_name, number_equal)
     (folder / "report.json").write_text(json.dumps(result, indent=2) + "\n")

@@ -251,12 +251,16 @@ def check_cache(actual, want):
         ), (i + 2, expr, kind, value, typ, number)
 
 
-def exchange(old, new, book, out):
+def exchange(old, new, book, out, *, both_current=False):
     original = digest(book)
     want = expected(book)
     prior = board(old, book)
     diff = differences(prior, want)
-    assert diff and not differences(board(new, book), want), book
+    if both_current:
+        assert not diff, (book, diff)
+    else:
+        assert diff, f"{book}: expected the historical baseline to differ"
+    assert not differences(board(new, book), want), book
     conservative = board(
         new, book, {**os.environ, "JOYSHEET_REFERENCE_DEPENDENCIES": "0"}
     )
@@ -280,7 +284,7 @@ def exchange(old, new, book, out):
             timeout=120,
         )
         assert [f[0] for f in cached(saved)] == [f[0] for f in cached(book)]
-        if tag == "new":
+        if tag == "new" or both_current:
             check_cache(saved, book)
         for reader, values in [(old, prior), (new, want)]:
             assert not differences(board(reader, saved), values), (tag, str(reader))
@@ -386,6 +390,8 @@ def main():
     for arg in ["baseline", "candidate", "output"]:
         verify.add_argument(arg, type=Path)
     verify.add_argument("--desktop", type=Path)
+    verify.add_argument("--both-current", action="store_true",
+                        help="Require both builds to match the independent results and typed caches")
     args = parser.parse_args()
     if args.op == "generate":
         generate(args.output, args.variant)
@@ -402,7 +408,7 @@ def main():
     ]
     result = {
         "binaries": [digest(old), digest(new)],
-        "workbooks": {b.name: exchange(old, new, b, out) for b in books},
+        "workbooks": {b.name: exchange(old, new, b, out, both_current=args.both_current) for b in books},
     }
     if args.desktop:
         result["desktop"] = desktop(args.desktop.resolve(), books, out)

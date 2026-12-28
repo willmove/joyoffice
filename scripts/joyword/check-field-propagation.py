@@ -14,7 +14,7 @@ import xml.etree.ElementTree as ET
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from native_pilot_support import app, digest, port, wait, word_request
-from verify_save_changes import word_keys
+from verify_save_changes import save_and_close_word
 
 SECTIONS = runpy.run_path(str(Path(__file__).with_name('check-section-reflow.py')))
 CORPUS = runpy.run_path(str(Path(__file__).with_name('check-complex-corpus.py')))
@@ -340,15 +340,14 @@ def run(desktop, old, current, folder, facing_notes=False, structured=False, col
                 goto(page)
             goto(state['editedPage'])
             patches.append({'action': action, 'firstPage': patch['firstPage'], 'lastPage': patch['lastPage'], 'pages': state['pages'], 'displayedPages': visits})
-        keys = word_keys(proc)
-        for k in ('new', 'enter', 'enter'):
-            keys(k)
+        save_and_close_word(proc)
+
         def saved():
             if splice:
                 return split_paragraphs(working)
             with ZipFile(working) as z:
                 return changed in z.read('word/document.xml').decode()
-        wait(saved, 'saved edited field document', proc)
+        assert saved(), 'saved edited field document'
     with app(desktop, args, folder, env, 'reopen.log') as proc:
         reopened = wait(inspect, 'reopened saved field document', proc)
         assert reopened['text'] == expected_text and len(reopened['summary']['pages']) == after['pages']

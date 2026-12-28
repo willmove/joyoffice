@@ -8,10 +8,11 @@ import subprocess
 import sys
 import tempfile
 import unittest
-from unittest.mock import Mock, patch
+from unittest.mock import Mock, call, patch
 
 with patch.object(sys, "path", [str(Path(__file__).resolve().parents[1]), *sys.path]):
     import verify_linux_desktop as desktop
+    import verify_save_changes as save
     import x11_capture as x11
 
 
@@ -20,6 +21,23 @@ class LinuxDesktopTests(unittest.TestCase):
         directory = tempfile.TemporaryDirectory()
         self.addCleanup(directory.cleanup)
         self.root = Path(directory.name)
+
+    @patch.object(save, "word_keys")
+    def test_save_confirms_close_and_replacement_before_clean_exit(self, keys):
+        process = Mock()
+        process.wait.return_value = 0
+        save.save_and_close_word(process)
+        keys.assert_called_once_with(process)
+        self.assertEqual(keys.return_value.call_args_list,
+                         [call("close"), call("enter"), call("enter")])
+        process.wait.assert_called_once_with(timeout=20)
+
+    @patch.object(save, "word_keys")
+    def test_crash_after_save_is_not_a_clean_close(self, keys):
+        process = Mock()
+        process.wait.return_value = -11
+        with self.assertRaisesRegex(RuntimeError, "exited with -11"):
+            save.save_and_close_word(process)
 
     def test_cargo_output_must_identify_a_single_current_desktop(self):
         def artifact(name, path):

@@ -8,6 +8,10 @@
 
 [实测与边界](../../joyoffice/validation/20261227-macos/README.md)覆盖系统拼音、另存取消和拒绝、两份文档的标签页切换及异常退出恢复、跨进程中文剪贴板、Markdown 分栏修改公式和 Mermaid、千页文档第 500 页编辑及隔离应用包回退。R5 的基础多窗口与标签页已有实窗证据。四类无法可靠回写的格式已增加阻止覆盖和撤销回归，处理方式见[文本交换指南](../guide/text-exchange.md)。
 
+## 2026-12-27 UOS 25 实机复核
+
+[Linux 实测与证据](../../joyoffice/validation/20261227-061-uos/README.md) 覆盖搜狗中文、独立窗口和标签页、双标签与双窗口强制退出后各连续恢复两份草稿、Markdown 页面公式与 Mermaid 图表修改、撤销和保存重开、70 节局部重排及跨版本页面比对。已补[回写核对清单](../guide/text-exchange.md)和五类无法无损写回 Markdown 的格式回归。打印队列、物理出纸、macOS 与更广的宿主替换验收仍开放。
+
 ## 2026-12-27 联合复核
 
 0.6.1 已补齐[七类插入修订、目录与中文网格](REVIEW-061.md)。[Windows 对照](../../joyoffice/validation/20261226-061/README.md) 覆盖 Word、WPS 另存、公式回读、跨窗口复制和撤销重做。中西文间距、复杂故事与部分公式修订尚未全部覆盖。
@@ -134,7 +138,7 @@ Windows 产品构建、格式检查和严格 Clippy 通过，formats、engine、
 | JW-804 依赖和 feature | 部分验证 | 根锁与 GPUI 补丁已接入。Windows 已复跑默认 JoyWord 产品门禁，并与 Deck 验证、Sheet 自动化一起启用可选 Agent 跑全仓测试。各平台的 feature 组合继续分别归档。 |
 | JW-805 构建测试和打包 | 部分验证 | 产品 xtask、CI、覆盖引导 fuzz、固定字体金样、独立 PDF 读回和旧 CLI 子进程回归已接入。EPUB 子进程回归和独立 EPUBCheck 复验已通过。旧完整编辑行为矩阵待迁移。 |
 | JW-806 数据迁移与回退 | 部分验证 | Windows 原生旧日志打开、已丢弃日志抑制、英文偏好迁移和强制结束后恢复另存均通过。V1/V2/V3 差分与五类复杂对象合成语料已复跑。更广真实对象语料及正式安装后的数据回退仍开放。 |
-| JW-807 三产品联合回归 | 部分验证 | Windows 续验启用 JoyDeck 验证、JoySheet 自动化和 JoyWord Agent，工作区 5,965 项通过、3 项既有忽略。[P1 续验](../../joyoffice/validation/20261109-p1-followup/README.md#自动验证) MCP 回归使用独占临时目录。Linux 安全属性用例按系统实际列举的名称断言，Linux 原生复跑仍开放。 |
+| JW-807 三产品联合回归 | 部分验证 | Windows 续验启用 JoyDeck 验证、JoySheet 自动化和 JoyWord Agent，工作区 5,965 项通过、3 项既有忽略。[P1 续验](../../joyoffice/validation/20261109-p1-followup/README.md#自动验证) MCP 回归使用独占临时目录。Linux 安全属性用例按系统实际列举的名称断言，[UOS 25 联合回归及 Linux 安全属性复跑](../../joyoffice/validation/20261227-061-uos/README.md) 已通过。 |
 | JW-808 功能与协议并集 | 部分验证 | Windows v0.1.2 的 19 份 DOCX schema 1 报告与旧 CLI 一致。Windows 原生 EPUB、PDF/A-2b 导出及各自独立验证通过。认证桌面控制覆盖跳页、数值缩放、字面查找和单页／页宽适配。Windows 打印预览与系统打印框已打开，macOS 已实测应用内预览。取消回传、队列提交、出纸、其余界面操作及 Agent Provider／凭据仍开放。 |
 | JW-809 桌面包及实际操作 | 部分验证 | Windows 候选包在仓库外运行，活动文档控制与 MCP 读回通过，便携回退后旧 GUI 可启动。新增打印和 Agent 入口的实屏操作待复验。 |
 | JW-810 移除重复实现 | 待完成 | 保留只读旧格式适配。公共基础和协议并集需完成核对后再清理。 |

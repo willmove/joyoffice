@@ -33,7 +33,9 @@ control 请求如下，输出含 requestId 和 result 或 error。文稿 ID 在 
 | show.tick | seconds=0..3600，确定性采样；暂停时冻结，不使用系统时钟 |
 | show.status/frame | frame 带新 path 和 scale=.05..4，输出 PNG；此无界面帧不含系统媒体解码层 |
 
-路径必须绝对且规范化后在 root 内；拒绝 `..`、ADS、越界链接、新输出路径已存在等情况。每行最多 1 MiB，响应最多 4 MiB，最多两个并发导出、16 个保留任务。单文件导出报告 preparing、encoding、publishing、finished 阶段。PNG／JPEG 和 GIF 另返回 `progress`，含 completed、total、unit，单位分别是 pages 和 frames。单文件发布前取消可阻止发布，目录导出取消会清理本次已写入的图片。发布已经赢得并发竞争时可返回 completed。结束会话会取消并 join 自有任务。
+路径必须绝对且规范化后在 root 内；拒绝 `..`、ADS、越界链接、新输出路径已存在等情况。每行最多 1 MiB，响应最多 4 MiB，最多两个并发导出、16 个保留任务。单文件导出报告 preparing、encoding、publishing、finished 阶段。PNG／JPEG 和 GIF 另返回 `progress`，含 completed、total、unit，单位分别是 pages 和 frames。单文件发布前取消可阻止发布，目录导出取消会清理本次已写入的图片。发布已经赢得并发竞争时可返回 completed。结束会话时取消自有任务并等待工作线程退出。
+
+无界面会话关闭或替换文稿时会请求取消运行中的导出，旧任务在释放前可查询，终态仍带启动时的 documentId 和 revision。旧 target 不能关闭新文稿。同一 requestId 重放只返回已记录的应答。桌面附着模式在下一次请求发现文稿切换时，旧编号立即失效，仍在退出的线程继续占用并发配额，完成后回收。[关闭、断连和迟到结果回归](../joyoffice/validation/20261227-desktop/README.md)
 
 变更请求按 requestId 和精确序列化载荷去重，重试使用完全相同请求；不同参数复用同一 ID 会拒绝。最多保留 128 次变更与有界响应，不淘汰已执行 ID；满后启动新会话。只读轮询不占变更账本。无界面放映动作也受该上限约束，不适合作为无限时高频流。
 

@@ -145,7 +145,25 @@ impl Document {
         if joydeck_pptx::is_encrypted(&bytes) {
             return Err("encrypted Office files are not supported; decrypt a copy first".into());
         }
+        Self::from_package(name, bytes, cancel, false)
+    }
+
+    pub(crate) fn from_native_model(bytes: Vec<u8>, cancel: &Cancellation) -> Result<Self, String> {
+        // The container has already bounded the payload. A native editor must
+        // never substitute a foreign import or save a model with lost resources.
+        Self::from_package("model.deckcraft".into(), bytes, cancel, true)
+    }
+
+    fn from_package(
+        name: String,
+        bytes: Vec<u8>,
+        cancel: &Cancellation,
+        native_model: bool,
+    ) -> Result<Self, String> {
         let pptx = joydeck_pptx::sniff(&bytes);
+        if native_model && pptx {
+            return Err("expected DeckCraft model in native project".into());
+        }
         let budget = joyoffice_opc::Budget {
             max_entries: 4096,
             max_part_bytes: if pptx { MAX_INPUT } else { 8 << 20 },
@@ -199,6 +217,11 @@ impl Document {
                 error => error.to_string(),
             })?;
             model_damage = w.first().cloned();
+            // load_parts reports absent embedded media and chart parts as
+            // warnings for standalone imports. The v2 model is authoritative.
+            if native_model && let Some(reason) = w.first() {
+                return Err(format!("incomplete native model: {reason}"));
+            }
             ("deckcraft", p, w)
         } else if pptx {
             let (p, w) = joydeck_pptx::import_parts(verified).map_err(|e| e.to_string())?;

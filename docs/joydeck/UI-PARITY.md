@@ -12,6 +12,22 @@
 
 对照 [Ribbon 实现](../../crates/joydeck-ui-gpui/src/chrome.rs)、[录制页](../../crates/joydeck-ui-gpui/src/ribbon_reference.rs)和[协议探测](../joyoffice/validation/20261227-macos/deck-registry.json)。[命令清单](COMMANDS.csv)只保留上游 329 个静态 ID。截图、公式、翻译和录制等没有同名静态项的入口列在上表。两种编辑协议拒绝某个旧 ID，只说明该 ID 无法直接调用，其他入口的等价行为仍需另验。
 
+## 2026-12-27 开始页文字与段落
+
+[UOS 25 实窗和保存重开](../joyoffice/validation/20261227-desktop/README.md) 已验证段落制表位的默认间隔与左、居中、右、小数点四种对齐，文本框原位 Tab 输入，以及字距、字偶距阈值、文字高亮、清除高亮和双栏。入口均在开始页，原形状格式分栏入口保留。WPS 演示另存能保留格式数据。双栏文本框设为不换行时，超出单栏宽度的 330 磅制表位在 WPS 中折行，在 JoyDeck 中仍在同一行，保留为 JD-305 差异。
+
+## 2026-12-27 插入和录制入口
+
+UOS 25 上用 0.6.1 Release 打开三页 PPTX，在 1800 × 1125 窗口逐项点击下表按钮。两组点击前后的窗口像素相同，未出现新对象、录制界面或修改标记。已核对 [插入页实现](../../crates/joydeck-ui-gpui/src/chrome.rs) 和 [录制页实现](../../crates/joydeck-ui-gpui/src/ribbon_reference.rs) 均使用禁用控件。以下入口均为 **UI 延期**。四个已有静态 ID 另记入 [COMMANDS.csv](COMMANDS.csv)，其余按界面控件登记，保留原有 329 条命令基线。
+
+| 实窗 | 入口与控件 ID | 仍需实现或验收 |
+| --- | --- | --- |
+| [插入](../joyoffice/validation/20261227-061-uos/deck-insert.png) | SmartArt `insert-smartart`、图表 `insert-chart` | JD-504 / JD-503，新建图示与图表。当前图表编辑针对已有对象。 |
+| 插入 | 屏幕截图 `insert-screenshot`、公式 `insert-equation` | JD-508，系统取图、公式创作与保存重开。 |
+| 插入 | 视频 `insert-video`、音频 `insert-audio` | JD-508，新媒体选择与嵌入。现有媒体的放映和导出另验。 |
+| [录制](../joyoffice/validation/20261227-061-uos/deck-record.png) | Cameo `record-cameo`、从头开始 `record-start`、从当前幻灯片开始 `record-current` | JD-509，摄像设备、录制范围、权限拒绝、取消与保存。 |
+| 录制 | 清除录制 `record-clear`、重置为 Cameo `record-reset` | JD-509，限定范围、撤销与保存重开。 |
+
 2026-12-15：UOS 25 x86_64（`0.5.0` / `24df66ea` + `097f0669`）已复验 `scripts/check_gates.py`、1,154 项产品检查、搜狗中文选词与候选框、DDE 原生另存与过时路径拒绝、`v0.5.0` 冲突另存默认 `.pptx`、`updates.conf` 持久化、Release 启动 GitHub 检查，以及 `AMD Radeon 890M` Vulkan 离屏与 `cube/l`/`orbit/u` 实窗转场读回；缺 `PIL`/`python-pptx` 未跑 `verify-r6-r7.py`。完整 UI 对齐、Wayland 与 JD-906 仍开放。[证据与边界](../joyoffice/validation/20261215-v050-uos/README.md)
 
 2026-11-23：UOS 真机已补验输入、原生另存和四种放映窗口场景；49 类转场的 Vulkan 对照与剩余文件选项读回通过。该结果覆盖重构切片，不关闭本页的完整 UI 对齐或 JD-906；当时 98 项任务为完成 41、进行中 50、已实现待验收 4、待开始 3。[证据与边界](../joyoffice/validation/20261123-uos-refactor/README.md)
@@ -58,7 +74,7 @@ macOS 把快捷工具放入原生标题栏，文件入口保留在快捷工具�
 
 | 现场参照 | JoyDeck 调整 | 主要差距 |
 | --- | --- | --- |
-| 开始 | 剪贴板、幻灯片、字体、段落、插入对象、排列依次布局。新建幻灯片提供分裂按钮，复制和删除收进下拉菜单 | 11 月对照时格式刷、重置和部分文字工具禁用。12 月 26 日 Windows 已复验[格式刷、占位符几何重置和更改大小写](evidence/R3-HOME-EDITING/README.md)，制表位等仍开放 |
+| 开始 | 剪贴板、幻灯片、字体、段落、插入对象、排列依次布局。新建幻灯片提供分裂按钮，复制和删除收进下拉菜单 | 11 月对照时格式刷、重置和部分文字工具禁用。12 月 26 日 Windows 已复验[格式刷、占位符几何重置和更改大小写](evidence/R3-HOME-EDITING/README.md)，12 月 27 日 UOS 已验[制表位、字距、高亮和分栏](../joyoffice/validation/20261227-desktop/README.md)，其余格式和页脚继承仍开放 |
 | 插入 | 重排表格、图像、插图、链接、批注、文本、符号与媒体。复用页脚、日期、页码和链接编辑命令 | 屏幕截图、SmartArt、图表新建、公式和媒体插入等仍禁用 |
 | 绘图 | 绘图工具和笔图库 | 暂无文稿墨迹编辑，控件禁用 |
 | 设计 | 显示当前主题和内置主题预览，重排颜色、字体、背景、版式和幻灯片大小 | 已接入内置主题与变体应用。完整主题导入、继承和设计建议仍待验收 |

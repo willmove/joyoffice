@@ -470,3 +470,13 @@ fn securities_read_dates_in_the_1904_system() {
     let odd = vec![d4(2008, 11, 11), d4(2021, 3, 1), d4(2008, 10, 15), d4(2009, 3, 1), n(0.0785), n(0.0625), n(100.0), n(2.0), n(1.0)];
     close_tol(ev4("ODDFPRICE", odd), 113.597717474079, 1e-9);
 }
+
+#[test]
+fn discount_securities_preserve_near_par_differences() {
+    for (name, expected) in [("DISC", 1e-12), ("YIELDDISC", 1. / (1e12 - 1.))] {
+        close_tol(ev(name, vec![n(45000.), n(45360.), n(1e12 - 1.), n(1e12), n(2.)]), expected, 1e-26);
+    }
+    // 183 days is the first maturity using the quadratic branch.
+    close_tol(ev("TBILLEQ", vec![n(45000.), n(45183.), n(1e-14)]), 1.0138888888888941e-14, 1e-27);
+    is_err(ev("TBILLEQ", vec![n(45000.), n(45360.), n(1.)]), CellError::Num);
+}

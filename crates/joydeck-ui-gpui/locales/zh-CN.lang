@@ -1235,3 +1235,17 @@ sample.stub.preview = 预览
 sample.stub.from_start = 从头开始
 sample.stub.from_current = 从当前页
 sample.stub.presenter = 演示者视图
+
+tabs.button = 制表位…
+tabs.title = 制表位（磅，多个位置用逗号分隔）
+tabs.mixed = 制表位不同，输入位置将替换所选段落的列表
+tabs.interval = 默认间隔（磅，留空保持原值）
+tabs.left = 左对齐
+tabs.center = 居中
+tabs.right = 右对齐
+tabs.decimal = 小数点对齐
+tabs.duplicate = 同一位置只能设置一种对齐方式
+tabs.limit = 每个段落最多支持 64 个制表位
+font.clear_highlight = 清除突出显示
+font.spacing_points = 字符间距（磅，负值为紧缩）
+font.kern_points = 字距调整起始字号（磅，留空保持原值）

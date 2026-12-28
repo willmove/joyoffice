@@ -1311,3 +1311,119 @@ fn painted_bullet_follow_text_roundtrips_and_undoes() {
     }
     std::fs::remove_dir_all(root).unwrap();
 }
+
+#[test]
+fn native_model_refuses_substituted_payload_or_missing_embedded_media() {
+    let root = work();
+    let e = editor(&root);
+    let original = e
+        .save_job(root.join("sample.joydeck"))
+        .unwrap()
+        .native_bytes()
+        .unwrap();
+    let mut package = parts(&original);
+    let mut model = parts(&package["model.deckcraft"]);
+    let media = model
+        .keys()
+        .find(|name| name.starts_with("media/"))
+        .unwrap()
+        .clone();
+    model.remove(&media);
+    let incomplete = zip(model);
+    let cancel = Cancellation::default();
+    let public =
+        Document::from_bytes("standalone.deckcraft".into(), incomplete.clone(), &cancel).unwrap();
+    assert!(
+        public
+            .info
+            .warnings
+            .iter()
+            .any(|warning| warning.contains(&media))
+    );
+    for (payload, reason) in [
+        (incomplete, "incomplete native model"),
+        (PPTX.to_vec(), "expected DeckCraft model"),
+    ] {
+        package.insert("model.deckcraft".into(), payload);
+        let damaged = zip(package.clone());
+        let path = root.join("damaged.joydeck");
+        std::fs::write(&path, &damaged).unwrap();
+        let Err(message) = Editor::open(&path, root.join("damaged-recovery")) else {
+            panic!("unexpected editable session for {reason}");
+        };
+        assert!(message.contains(reason), "{message}");
+        assert_eq!(std::fs::read(&path).unwrap(), damaged);
+    }
+}
+
+#[test]
+fn damaged_v2_packages_are_refused_before_a_save_can_be_started() {
+    let root = work();
+    let e = editor(&root);
+    let original = e
+        .save_job(root.join("original.joydeck"))
+        .unwrap()
+        .native_bytes()
+        .unwrap();
+    let package = parts(&original);
+    let path = root.join("invalid.joydeck");
+    let reject = |entries, expected: &str| {
+        let damaged = zip(entries);
+        std::fs::write(&path, &damaged).unwrap();
+        let Err(message) = Editor::open(&path, root.join("recovery-invalid")) else {
+            panic!("expected open to fail with {expected}");
+        };
+        assert!(message.contains(expected), "{message}");
+        assert_eq!(std::fs::read(&path).unwrap(), damaged);
+    };
+    for (field, value, reason) in [
+        (
+            "version",
+            serde_json::json!(3),
+            "unsupported JoyDeck version",
+        ),
+        (
+            "required_features",
+            serde_json::json!(["unknown-v99"]),
+            "required capability",
+        ),
+        (
+            "source_format",
+            serde_json::json!("deckcraft"),
+            "source format/binding mismatch",
+        ),
+    ] {
+        let mut changed = package.clone();
+        let mut manifest: serde_json::Value =
+            serde_json::from_slice(&changed["manifest.json"]).unwrap();
+        manifest[field] = value;
+        changed.insert(
+            "manifest.json".into(),
+            serde_json::to_vec(&manifest).unwrap(),
+        );
+        reject(changed, reason);
+    }
+    for (name, reason) in [
+        ("model.deckcraft", "missing model payload"),
+        ("source.package", "missing source package"),
+    ] {
+        let mut changed = package.clone();
+        changed.remove(name);
+        reject(changed, reason);
+    }
+    for (name, contents, reason) in [
+        ("source.package", original, "recursive native sources"),
+        ("model.deckcraft", b"not a zip".to_vec(), "invalid package"),
+        ("manifest.json", vec![b' '; (1 << 20) + 1], "Budget(Ratio"),
+        (
+            "manifest.json",
+            // Non-repetitive bytes reach the manifest limit before JSON parsing.
+            (0_u32..=262_144).flat_map(u32::to_le_bytes).collect(),
+            "manifest exceeds",
+        ),
+    ] {
+        let mut changed = package.clone();
+        changed.insert(name.into(), contents);
+        reject(changed, reason);
+    }
+}

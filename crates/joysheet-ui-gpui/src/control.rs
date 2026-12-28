@@ -29,6 +29,11 @@ pub struct Barrier {
     pub kind: String,
     pub deadline: std::time::Instant,
 }
+impl Barrier {
+    pub fn awaiting_open(&self) -> bool {
+        self.kind == "app.open" && self.ticket.is_some() && self.result.is_none()
+    }
+}
 fn version_ready(params: &Value, view: Option<&joysheet_app::WindowSnapshot>, sequence: u64) -> bool {
     params.get("minSequence").and_then(Value::as_u64).is_none_or(|n| sequence >= n)
         && params.get("minRevision").and_then(Value::as_u64).is_none_or(|n| view.is_some_and(|v| v.revision >= n))
@@ -73,7 +78,9 @@ impl Desktop {
             }
             let b = &self.barriers[i];
             let missing = self.window_id.is_some_and(|id| self.snapshot.window(id).is_none());
-            let error = if missing {
+            // Opening a file can replace the sole pristine workbook. Its ticket
+            // still belongs to this desktop even after the new snapshot appears.
+            let error = if missing && !b.awaiting_open() {
                 Some("target window closed".into())
             } else if b.kind == "ui.awaitIdle" && self.error_count > b.errors {
                 Some(self.message.clone())

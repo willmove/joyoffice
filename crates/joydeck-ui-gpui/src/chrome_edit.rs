@@ -1,5 +1,6 @@
 //! Editing affordances shared by the native ribbon, dialogs and keyboard routes.
 use super::chrome::col;
+use super::format_ui::TextPaint;
 use super::*;
 use crate::l10n::{t, tf};
 use gpui_kit::component::{Sizable, button::ButtonVariants, popover::Popover, tooltip::Tooltip};
@@ -11,18 +12,7 @@ use joydeck_model::{
     edit,
     text::{Align, Bullet, RunProps, Strike, TextBody},
 };
-use joyoffice_ui::{IconName as I, UiLocale};
-
-fn unavailable_format(locale: UiLocale, id: &'static str, icon: I, label: &'static str) -> Button {
-    Button::new(id)
-        .ghost()
-        .xsmall()
-        .icon(icon)
-        .h(px(25.))
-        .w(px(26.))
-        .accessibility_label(tf(locale, "common.unsupported_suffix", &[("label", label)]))
-        .disabled(true)
-}
+use joyoffice_ui::IconName as I;
 
 impl Viewer {
     pub(super) fn format_runs(
@@ -346,20 +336,21 @@ impl Viewer {
                 s.format_runs(joydeck_engine::formatting::clear_character_format, w, cx)
             }));
         formats = formats
-            .child(unavailable_format(
-                locale,
-                "font-spacing",
-                I::MoveHorizontal,
-                t(locale, "font.char_spacing"),
-            ))
+            .child(
+                Button::new("font-spacing")
+                    .ghost()
+                    .xsmall()
+                    .icon(I::MoveHorizontal)
+                    .h(px(25.))
+                    .w(px(26.))
+                    .accessibility_label(t(locale, "font.char_spacing"))
+                    .tooltip(t(locale, "font.char_spacing"))
+                    .disabled(disabled)
+                    .on_click(cx.listener(|s, _, w, cx| s.character_spacing_dialog(w, cx))),
+            )
             .child(self.change_case_picker(disabled, cx))
-            .child(unavailable_format(
-                locale,
-                "font-highlight",
-                I::Highlighter,
-                t(locale, "font.highlight_color"),
-            ))
-            .child(self.font_color_picker(disabled, cx));
+            .child(self.text_color_picker(TextPaint::Highlight, disabled, cx))
+            .child(self.text_color_picker(TextPaint::Foreground, disabled, cx));
         let family = props.font.filter(|s| !s.starts_with('+')).unwrap_or(
             if empty {
                 ""
@@ -514,12 +505,18 @@ impl Viewer {
                     })),
             )
             .child(self.line_spacing_picker(disabled, cx))
-            .child(unavailable_format(
-                locale,
-                "paragraph-columns",
-                I::Columns2,
-                t(locale, "para.columns"),
-            ));
+            .child(
+                Button::new("paragraph-columns")
+                    .ghost()
+                    .xsmall()
+                    .icon(I::Columns2)
+                    .h(px(25.))
+                    .w(px(26.))
+                    .accessibility_label(t(locale, "text_layout.cols_title"))
+                    .tooltip(t(locale, "text_layout.cols_title"))
+                    .disabled(disabled || self.text_box_layouts().is_none())
+                    .on_click(cx.listener(|s, _, w, cx| s.text_columns_dialog(w, cx))),
+            );
         let mut second = div().flex().gap(px(1.));
         for (id, label, icon, align) in [
             (
@@ -580,6 +577,16 @@ impl Viewer {
                 .accessibility_label(t(locale, "para.settings_aria"))
                 .disabled(disabled)
                 .on_click(cx.listener(|s, _, w, cx| s.paragraph_dialog(w, cx))),
+        );
+        second = second.child(
+            Button::new("tab-stops")
+                .ghost()
+                .xsmall()
+                .label(t(locale, "tabs.button"))
+                .h(px(25.))
+                .accessibility_label(t(locale, "tabs.button"))
+                .disabled(disabled)
+                .on_click(cx.listener(|s, _, w, cx| s.tab_stops_dialog(w, cx))),
         );
         chrome::group(
             t(locale, "home.group.paragraph"),
@@ -674,6 +681,51 @@ impl Viewer {
                         }),
                 )
         });
+    }
+    fn character_spacing_dialog(&mut self, w: &mut Window, cx: &mut Context<Self>) {
+        let run = self.formatting().run;
+        let show = |v: Option<f64>| v.map(|n| n.to_string()).unwrap_or_default();
+        let original = [show(run.spacing), show(run.kern)];
+        let targets = self.format_targets();
+        let page = self.page;
+        self.fields_dialog(
+            self.t("font.char_spacing"),
+            vec![
+                (self.t("font.spacing_points"), original[0].clone()),
+                (self.t("font.kern_points"), original[1].clone()),
+            ],
+            w,
+            cx,
+            move |s, v, w, cx| {
+                if s.page != page || s.format_targets() != targets {
+                    return Err(s.t("text_layout.err_shape_changed").into());
+                }
+                let changed = |i: usize, min| -> Result<Option<f64>, String> {
+                    if v[i] == original[i] {
+                        return Ok(None);
+                    }
+                    Ok(paragraph_ui::optional_number(s.locale, &v[i], min, 4000.)?
+                        .map(|v| (v * 100.).round() / 100.))
+                };
+                let spacing = changed(0, -4000.)?;
+                let kern = changed(1, 0.)?;
+                if spacing.is_some() || kern.is_some() {
+                    s.format_runs(
+                        |p| {
+                            if let Some(n) = spacing {
+                                p.spacing = Some(n);
+                            }
+                            if let Some(n) = kern {
+                                p.kern = Some(n);
+                            }
+                        },
+                        w,
+                        cx,
+                    );
+                }
+                Ok(())
+            },
+        );
     }
     pub(super) fn font_dialog(&mut self, w: &mut Window, cx: &mut Context<Self>) {
         let locale = self.locale;

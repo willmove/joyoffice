@@ -16,7 +16,7 @@ from zipfile import ZipFile
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from native_pilot_support import app, digest, port, wait, word_request
-from verify_save_changes import word_keys
+from verify_save_changes import save_and_close_word
 
 HELPERS = runpy.run_path(str(Path(__file__).with_name("check-section-reflow.py")))
 DOCX = runpy.run_path(str(Path(__file__).with_name("check-complex-corpus.py")))
@@ -353,17 +353,14 @@ def verify(old, new, desktop, out):
             )
             records.append([command, count, patch["firstPage"], patch["lastPage"]])
         assert records[0][1] > len(prior)
-        keys = word_keys(proc)
-        keys("new")
-        keys("enter")
-        keys("enter")
+        save_and_close_word(proc)
 
         def saved():
             with ZipFile(working) as z:
                 body = ET.fromstring(z.read("word/document.xml"))
             return addition.strip() in "".join(body.itertext())
 
-        wait(saved, "saving the edited document", proc)
+        assert saved(), "saving the edited document"
     with app(desktop, args, out, env, "reopen.log") as proc:
         final = wait(inspect, "fresh process", proc)
         assert final["text"] == expected and len(final["summary"]["pages"]) == count

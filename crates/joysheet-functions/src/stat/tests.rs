@@ -561,3 +561,37 @@ fn paired_statistics_preserve_correlation_at_extreme_scale_and_propagate_error_o
         is_err(ev(name, vec![err(CellError::Div0), err(CellError::NA)]), CellError::Div0);
     }
 }
+
+#[test]
+fn binomial_inverse_returns_the_first_inclusive_cdf_match() {
+    for name in ["BINOM.INV", "CRITBINOM"] {
+        for (trials, p, threshold, k) in
+            [(4., 0.5, 5. / 16., 1.), (4., 0.5, 11. / 16., 2.), (3., 0.25, 27. / 64., 0.), (3., 0.75, 10. / 64., 1.), (53., 0.5, 2_f64.powi(-53), 0.)]
+        {
+            for (alpha, expected) in [(threshold.next_down(), k), (threshold, k), (threshold.next_up(), k + 1.)] {
+                assert_eq!(ev(name, vec![n(trials), n(p), n(alpha)]), nv(expected));
+            }
+        }
+    }
+}
+
+#[test]
+fn hypergeometric_budget_uses_the_interval_being_summed() {
+    for k in [1_999_999., 2_000_000.] {
+        close(ev("HYPGEOM.DIST", vec![n(k), n(2e6), n(2e6), n(4e6), b(true)]), 1.);
+    }
+    is_err(ev("HYPGEOM.DIST", vec![n(2e6), n(4e6), n(4e6), n(8e6), b(true)]), CellError::Num);
+    // All but the final two masses from sampling 4 out of 20, with 8 marked.
+    close_tol(ev("HYPGEOM.DIST", vec![n(2.), n(4.), n(8.), n(20.), b(true)]), 1. - (56. * 12. + 70.) / 4845., 1e-13);
+}
+
+#[test]
+fn normal_confidence_and_fisher_preserve_small_nonzero_inputs() {
+    for name in ["CONFIDENCE", "CONFIDENCE.NORM"] {
+        close_tol(ev(name, vec![n(1e-20), n(2.), n(4.)]), 9.336044849234058, 1e-13);
+        is_err(ev(name, vec![n(0.), n(2.), n(4.)]), CellError::Num);
+    }
+    for x in [-1e-20, 1e-20] {
+        assert_eq!(ev("FISHER", vec![n(x)]), nv(x));
+    }
+}

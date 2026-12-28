@@ -1,0 +1,136 @@
+{
+  "cliSha256": "7233cca6d6eefb581cd7b5c6c9165765835c60458ef3627ad6affdef895cdb01",
+  "paragraphs": {
+    "sample": {
+      "sha256": "f05425d1f721fa5457689476b0b8eac90e1c2def7049bf6f263d92182dcf392a",
+      "slides": 1,
+      "text": "Alpha\tBeta\t315.25\nGamma\tDelta\t19.50",
+      "tabsEmu": [
+        [
+          1828800,
+          "l"
+        ],
+        [
+          4191000,
+          "dec"
+        ],
+        [
+          5334000,
+          "ctr"
+        ],
+        [
+          6477000,
+          "r"
+        ]
+      ],
+      "defaultTabEmu": 609600,
+      "columns": 2,
+      "columnGapEmu": 152400,
+      "spacing": 125,
+      "kern": 1400,
+      "highlight": "FFFF00"
+    },
+    "reopened": {
+      "sha256": "b97c442c3ae815fd2c16ef10e91b9ad771201a2d6efd70626f16641317cf8567",
+      "slides": 1,
+      "text": "Alpha\tBeta\t315.25\nGamma\tDelta\t19.50\tZ",
+      "tabsEmu": [
+        [
+          1828800,
+          "l"
+        ],
+        [
+          4191000,
+          "dec"
+        ],
+        [
+          5334000,
+          "ctr"
+        ],
+        [
+          6477000,
+          "r"
+        ]
+      ],
+      "defaultTabEmu": 609600,
+      "columns": 2,
+      "columnGapEmu": 152400,
+      "spacing": 125,
+      "kern": 1400,
+      "highlight": null
+    },
+    "wps": {
+      "sha256": "5ebc8fa0c097adcbee6f1e7a602eb9e3a79ea5dc9238bb5e99f502d84ca0f3b4",
+      "slides": 2,
+      "text": "Alpha\tBeta\t315.25\nGamma\tDelta\t19.50",
+      "tabsEmu": [
+        [
+          1828800,
+          "l"
+        ],
+        [
+          4191000,
+          "dec"
+        ],
+        [
+          5334000,
+          "ctr"
+        ],
+        [
+          6477000,
+          "r"
+        ]
+      ],
+      "defaultTabEmu": 609600,
+      "columns": 2,
+      "columnGapEmu": 152400,
+      "spacing": 125,
+      "kern": 1400,
+      "highlight": "FFFF00"
+    }
+  },
+  "protocol": [
+    {
+      "cliCalls": 33,
+      "mcpResponses": 79,
+      "terminalStates": [
+        "completed",
+        "completed",
+        "cancelled",
+        "cancelled",
+        "cancelled",
+        "failed"
+      ],
+      "cancelRequests": 3,
+      "unpublishedAfterEof": true
+    },
+    {
+      "cliCalls": 33,
+      "mcpResponses": 100,
+      "terminalStates": [
+        "completed",
+        "completed",
+        "cancelled",
+        "cancelled",
+        "cancelled",
+        "failed"
+      ],
+      "cancelRequests": 3,
+      "unpublishedAfterEof": true
+    },
+    {
+      "cliCalls": 33,
+      "mcpResponses": 86,
+      "terminalStates": [
+        "completed",
+        "completed",
+        "cancelled",
+        "cancelled",
+        "cancelled",
+        "failed"
+      ],
+      "cancelRequests": 3,
+      "unpublishedAfterEof": true
+    }
+  ]
+}

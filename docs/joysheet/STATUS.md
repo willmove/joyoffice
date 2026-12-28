@@ -8,6 +8,18 @@
 
 [macOS arm64 实测](../joyoffice/validation/20261227-macos/README.md)复现并修复 C6 只粘贴值的缺陷。修复后的开发构建在粘贴、重算及重开时都保留 `=B6*2`，原生冒烟 13 项通过。发布版另验标签页、两份未保存工作簿异常退出恢复和 WindowServer 呈现。Excel 16.118.1 重算 8 份导出副本，604 个公式结果中 524 个相符，[80 个差异](../joyoffice/validation/20261227-macos/real-excel.json)作为修复前基线保留。
 
+## 2026-12-27 数值边界和桌面呈现续验
+
+[双日期系统、WPS 交换和窗口呈现](../joyoffice/validation/20261227-desktop/README.md) 已复验。修正二项分位点、超几何尾部、置信区间、FISHER、近面值证券、长期国库券和 ETS 亚秒时间轴。每种日期系统的 774 项边界用例从 207 项差异降至零，保存重开保持一致。WPS 表格在本机独立显示会话中保存的每套结果有 220 项返回 `#NAME?`、4 项数值差异，JoySheet 导入再算均符合独立基准。Excel 实时核算和其余公式族仍开放。
+
+产品检查 1,610 项通过，默认忽略的 1 项 Release 计时测试另跑通过。UOS 25 正式包测量已修正观察器漏采，详见[性能记录](PERFORMANCE.md)。
+
+## 2026-12-27 UOS 25 实机复核
+
+[0.6.1 及本地修复验证](../joyoffice/validation/20261227-061-uos/README.md) 覆盖原生窗口 14 项冒烟、搜狗中文输入、X11 外部 HTML 数值与失配回退、C6 公式重算、双标签和双窗口进程强制结束后逐份恢复和正式包 X Present 采样。空白工作簿被打开的文件替换时，旧标签可能先于控制请求的回执销毁。本地修复保留该标签至已提交的打开请求返回结果。已发出的 0.6.1 包未含此修复。
+
+12 月 15 日记录的 `xclip` / `wl-paste` 缺失影响 JoyDeck 的 Linux 富文本辅助程序。JoySheet 通过 arboard 读取文本与 HTML，未单独接入 RTF。Wayland 仍需分别复验；macOS 的 C6 用例与 Excel 重算见上两节。
+
 ## 2026-12-27 联合复核
 
 0.6.1 已验证[财务公式](validation/20261226-financial.md)、[地区格式](validation/20261226-regional-formats.md)、[文档属性与 Windows 实窗保存](../joyoffice/validation/20261226-061/README.md)。以 Excel 为数值和格式参照，WPS 差异单列。macOS C6 仍需同机复测。

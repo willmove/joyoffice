@@ -18,7 +18,7 @@ def word_keys(process):
         target = mac_target(process.pid)
         wait(lambda: system_events(f"return exists window 1 of {target}") == "true", "Word window", process)
         system_events(f"set frontmost of {target} to true")
-        codes = {"new": "45 using command down", "cancel": "53", "tab": "48",
+        codes = {"close": "13 using command down", "cancel": "53", "tab": "48",
                  "backtab": "48 using shift down", "enter": "36"}
 
         def key(name):
@@ -27,7 +27,7 @@ def word_keys(process):
     else:
         from x11_capture import activate_window, check_owner
         window = activate_window(process)
-        codes = {"new": "ctrl+n", "cancel": "Escape", "tab": "Tab", "backtab": "shift+Tab", "enter": "Return"}
+        codes = {"close": "ctrl+w", "cancel": "Escape", "tab": "Tab", "backtab": "shift+Tab", "enter": "Return"}
 
         def key(name):
             check_owner(process, window)
@@ -36,6 +36,17 @@ def word_keys(process):
             run("xdotool", "key", "--clearmodifiers", codes[name])
             time.sleep(.2)
     return key
+
+
+def save_and_close_word(process):
+    """Save the only edited DOCX copy and wait for a clean last-window exit."""
+    # New now opens another window or tab without prompting for unsaved edits.
+    key = word_keys(process)
+    for action in ("close", "enter", "enter"):
+        key(action)
+    code = process.wait(timeout=20)
+    if code != 0:
+        raise RuntimeError(f"Word exited with {code} while saving the scratch document")
 
 
 def verify_word(binary, out):
@@ -67,16 +78,13 @@ def verify_word(binary, out):
         key = word_keys(process)
         command("caret.docEnd")
         command("text.insert", text=marker)
-        key("new")
+        key("close")
         key("tab")
         key("backtab")
         key("cancel")
         assert inspect()["doc"] == initial["doc"] and marker in inspect()["text"] and digest(source) == before
-        key("new")
-        key("enter")
-        key("enter")
-        wait(saved, "DOCX readback after replacement confirmation", process)
-        wait(lambda: inspect() and inspect()["doc"] != initial["doc"], "pending New completed", process)
+        save_and_close_word(process)
+        assert saved(), "DOCX readback after replacement confirmation"
     with app(binary, ["--control", str(number), "--", str(source)], out, env, "reopen.log") as process:
         wait(lambda: inspect() and marker in inspect()["text"], "Word fresh process readback", process)
     return ["Tab / Shift+Tab / Escape retained the edit and original file",

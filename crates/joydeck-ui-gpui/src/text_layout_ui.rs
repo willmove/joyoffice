@@ -72,7 +72,7 @@ fn field<T: ToString>(value: Option<T>) -> String {
 }
 
 impl Viewer {
-    fn text_box_layouts(&self) -> Option<Vec<BodyProps>> {
+    pub(super) fn text_box_layouts(&self) -> Option<Vec<BodyProps>> {
         let editor = self.editor.as_ref()?;
         let pres = editor.session.model();
         let slide = pres.slides.get(self.page)?;
@@ -280,7 +280,7 @@ impl Viewer {
         }
     }
 
-    fn text_columns_dialog(&mut self, w: &mut Window, cx: &mut Context<Self>) {
+    pub(super) fn text_columns_dialog(&mut self, w: &mut Window, cx: &mut Context<Self>) {
         let Some(bodies) = self.text_box_layouts() else {
             return;
         };
