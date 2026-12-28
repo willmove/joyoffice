@@ -628,6 +628,7 @@ pub(super) fn assemble(p: &Presentation, main_ct: &str) -> Result<PackageOut, Pp
         table_styles: vec![],
     };
     for (i, s) in p.slides.iter().enumerate() {
+        timing::check_budget(s)?;
         x.slide_parts
             .insert(s.id, format!("ppt/slides/slide{}.xml", i + 1));
     }
@@ -862,6 +863,7 @@ pub(super) fn canonical_timing(s: &Slide) -> Result<Option<crate::xml::El>, crat
     if s.animations.is_empty() {
         return Ok(None);
     }
+    timing::check_budget(s)?;
     let mut w = W::frag();
     timing::timing(
         &mut w,

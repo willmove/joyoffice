@@ -318,7 +318,7 @@
       "source_path": "crates/model/src/lib.rs",
       "source_sha256": "4b5a99b737768e630d877382837063a3f43ca12f9385ee8834e9437ed53b16d2",
       "target_path": "crates/joydeck-model/src/lib.rs",
-      "adapted_sha256": "47066550a390af4bcea663de0c120285c67a10703b1afd87c9bc95428a79c7ea",
+      "adapted_sha256": "b9ce0587c6f15ea9b5fa8eb0996921ffe0ff1622673d9c4c2b59f9de3ff0f0c4",
       "changes": [
         "crate/import namespace deckcraft -> joydeck",
         "LF normalization",
@@ -331,7 +331,8 @@
         "Apply a validated two-axis update to a native callout vertex.",
         "Stage 2: expose the JoyDeck slide-coordinate and connector attachment solver.",
         "Stage 2: register the JoyDeck rich text model, editing, and style resolution.",
-        "Move compatible shape records into shape.rs and replace tree traversal and preset editing. Use the JoyDeck theme role mapper."
+        "Move compatible shape records into shape.rs and replace tree traversal and preset editing. Use the JoyDeck theme role mapper.",
+        "JD-701: keep motion preset direction and bound expanded paragraph effects"
       ],
       "r9_ui2_adaptation": "Selection formatting, native workspace/review/control and migration changes; source fingerprint retained."
     },
@@ -1986,12 +1987,13 @@
       "source_path": "crates/pptx/src/maps.rs",
       "source_sha256": "fcec93ef010b18ab29f2868c4d0f5396af8f9bcaa17371b3ea3ae7c8cee8063e",
       "target_path": "crates/joydeck-pptx/src/maps.rs",
-      "adapted_sha256": "1417de47f4be38f93bfe0425a47580aa942bf72a8312c500a625e521d3e1496e",
+      "adapted_sha256": "125f53b3b7d6dea1ee61cc8f4c335e37f4ef03300d4de86d58c2f8224e9486f1",
       "changes": [
         "namespace and dependency alignment",
         "test assertion scope",
         "PPTX engine-dependent integration/CFB tests retained for R2 in tests-upstream",
-        "R1: JoyOffice pinned APIs; scoped test/style lint adaptation; rustfmt/LF; see R1 evidence for renderer budgets, font asset replacement and deferred engine integration tests"
+        "R1: JoyOffice pinned APIs; scoped test/style lint adaptation; rustfmt/LF; see R1 evidence for renderer budgets, font asset replacement and deferred engine integration tests",
+        "JD-701: keep motion preset direction and bound expanded paragraph effects"
       ]
     },
     {
@@ -2104,14 +2106,15 @@
       "source_path": "crates/pptx/src/read/timing.rs",
       "source_sha256": "6435746216469ece643c6295fbb2721893a869f7f4107e00361624b716444b80",
       "target_path": "crates/joydeck-pptx/src/read/timing.rs",
-      "adapted_sha256": "985334b2dc4a57b43bad0b6f5d47a3b8ea5f41c9efbc7d63a4ecdad9c9df6e62",
+      "adapted_sha256": "779dd661733ad8c2a10f39e5d3d2b584a45cee5e26951ed4b127777e1b3bb3a4",
       "changes": [
         "namespace and dependency alignment",
         "test assertion scope",
         "PPTX engine-dependent integration/CFB tests retained for R2 in tests-upstream",
         "R1: JoyOffice pinned APIs; scoped test/style lint adaptation; rustfmt/LF; see R1 evidence for renderer budgets, font asset replacement and deferred engine integration tests",
         "Read transition parts separately and walk effect nodes with an explicit bounded traversal.",
-        "Route object effects and their timing nodes through the PresentationML sequence codec."
+        "Route object effects and their timing nodes through the PresentationML sequence codec.",
+        "JD-701: keep motion preset direction and bound expanded paragraph effects"
       ]
     },
     {
@@ -2218,21 +2221,22 @@
       "source_path": "crates/pptx/src/write/timing.rs",
       "source_sha256": "7f96aaf7ba84e9c5a21c059d74cc15fbb66566147168aa4581b67c8619030d1d",
       "target_path": "crates/joydeck-pptx/src/write/timing.rs",
-      "adapted_sha256": "a8b9c0485578e8c5add5b92e4524dcc1648f6b7820827f960c15cc4afa3dc7fb",
+      "adapted_sha256": "b43461cf1e61575a8d8fc89a90a5d08012fac8f7d1f142dab4e49dde8787fe94",
       "changes": [
         "namespace and dependency alignment",
         "test assertion scope",
         "PPTX engine-dependent integration/CFB tests retained for R2 in tests-upstream",
         "R1: JoyOffice pinned APIs; scoped test/style lint adaptation; rustfmt/LF; see R1 evidence for renderer budgets, font asset replacement and deferred engine integration tests",
         "Use the first-party transition writer and organize timing groups by activation.",
-        "Route object effects and their timing nodes through the PresentationML sequence codec."
+        "Route object effects and their timing nodes through the PresentationML sequence codec.",
+        "JD-701: keep motion preset direction and bound expanded paragraph effects"
       ]
     },
     {
       "source_path": "crates/pptx/src/write.rs",
       "source_sha256": "ca721cabd36b0853a69a1f2e69cf02211100fe1b4f499ced1c066a3321a92e65",
       "target_path": "crates/joydeck-pptx/src/write.rs",
-      "adapted_sha256": "7c04f39fe8628b6b1381b50c322ae96a8103abf9e9e7682849f65bee2414b3d3",
+      "adapted_sha256": "37ef1c95803aeef5d32ec1ee00886cbd53fb7039a33c29ef2997deb1a2935a3e",
       "changes": [
         "namespace and dependency alignment",
         "test assertion scope",
@@ -2245,7 +2249,8 @@
         "Write the ChartEx style pair, retained chart sidecars and new editable workbooks through one relationship list.",
         "Route shape geometry, rich text, diagrams and Office 3-D payloads through the DrawingML exchange codecs.",
         "Route object effects and their timing nodes through the PresentationML sequence codec.",
-        "Use one comment representation per presentation and share the actual slide shape id mapping with the thread writer."
+        "Use one comment representation per presentation and share the actual slide shape id mapping with the thread writer.",
+        "JD-701: keep motion preset direction and bound expanded paragraph effects"
       ],
       "dynamic_text_fields": "Support atomic dynamic text fields, native authoring, and separate rendered/source offsets."
     },

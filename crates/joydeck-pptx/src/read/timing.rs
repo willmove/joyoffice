@@ -87,6 +87,12 @@ pub fn animations(
             maps::effect_for_preset(class, preset).unwrap_or_else(|| maps::fallback_effect(class));
         // PowerPoint writes Float Down as its own preset (47), not as Float with a direction.
         let (effect, option) = match (class, preset) {
+            (AnimClass::Path, id) if sub == 0 => (
+                effect,
+                joydeck_model::motion::preset(id)
+                    .map(|(_, direction)| direction.to_string())
+                    .unwrap_or_default(),
+            ),
             (AnimClass::Entrance, 47) => ("float", "d".to_string()),
             (AnimClass::Exit, 47) => ("floatOut", "d".to_string()),
             _ => (effect, maps::option_from_subtype(effect, sub)),

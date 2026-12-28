@@ -848,6 +848,150 @@ fn master_layout_edits_inherit_across_pages_and_preserve_overrides() {
 }
 
 #[test]
+fn animation_paragraphs_survive_reopen_and_rebuild_after_text_edits() {
+    use joydeck_engine::{ContentAction::*, TextTarget};
+    use joydeck_model::{TextBody, anim::TextBuild};
+    let root = work();
+    for ext in ["pptx", "joydeck"] {
+        let path = root.join(format!("逐段.{ext}"));
+        let mut e = Editor::new(root.join(format!("recovery-{ext}"))).unwrap();
+        let id = e.session.model().slides[0].shapes[0].id;
+        let text = |shape, value| Command::SetText {
+            target: TextTarget::Shape { shape },
+            body: Box::new(TextBody::from_text(value)),
+        };
+        e.session.execute(text(id, "计划\n实施\n复盘")).unwrap();
+        e.session.select(0, vec![id]).unwrap();
+        deck_edit(
+            &mut e,
+            AddAnimation {
+                effect: "fade".into(),
+            },
+        );
+        let toggle = |enabled| AnimationByParagraph { index: 0, enabled };
+        deck_edit(&mut e, toggle(true));
+        e.session.execute(Command::Undo).unwrap();
+        assert_eq!(
+            e.session.model().slides[0].animations[0].text_build,
+            TextBuild::AsOne
+        );
+        e.session.execute(Command::Redo).unwrap();
+        let mut e = save_and_open(&mut e, &path);
+        for count in [3, 4] {
+            let s = &e.session.model().slides[0];
+            let shape = s.shapes[0].id;
+            assert_eq!(s.animations.len(), 1);
+            assert_eq!(s.animations[0].text_build, TextBuild::ByParagraph);
+            let t = joydeck_anim::Timeline::new(s, 960., 540.);
+            assert_eq!(t.steps(), count);
+            assert!(t.state(shape, Some(0), 1, 0.).visible);
+            assert!(!t.state(shape, Some(1), 1, 0.).visible);
+            if count == 3 {
+                e.session
+                    .execute(text(shape, "计划\n实施\n复盘\n反馈"))
+                    .unwrap();
+                e = save_and_open(&mut e, &path);
+            }
+        }
+        deck_edit(&mut e, toggle(false));
+        let e = save_and_open(&mut e, &path);
+        assert_eq!(
+            e.session.model().slides[0].animations[0].text_build,
+            TextBuild::AsOne
+        );
+    }
+}
+
+#[test]
+fn animation_motion_directions_preserve_native_ids_geometry_and_timeline() {
+    use joydeck_engine::ContentAction::*;
+    use joydeck_model::motion::PRESETS;
+    let root = work();
+    for ext in ["pptx", "joydeck"] {
+        let path = root.join(format!("路径.{ext}"));
+        let mut e = Editor::new(root.join(format!("recovery-{ext}"))).unwrap();
+        for (index, &(effect, direction, _)) in PRESETS.iter().enumerate() {
+            add_object(&mut e, 50. + 12. * index as f64);
+            deck_edit(
+                &mut e,
+                AddAnimation {
+                    effect: effect.into(),
+                },
+            );
+            let rev = e.session.revision();
+            for invalid in [
+                MotionDirection {
+                    index,
+                    direction: "diagonal".into(),
+                },
+                AnimationByParagraph {
+                    index,
+                    enabled: true,
+                },
+            ] {
+                assert!(
+                    e.session
+                        .execute(Command::Content { action: invalid })
+                        .is_err()
+                );
+            }
+            assert_eq!(rev, e.session.revision());
+            if direction != "right" {
+                deck_edit(
+                    &mut e,
+                    MotionDirection {
+                        index,
+                        direction: direction.into(),
+                    },
+                );
+                e.session.execute(Command::Undo).unwrap();
+                assert_eq!(
+                    e.session.model().slides[0].animations[index].option,
+                    "right"
+                );
+                e.session.execute(Command::Redo).unwrap();
+            }
+        }
+        let saved = save_and_open(&mut e, &path);
+        let s = &saved.session.model().slides[0];
+        assert_eq!(s.animations.len(), 12);
+        let t = joydeck_anim::Timeline::new(s, 960., 540.);
+        assert_eq!(t.steps(), 12);
+        let expected_ends = [
+            (240., 0.),
+            (0., 135.),
+            (-240., 0.),
+            (0., -135.),
+            (0., 135.),
+            (240., 0.),
+            (0., 135.),
+            (240., 0.),
+            (240., 135.),
+            (240., 135.),
+            (240., -135.),
+            (240., -135.),
+        ];
+        for (index, a) in s.animations.iter().enumerate() {
+            let (effect, direction, preset) = PRESETS[index];
+            assert_eq!((a.effect.as_str(), a.option.as_str()), (effect, direction));
+            assert_eq!((a.preset_id, a.preset_subtype), (Some(preset), Some(0)));
+            assert_eq!(a.path, e.session.model().slides[0].animations[index].path);
+            let mid = t.state(a.shape, None, index, 1.);
+            let end = t.state(a.shape, None, index + 1, 0.);
+            let (x, y) = expected_ends[index];
+            assert!(
+                (end.offset_x - x).abs() < 1e-6 && (end.offset_y - y).abs() < 1e-6,
+                "{preset}: {end:?}"
+            );
+            assert!(mid.offset_x.hypot(mid.offset_y) > 1.);
+            if effect == "arcs" {
+                assert!(mid.offset_x.abs() > 1. && mid.offset_y.abs() > 1.);
+            }
+        }
+    }
+}
+
+#[test]
 fn animation_authoring_round_trips_order_timing_and_triggers() {
     use joydeck_engine::ContentAction::*;
     use joydeck_model::anim::AnimStart;

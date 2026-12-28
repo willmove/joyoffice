@@ -445,6 +445,28 @@ fn namespaces(root: &mut El) -> Result<(), PptxError> {
     }
     Ok(())
 }
+// A compact paragraph build expands into separate timing nodes on disk.
+// Adding a paragraph or promoting a sub-bullet can change these nodes without
+// changing the Animation record. Plain text/style edits must leave imported
+// timing (including unmodelled extensions) untouched.
+fn paragraph_targets_changed(slide: &Slide, source: &Slide) -> bool {
+    use joydeck_model::anim::{TextBuild, build_filled};
+    let mut seen = std::collections::BTreeSet::new();
+    slide.animations.iter().any(|a| {
+        if a.text_build != TextBuild::ByParagraph || !seen.insert(a.shape) {
+            return false;
+        }
+        fn targets(s: &Slide, id: ShapeId) -> impl Iterator<Item = (bool, u32)> + '_ {
+            s.shape(id)
+                .and_then(|s| s.text.as_ref())
+                .into_iter()
+                .flat_map(|t| &t.paragraphs)
+                .map(|p| (build_filled(p), u32::from(p.level)))
+        }
+        targets(slide, a.shape).ne(targets(source, a.shape))
+    })
+}
+
 fn same_slide_part(slide: &Slide, original: &Slide) -> bool {
     let Slide {
         id,
@@ -726,7 +748,10 @@ pub fn export_preserving(
                 if slide.show_master_shapes { "1" } else { "0" }.into(),
             );
         }
-        if !existing || slide.animations != source_slide.animations {
+        if !existing
+            || slide.animations != source_slide.animations
+            || paragraph_targets_changed(slide, source_slide)
+        {
             // Do not flatten imported effects, media or extensions that our model cannot represent.
             if existing
                 && (root.children_named("timing").count() > 1

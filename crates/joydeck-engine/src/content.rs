@@ -1,6 +1,6 @@
 //! Bounded R5 transactions on the existing model. Desktop and CLI share undo/recovery semantics.
 use super::*;
-use joydeck_model::anim::{ANIMATIONS, AnimStart, Animation};
+use joydeck_model::anim::{ANIMATIONS, AnimStart, Animation, TextBuild, build_filled};
 use serde::{Deserialize, Serialize};
 use std::{io::Cursor, result::Result};
 
@@ -50,6 +50,14 @@ pub enum ContentAction {
     ResetSlidePlaceholders,
     AddAnimation {
         effect: String,
+    },
+    AnimationByParagraph {
+        index: usize,
+        enabled: bool,
+    },
+    MotionDirection {
+        index: usize,
+        direction: String,
     },
     AnimationTiming {
         index: usize,
@@ -231,12 +239,33 @@ fn append_effect(effects: &mut Vec<Animation>, effect: Animation) {
     effects.insert(at.unwrap_or(effects.len()), effect);
 }
 
+/// Per-paragraph targets and word/letter builds carry distinct imported settings.
+pub fn paragraph_animation_available(a: &Animation, shape: &Shape) -> bool {
+    if a.paragraph.is_some()
+        || !matches!(a.class, AnimClass::Entrance | AnimClass::Exit)
+        || !matches!(shape.kind, ShapeKind::Shape)
+        || shape.locked
+    {
+        return false;
+    }
+    match a.text_build {
+        TextBuild::ByParagraph => true,
+        TextBuild::AsOne => shape
+            .text
+            .as_ref()
+            .is_some_and(|t| t.paragraphs.iter().any(build_filled)),
+        _ => false,
+    }
+}
+
 fn animate(st: &mut EditorSnapshot, action: &ContentAction) -> Result<(), String> {
     let page = st.selection.page;
     let slide = &st.model.slides[page];
     let shape = match action {
         ContentAction::AddAnimation { .. } => selected(st)?,
-        ContentAction::AnimationTiming { index, .. }
+        ContentAction::AnimationByParagraph { index, .. }
+        | ContentAction::MotionDirection { index, .. }
+        | ContentAction::AnimationTiming { index, .. }
         | ContentAction::RemoveAnimation { index }
         | ContentAction::MoveAnimation { index, .. } => {
             slide
@@ -265,6 +294,7 @@ fn animate(st: &mut EditorSnapshot, action: &ContentAction) -> Result<(), String
                 "appear" | "fade" | "fadeOut" | "disappear" => ("", 0, None),
                 "fly" | "flyOut" => ("b", 4, None),
                 "blinds" => ("horz", 10, None),
+                "lines" | "arcs" | "turns" => ("right", 0, None),
                 "spin" => ("", 0, Some(360.0)),
                 "growShrink" => ("", 0, Some(1.5)),
                 _ => return Err("unsupported animation effect".into()),
@@ -273,20 +303,42 @@ fn animate(st: &mut EditorSnapshot, action: &ContentAction) -> Result<(), String
                 .iter()
                 .find(|a| a.0 == effect)
                 .ok_or("missing animation preset")?;
-            append_effect(
-                &mut s.animations,
-                Animation {
-                    shape,
-                    class,
-                    effect: effect.clone(),
-                    duration_ms,
-                    amount,
-                    option: option.into(),
-                    preset_id: Some(preset),
-                    preset_subtype: Some(subtype),
-                    ..Default::default()
-                },
-            );
+            let mut animation = Animation {
+                shape,
+                class,
+                effect: effect.clone(),
+                duration_ms,
+                amount,
+                option: option.into(),
+                preset_id: Some(preset),
+                preset_subtype: Some(subtype),
+                ..Default::default()
+            };
+            if class == AnimClass::Path {
+                motion::set_direction(&mut animation, option)?;
+                animation.smooth_start = 0.5;
+                animation.smooth_end = 0.5;
+            }
+            append_effect(&mut s.animations, animation);
+        }
+        ContentAction::AnimationByParagraph { index, enabled } => {
+            let a = &mut s.animations[*index];
+            let target = s
+                .shapes
+                .iter()
+                .find(|target| target.id == shape)
+                .ok_or("missing object")?;
+            if !paragraph_animation_available(a, target) {
+                return Err("paragraph builds require a whole text object entrance or exit".into());
+            }
+            a.text_build = if *enabled {
+                TextBuild::ByParagraph
+            } else {
+                TextBuild::AsOne
+            };
+        }
+        ContentAction::MotionDirection { index, direction } => {
+            motion::set_direction(&mut s.animations[*index], direction)?;
         }
         ContentAction::AnimationTiming {
             index,
@@ -445,6 +497,8 @@ fn edit(st: &mut EditorSnapshot, action: &ContentAction) -> Result<(), String> {
         ContentAction::ResetPlaceholderGeometry => return placeholder_geometry(st, None),
         ContentAction::ResetSlidePlaceholders => return reset_slide_placeholders(st),
         ContentAction::AddAnimation { .. }
+        | ContentAction::AnimationByParagraph { .. }
+        | ContentAction::MotionDirection { .. }
         | ContentAction::AnimationTiming { .. }
         | ContentAction::MoveAnimation { .. }
         | ContentAction::RemoveAnimation { .. } => return animate(st, action),

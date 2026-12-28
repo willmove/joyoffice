@@ -470,7 +470,11 @@ fn effect_par(w: &mut W, ids: &mut Ids, e: &Eff) {
         AnimStart::AfterPrevious => "afterEffect",
     };
     let preset = crate::maps::preset_for(a);
-    let sub = if preset == 47 {
+    let sub = if preset == 47
+        || (a.class == AnimClass::Path
+            && a.preset_subtype == Some(0)
+            && joydeck_model::motion::preset(preset).is_some())
+    {
         0
     } else {
         crate::maps::subtype_from_option(&a.effect, &a.option)
@@ -589,6 +593,37 @@ fn click_pars(w: &mut W, ids: &mut Ids, clicks: &Groups, interactive: bool) {
     }
 }
 
+/// The reader bounds individual effects, not the compact model's build count.
+/// Check before allocating timing nodes, including on the preservation path.
+pub(super) fn check_budget(slide: &joydeck_model::Slide) -> Result<(), crate::PptxError> {
+    let mut remaining = crate::animation_xml::MAX_EFFECTS;
+    let mut counts = std::collections::BTreeMap::new();
+    for a in &slide.animations {
+        let count = if a.text_build == TextBuild::ByParagraph {
+            *counts.entry(a.shape).or_insert_with(|| {
+                slide
+                    .shape(a.shape)
+                    .and_then(|s| s.text.as_ref())
+                    .map_or(1, |t| {
+                        t.paragraphs
+                            .iter()
+                            .filter(|p| build_filled(p))
+                            .count()
+                            .max(1)
+                    })
+            })
+        } else {
+            1
+        };
+        remaining = remaining.checked_sub(count).ok_or_else(|| {
+            crate::PptxError::Write(
+                "animation paragraph builds exceed the slide effect limit".into(),
+            )
+        })?;
+    }
+    Ok(())
+}
+
 /// Write `p:timing` for a slide's animations.
 pub fn timing(w: &mut W, anims: &[Animation], shapes: &[Shape], idmap: &IdMap) {
     let mut grp_count: std::collections::HashMap<u32, u32> = Default::default();
@@ -597,7 +632,7 @@ pub fn timing(w: &mut W, anims: &[Animation], shapes: &[Shape], idmap: &IdMap) {
     let mut bld: Vec<(u32, u32, bool)> = vec![];
     // The last paragraph effect written: (shape, class, trigger, grpId).
     let mut prev_para: Option<(ShapeId, AnimClass, Option<ShapeId>, u32)> = None;
-    for a in anims.iter().take(crate::animation_xml::MAX_EFFECTS) {
+    for a in anims {
         let Some(spid) = idmap.get(a.shape) else {
             log::warn!("pptx: animation on missing shape {} skipped", a.shape);
             continue;
@@ -780,4 +815,30 @@ fn sequence_condition(w: &mut W, list: &str, event: &str, shape: Option<u32>) {
     w.close("p:tgtEl");
     w.close("p:cond");
     w.close(list);
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn bound_expanded_paragraph_effects_before_serialization() {
+        let text = joydeck_model::TextBody::from_text("a\nb");
+        let target = Shape {
+            text: Some(text),
+            ..Default::default()
+        };
+        let a = Animation {
+            shape: target.id,
+            text_build: TextBuild::ByParagraph,
+            ..Default::default()
+        };
+        let mut slide = joydeck_model::Slide {
+            shapes: vec![target],
+            animations: vec![a.clone(); crate::animation_xml::MAX_EFFECTS / 2],
+            ..Default::default()
+        };
+        assert!(check_budget(&slide).is_ok());
+        slide.animations.push(a);
+        assert!(check_budget(&slide).is_err());
+    }
 }

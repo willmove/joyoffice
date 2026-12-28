@@ -489,6 +489,11 @@ pub fn subtype_from_option(effect: &str, option: &str) -> Option<u32> {
 
 /// Our effect id for a preset (first match in [`ANIMATIONS`]).
 pub fn effect_for_preset(class: AnimClass, preset: u32) -> Option<&'static str> {
+    if class == AnimClass::Path
+        && let Some((effect, _)) = joydeck_model::motion::preset(preset)
+    {
+        return Some(effect);
+    }
     ANIMATIONS
         .iter()
         .find(|a| a.2 == class && a.3 == preset && a.0 != "customPath")
