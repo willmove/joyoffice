@@ -16,6 +16,7 @@ ignore = [
     { id = "RUSTSEC-2026-0370", reason = "zvariant via zbus under GPUI Linux desktop stack (accesskit_unix/ashpd/notify-rust/oo7); unmaintained notice only, no vulnerability; ADR-010" },
     { id = "RUSTSEC-2026-0371", reason = "zbus_names via zbus under GPUI Linux desktop stack; unmaintained notice only, no vulnerability; ADR-010" },
     { id = "RUSTSEC-2026-0372", reason = "zvariant_derive via zbus under GPUI Linux desktop stack; unmaintained notice only, no vulnerability; ADR-010" },
+    { id = "RUSTSEC-2026-0724", reason = "zbus 5.19/6.3 under GPUI Linux desktop stack (accesskit_unix/ashpd/notify-rust/oo7); a hostile local peer can stall one D-Bus connection; fix needs zbus >= 6.9.0 plus upstream consumer bumps; ADR-010, revisit on each GPUI upgrade" },
 ]
 
 [licenses]
