@@ -69,9 +69,18 @@ def verify_inserted_charts(edit, content, source, work):
             used.add(rel.target_part.partname)
             with zipfile.ZipFile(BytesIO(rel.target_part.blob)) as workbook:
                 sheet = ET.fromstring(workbook.read("xl/worksheets/sheet1.xml"))
-                assert sheet.find(".//{*}c[@r='B1']/{*}is/{*}t").text == labels[0]
-                assert sheet.find(".//{*}c[@r='A3']/{*}is/{*}t").text == ("夏" if modified else "Q2")
-                assert float(sheet.find(".//{*}c[@r='B3']/{*}v").text) == expected
+                cats = categories if modified else ["Q1", "Q2", "Q3", "Q4"]
+                assert [c.label for c in chart.plots[0].categories] == cats
+                for row, category in enumerate(cats, 2):
+                    assert sheet.find(f".//{{*}}c[@r='A{row}']/{{*}}is/{{*}}t").text == category
+                for index, series in enumerate(chart.series):
+                    col = chr(ord("B") + index)
+                    assert sheet.find(f".//{{*}}c[@r='{col}1']/{{*}}is/{{*}}t").text == series.name
+                    for row, value in enumerate(series.values, 2):
+                        cell = sheet.find(f".//{{*}}c[@r='{col}{row}']/{{*}}v")
+                        assert float(cell.text) == value
+                        if modified:
+                            assert value == rows[row - 2][index]
     # The imported chart uses a shared string table. All series need the new
     # category cache, and the old entries must remain available to unrelated cells.
     chart = next(s.chart for s in Presentation(edited).slides[1].shapes if s.shape_id == foreign)
@@ -88,6 +97,11 @@ def verify_inserted_charts(edit, content, source, work):
             idx = sheet.find(f".//{{*}}c[@r='{cell}']/{{*}}v")
             assert text[int(idx.text)] == name
         assert text[:6] == ["Alpha", "Beta", "Gamma", "Delta", "Plan", "Actual"]
+        for index, series in enumerate(chart.series):
+            col = chr(ord("B") + index)
+            for row, value in enumerate(series.values, 2):
+                cell = sheet.find(f".//{{*}}c[@r='{col}{row}']/{{*}}v")
+                assert float(cell.text) == value == rows[row - 2][index]
 
 
 def main():
@@ -145,6 +159,6 @@ def main():
     rejected=work/'unknown-chart-must-not-exist.pptx';edit(chart_script,rejected,unknown,1);assert not rejected.exists();edit(chart_script,work/'unknown-chart-safe.joydeck',unknown)
     for page in range(1,4):run(['scene-bench',source,'--page',page,'--iterations',args.iterations,'--output',work/f'scene-{page}'])
     assert hashlib.sha256(source.read_bytes()).hexdigest()==initial
-    report=dict(cli=str(exe),cli_sha256=hashlib.sha256(exe.read_bytes()).hexdigest(),source_sha256=initial,work=str(work),checks='public/native/reexport; independent python-pptx; embedded workbook cell B3; untouched original parts; image import; invalid commands atomic; fixed-threshold scene parity',records=records)
+    report=dict(cli=str(exe),cli_sha256=hashlib.sha256(exe.read_bytes()).hexdigest(),source_sha256=initial,work=str(work),checks='public/native/reexport; independent python-pptx; inserted charts and chart grids; embedded workbook labels and values; untouched original parts; image import; invalid commands atomic; fixed-threshold scene parity',records=records)
     args.evidence.parent.mkdir(parents=True,exist_ok=True);args.evidence.write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding='utf-8');print(f'R4/R5 verification passed: {len(records)} executable calls; {work}')
 if __name__=='__main__':main()
