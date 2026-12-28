@@ -69,7 +69,7 @@
 
 ### B1 · JoyDeck
 
-- [ ] **JD-906**（开放，父任务）旧功能无回退总验收：329 条命令矩阵逐条归类（222 条待分类） + 旧自动化 16 领域契约 + 能力协商回归。依赖 JD-509/706；不能因导入和构建成功而关闭。出处：[R9 交接](JOYDECK-R9-HANDOFF.md)、[TASKS R9](../joydeck/TASKS.md)。
+- [ ] **JD-906**（开放，父任务）旧功能无回退总验收：[329 条命令](../joydeck/COMMANDS.csv)逐条归类（本轮新增归类 9 条，剩余 213 条待分类） + 旧自动化 16 领域契约 + 能力协商回归。依赖 JD-509/706；不能因导入和构建成功而关闭。出处：[R9 交接](JOYDECK-R9-HANDOFF.md)、[TASKS R9](../joydeck/TASKS.md)。
 - [ ] **JD-505**（进行中）排序、复制、隐藏、节、最近文件和模板有基础实现。继续验多页拖动、跨文稿资源和母版映射、组操作单次事务、预览虚拟化。出处：[TASKS R5](../joydeck/TASKS.md)、[R9-UI2 账本](../joydeck/evidence/R9-UI2/README.md)。
 - [ ] **JD-600 / JD-601** 旧 `.joydeck` 1.0–1.11 与 `.deckcraft` 迁移收口：旧媒体/审阅/放映链接迁移、sidecar 映射；同一上游文件独立读回比对，未知/未来必需特性不静默丢失。出处：[TASKS R6](../joydeck/TASKS.md)。
 - [ ] **JD-506** 比较/逐对象接受扩展：复杂组、媒体与页 ID 变化后的跨页匹配（相同页 ID 集合重排已支持）。出处：[R9 交接兼容表](JOYDECK-R9-HANDOFF.md)、[TASKS R5](../joydeck/TASKS.md)。

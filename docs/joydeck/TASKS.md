@@ -181,7 +181,7 @@ R8 当前推进 Windows 编辑器与可搬移开发包切片，并纠正工程�
 | 完成 | JD-903 | 合并 workspace/根 Cargo.lock、feature 与工具链 | GPUI 单一基线；版本/来源/checksum 可审计；无 egui 闭包；无整体无关升级 | JD-902 |
 | 完成 | JD-904 | 更新产品工具、layers/IO/panic、provenance、文档/许可和 CI | 新增 crate/IO 均登记；不放宽为目录级忽略；独立产品版本/标签保持 | JD-903 |
 | 已实现待验收 | JD-905 | Deck 全量、Word/Sheet 使用方与联合 feature 回归 | 三产品分别 build/check/test/package；CLI 闭包无 GPUI；合并 CI 通过。本机三产品验证已完成。Windows v0.1.2 的产品检查与联合功能组合已复跑，合并 CI 和同提交的完整打包仍待验。[P1 续验](../joyoffice/validation/20261109-p1-followup/README.md#自动验证) · [证据](evidence/R9-WORKSPACE/README.md) | JD-904 |
-| 进行中 | JD-906 | 旧文件、旧自动化、完整命令矩阵及现有 JoyDeck 功能无回退验收 | 所有迁移范围内未延期项完成；延期逐项有归属；用户文稿无静默损失 | JD-600、JD-706、JD-905 |
+| 进行中 | JD-906 | 旧文件、旧自动化、完整命令矩阵及现有 JoyDeck 功能无回退验收 | 所有迁移范围内未延期项完成；延期逐项有归属；用户文稿无静默损失。2026-12-29 [命令矩阵](COMMANDS.csv)更新 11 条，其中新增归类 9 条，329 条中仍有 213 条待分类。 | JD-600、JD-706、JD-905 |
 | 已实现待验收 | JD-907 | 新宿主包、仓库外运行、回退演练和新状态文档 | Windows 候选包与旧包已校验，仓库外 CLI 回退与切回通过，候选桌面复制和撤销通过。旧版实屏和依赖 JD-906 的完整矩阵继续开放。[P2 包验证](../joyoffice/validation/20261106-p2/README.md#joydeck-windows-开发包) | JD-906 |
 | 完成 | JD-908 | 按 JoyOffice 仓库规则完成 PR/CI/替换交付 | 最终来源和版本清楚，公共库与锁文件唯一，验收及剩余项可追溯 | JD-907 |
 
