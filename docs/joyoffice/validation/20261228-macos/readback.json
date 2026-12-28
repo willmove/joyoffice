@@ -1,0 +1,528 @@
+{
+  "JD-Mac-proof": {
+    "sha256": "affefb6b8b58680e48acfd3982ab9cb2f2b55954ecb47cdc90d8e002e281bedc",
+    "titleLeftIn": 0.5,
+    "titleWidthIn": 9.0,
+    "text": [
+      [
+        "one ",
+        false,
+        null,
+        22.0,
+        "0F0F0F"
+      ],
+      [
+        "two",
+        true,
+        false,
+        25.0,
+        "C8141E"
+      ],
+      [
+        " three",
+        false,
+        null,
+        22.0,
+        "0F0F0F"
+      ]
+    ],
+    "rightClick": [
+      [
+        "Right click",
+        false,
+        null,
+        21.0,
+        "0F0F0F"
+      ]
+    ],
+    "case": [
+      "i̇ ı kx test",
+      "ος οστ ος",
+      "Éclair Don't"
+    ],
+    "cells": [
+      [
+        [
+          "Cell A",
+          false,
+          null,
+          19.0,
+          "000000"
+        ]
+      ],
+      [
+        [
+          "Cell B",
+          true,
+          false,
+          25.0,
+          "C8141E"
+        ]
+      ],
+      [
+        [
+          "Cell C",
+          false,
+          null,
+          19.0,
+          "000000"
+        ]
+      ],
+      [
+        [
+          "Cell D",
+          false,
+          null,
+          19.0,
+          "000000"
+        ]
+      ]
+    ]
+  },
+  "check-JD-Mac-proof": {
+    "sha256": "c63d3f2b67f68de02ffb82c39e1068e3ad32b0f04c3ffed72e9c57edf403ab40",
+    "titleLeftIn": 0.5,
+    "titleWidthIn": 9.0,
+    "text": [
+      [
+        "one ",
+        false,
+        null,
+        22.0,
+        "0F0F0F"
+      ],
+      [
+        "two",
+        true,
+        false,
+        25.0,
+        "C8141E"
+      ],
+      [
+        " three",
+        false,
+        null,
+        22.0,
+        "0F0F0F"
+      ]
+    ],
+    "rightClick": [
+      [
+        "Right click",
+        false,
+        null,
+        21.0,
+        "0F0F0F"
+      ]
+    ],
+    "case": [
+      "i̇ ı kx test",
+      "ος οστ ος",
+      "Éclair Don't"
+    ],
+    "cells": [
+      [
+        [
+          "Cell A",
+          false,
+          null,
+          19.0,
+          "000000"
+        ]
+      ],
+      [
+        [
+          "Cell B",
+          true,
+          false,
+          25.0,
+          "C8141E"
+        ]
+      ],
+      [
+        [
+          "Cell C",
+          false,
+          null,
+          19.0,
+          "000000"
+        ]
+      ],
+      [
+        [
+          "Cell D",
+          false,
+          null,
+          19.0,
+          "000000"
+        ]
+      ]
+    ]
+  },
+  "jd-reopen/single": {
+    "sha256": "c57feae15ab6349066ae850f34b6479d6bd0bf53521b271ef4e71998ecd903b5",
+    "titleLeftIn": 0.5,
+    "titleWidthIn": 9.0,
+    "text": [
+      [
+        "one ",
+        false,
+        null,
+        22.0,
+        "0F0F0F"
+      ],
+      [
+        "two",
+        true,
+        false,
+        25.0,
+        "C8141E"
+      ],
+      [
+        " three",
+        false,
+        null,
+        22.0,
+        "0F0F0F"
+      ]
+    ],
+    "rightClick": [
+      [
+        "Right click",
+        false,
+        null,
+        21.0,
+        "0F0F0F"
+      ]
+    ],
+    "case": [
+      "i̇ ı kx test",
+      "ος οστ ος",
+      "Éclair Don't"
+    ],
+    "cells": [
+      [
+        [
+          "Cell A",
+          false,
+          null,
+          19.0,
+          "000000"
+        ]
+      ],
+      [
+        [
+          "Cell B",
+          true,
+          false,
+          25.0,
+          "C8141E"
+        ]
+      ],
+      [
+        [
+          "Cell C",
+          true,
+          false,
+          25.0,
+          "C8141E"
+        ]
+      ],
+      [
+        [
+          "Cell D",
+          false,
+          null,
+          19.0,
+          "000000"
+        ]
+      ]
+    ]
+  },
+  "jd-reopen/undo": {
+    "sha256": "affefb6b8b58680e48acfd3982ab9cb2f2b55954ecb47cdc90d8e002e281bedc",
+    "titleLeftIn": 0.5,
+    "titleWidthIn": 9.0,
+    "text": [
+      [
+        "one ",
+        false,
+        null,
+        22.0,
+        "0F0F0F"
+      ],
+      [
+        "two",
+        true,
+        false,
+        25.0,
+        "C8141E"
+      ],
+      [
+        " three",
+        false,
+        null,
+        22.0,
+        "0F0F0F"
+      ]
+    ],
+    "rightClick": [
+      [
+        "Right click",
+        false,
+        null,
+        21.0,
+        "0F0F0F"
+      ]
+    ],
+    "case": [
+      "i̇ ı kx test",
+      "ος οστ ος",
+      "Éclair Don't"
+    ],
+    "cells": [
+      [
+        [
+          "Cell A",
+          false,
+          null,
+          19.0,
+          "000000"
+        ]
+      ],
+      [
+        [
+          "Cell B",
+          true,
+          false,
+          25.0,
+          "C8141E"
+        ]
+      ],
+      [
+        [
+          "Cell C",
+          false,
+          null,
+          19.0,
+          "000000"
+        ]
+      ],
+      [
+        [
+          "Cell D",
+          false,
+          null,
+          19.0,
+          "000000"
+        ]
+      ]
+    ]
+  },
+  "deck-inline-check/inline": {
+    "sha256": "bf85276e7ef7465ada946e65deb2c87484ecabc51f398b97ea6ad3049ae1f98b",
+    "titleLeftIn": 2.0,
+    "titleWidthIn": 6.0,
+    "text": [
+      [
+        "JoyOffice ",
+        true,
+        null,
+        22.0,
+        "CC1420"
+      ],
+      [
+        "中文",
+        true,
+        null,
+        22.0,
+        "CC1420"
+      ],
+      [
+        " Italic42",
+        null,
+        true,
+        11.0,
+        null
+      ]
+    ],
+    "rightClick": [
+      [
+        "Right click",
+        false,
+        null,
+        21.0,
+        "0F0F0F"
+      ]
+    ],
+    "case": [
+      "İ ı Kx Test",
+      "ΟΣ ΟΣΤ ΟΣ",
+      "éCLAIR DON'T"
+    ],
+    "cells": [
+      [
+        [
+          "JoyOffice ",
+          true,
+          null,
+          22.0,
+          "CC1420"
+        ],
+        [
+          "中文",
+          true,
+          null,
+          22.0,
+          "CC1420"
+        ],
+        [
+          " Italic42",
+          null,
+          true,
+          11.0,
+          null
+        ]
+      ],
+      [
+        [
+          "Cell B",
+          false,
+          null,
+          19.0,
+          "000000"
+        ]
+      ],
+      [
+        [
+          "Cell C",
+          false,
+          null,
+          19.0,
+          "000000"
+        ]
+      ],
+      [
+        [
+          "Cell D",
+          false,
+          null,
+          19.0,
+          "000000"
+        ]
+      ]
+    ]
+  },
+  "jd-inline-reopen/back": {
+    "sha256": "bf85276e7ef7465ada946e65deb2c87484ecabc51f398b97ea6ad3049ae1f98b",
+    "titleLeftIn": 2.0,
+    "titleWidthIn": 6.0,
+    "text": [
+      [
+        "JoyOffice ",
+        true,
+        null,
+        22.0,
+        "CC1420"
+      ],
+      [
+        "中文",
+        true,
+        null,
+        22.0,
+        "CC1420"
+      ],
+      [
+        " Italic42",
+        null,
+        true,
+        11.0,
+        null
+      ]
+    ],
+    "rightClick": [
+      [
+        "Right click",
+        false,
+        null,
+        21.0,
+        "0F0F0F"
+      ]
+    ],
+    "case": [
+      "İ ı Kx Test",
+      "ΟΣ ΟΣΤ ΟΣ",
+      "éCLAIR DON'T"
+    ],
+    "cells": [
+      [
+        [
+          "JoyOffice ",
+          true,
+          null,
+          22.0,
+          "CC1420"
+        ],
+        [
+          "中文",
+          true,
+          null,
+          22.0,
+          "CC1420"
+        ],
+        [
+          " Italic42",
+          null,
+          true,
+          11.0,
+          null
+        ]
+      ],
+      [
+        [
+          "Cell B",
+          false,
+          null,
+          19.0,
+          "000000"
+        ]
+      ],
+      [
+        [
+          "Cell C",
+          false,
+          null,
+          19.0,
+          "000000"
+        ]
+      ],
+      [
+        [
+          "Cell D",
+          false,
+          null,
+          19.0,
+          "000000"
+        ]
+      ]
+    ]
+  },
+  "JW-Header-final.docx": {
+    "sha256": "a9117ff8fe5619705e08d2471ba97e33efc125193bb4a832e08f6bc6a34aeba9",
+    "header": "7页眉 Header",
+    "footer": "页脚 Footer 8 1",
+    "bodyParagraphs": 5,
+    "bodyUnchanged": true
+  },
+  "check-JW-Header-final.docx": {
+    "sha256": "81faf84b7b00b59f95cb1be3c83bd538f2906a887b5e3ddbdbe9e831ae124fbe",
+    "header": "7页眉 Header",
+    "footer": "页脚 Footer 8 1",
+    "bodyParagraphs": 5,
+    "bodyUnchanged": true
+  },
+  "markdown": {
+    "before": "1425483df23eae932cf347163a0a9a1dcacc5aad9c73dfc26861afc3b490f6b5",
+    "after": "4e68e326f409481e3582ec3b45e84e5555253941da18f625855b7614442649cf"
+  }
+}

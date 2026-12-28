@@ -86,3 +86,7 @@ Debug 版从后台打开本轮生成的原生项目会在反序列化 `RunProps`
 覆盖 `hidden`、`display:none`、`visibility:hidden`、未闭合隐藏标签及可见/隐藏混合内容；纯空标签和只有 head 元数据的 HTML 仍可正常回退。Linux、Windows 和 macOS 的现有普通粘贴入口共用这一导入函数，未更改平台代码。此检查不覆盖尚未支持的外部样式表或完整 CSS 层叠。
 
 验证命令：`cargo test --locked -p joydeck-format -p joyoffice-opc`，62 项测试通过；相同包的严格库 Clippy、格式、文档、来源指纹和工程门禁通过。OPC 包提供产品构建使用的压缩后端 feature；单独编译 format 的首次尝试因未选择 flate2 后端而失败，未为此更改依赖。该修复以模拟回退验证，不声称原生剪贴板窗口或真实设备已验收。
+
+## 2026-12-28 macOS 复验
+
+[本次实测](../../../joyoffice/validation/20261228-macos/README.md)在当前 Debug 构建重开本目录富文字样本，后台加载、另存及新进程重开均通过，未再触发历史栈保护。真实剪贴板覆盖 Word、Safari、仅提供 RTF 的富文字、单元格原位编辑、纯隐藏 RTF 和混合隐藏表格拒绝。补齐了字体代码页解析。上述 Linux、Windows 及其他未实测组合仍按各自记录跟踪。
