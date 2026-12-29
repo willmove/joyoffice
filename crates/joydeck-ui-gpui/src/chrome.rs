@@ -2087,6 +2087,8 @@ impl Viewer {
                     ))
                     .child(
                         tool("chart-data", I::Table, t(locale, "chart.edit_data"), BLUE)
+                            .accessibility_id("chart-data")
+                            .track_focus(&self.chart_data_focus)
                             .disabled(!selected)
                             .on_click(cx.listener(|s, _, w, cx| {
                                 s.content_form(content_ui::Form::ChartValue, w, cx)
