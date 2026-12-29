@@ -51,19 +51,19 @@
 
 ## A · 最高优先：JoyDeck UI 与日常编辑对齐
 
-2026-12-29 [Windows 实窗与 PowerPoint、WPS 交叉验证](validation/20261229-joydeck/README.md)已通过多栏制表、普通页脚、图表插入与编辑、逐段动画及预设路径样例。同日[第二轮实测](validation/20261229-joydeck-media/README.md)补齐本地音视频、切换声、经典图表样式和网格回焦子项。以下按父任务保留未覆盖项，历史 0.6.1 发布包没有这些新增功能。
+2026-12-29 [Windows 实窗与 PowerPoint、WPS 交叉验证](validation/20261229-joydeck/README.md)已通过多栏制表、普通页脚、图表插入与编辑、逐段动画及预设路径样例。同日[第二轮实测](validation/20261229-joydeck-media/README.md)补齐本地音视频、切换声、经典图表样式和网格回焦子项。[第三轮实测](validation/20261229-joydeck-layout/README.md)核验快速布局与现代样式组合、自由路径放映、NVDA 及媒体输出。以下按父任务保留未覆盖项，历史 0.6.1 发布包没有这些新增功能。
 
 依据 [R9 交接「后续任务及建议顺序」第 1 条](JOYDECK-R9-HANDOFF.md)：DeckCraft/PowerPoint 完整一致目标未达成。主参照本机 DeckCraft，PowerPoint 辅助核对中文流程；每个切片构建并实际操作窗口。差项逐页见 [UI-PARITY](../joydeck/UI-PARITY.md)。
 
 - [ ] **JD-305** [格式刷、占位符几何重置、大小写](../joydeck/evidence/R3-HOME-EDITING/README.md) 在 #171 已有 Windows 实窗和保存重开证据。[macOS 补验](validation/20261228-macos/README.md)覆盖局部格式刷、表格、重置、Unicode 大小写和 PowerPoint 再保存。[UOS 25](validation/20261227-desktop/README.md) 已验四类制表位、Tab 输入、字符间距、字偶距阈值、高亮和分栏及 WPS 演示另存。[多栏换行](../joydeck/evidence/R3-COLUMN-TABS/README.md)按 PowerPoint 对齐，48 个框通过，WPS 仍有 18 处差异。[普通页脚](../joydeck/evidence/R3-FOOTER-VISIBILITY/README.md)已支持隐式继承、单页及全稿显隐。余下竖排与复杂双向文字、日期和页码开关、复杂模板及跨平台复验。出处：[UI-PARITY 开始行](../joydeck/UI-PARITY.md)、[TASKS R3](../joydeck/TASKS.md)。
-- [ ] **JD-508 / JD-504** [图表新建](../joydeck/evidence/R5-INSERT-CHART/README.md)已接通柱形、折线、饼图，Windows 已验插入、编辑、保存重开。[本地媒体](../joydeck/evidence/R5-INSERT-MEDIA/README.md)已支持 WAV、MP3、M4A 和 MP4。JD-704 已测 WAV、MP4 在 PowerPoint 与 WPS 的放映进度，剪辑、多轨和跨平台仍待验。SmartArt、公式和屏幕截图仍禁用。继续实现插入页禁用项，每项按 [COMMANDS.csv](../joydeck/COMMANDS.csv) 登记「UI / 仅无界面 / 不适用」，不允许「按钮可点但空成功」。出处：[UI-PARITY 插入行](../joydeck/UI-PARITY.md)、[TASKS R5](../joydeck/TASKS.md)。
+- [ ] **JD-508 / JD-504** [图表新建](../joydeck/evidence/R5-INSERT-CHART/README.md)已接通柱形、折线、饼图，Windows 已验插入、编辑、保存重开。[本地媒体](../joydeck/evidence/R5-INSERT-MEDIA/README.md)已支持 WAV、MP3、M4A 和 MP4。JD-704 已测 WAV、MP4 在 PowerPoint 与 WPS 的放映进度，已增加[真实后端回归](../joydeck/evidence/R8-NVDA-MEDIA/README.md)，Windows 已测切换声静音与恢复时的端点电平。剪辑、多轨、实体外放与其他平台真机仍待验。SmartArt、公式和屏幕截图仍禁用。继续实现插入页禁用项，每项按 [COMMANDS.csv](../joydeck/COMMANDS.csv) 登记「UI / 仅无界面 / 不适用」，不允许「按钮可点但空成功」。出处：[UI-PARITY 插入行](../joydeck/UI-PARITY.md)、[TASKS R5](../joydeck/TASKS.md)。
 - [ ] **JD-500** 已能应用内置主题和变体。继续完成母版对象编辑、完整主题覆盖与继承、设计建议，复核大纲、阅读、母版、标尺入口。出处：[UI-PARITY 设计/视图行](../joydeck/UI-PARITY.md)、[STATUS 12-12](../joydeck/STATUS.md)。
-- [ ] **JD-701** 已支持切换图库、选项、时长、换片方式、应用全部与预览。九种对象动画、文字进入和退出效果的段落分组、三类预设路径及 12 个方向组合已有界面入口。[切换声音](validation/20261229-joydeck-media/README.md)已支持 PCM WAV、循环、停止前一声音、清除和应用全部。补自由路径和反向转场，核对 CPU、GPUI、预览与放映的相同时刻画面。UOS 已补两组 Vulkan 与 CPU 逐帧对照及淡化、棋盘、推进、覆盖放映实窗。出处：[UI-PARITY 切换/动画行](../joydeck/UI-PARITY.md)、[TASKS R7](../joydeck/TASKS.md)。
-- [ ] **JD-501 / JD-502 / JD-503** 已验证小型图表数据网格与嵌入工作簿同步。[经典样式 1–48](../joydeck/evidence/R5-CHART-STYLES/README.md)已接入，样式 42 经两款原生应用读回。继续补齐形状快速样式与完整图库、图片样式/去背/完整调整、画表格与完整表格样式选项、现代独立图表样式/快速布局/完整 Excel 数据编辑。出处：[UI-PARITY 形状格式/图片格式/表格设计/图表设计行](../joydeck/UI-PARITY.md)。
+- [ ] **JD-701** 已支持切换图库、选项、时长、换片方式、应用全部与预览。九种对象动画、文字进入和退出效果的段落分组、三类预设路径及 12 个方向组合已有界面入口。[切换声音](validation/20261229-joydeck-media/README.md)已支持 PCM WAV、循环、停止前一声音、清除和应用全部。[自由路径](../joydeck/evidence/R7-FREE-PATH/README.md)已验点击绘制、重绘及两款原生应用另存，实窗手绘稿在三款应用放映的终点一致。补贝塞尔控点和反向转场，核对 CPU、GPUI、预览与放映的相同时刻画面。UOS 已补两组 Vulkan 与 CPU 逐帧对照及淡化、棋盘、推进、覆盖放映实窗。出处：[UI-PARITY 切换/动画行](../joydeck/UI-PARITY.md)、[TASKS R7](../joydeck/TASKS.md)。
+- [ ] **JD-501 / JD-502 / JD-503** 已验证小型图表数据网格与嵌入工作簿同步。[经典样式 1–48](../joydeck/evidence/R5-CHART-STYLES/README.md)已接入，样式 42 经两款原生应用读回。[图表设计](validation/20261229-joydeck-layout/README.md)新增 23 种快速布局及 201、202、227、251 四种现代样式，支持配色 10、11、13。修复切换布局导致样式回退的问题。继续补齐形状快速样式与完整图库、图片样式/去背/完整调整、画表格与完整表格样式选项、更多图表样式、逐点标签及完整 Excel 数据编辑。出处：[UI-PARITY 形状格式/图片格式/表格设计/图表设计行](../joydeck/UI-PARITY.md)。
 - [ ] **JD-507 / JD-509** 审阅页拼写、翻译、辅助功能检查和命令覆盖仍待补；录制页五个命令已在 macOS 和 UOS 核实为禁用并登记延期，仍待实现和验收，不得静默视为已实现。出处：[UI-PARITY 审阅/录制行](../joydeck/UI-PARITY.md)、[TASKS 覆盖规则](../joydeck/TASKS.md)。
 - [ ] **JD-307** Windows 实窗已验证跨进程原位文字复制到画布，PPTX 重开保留粗体和网页链接，不误连目标同号页。macOS 已验[跨进程表格、图片、粗体文本框](validation/20261227-macos/deck-paste.json)及图表拒绝。[macOS 补验](validation/20261228-macos/README.md)覆盖 Word、Safari、HTML／RTF、图片、原位粘贴与隐藏文字保护。UOS X11 已验证外部 HTML 粗体与 RTF 斜体的粘贴、撤销、重做、保存重开。继续验复杂表格、外部 Office 对象、Windows 原位富粘贴和 Wayland，扩大[图片资源](../joydeck/evidence/R9-CLIPBOARD-CANVAS/README.md)覆盖。出处：[TASKS R3](../joydeck/TASKS.md)、[R9 交接兼容表](JOYDECK-R9-HANDOFF.md)。
-- [ ] **JD-308**（已实现待验收）Windows 实窗已测 Enter、Ctrl+C、跨窗口激活与 Ctrl+V。[macOS 补验](validation/20261228-macos/README.md)覆盖文本框及单元格编辑、Esc、粘贴与撤销重做。Windows 已补 Ctrl+Z/Y/S、Esc、放映方向键和空格，图表数据格输入与校验已验。[编辑数据回焦](../joydeck/evidence/R8-GRID-FOCUS/README.md)已修复，Windows UIA 实窗 8 步通过，仍需复核读屏与其余快捷键。出处：[TASKS R3](../joydeck/TASKS.md)。
-- [ ] **JD-804** macOS 单屏 1× 已补验[深色模式、窄窗和六个上下文页](validation/20261227-macos/README.md)。Windows 已补测 930 × 760 深色图表网格和遮挡修复。Windows 系统焦点随网格导航移动，窗口工具仍显示备注。继续核验读屏播报、其他 DPI、完整键盘可达性和多屏。
+- [ ] **JD-308**（已实现待验收）Windows 实窗已测 Enter、Ctrl+C、跨窗口激活与 Ctrl+V。[macOS 补验](validation/20261228-macos/README.md)覆盖文本框及单元格编辑、Esc、粘贴与撤销重做。Windows 已补 Ctrl+Z/Y/S、Esc、放映方向键和空格，图表数据格输入与校验已验。[编辑数据回焦](../joydeck/evidence/R8-GRID-FOCUS/README.md)已修复，Windows UIA 实窗 8 步和[中文 NVDA](../joydeck/evidence/R8-NVDA-MEDIA/README.md)的 11 条朗读已通过，仍需复核其余快捷键。出处：[TASKS R3](../joydeck/TASKS.md)。
+- [ ] **JD-804** macOS 单屏 1× 已补验[深色模式、窄窗和六个上下文页](validation/20261227-macos/README.md)。Windows 已补测 930 × 760 深色图表网格和遮挡修复。Windows 系统焦点随网格导航移动，窗口工具仍显示备注。中文 NVDA 已验图表网格正反导航、读值和回焦。跟进鼠标悬停重读、VoiceOver、Orca、其他 DPI、完整键盘可达性和多屏。
 
 ## B · 功能长尾与旧功能无回退
 
@@ -109,7 +109,7 @@
 ## D · 平台与性能资格
 
 - [ ] **JD-802 / JD-803** Wayland、UOS 20、ARM64、LoongArch、麒麟及其他硬件真机补验（信创不阻塞开发，未实测明确标未验证；QEMU/CI 构建保留）。出处：[TASKS R8](../joydeck/TASKS.md)、[RELEASE-PLATFORMS](RELEASE-PLATFORMS.md)。
-- [ ] **JD-804 / Sheet M8.2 / W5–W7** macOS 系统简体拼音三产品均已实测；UOS 25 实窗通过搜狗拼音提交与存盘，按键由程序发送。仍需 Windows 微软拼音/日文、macOS 其他输入法、Linux 完整真实系统 IME 矩阵、读屏语音、多显示器/DPI 人工验收。合成事件与模拟缩放不替代。出处：[TASKS R8](../joydeck/TASKS.md)、[MIGRATION M8 行](../joysheet/MIGRATION.md)、[WINDOWS-QUALITY](../joysheet/WINDOWS-QUALITY.md)。
+- [ ] **JD-804 / Sheet M8.2 / W5–W7** macOS 系统简体拼音三产品均已实测；UOS 25 实窗通过搜狗拼音提交与存盘，按键由程序发送。仍需 Windows 微软拼音/日文、macOS 其他输入法、Linux 完整真实系统 IME 矩阵、图表网格以外的读屏与实际语音、多显示器/DPI 人工验收。合成事件与模拟缩放不替代。出处：[TASKS R8](../joydeck/TASKS.md)、[MIGRATION M8 行](../joysheet/MIGRATION.md)、[WINDOWS-QUALITY](../joysheet/WINDOWS-QUALITY.md)。
 - [ ] **JD-408 / JD-806**（进行中）已测 [macOS 固定发布版场景的 p50/p95/p99](validation/20261227-macos/measure-deck.json) 及 UOS 25 正式包从控制请求到 X Present 的 p50/p95/p99 和进程内存；[校准修正](validation/20261227-desktop/README.md) 后 0.6.1 两轮 p95 为 60.63、58.67 ms。其余平台、上传/光栅量、RSS/显存、大型文稿及物理输入资格化仍开放。出处：[TASKS R4/R8](../joydeck/TASKS.md)、[R9 交接第 3 条](JOYDECK-R9-HANDOFF.md)。
 - [ ] **Sheet GPU 呈现与物理输入延迟** macOS 已测 100 行与 10 万行的命令至 WindowServer 呈现，UOS 25 已测 100 行及 10 万行公式更新至 X Present，[修正观察器漏采](validation/20261227-desktop/README.md) 后 0.6.1 两轮 100 行 p95 为 48.50、50.07 ms，10 万行 p95 为 118.59、130.96 ms。继续核查 M2.4/M8.3 的 GPU 分段、其他平台呈现、物理输入延迟与真实触控板专项；CPU paint 不计为帧耗时。出处：[MIGRATION](../joysheet/MIGRATION.md)、[PERFORMANCE](../joysheet/PERFORMANCE.md)。
 - [ ] **Word R6 性能资格** 已补千页第 500 页会话编辑和按键读回。继续验物理呈现、原生绘制对比、跨对象编辑、同条件基线与平台性能预算（千页 CLI 已测）。出处：[r8/STATUS R0–R7 表](../joyword/r8/STATUS.md)、[r8/VALIDATION](../joyword/r8/VALIDATION.md)。
@@ -125,7 +125,7 @@
 
 ## 建议执行顺序
 
-1. **A 组 JoyDeck UI 切片** 下一批建议先补读屏播报、切换声实际输出和 macOS、Linux 媒体实测，再推进图表快速布局、现代样式及动画自由路径。每个切片都应构建、实窗操作、保存重开。
+1. **A 组 JoyDeck UI 切片** 下一批建议先补 macOS、Linux 真机放映与读屏、Windows 鼠标悬停重读及音频设备切换，再推进图表逐点标签与样式扩展、路径控点及反向转场。每个切片都应构建、实窗操作、保存重开。
 2. **B2 Sheet 公式长尾** 以 [财务函数原生对照](../joysheet/validation/20261226-financial.md) 为起点，沿用[新增数值基准](validation/20261227-desktop/README.md) 扩展其余证券、工程单位和概率分布函数，补充新样本的 Excel 实时重算和回退登记。
 3. **B3 Word 打印闭环 + JW-810/899 收尾**：打印队列/出纸验收后，清理重复实现并推进宿主替换总验收。
 4. **C 组分发资格**：签名/公证、安装/升级回退、许可正文——正式发行的共同前置，可与 1–3 并行。
