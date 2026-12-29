@@ -1004,6 +1004,8 @@ fn category_label<'a>(chart: &Chart, name: &'a str) -> std::borrow::Cow<'a, str>
         chart
             .format_number(chart.x_format.as_deref().unwrap_or("m/d/yy"), serial)
             .into()
+    } else if chart.design.modern().is_some_and(|s| s.style == 202) {
+        name.to_uppercase().into()
     } else {
         name.into()
     }
@@ -1034,7 +1036,11 @@ fn draw_category_labels(ctx: &mut RenderContext, draw: &CategoryLabelDrawing<'_,
     let band = draw.band;
     let slot = draw.slot;
     let xscale = draw.xscale;
-    let base = draw.base;
+    let base = c
+        .design
+        .modern()
+        .filter(|s| s.style == 202 && c.text_size.is_none())
+        .map_or(draw.base, |s| s.size(8) as f64 / 100.);
     let text_col = draw.text_color;
     let ticks = axis_ticks;
     if let Some(sc) = xscale {
@@ -1637,7 +1643,14 @@ fn draw_pie(
         slice_style.mark(ctx, &p, bounds, col, m);
         let edge = slice_style.edge(col);
         ctx.set_paint(color(edge.unwrap_or(Rgba::WHITE), 1.0));
-        ctx.set_stroke(kurbo::Stroke::new(if edge.is_some() { 2. } else { 1. }));
+        let width = if !direct && c.design.modern().is_some_and(|s| s.style == 251) {
+            1.5
+        } else if edge.is_some() {
+            2.
+        } else {
+            1.
+        };
+        ctx.set_stroke(kurbo::Stroke::new(width));
         ctx.stroke_path(&p);
         let text = pie_data_label(c, s, slice.value, total);
         let text = match c.categories.get(slice.index).filter(|_| c.category_labels) {

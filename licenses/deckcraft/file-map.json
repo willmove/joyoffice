@@ -1329,7 +1329,7 @@
       "source_path": "crates/render/src/chart.rs",
       "source_sha256": "e38397bb713239f024179b35c7ee404c5d749403f792361769353f8a37e2abd1",
       "target_path": "crates/joydeck-render/src/chart.rs",
-      "adapted_sha256": "fce20acda7f5e57f2cf77c34ceceba18f7e110d1e69757c8641e2976f0e29b34",
+      "adapted_sha256": "def1873e23c22d13afe555d79a7bd93e17e5bb8841ad7a22b667e727677efbbd",
       "changes": [
         "namespace and dependency alignment",
         "test assertion scope",
