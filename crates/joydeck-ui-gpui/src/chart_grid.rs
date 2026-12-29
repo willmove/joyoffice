@@ -73,8 +73,10 @@ impl Grid {
                     continue;
                 }
                 let index = row * (self.cols + 1) + col - 1;
+                let id = format!("chart-grid-{row}-{col}");
                 let input = Input::new(&inputs[index])
-                    .accessibility_id(format!("chart-grid-{row}-{col}"))
+                    .id(id.clone())
+                    .accessibility_id(id)
                     .aria_label(Self::label(locale, row, col));
                 line = line.child(cell.child(input));
             }
@@ -129,7 +131,149 @@ impl Grid {
 #[cfg(test)]
 mod tests {
     use super::{Chart, Command, ContentAction, Grid, UiLocale};
+    use crate::viewer::{Viewer, document_session::SharedDocument, ribbon_tabs::RibbonTab};
+    use gpui_kit::{
+        self as gpui, AppContext, Focusable, TestAppContext,
+        base::Root,
+        px, size,
+        test::{TestQueryExt as _, TestWindowExt as _},
+    };
     use joydeck_model::chart::ChartType;
+
+    #[gpui::test]
+    fn grid_and_notes_have_independent_keyboard_and_accessibility_focus(cx: &mut TestAppContext) {
+        assert_eq!(exercise_grid(cx), Ok(()));
+    }
+
+    fn exercise_grid(cx: &mut TestAppContext) -> Result<(), String> {
+        cx.update(|cx| {
+            gpui_kit::init(cx);
+            crate::apply_theme(joyoffice_ui::ThemePreset::ClassicDark, None, cx);
+            joyoffice_ui::apply_locale(UiLocale::ZhCn, cx);
+            crate::viewer::bind(cx);
+            cx.set_reduce_motion(true);
+        });
+        let mut editor = joydeck_shell::editor::Editor::new(std::env::temp_dir())?;
+        let action = ContentAction::InsertChart {
+            chart_type: ChartType::Column,
+            title: None,
+            series_names: vec!["A".into(), "B".into(), "C".into()],
+        };
+        editor.session.execute(Command::Content { action })?;
+        let revision = editor.session.revision();
+        let selection = editor.session.selection().clone();
+        let mut viewer = None;
+        let (_, cx) = cx.add_window_view(|window, cx| {
+            let view = cx.new(|cx| {
+                let mut view = Viewer::new(true, window, cx);
+                let document = SharedDocument::create(editor, None, cx);
+                view.attach_document(document, Some(selection), false, cx);
+                view.install_notes(window, cx);
+                view.ribbon = RibbonTab::ChartDesign;
+                view
+            });
+            viewer = Some(view.clone());
+            Root::new(view, window, cx)
+        });
+        let view = viewer.ok_or("viewer missing")?;
+        cx.simulate_resize(size(px(930.), px(760.)));
+        cx.update(|w, cx| {
+            w.render_frame(cx);
+            view.update(cx, |s, cx| s.edit_notes(w, cx));
+            w.render_frame(cx);
+            assert!(
+                view.read(cx)
+                    .notes_input
+                    .read(cx)
+                    .focus_handle(cx)
+                    .is_focused(w)
+            );
+            w.click("chart-data", cx);
+        });
+        cx.run_until_parked();
+        cx.update(|w, cx| {
+            w.render_frame(cx);
+            let assert_focus = |w: &gpui::Window, id: &'static str| {
+                let cell = w.find(id);
+                assert_eq!(cell.author_id(), Some(id));
+                assert_eq!(cell.focused(), Some(true));
+                assert_eq!(cell.role(), Some(gpui::Role::TextInput));
+                let nodes = w.elements();
+                let editors: Vec<_> = nodes
+                    .iter()
+                    .filter(|node| {
+                        node.author_id().is_some_and(|name| {
+                            name == "speaker-notes" || name.starts_with("chart-grid-")
+                        })
+                    })
+                    .collect();
+                assert_eq!(editors.len(), 20);
+                let ids: std::collections::BTreeSet<_> =
+                    editors.iter().filter_map(|e| e.author_id()).collect();
+                assert!(ids.contains("speaker-notes"));
+                assert_eq!(ids.len(), editors.len());
+                let focused: Vec<_> = editors
+                    .iter()
+                    .filter(|e| e.focused() == Some(true))
+                    .filter_map(|e| e.author_id())
+                    .collect();
+                assert_eq!(focused, [id]);
+            };
+            assert_focus(w, "chart-grid-0-1");
+            w.click("chart-grid-2-1", cx);
+            assert_focus(w, "chart-grid-2-1");
+            w.press("tab", cx);
+            assert_focus(w, "chart-grid-2-2");
+            assert_eq!(w.find("chart-grid-2-2").value(), Some("4.1"));
+            w.press("shift-tab", cx);
+            assert_focus(w, "chart-grid-2-1");
+            assert_eq!(w.find("chart-grid-2-1").label(), Some("类别 2，系列 1"));
+            w.input("9", cx);
+            assert!(
+                w.find("chart-grid-2-1")
+                    .value()
+                    .is_some_and(|s| s.contains('9'))
+            );
+            assert!(
+                !view
+                    .read(cx)
+                    .notes_input
+                    .read(cx)
+                    .focus_handle(cx)
+                    .is_focused(w)
+            );
+            w.press("escape", cx);
+        });
+        cx.run_until_parked();
+        cx.update(|w, cx| {
+            w.render_frame(cx);
+            assert!(w.try_find("chart-grid-2-1").is_none());
+            let trigger = w.find("chart-data");
+            assert_eq!(trigger.focused(), Some(true));
+            assert_eq!(trigger.author_id(), Some("chart-data"));
+            let viewer = view.read(cx);
+            assert_eq!(viewer.notes_input.read(cx).value().as_ref(), "");
+            assert_eq!(
+                viewer
+                    .editor
+                    .as_ref()
+                    .map(|editor| editor.session.revision()),
+                Some(revision)
+            );
+            w.click("chart-data", cx);
+        });
+        cx.run_until_parked();
+        cx.update(|w, cx| {
+            w.render_frame(cx);
+            assert_eq!(w.find("chart-grid-0-1").focused(), Some(true));
+            assert_eq!(w.find("chart-grid-2-1").value(), Some("2.8"));
+            w.click("apply-content", cx);
+            w.render_frame(cx);
+            assert!(w.try_find("chart-grid-0-1").is_none());
+            assert_eq!(w.find("chart-data").focused(), Some(true));
+        });
+        Ok(())
+    }
 
     #[test]
     fn row_major_fields_keep_labels_distinct_and_point_to_the_bad_cell() -> Result<(), String> {

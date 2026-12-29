@@ -207,6 +207,7 @@ pub struct Viewer {
     theme: joyoffice_ui::ThemePreset,
     locale: joyoffice_ui::UiLocale,
     focus: FocusHandle,
+    chart_data_focus: FocusHandle,
     deck: Option<Arc<Deck>>,
     source: Option<PathBuf>,
     page: usize,
@@ -352,6 +353,7 @@ impl Viewer {
             theme: cx.global::<joyoffice_ui::AppliedTheme>().0,
             locale,
             focus,
+            chart_data_focus: cx.focus_handle(),
             deck: None,
             source: None,
             page: 0,
@@ -1075,6 +1077,9 @@ impl Render for Viewer {
                 .into_any_element()
         };
         self.register_basic_actions(div().id("viewer"), cx)
+            .role(Role::Group)
+            .accessibility_id("joydeck-editor")
+            .aria_label(self.document_name().to_owned())
             .key_context("Viewer")
             .when(self.inline.is_some(), |d| {
                 d.key_context("Viewer InlineText")
