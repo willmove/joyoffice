@@ -141,12 +141,19 @@ pub(super) fn materialize_drawing(root: &mut El) -> Result<(), PptxError> {
         &["c:chart", "c:plotArea", "c:valAx"],
         &["c:chart", "c:plotArea", "c:catAx", "c:majorGridlines"],
         &["c:chart", "c:plotArea", "c:valAx", "c:majorGridlines"],
+        &["c:chart", "c:plotArea", "c:valAx", "c:minorGridlines"],
+        &["c:chart", "c:plotArea", "c:catAx", "c:title"],
+        &["c:chart", "c:plotArea", "c:valAx", "c:title"],
+        &["c:chart", "c:plotArea", "c:dTable"],
+        &["c:chart", "c:plotArea", "c:lineChart", "c:dLbls"],
+        &["c:chart", "c:plotArea", "c:barChart", "c:dLbls"],
+        &["c:chart", "c:plotArea", "c:pieChart", "c:dLbls"],
     ] {
         let Some(owner) = path(root, names) else {
             continue;
         };
-        let grid = owner.is("majorGridlines");
-        let line = grid || owner.is("catAx");
+        let grid = owner.is("majorGridlines") || owner.is("minorGridlines");
+        let line = grid || owner.is("catAx") || owner.is("dTable");
         let mut shape = if line { guide.clone() } else { frame.clone() };
         if line && !grid {
             shape.children.insert(0, frame.children[0].clone());
@@ -174,7 +181,8 @@ pub(super) fn materialize_drawing(root: &mut El) -> Result<(), PptxError> {
         } else {
             let pos = owner.children.iter().position(|n| {
                 matches!(n, Node::El(e) if matches!(e.local(),
-                "txPr" | "crossAx" | "externalData" | "printSettings" | "userShapes" | "extLst"))
+                "txPr" | "crossAx" | "externalData" | "printSettings" | "userShapes" | "extLst"
+                | "dLblPos" | "showLegendKey" | "showVal" | "showCatName" | "showSerName" | "showPercent" | "showBubbleSize" | "separator" | "showLeaderLines" | "leaderLines"))
             });
             owner
                 .children
@@ -194,20 +202,45 @@ pub(super) fn materialize_text(root: &mut El, design: ModernChartStyle) -> Resul
         (&["c:chart", "c:legend"], "legend"),
         (&["c:chart", "c:plotArea", "c:catAx"], "category"),
         (&["c:chart", "c:plotArea", "c:valAx"], "value"),
+        (
+            &["c:chart", "c:plotArea", "c:catAx", "c:title"],
+            "axis-title",
+        ),
+        (
+            &["c:chart", "c:plotArea", "c:valAx", "c:title"],
+            "vertical-title",
+        ),
+        (&["c:chart", "c:plotArea", "c:dTable"], "table"),
+        (
+            &["c:chart", "c:plotArea", "c:lineChart", "c:dLbls"],
+            "labels",
+        ),
+        (
+            &["c:chart", "c:plotArea", "c:barChart", "c:dLbls"],
+            "labels",
+        ),
+        (
+            &["c:chart", "c:plotArea", "c:pieChart", "c:dLbls"],
+            "labels",
+        ),
     ] {
         let Some(owner) = path(root, names) else {
             continue;
         };
         let title = role == "title";
-        let cap = emph && (title || role == "category");
+        let axis_title = matches!(role, "axis-title" | "vertical-title");
+        let cap = emph && (title || role == "category" || axis_title);
+        let vertical_label = role == "labels" && emph;
         let size = if title {
             design.title_size()
-        } else if cap {
+        } else if axis_title {
+            design.size(if emph { 9 } else { 10 })
+        } else if cap || vertical_label {
             design.size(8)
         } else {
             design.size(9)
         };
-        let body = if title && owner.path(&["tx", "rich"]).is_some() {
+        let body = if owner.is("title") && owner.path(&["tx", "rich"]).is_some() {
             path(owner, &["c:tx", "c:rich"]).ok_or_else(invalid)?
         } else {
             let tx = ensure(
@@ -220,7 +253,31 @@ pub(super) fn materialize_text(root: &mut El, design: ModernChartStyle) -> Resul
             tx
         };
         let props = ensure(body, "a:bodyPr", &[])?;
-        let rot = if matches!(role, "category" | "value") {
+        if vertical_label {
+            // A vertical 202 data label needs explicit fitting even when it
+            // has no text overrides. Preserve explicit user fit policies.
+            if !props
+                .elements()
+                .any(|e| matches!(e.local(), "noAutofit" | "normAutofit" | "spAutoFit"))
+            {
+                ensure(props, "a:spAutoFit", &["prstTxWarp"])?;
+            }
+            for (k, v) in [
+                ("horzOverflow", "clip"),
+                ("vertOverflow", "clip"),
+                ("lIns", "38100"),
+                ("rIns", "38100"),
+                ("tIns", "19050"),
+                ("bIns", "19050"),
+            ] {
+                if !props.has_attr(k) {
+                    props.set_attr(k, v);
+                }
+            }
+        }
+        let rot = if vertical_label || role == "vertical-title" {
+            "-5400000"
+        } else if matches!(role, "category" | "value") {
             "-60000000"
         } else {
             "0"
@@ -272,11 +329,25 @@ pub(super) fn materialize_text(root: &mut El, design: ModernChartStyle) -> Resul
             }
             if cap && !r.has_attr("cap") {
                 r.set_attr("cap", "all");
-                r.set_attr("spc", "120");
-                r.set_attr("normalizeH", "0");
+                if !axis_title {
+                    r.set_attr("spc", "120");
+                    r.set_attr("normalizeH", "0");
+                }
             }
             if !r.elements().any(|e| e.local().ends_with("Fill")) {
-                insert_after(r, &["ln"], fill.clone());
+                let mut color = fill.clone();
+                if role == "labels" {
+                    let scheme = path(&mut color, &["a:schemeClr"]).ok_or_else(invalid)?;
+                    for (tag, val) in [
+                        ("a:lumMod", if emph { "50000" } else { "75000" }),
+                        ("a:lumOff", if emph { "50000" } else { "25000" }),
+                    ] {
+                        path(scheme, &[tag])
+                            .ok_or_else(invalid)?
+                            .set_attr("val", val);
+                    }
+                }
+                insert_after(r, &["ln"], color);
             }
             for (tag, script) in [("a:latin", "lt"), ("a:ea", "ea"), ("a:cs", "cs")] {
                 if !r.elements().any(|n| n.name == tag) {

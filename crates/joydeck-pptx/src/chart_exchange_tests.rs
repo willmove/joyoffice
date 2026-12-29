@@ -163,6 +163,86 @@ fn matching_ids_do_not_authorize_custom_or_ambiguous_styles()
 }
 
 #[test]
+fn modern_layout_materializes_new_roles_when_reopened() -> Result<(), Box<dyn std::error::Error>> {
+    use joydeck_model::chart::{ChartDesign, ModernChartStyle};
+    let design = ChartDesign::Modern(ModernChartStyle {
+        style: 202,
+        color: 13,
+        compact: false,
+    });
+    let mut seed = Chart::sample(ChartType::Column);
+    seed.design = design;
+    let source = crate::export(&chart_document(seed))?;
+    let base = crate::import(&source)?;
+    let slide = &base.slides[0];
+    let bindings = [crate::SlideBinding {
+        slide: slide.id,
+        source: slide.id,
+        shapes: slide.shapes.iter().map(|s| (s.id, s.id)).collect(),
+    }];
+    for n in [2, 5, 7] {
+        let mut edited = base.clone();
+        let chart = only_chart(&mut edited);
+        assert_eq!(chart.design, design);
+        let layout = chart
+            .quick_layouts()
+            .find(|l| l.number == n)
+            .ok_or("missing layout")?;
+        chart.title = layout.title.then(|| "收入".to_owned());
+        chart.legend = layout.legend.map(str::to_owned);
+        chart.data_labels = layout.values;
+        chart.axis_titles = (
+            layout.axis_titles.0.then(|| "日期".into()),
+            layout.axis_titles.1.then(|| "销售额".into()),
+        );
+        chart.gridlines = layout.gridlines;
+        chart.minor_gridlines = layout.minor_gridlines;
+        chart.data_table = layout.data_table;
+        chart.y_hidden = layout.hide_value_axis;
+        assert!(layout.matches(chart));
+        for bytes in [
+            crate::export(&edited)?,
+            crate::export_preserving(&source, &base, &edited, &bindings)?,
+        ] {
+            let mut reopened = crate::import(&bytes)?;
+            let chart = only_chart(&mut reopened);
+            assert_eq!(chart.design, design);
+            assert!(layout.matches(chart));
+            let tree = crate::xml::parse(chart.raw.as_deref().ok_or("missing chart")?.as_bytes())?;
+            let plot = tree
+                .root
+                .path(&["chart", "plotArea"])
+                .ok_or("missing plot")?;
+            if n == 2 {
+                let labels = plot.path(&["barChart", "dLbls"]).ok_or("missing labels")?;
+                let body = labels
+                    .path(&["txPr", "bodyPr"])
+                    .ok_or("missing label properties")?;
+                assert_eq!(body.attr("rot"), Some("-5400000"));
+                assert_eq!(body.children_named("spAutoFit").count(), 1);
+                assert!(labels.child("spPr").is_some());
+            } else {
+                let title = plot.path(&["valAx", "title"]).ok_or("axis title")?;
+                assert!(title.child("spPr").is_some());
+                assert_eq!(
+                    title.find("defRPr").and_then(|e| e.attr("cap")),
+                    Some("all")
+                );
+                if n == 5 {
+                    assert!(
+                        plot.path(&["dTable", "txPr", "p", "pPr", "defRPr"])
+                            .is_some()
+                    );
+                } else {
+                    assert!(plot.path(&["valAx", "minorGridlines", "spPr"]).is_some());
+                }
+            }
+        }
+    }
+    Ok(())
+}
+
+#[test]
 fn modern_chart_parts_render_all_roles_and_survive_relocation()
 -> Result<(), Box<dyn std::error::Error>> {
     use joydeck_model::chart::{ChartDesign, ModernChartStyle};
