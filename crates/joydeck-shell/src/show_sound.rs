@@ -148,7 +148,6 @@ mod tests {
         Ok(())
     }
 
-    #[cfg(windows)]
     #[test]
     fn transition_sound_native_pause_repeat_stop() -> Result<(), String> {
         use joydeck_engine::{Command, ContentAction, Session};
@@ -179,9 +178,20 @@ mod tests {
         let mut sound = Soundtrack::default();
         let cancel = Cancellation::default();
         if let Err(error) = sound.update(&show, true, &cancel) {
+            // Local headless builds need not ship a decoder. Desktop CI requires one.
+            if !cfg!(windows)
+                && std::env::var_os("JOYDECK_REQUIRE_MEDIA").is_none()
+                && (error.contains("requires ffmpeg")
+                    || error.contains("requires ffprobe")
+                    || error.contains("missing adapter"))
+            {
+                eprintln!("Transition playback backend unavailable: {error}");
+                return Ok(());
+            }
             // Match the existing WPF audio-only probe in tests/playback_phase_c.rs.
             // A hosted VM can lack a sound device even for muted playback.
-            if std::env::var("RUNNER_ENVIRONMENT").as_deref() != Ok("github-hosted")
+            if !cfg!(windows)
+                || std::env::var("RUNNER_ENVIRONMENT").as_deref() != Ok("github-hosted")
                 || !error.contains("0xC00D11BA")
             {
                 return Err(error);
@@ -198,6 +208,18 @@ mod tests {
             assert!(sound.player.is_none() && sound.cue.is_none());
             return Ok(());
         }
+        let info = &sound
+            .player
+            .as_ref()
+            .ok_or("missing playback backend")?
+            .info;
+        assert_eq!(info["audio"], true);
+        #[cfg(target_os = "macos")]
+        assert_eq!(info["backend"], "macOS AVFoundation");
+        #[cfg(target_os = "linux")]
+        assert_eq!(info["backend"], "Linux FFmpeg");
+        #[cfg(windows)]
+        assert_eq!(info["backend"], "Windows WPF MediaPlayer");
         let status = |s: &mut Soundtrack| {
             s.player
                 .as_mut()
@@ -205,6 +227,15 @@ mod tests {
                 .control(json!({"command":"status"}))
         };
         assert_eq!(status(&mut sound)?["paused"], false);
+        let deadline = std::time::Instant::now() + std::time::Duration::from_secs(4);
+        while status(&mut sound)?["seconds"]
+            .as_f64()
+            .ok_or("missing audio clock")?
+            < 0.1
+        {
+            assert!(std::time::Instant::now() < deadline, "sound clock stalled");
+            std::thread::sleep(std::time::Duration::from_millis(40));
+        }
         show.navigate("pause", None)?;
         sound.update(&show, true, &cancel)?;
         assert_eq!(status(&mut sound)?["paused"], true);
@@ -214,11 +245,14 @@ mod tests {
         show.navigate("next", None)?;
         sound.update(&show, true, &cancel)?;
         assert_eq!(cue, sound.cue);
-        // The adapter reports paused at end of stream. Inject that status without
-        // waiting on the wall clock, then verify seek and restart on the real helper.
+        // Cross the real end of the stream rather than injecting a paused state.
         let p = sound.player.as_mut().ok_or("lost loop")?;
-        p.control(json!({"command":"pause"}))?;
-        p.control(json!({"command":"seek","seconds":4.9}))?;
+        p.control(json!({"command":"seek","seconds":4.6}))?;
+        let deadline = std::time::Instant::now() + std::time::Duration::from_secs(5);
+        while status(&mut sound)?["paused"] != true {
+            assert!(std::time::Instant::now() < deadline, "sound failed to end");
+            std::thread::sleep(std::time::Duration::from_millis(40));
+        }
         sound.update(&show, true, &cancel)?;
         let state = status(&mut sound)?;
         assert_eq!(state["paused"], false);
