@@ -72,7 +72,11 @@ pub fn animations(
     for f in found {
         let c = f.clock;
         let behavior = animation_xml::inspect(c);
-        let class = AnimClass::from_xml(c.attr("presetClass").unwrap_or("entr"));
+        let class = if animation_xml::custom_motion(c).is_some() {
+            AnimClass::Path
+        } else {
+            AnimClass::from_xml(c.attr("presetClass").unwrap_or("entr"))
+        };
         let preset = c.u32("presetID").unwrap_or(0);
         let sub = c.u32("presetSubtype").unwrap_or(0);
         let Some(tgt) = behavior.target else { continue };

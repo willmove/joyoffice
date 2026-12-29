@@ -175,7 +175,7 @@
     "source_sha256": "249104bdece51947664a50fe4b8166f358662e78d0000ed7d0024b10fade5584",
     "grid_focus": "Expose the viewer focus handle as a named accessibility group for editor focus restoration.",
     "tab_stops_20261227": "Register the paragraph tab stop dialog.",
-    "adapted_sha256": "f0e87c1d06ff3827423895113b685af719652ec722695ccbd40af1b5f9b936ad",
+    "adapted_sha256": "26bf118b00681669f8eab01d6566f25f8bef8941bcc68b7e723bb26a0f61c2bd",
     "notes_pane_resize": "2026-12-24: notes pane height state, divider drag gesture registration and fit/canvas height offsets follow the draggable divider.",
     "local_changes": "Reuse asynchronous read-only viewer, generation guards, cancellation, virtual thumbnail rail and bounded cache; adapt to DeckCraft model and shared CPU renderer; R1 branding and aspect fit; upstream validation modules deferred; R1 rustfmt and bounded reader/CPU-renderer/palette/notes adapters as applicable; R2 editable viewer adapter, background save/recovery, command-driven gestures, coordinate anchoring and close guard; rustfmt; R4/R5 scene/content workspace adaptation; R6/R7 adapter additions and repository rustfmt/LF normalization.; R8 native editor, clipboard or product package version adaptation; R9-UI1 native formatting controls and schema-2 validation/history compatibility (see slice evidence); 2026-11-11: shared application theme catalog, persistent preset selection and palette projection; preserve document colors and original source identity Store the selected JoyDeck ribbon tab by command identity.",
     "r9_ui2_adaptation": "Formatting, desktop control and reviewed preservation validation; LF source representation.",
@@ -203,7 +203,8 @@
       "JD-305: wire format painter, slide placeholder reset and change case into the Home ribbon (2026-12-25)"
     ],
     "home_editing_review": "2026-12-26: Cancel the armed format painter before closing inline editing.",
-    "daily_editing_20261229": "Register slide transition sound controls."
+    "daily_editing_20261229": "Register slide transition sound controls.",
+    "free_motion_path": "Add a transient slide-relative motion path editor, cancellable input capture and a selected-path overlay."
   },
   {
     "source_commit": "a973f75d7d58ab8dd5f05b0e3db5f0c53137d57d",
