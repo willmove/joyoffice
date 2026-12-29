@@ -59,6 +59,7 @@ fn inserted_charts_survive_native_and_public_round_trips_and_remain_editable() {
             ContentAction::ChartTitle {
                 title: "季度 <目标> & 实际".into(),
             },
+            ContentAction::ChartStyle { style: 42 },
             ContentAction::ChartValue {
                 series: 0,
                 index: 2,
@@ -79,6 +80,7 @@ fn inserted_charts_survive_native_and_public_round_trips_and_remain_editable() {
                 unreachable!()
             };
             assert_eq!(chart.kind, *kind);
+            assert_eq!(chart.style, 42);
             assert_eq!(chart.title.as_deref(), Some("季度 <目标> & 实际"));
             assert_eq!(
                 chart.series.iter().map(|s| &s.name).collect::<Vec<_>>(),
@@ -88,6 +90,14 @@ fn inserted_charts_survive_native_and_public_round_trips_and_remain_editable() {
         }
         let first = inserted[0].0;
         reopened.session.select(0, vec![first]).unwrap();
+        assert!(
+            reopened
+                .session
+                .execute(Command::Content {
+                    action: ContentAction::ChartStyle { style: 3 }
+                })
+                .unwrap()
+        );
         reopened
             .session
             .execute(Command::Content {
@@ -141,8 +151,69 @@ fn inserted_charts_survive_native_and_public_round_trips_and_remain_editable() {
                 if *id == first { "销售" } else { "收入" }
             );
             assert_eq!(chart.categories[2], if *id == first { "秋" } else { "Q3" });
+            assert_eq!(chart.style, if *id == first { 3 } else { 42 });
         }
     }
+}
+#[test]
+fn style_only_preserves_imported_workbook_and_unrelated_markup() {
+    use joydeck_engine::ContentAction;
+    use joydeck_model::ShapeKind;
+    let root = work();
+    let mut original = parts(include_bytes!(
+        "../../../tests/fixtures/joydeck/r4-r5/independent-complex.pptx"
+    ));
+    let chart_path = "ppt/charts/chart1.xml";
+    let extra = r#"<c:extLst><c:ext uri="urn:future"><x:kept xmlns:x="urn:other" answer="42"/></c:ext></c:extLst>"#;
+    let raw = String::from_utf8(original[chart_path].clone())
+        .unwrap()
+        .replace("</c:chartSpace>", &format!("{extra}</c:chartSpace>"));
+    original.insert(chart_path.into(), raw.as_bytes().to_vec());
+    let input = root.join("input.pptx");
+    std::fs::write(&input, zip(original.clone())).unwrap();
+    let mut editor = Editor::open(&input, root.join("recovery")).unwrap();
+    let source = editor.session.snapshot();
+    let (id, before) = source.model.slides[1]
+        .shapes
+        .iter()
+        .find_map(|shape| match &shape.kind {
+            ShapeKind::Chart(chart) => Some((shape.id, chart)),
+            _ => None,
+        })
+        .unwrap();
+    editor.session.select(1, vec![id]).unwrap();
+    assert!(
+        editor
+            .session
+            .execute(Command::Content {
+                action: ContentAction::ChartStyle { style: 42 },
+            })
+            .unwrap()
+    );
+    let dest = root.join("style.pptx");
+    editor.save_job(dest.clone()).unwrap().run().unwrap();
+    let after = parts(&std::fs::read(&dest).unwrap());
+    for (name, bytes) in &original {
+        if name.starts_with("ppt/embeddings/") || name.starts_with("ppt/charts/") {
+            assert_eq!(after[name], *bytes);
+        }
+    }
+    assert_eq!(
+        after.keys().filter(|path| path.ends_with(".xlsx")).count(),
+        1
+    );
+    let reopened = Document::open(&dest, &Cancellation::default()).unwrap();
+    let ShapeKind::Chart(chart) = &reopened.presentation.slides[1].shape(id).unwrap().kind else {
+        unreachable!()
+    };
+    assert_eq!(chart.style, 42);
+    assert_eq!(chart.series, before.series);
+    assert_eq!(chart.categories, before.categories);
+    assert_eq!(chart.kept, before.kept);
+    let written = chart.raw.as_deref().unwrap();
+    assert!(written.contains(r#"<c14:style val="142"/>"#));
+    assert!(written.contains(r#"<c:style val="42"/>"#));
+    assert!(written.contains(extra));
 }
 #[test]
 fn imported_chart_labels_keep_shared_strings_and_reject_stale_workbooks() {

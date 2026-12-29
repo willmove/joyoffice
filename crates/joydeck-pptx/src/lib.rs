@@ -24,6 +24,7 @@ mod chart_cache;
 mod chart_exchange_tests;
 mod chart_series;
 mod chart_sidecars;
+mod chart_style;
 mod chart_style_parts;
 mod chart_workbook;
 mod chartex_part;

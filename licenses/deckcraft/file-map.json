@@ -1968,7 +1968,7 @@
       "source_path": "crates/pptx/src/lib.rs",
       "source_sha256": "7886430c0095c036472d8a84d8b4d2eccf001b0c8660e5c2b43572f6a0f79c1f",
       "target_path": "crates/joydeck-pptx/src/lib.rs",
-      "adapted_sha256": "478f2a5bb141ce9a33dff9f74d9a145bb9a49db9d9acf7b5b3433612e2bf4a9e",
+      "adapted_sha256": "e75fc71384f71ce7d9651cbdf08d47ad3ea86b4c0bcd78599c2dcb9a12537a10",
       "changes": [
         "namespace and dependency alignment",
         "test assertion scope",
@@ -1984,7 +1984,8 @@
         "Add a standalone OPC relationship codec used by the reader and preserving writeback.",
         "Replace the inherited XML DOM and output with first-party tree and writer modules.",
         "Register the generated OPC inventory writer and the table style codec.",
-        "Route custom DrawingML geometry through the first-party path codec."
+        "Route custom DrawingML geometry through the first-party path codec.",
+        "Read classic chart style numbers and preserve the matching Office 2010 choice and DrawingML fallback."
       ],
       "safety_integration": "Register footer import and preservation regression tests (d28049dc)."
     },
@@ -2036,14 +2037,15 @@
       "source_path": "crates/pptx/src/read/chart.rs",
       "source_sha256": "5b8801d22c205a63cf49ad9e87896eb7156f6a4beff7a0dada409b10694f5e3e",
       "target_path": "crates/joydeck-pptx/src/read/chart.rs",
-      "adapted_sha256": "2b234c44f905c36eebea4cb69eadb6d9176e4687bdf15004d85c092dc8fb34d4",
+      "adapted_sha256": "a9ee9bf197c26a818e334896189954a036ffa407e478f1c9754549345000da6f",
       "changes": [
         "namespace and dependency alignment",
         "test assertion scope",
         "PPTX engine-dependent integration/CFB tests retained for R2 in tests-upstream",
         "R1: JoyOffice pinned APIs; scoped test/style lint adaptation; rustfmt/LF; see R1 evidence for renderer budgets, font asset replacement and deferred engine integration tests",
         "Use the first-party sparse point reader and chart sidecar relationship inventory.",
-        "Use the independent series and axis codecs for plot groups, display order and value-axis bindings."
+        "Use the independent series and axis codecs for plot groups, display order and value-axis bindings.",
+        "Read classic chart style numbers and preserve the matching Office 2010 choice and DrawingML fallback."
       ]
     },
     {
@@ -2165,14 +2167,15 @@
       "source_path": "crates/pptx/src/write/chart.rs",
       "source_sha256": "200e062c4bd2928c99200b4eb36004367be3f5923656e276fee393f4d728d4a9",
       "target_path": "crates/joydeck-pptx/src/write/chart.rs",
-      "adapted_sha256": "a56bd7abb0bf51a532755c063140d1394c88882995f27667b98af517eb518416",
+      "adapted_sha256": "22572f9181067a79af9268d676d4fd8d3f566b65d0f9bb5fa50f386d83a75b1b",
       "changes": [
         "namespace and dependency alignment",
         "test assertion scope",
         "PPTX engine-dependent integration/CFB tests retained for R2 in tests-upstream",
         "R1: JoyOffice pinned APIs; scoped test/style lint adaptation; rustfmt/LF; see R1 evidence for renderer budgets, font asset replacement and deferred engine integration tests",
         "Use the first-party sparse point writer and relocatable chart sidecars.",
-        "Delegate classic chart series and axes to the new codecs. Emit workbook references when emitting the chart space."
+        "Delegate classic chart series and axes to the new codecs. Emit workbook references when emitting the chart space.",
+        "Read classic chart style numbers and preserve the matching Office 2010 choice and DrawingML fallback."
       ]
     },
     {

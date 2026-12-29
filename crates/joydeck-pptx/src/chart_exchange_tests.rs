@@ -48,6 +48,75 @@ fn sheet(archive: &Package, owner: &str) -> Doc {
 }
 
 #[test]
+fn classic_styles_use_paired_office_values_and_preserve_data() -> Result<(), crate::PptxError> {
+    let mut source = Chart::sample(ChartType::Column);
+    for style in 1..=48 {
+        source.style = style;
+        let xml = crate::write::chart::build(&source, None);
+        let node = crate::xml::parse(&xml)?.root;
+        let pair = node.child("AlternateContent").expect("paired style");
+        let value = |key| pair.path(&[key, "style"]).and_then(|e| e.u32("val"));
+        assert_eq!(value("Choice"), Some(style + 100));
+        assert_eq!(value("Fallback"), Some(style));
+        let back = crate::read::chart::read_chart_xml(&xml).expect("chart");
+        assert_eq!(back.style, style);
+        assert_eq!(back.series[0].values, source.series[0].values);
+    }
+
+    let bytes = crate::export(&chart_document(source))?;
+    let mut ingested = crate::import(&bytes)?;
+    let chart = only_chart(&mut ingested);
+    let workbook = chart
+        .kept
+        .parts
+        .iter()
+        .find(|p| p.name.ends_with(".xlsx"))
+        .expect("workbook")
+        .bytes
+        .clone();
+    chart.style = 3;
+    let retained = crate::write::chart::retained(chart).expect("style-only edit keeps the chart");
+    assert_eq!(
+        crate::read::chart::read_chart_xml(&retained)
+            .expect("styled chart")
+            .style,
+        3
+    );
+    let output = crate::export(&ingested)?;
+    let mut reopening = crate::import(&output)?;
+    let back = only_chart(&mut reopening);
+    assert_eq!(back.style, 3);
+    assert!(back.kept.parts.iter().any(|p| p.bytes == workbook));
+    Ok(())
+}
+
+#[test]
+fn classic_style_edits_preserve_aliases_and_reject_ambiguous_markup() -> Result<(), crate::PptxError>
+{
+    let xml = format!(
+        r#"<z:chartSpace xmlns:z="{}"><z:style val="2" xmlns:u="urn:unknown" u:note="keep"/><z:chart/></z:chartSpace>"#,
+        crate::opc::NS_C
+    );
+    let mut root = crate::xml::parse(xml.as_bytes())?.root;
+    crate::chart_style::patch(&mut root, 42)?;
+    let pair = root.child("AlternateContent").expect("pair");
+    let fallback = pair.path(&["Fallback", "style"]).expect("fallback");
+    assert_eq!(fallback.attr("u:note"), Some("keep"));
+    assert_eq!(fallback.u32("val"), Some(42));
+    let mut duplicate = root.clone();
+    duplicate.children.push(crate::xml::Node::El(pair.clone()));
+    assert!(crate::chart_style::patch(&mut duplicate, 3).is_err());
+    let mut future = crate::xml::parse(
+        root.to_xml()
+            .replace("2007/8/2/chart", "2028/future")
+            .as_bytes(),
+    )?
+    .root;
+    assert!(crate::chart_style::patch(&mut future, 3).is_err());
+    Ok(())
+}
+
+#[test]
 fn preserving_extended_value_keeps_chart_sidecars_and_workbook_ranges()
 -> Result<(), crate::PptxError> {
     let mut chart = Chart::sample(ChartType::Treemap);

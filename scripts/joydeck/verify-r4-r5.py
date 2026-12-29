@@ -18,6 +18,7 @@ def verify_inserted_charts(edit, content, source, work):
         ("line", XL_CHART_TYPE.LINE, ["收入", "成本", "利润"]),
         ("pie", XL_CHART_TYPE.PIE, ["收入"]),
     ]
+    styles = [42, 5, 34]
     script = []
     for page, (kind, _, names) in enumerate(cases, 1):
         script.extend([
@@ -27,6 +28,9 @@ def verify_inserted_charts(edit, content, source, work):
             dict(command="redo"),
             content("chart-title", title=f"季度对比 {page}"),
             content("chart-value", series=0, index=1, value=60.5 + page),
+            content("chart-style", style=styles[page - 1]),
+            dict(command="undo"),
+            dict(command="redo"),
         ])
     inserted = work / "inserted-charts.pptx"
     edit(script, inserted, source)
@@ -44,6 +48,7 @@ def verify_inserted_charts(edit, content, source, work):
     edited = work / "edited-charts.pptx"
     edit([
         dict(command="select", page=1, shapes=[first]),
+        content("chart-style", style=3),
         content("chart-data", series_names=renamed, categories=categories, rows=rows),
         dict(command="select", page=2, shapes=[foreign]),
         content("chart-data", series_names=renamed[:2], categories=categories,
@@ -58,6 +63,17 @@ def verify_inserted_charts(edit, content, source, work):
             assert chart.chart_type == expected_type, (page, chart.chart_type)
             assert chart.chart_title.text_frame.text == f"季度对比 {page}"
             modified = path == edited and page == 1
+            style = 3 if modified else styles[page - 1]
+            root = ET.fromstring(chart.part.blob)
+            namespaces = {
+                "mc": "http://schemas.openxmlformats.org/markup-compatibility/2006",
+                "c14": "http://schemas.microsoft.com/office/drawing/2007/8/2/chart",
+                "c": "http://schemas.openxmlformats.org/drawingml/2006/chart",
+            }
+            choice = root.find("mc:AlternateContent/mc:Choice/c14:style", namespaces)
+            fallback = root.find("mc:AlternateContent/mc:Fallback/c:style", namespaces)
+            assert int(choice.get("val")) == 100 + style
+            assert int(fallback.get("val")) == style
             labels = renamed if modified else names
             assert [series.name for series in chart.series] == labels
             expected = 92.5 if modified else 60.5 + page
