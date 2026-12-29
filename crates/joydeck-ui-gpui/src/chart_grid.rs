@@ -287,25 +287,33 @@ mod tests {
         });
         let media = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
             .join("../../tests/fixtures/joydeck/media");
-        for (id, name, video) in [
-            ("insert-audio", "original-tone.wav", false),
-            #[cfg(windows)]
-            ("insert-video", "original-h264-aac.mp4", true),
-        ] {
+        let mut insert = |id: &'static str, name: &str, video: bool| {
             if cx.update(|_, cx| view.read(cx).ribbon != RibbonTab::Insert) {
                 click(cx, "tab-insert");
             }
             click(cx, id);
             cx.simulate_path_prompt_response(|_| Some(vec![media.join(name)]));
             cx.run_until_parked();
-            cx.update(|w,cx|{
+            cx.update(|w, cx| {
                 w.render_frame(cx);
-                let s=view.read(cx);
-                assert!(s.current_slide().is_some_and(|slide|slide.shapes.iter().any(|shape|matches!(&shape.kind,joydeck_model::ShapeKind::Media(clip) if clip.video==video && clip.poster.is_some()))),"{id}: {}",s.message);
+                let s = view.read(cx);
+                assert!(
+                    s.current_slide()
+                        .is_some_and(|slide| slide.shapes.iter().any(|shape| {
+                            matches!(&shape.kind, joydeck_model::ShapeKind::Media(clip)
+                            if clip.video == video && clip.poster.is_some())
+                        })),
+                    "{id}: {}",
+                    s.message
+                );
             });
-        }
+        };
+        insert("insert-audio", "original-tone.wav", false);
+        #[cfg(windows)]
+        insert("insert-video", "original-h264-aac.mp4", true);
         Ok(())
     }
+
     fn exercise_grid(cx: &mut TestAppContext) -> Result<(), String> {
         let (view, revision, cx) = chart_window(cx)?;
         cx.simulate_resize(size(px(930.), px(760.)));
