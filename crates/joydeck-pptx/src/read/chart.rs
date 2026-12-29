@@ -74,10 +74,7 @@ fn chart_within(root: &El, budget: usize) -> Option<Chart> {
         gridlines: false,
         ..Default::default()
     };
-    c.style = root
-        .child_val("style")
-        .and_then(|v| v.parse().ok())
-        .unwrap_or(2);
+    c.style = crate::chart_style::read(root);
     if let Some(t) = ch.child("title") {
         c.title = Some(rich_text(t).unwrap_or_else(|| "Chart Title".into()));
     }
@@ -114,6 +111,7 @@ fn chart_within(root: &El, budget: usize) -> Option<Chart> {
         .is_some_and(|node| node.bool("val").unwrap_or(true));
     let (val_ax, cat_ax) = axes.apply(&mut c);
     read_text_styles(&mut c, root, ch, val_ax, cat_ax);
+    crate::chart_style::read_label_defaults(root, &mut c);
     Some(c)
 }
 

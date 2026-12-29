@@ -4,7 +4,7 @@
 )]
 //! Charts: title, plot area with axes and gridlines, series marks, legend.
 
-use joydeck_color::{ColorTransform, Rgba, SchemeSlot};
+use joydeck_color::{Rgba, SchemeSlot};
 use joydeck_model::Shape;
 use joydeck_model::chart::{Chart, ChartType, TrendlineType, axis_scale};
 use joydeck_model::resolve::Ctx;
@@ -16,6 +16,8 @@ use vello_cpu::RenderContext;
 use crate::color;
 
 mod cartesian_series;
+mod classic_style;
+pub use classic_style::ClassicChartStyle;
 pub(crate) mod circular_series;
 use cartesian_series::{SeriesProjection, Stack, largest_bubble};
 mod category_bars;
@@ -30,35 +32,14 @@ use plot_labels::{Legend, bar_data_label, pie_data_label};
 use plot_labels::{Side, legend_entries, measure_label};
 use plot_segments::clip_seg;
 
-const SLOTS: [SchemeSlot; 6] = [
-    SchemeSlot::Accent1,
-    SchemeSlot::Accent2,
-    SchemeSlot::Accent3,
-    SchemeSlot::Accent4,
-    SchemeSlot::Accent5,
-    SchemeSlot::Accent6,
-];
-
-/// Colour of series/point `i`: accents, then darker and lighter rounds.
+/// Automatic colour of series or point `i`.
 pub fn series_color(ctx: &Ctx, c: &Chart, i: usize) -> Rgba {
-    let slot = SLOTS.get(i % 6).copied().unwrap_or(SchemeSlot::Accent1);
-    let base = ctx.color(&ColorRef::scheme(slot), None);
-    let mono = c.palette.starts_with("monochrome");
-    let base = if mono {
-        ctx.color(&ColorRef::scheme(SchemeSlot::Accent1), None)
+    let style = if c.palette.starts_with("monochrome") {
+        3
     } else {
-        base
+        c.style
     };
-    let round = if mono { i } else { i / 6 };
-    match round {
-        0 => base,
-        1 => joydeck_color::apply(base, &[ColorTransform::Shade(60000)]),
-        2 => joydeck_color::apply(base, &[ColorTransform::Tint(60000)]),
-        n => joydeck_color::apply(
-            base,
-            &[ColorTransform::LumMod(100000 - (n as i32 % 5) * 12000)],
-        ),
-    }
+    ClassicChartStyle::new(style).series(&ctx.scheme, i)
 }
 
 /// A series' one colour (lines, areas, markers): its solid fill, a pattern's foreground, else the
@@ -394,8 +375,19 @@ fn draw_inner(ctx: &mut RenderContext, rctx: &Ctx, c: &Chart, frame: ChartFrame<
     // Text without a colour of its own takes PowerPoint's default, the theme's text colour at
     // lumMod 65 % / lumOff 35 % (595959 on a light theme, light grey on a dark one), so a chart
     // on a dark theme is readable (a fixed grey used to vanish there).
-    let text_col = rctx.color(c.text_color.as_ref().unwrap_or(&default_text_color()), None);
-    let grid_col = Rgba::rgb(0xD9, 0xD9, 0xD9);
+    let style = ClassicChartStyle::new(c.style);
+    let background = style.background().filter(|_| c.chart_fill.is_none());
+    let text_col = match (&c.text_color, background) {
+        (Some(color), _) => rctx.color(color, None),
+        (None, Some(Rgba::BLACK)) => Rgba::WHITE,
+        (None, Some(_)) => Rgba::BLACK,
+        _ => rctx.color(&default_text_color(), None),
+    };
+    let grid_col = if style.plot().is_some() {
+        Rgba::rgb(0x89, 0x89, 0x89)
+    } else {
+        Rgba::rgb(0xD9, 0xD9, 0xD9)
+    };
     if let Some(f) = &c.chart_fill {
         crate::paint::fill_path(
             ctx,
@@ -409,6 +401,16 @@ fn draw_inner(ctx: &mut RenderContext, rctx: &Ctx, c: &Chart, frame: ChartFrame<
             1.0,
             rctx.pres,
         );
+    } else if let Some(base) = background {
+        let frame = Rect::new(0., 0., w, h);
+        ctx.set_transform(m);
+        ctx.set_paint(color(base, 1.));
+        ctx.fill_rect(&frame);
+        if base == Rgba::WHITE {
+            ctx.set_stroke(kurbo::Stroke::new(0.75));
+            ctx.set_paint(color(grid_col, 1.));
+            ctx.stroke_path(&frame.to_path(0.1));
+        }
     }
     // The file's text sizes when it has them (PowerPoint draws chart text at them); otherwise a size
     // that suits the chart.
@@ -570,6 +572,10 @@ fn draw_inner(ctx: &mut RenderContext, rctx: &Ctx, c: &Chart, frame: ChartFrame<
             1.0,
             rctx.pres,
         );
+    } else if let Some(base) = style.plot() {
+        ctx.set_transform(m);
+        ctx.set_paint(color(base, 1.));
+        ctx.fill_rect(&plot);
     }
     let span = positive_span(max - min);
     // Values past the axis limits (fixed ones, or zero on an axis that starts above it) stop at
@@ -1325,13 +1331,12 @@ fn draw_lines(ctx: &mut RenderContext, draw: &mut LineDrawing<'_, '_>) {
                     .filter(|w| w.is_finite() && *w > 0.0)
                     .unwrap_or(2.25)
                     .clamp(0.25, 20.0);
-                ctx.set_paint(color(paint, 1.0));
-                ctx.set_stroke(
-                    kurbo::Stroke::new(width)
-                        .with_join(kurbo::Join::Round)
-                        .with_caps(kurbo::Cap::Round),
-                );
-                ctx.stroke_path(&path);
+                let style = if series.line.is_some() || series.fill.is_some() {
+                    2
+                } else {
+                    chart.style
+                };
+                ClassicChartStyle::new(style).line(ctx, &path, paint, width, draw.transform);
             }
             if marks_only || kind == ChartType::LineMarkers {
                 if kind == ChartType::Bubble {
@@ -1413,8 +1418,25 @@ fn draw_bars(
                 } else {
                     bar_paint(rctx, c, series.index, i, s)
                 };
-                fill_with(ctx, &paint, r.abs(), m);
-                if !waterfall && let Some((oc, ow)) = bar_outline(rctx, s).filter(|o| o.1 > 0.0) {
+                let style = ClassicChartStyle::new(c.style);
+                let mut edge = bar_outline(rctx, s);
+                if let Paint::Color(base) = paint
+                    && !waterfall
+                    && s.fill.is_none()
+                    && !s.point_fills.iter().any(|(point, _)| *point == i)
+                {
+                    if style.gradient(base).is_some() {
+                        style.mark(ctx, &r.to_path(0.1), r, base, m);
+                    } else {
+                        fill_with(ctx, &paint, r, m);
+                    }
+                    if s.line.is_none() {
+                        edge = style.edge(base).map(|color| (color, 1.));
+                    }
+                } else {
+                    fill_with(ctx, &paint, r, m);
+                }
+                if !waterfall && let Some((oc, ow)) = edge.filter(|o| o.1 > 0.0) {
                     ctx.set_transform(m);
                     ctx.set_paint(color(oc, 1.0));
                     ctx.set_stroke(kurbo::Stroke::new(ow));
@@ -1537,14 +1559,22 @@ fn draw_pie(
     }
     let r = (area.width().min(area.height()) / 2.0) * 0.95;
     let cen = area.center();
+    let style = ClassicChartStyle::new(c.style);
+    let bounds = Rect::from_center_size(cen, (2. * r, 2. * r));
     for slice in slices {
         let p = slice.path(cen, r);
         ctx.set_transform(m);
         let col = pie_slice_solid_color(rctx, c, slice.index);
-        ctx.set_paint(color(col, 1.0));
-        ctx.fill_path(&p);
-        ctx.set_paint(color(Rgba::WHITE, 1.0));
-        ctx.set_stroke(kurbo::Stroke::new(1.0));
+        let direct = s.point_fills.iter().any(|(point, _)| *point == slice.index);
+        let slice_style = if direct {
+            ClassicChartStyle::new(2)
+        } else {
+            style
+        };
+        slice_style.mark(ctx, &p, bounds, col, m);
+        let edge = slice_style.edge(col);
+        ctx.set_paint(color(edge.unwrap_or(Rgba::WHITE), 1.0));
+        ctx.set_stroke(kurbo::Stroke::new(if edge.is_some() { 2. } else { 1. }));
         ctx.stroke_path(&p);
         if let Some(text) = pie_data_label(c, s, slice.value, total) {
             let lp = slice.label_anchor(cen, r);
@@ -1571,7 +1601,7 @@ fn draw_pie(
     }
     if c.kind == ChartType::Doughnut {
         ctx.set_transform(m);
-        ctx.set_paint(color(Rgba::WHITE, 1.0));
+        ctx.set_paint(color(style.background().unwrap_or(Rgba::WHITE), 1.0));
         ctx.fill_path(&kurbo::Circle::new(cen, r * c.hole_size.clamp(0.1, 0.9)).to_path(0.1));
     }
 }
