@@ -48,17 +48,18 @@ fn sheet(archive: &Package, owner: &str) -> Doc {
 }
 
 #[test]
-fn classic_styles_use_paired_office_values_and_preserve_data() -> Result<(), crate::PptxError> {
+fn classic_styles_use_paired_office_values_and_preserve_data()
+-> Result<(), Box<dyn std::error::Error>> {
     let mut source = Chart::sample(ChartType::Column);
     for style in 1..=48 {
         source.style = style;
         let xml = crate::write::chart::build(&source, None);
         let node = crate::xml::parse(&xml)?.root;
-        let pair = node.child("AlternateContent").expect("paired style");
+        let pair = node.child("AlternateContent").ok_or("paired style")?;
         let value = |key| pair.path(&[key, "style"]).and_then(|e| e.u32("val"));
         assert_eq!(value("Choice"), Some(style + 100));
         assert_eq!(value("Fallback"), Some(style));
-        let back = crate::read::chart::read_chart_xml(&xml).expect("chart");
+        let back = crate::read::chart::read_chart_xml(&xml).ok_or("chart")?;
         assert_eq!(back.style, style);
         assert_eq!(back.series[0].values, source.series[0].values);
     }
@@ -71,14 +72,14 @@ fn classic_styles_use_paired_office_values_and_preserve_data() -> Result<(), cra
         .parts
         .iter()
         .find(|p| p.name.ends_with(".xlsx"))
-        .expect("workbook")
+        .ok_or("workbook")?
         .bytes
         .clone();
     chart.style = 3;
-    let retained = crate::write::chart::retained(chart).expect("style-only edit keeps the chart");
+    let retained = crate::write::chart::retained(chart).ok_or("style-only edit keeps the chart")?;
     assert_eq!(
         crate::read::chart::read_chart_xml(&retained)
-            .expect("styled chart")
+            .ok_or("styled chart")?
             .style,
         3
     );
@@ -91,16 +92,16 @@ fn classic_styles_use_paired_office_values_and_preserve_data() -> Result<(), cra
 }
 
 #[test]
-fn classic_style_edits_preserve_aliases_and_reject_ambiguous_markup() -> Result<(), crate::PptxError>
-{
+fn classic_style_edits_preserve_aliases_and_reject_ambiguous_markup()
+-> Result<(), Box<dyn std::error::Error>> {
     let xml = format!(
         r#"<z:chartSpace xmlns:z="{}"><z:style val="2" xmlns:u="urn:unknown" u:note="keep"/><z:chart/></z:chartSpace>"#,
         crate::opc::NS_C
     );
     let mut root = crate::xml::parse(xml.as_bytes())?.root;
     crate::chart_style::patch(&mut root, 42)?;
-    let pair = root.child("AlternateContent").expect("pair");
-    let fallback = pair.path(&["Fallback", "style"]).expect("fallback");
+    let pair = root.child("AlternateContent").ok_or("pair")?;
+    let fallback = pair.path(&["Fallback", "style"]).ok_or("fallback")?;
     assert_eq!(fallback.attr("u:note"), Some("keep"));
     assert_eq!(fallback.u32("val"), Some(42));
     let mut duplicate = root.clone();
@@ -117,9 +118,10 @@ fn classic_style_edits_preserve_aliases_and_reject_ambiguous_markup() -> Result<
 }
 
 #[test]
-fn wps_automatic_chart_text_changes_with_the_background_only() -> Result<(), crate::PptxError> {
+fn wps_automatic_chart_text_changes_with_the_background_only()
+-> Result<(), Box<dyn std::error::Error>> {
     let base = Chart::sample(ChartType::Column);
-    let xml = String::from_utf8(crate::write::chart::build(&base, None)).expect("chart XML");
+    let xml = String::from_utf8(crate::write::chart::build(&base, None))?;
     let wps = r#"<c:extLst><c:ext uri="{0b15fc19-7d7d-44ad-8c2d-2c3a37ce22c3}"><chartProps xmlns="https://web.wps.cn/et/2018/main" chartId="test"/></c:ext></c:extLst>"#;
     let auto = r#"<a:pPr><a:defRPr><a:solidFill><a:schemeClr val="tx1"/></a:solidFill></a:defRPr></a:pPr>"#;
     let run = r#"<a:rPr><a:solidFill><a:schemeClr val="tx1"/></a:solidFill></a:rPr>"#;
@@ -128,7 +130,7 @@ fn wps_automatic_chart_text_changes_with_the_background_only() -> Result<(), cra
         .replace("<a:p><a:r>", &format!("<a:p>{auto}<a:r>{run}"))
         .replace("</c:valAx>", &format!("<c:txPr><a:p>{auto}</a:p></c:txPr></c:valAx>"))
         .replace("</c:catAx>", &format!("<c:txPr><a:p><a:pPr><a:defRPr><a:solidFill>{custom}</a:solidFill></a:defRPr></a:pPr></a:p></c:txPr></c:catAx>"));
-    let imported = crate::read::chart::read_chart_xml(xml.as_bytes()).expect("WPS chart");
+    let imported = crate::read::chart::read_chart_xml(xml.as_bytes()).ok_or("WPS chart")?;
     assert_eq!(imported.text_color, None);
     let mut root = crate::xml::parse(xml.as_bytes())?.root;
     crate::chart_style::patch(&mut root, 42)?;
@@ -137,7 +139,7 @@ fn wps_automatic_chart_text_changes_with_the_background_only() -> Result<(), cra
     assert!(output.contains(run));
     assert!(output.contains(custom));
     assert!(output.contains(wps));
-    let reopened = crate::read::chart::read_chart_xml(output.as_bytes()).expect("styled chart");
+    let reopened = crate::read::chart::read_chart_xml(output.as_bytes()).ok_or("styled chart")?;
     assert_eq!(reopened.text_color, None);
     assert_eq!(reopened.style, 42);
     crate::chart_style::patch(&mut root, 3)?;
