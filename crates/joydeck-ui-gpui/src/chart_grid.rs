@@ -182,6 +182,49 @@ mod tests {
     }
 
     #[gpui::test]
+    fn quick_layout_uses_the_selected_chart(cx: &mut TestAppContext) {
+        assert_eq!(exercise_layout(cx), Ok(()));
+    }
+
+    fn exercise_layout(cx: &mut TestAppContext) -> Result<(), String> {
+        let (view, revision, cx) = chart_window(cx)?;
+        cx.simulate_resize(size(px(930.), px(760.)));
+        cx.update(|w, cx| {
+            w.render_frame(cx);
+            w.click("chart-layout", cx);
+        });
+        cx.run_until_parked();
+        cx.update(|w, cx| {
+            w.render_frame(cx);
+            assert_eq!(
+                w.elements()
+                    .iter()
+                    .filter(|node| node
+                        .author_id()
+                        .is_some_and(|id| id.starts_with("chart-layout-option-")))
+                    .count(),
+                8
+            );
+            assert_eq!(
+                w.find(("chart-layout-option", 2usize)).label(),
+                Some("布局 2 · 标题 · 顶部图例 · 数据值")
+            );
+            w.click(("chart-layout-option", 2usize), cx);
+        });
+        cx.run_until_parked();
+        cx.update(|w, cx| {
+            w.render_frame(cx);
+            assert!(w.try_find(("chart-layout-option", 2usize)).is_none());
+            let viewer = view.read(cx);
+            assert_eq!(viewer.editor.as_ref().map(|e|e.session.revision()), Some(revision+1));
+            let slide = viewer.current_slide().ok_or("slide missing")?;
+            assert!(slide.shapes.iter().any(|s| matches!(&s.kind,
+                joydeck_model::ShapeKind::Chart(c) if c.data_labels && c.y_hidden && c.legend.as_deref() == Some("t"))));
+            Ok(())
+        })
+    }
+
+    #[gpui::test]
     fn chart_gallery_and_transition_sound_share_one_edit_session(cx: &mut TestAppContext) {
         assert_eq!(exercise_ribbon(cx), Ok(()));
     }

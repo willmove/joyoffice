@@ -273,7 +273,7 @@
       "source_path": "crates/model/src/chart.rs",
       "source_sha256": "116161d8208a9e578fc85bb4c1e099e4a1c1289cee9b84245a9f85d9dc67d870",
       "target_path": "crates/joydeck-model/src/chart.rs",
-      "adapted_sha256": "62caee497915cb338d43731c28fd698ab31fb91cd48c0563ca01509ed092ca4e",
+      "adapted_sha256": "9b78448a738b15b9c941899d3e72140083e0e83a872886926f96b29b5df3ab8e",
       "changes": [
         "crate/import namespace deckcraft -> joydeck",
         "LF normalization",
@@ -284,7 +284,8 @@
         "Bucket ChartEx box observations by category and compute finite quartiles, fences and means.",
         "Replace the histogram and Pareto frequency and axis projection with chart/histogram.rs.",
         "Retain ChartEx bin limits and region value colors in the chart model.",
-        "Retain the native ChartEx region value-color stop count when rebuilding a chart."
+        "Retain the native ChartEx region value-color stop count when rebuilding a chart.",
+        "Expose 2D chart quick layouts and record category labels, data tables and editability."
       ]
     },
     {
@@ -1327,7 +1328,7 @@
       "source_path": "crates/render/src/chart.rs",
       "source_sha256": "e38397bb713239f024179b35c7ee404c5d749403f792361769353f8a37e2abd1",
       "target_path": "crates/joydeck-render/src/chart.rs",
-      "adapted_sha256": "681e87de4dd91a5d1833838c8592b8f33b5c4be2c0daae134727210272f26f87",
+      "adapted_sha256": "f8b46752f4bf1d4df44e50de8180fb65efc4b7860603e35a6971cdda538052b9",
       "changes": [
         "namespace and dependency alignment",
         "test assertion scope",
@@ -1340,7 +1341,8 @@
         "JoyDeck circular_series.rs computes pie and doughnut geometry.",
         "Use the JoyDeck renderer for independently measured DrawingML presets.",
         "Route radar and stock marks through the JoyDeck chart renderer.",
-        "Share built-in chart style previews with rendering and connect the chart design gallery to the editor."
+        "Share built-in chart style previews with rendering and connect the chart design gallery to the editor.",
+        "Render table rows, numeric line labels and pie categories with raster regression tests."
       ]
     },
     {
@@ -1721,7 +1723,7 @@
       "source_path": "crates/render/src/tests.rs",
       "source_sha256": "597d0d476a1c774f659cff05c2ac10ea35a55d10f2d3e51582a0110b8b304535",
       "target_path": "crates/joydeck-render/src/tests.rs",
-      "adapted_sha256": "0260594ee8481d2b18acdd411ec89c1004e38adfe5ab6099c3097e0e4c46b4fd",
+      "adapted_sha256": "139a3a119b82a656838543b70476ab4db9ca74799799f762e4513c63a03d5e50",
       "changes": [
         "namespace and dependency alignment",
         "test assertion scope",
@@ -1729,7 +1731,8 @@
         "R1: JoyOffice pinned APIs; scoped test/style lint adaptation; rustfmt/LF; see R1 evidence for renderer budgets, font asset replacement and deferred engine integration tests",
         "Check the original raster at both Morph cut endpoints.",
         "Use the JoyDeck per-object Morph outline adapter and verify reuse after edits.",
-        "Dispatch word and character Morph to the JoyDeck layout transition and verify mixed-run styling."
+        "Dispatch word and character Morph to the JoyDeck layout transition and verify mixed-run styling.",
+        "Render table rows, numeric line labels and pie categories with raster regression tests."
       ],
       "dynamic_text_fields": "Support atomic dynamic text fields, native authoring, and separate rendered/source offsets."
     },
@@ -1970,7 +1973,7 @@
       "source_path": "crates/pptx/src/lib.rs",
       "source_sha256": "7886430c0095c036472d8a84d8b4d2eccf001b0c8660e5c2b43572f6a0f79c1f",
       "target_path": "crates/joydeck-pptx/src/lib.rs",
-      "adapted_sha256": "e75fc71384f71ce7d9651cbdf08d47ad3ea86b4c0bcd78599c2dcb9a12537a10",
+      "adapted_sha256": "b333e121c6c8c290e494a06ad9674a5912870fe5dfbe45db18af5911f63547bf",
       "changes": [
         "namespace and dependency alignment",
         "test assertion scope",
@@ -1987,7 +1990,8 @@
         "Replace the inherited XML DOM and output with first-party tree and writer modules.",
         "Register the generated OPC inventory writer and the table style codec.",
         "Route custom DrawingML geometry through the first-party path codec.",
-        "Read classic chart style numbers and preserve the matching Office 2010 choice and DrawingML fallback."
+        "Read classic chart style numbers and preserve the matching Office 2010 choice and DrawingML fallback.",
+        "Preserve and patch DrawingML quick layout elements on imported charts."
       ],
       "safety_integration": "Register footer import and preservation regression tests (d28049dc)."
     },
@@ -2171,7 +2175,7 @@
       "source_path": "crates/pptx/src/write/chart.rs",
       "source_sha256": "200e062c4bd2928c99200b4eb36004367be3f5923656e276fee393f4d728d4a9",
       "target_path": "crates/joydeck-pptx/src/write/chart.rs",
-      "adapted_sha256": "22572f9181067a79af9268d676d4fd8d3f566b65d0f9bb5fa50f386d83a75b1b",
+      "adapted_sha256": "19367da134d08d332560cf4e305e99613430cc81c6a4afa8aa53c24ecb2382f9",
       "changes": [
         "namespace and dependency alignment",
         "test assertion scope",
@@ -2179,7 +2183,8 @@
         "R1: JoyOffice pinned APIs; scoped test/style lint adaptation; rustfmt/LF; see R1 evidence for renderer budgets, font asset replacement and deferred engine integration tests",
         "Use the first-party sparse point writer and relocatable chart sidecars.",
         "Delegate classic chart series and axes to the new codecs. Emit workbook references when emitting the chart space.",
-        "Read classic chart style numbers and preserve the matching Office 2010 choice and DrawingML fallback."
+        "Read classic chart style numbers and preserve the matching Office 2010 choice and DrawingML fallback.",
+        "Preserve and patch DrawingML quick layout elements on imported charts."
       ]
     },
     {
@@ -2249,7 +2254,7 @@
       "source_path": "crates/pptx/src/write.rs",
       "source_sha256": "ca721cabd36b0853a69a1f2e69cf02211100fe1b4f499ced1c066a3321a92e65",
       "target_path": "crates/joydeck-pptx/src/write.rs",
-      "adapted_sha256": "f34fc39f8b94edcb53f443a75cbbbb8de0d40862d0a5b55dad5fed4785bb2a6d",
+      "adapted_sha256": "a6d91977209775bd6910c8abec3a337ac2a174aa9e13df3aebe72fdbf103f02a",
       "changes": [
         "namespace and dependency alignment",
         "test assertion scope",
@@ -2264,7 +2269,8 @@
         "Route object effects and their timing nodes through the PresentationML sequence codec.",
         "Use one comment representation per presentation and share the actual slide shape id mapping with the thread writer.",
         "JD-701: keep motion preset direction and bound expanded paragraph effects",
-        "JD-305: retain the suppressed title-slide footer policy in new PPTX output."
+        "JD-305: retain the suppressed title-slide footer policy in new PPTX output.",
+        "Preserve and patch DrawingML quick layout elements on imported charts."
       ],
       "dynamic_text_fields": "Support atomic dynamic text fields, native authoring, and separate rendered/source offsets.",
       "daily_editing_20261229": "Write separate clip and transition-sound package parts for identical WAV data."
@@ -2719,7 +2725,7 @@
       "source_path": "crates/ui-egui/src/theme.rs",
       "source_sha256": "d8d6f55195ac5b0c22d49ec313b716fcfab6cb2c08b3c15445b1ed1fcbe97c6a",
       "target_path": "crates/joydeck-ui-gpui/src/chrome.rs",
-      "adapted_sha256": "5c8752ccf3399004808e510040350f16363c1af4424438f7eca0cf2439fbfcb5",
+      "adapted_sha256": "59ed7ed83dfe5b80a66aa1fede0504985c8ca121a1f307e2325c1ced899ac9bd",
       "changes": [
         "R8: adapt typed media references / object ID and resource remapping / layout and theme tokens to pure engine or GPUI Kit; no egui dependency",
         "rustfmt; bounded transactions, errors and clipboard serialization; original MIT attribution retained",
@@ -2730,7 +2736,8 @@
         "Build the ribbon from typed tab and command routes, with shared GPUI controls and bounded viewport scrolling.",
         "JD-305: wire format painter, slide placeholder reset and change case into the Home ribbon (2026-12-25)",
         "JD-503 / JD-508: insert editable category charts from the bilingual ribbon and open Chart Design.",
-        "Share built-in chart style previews with rendering and connect the chart design gallery to the editor."
+        "Share built-in chart style previews with rendering and connect the chart design gallery to the editor.",
+        "Expose the localized chart quick layout gallery on Chart Design."
       ],
       "r9_ui2_adaptation": "Selection formatting, native workspace/review/control and migration changes; source fingerprint retained.",
       "text_box_layout": "Expose native text-box layout controls on the contextual formatting ribbon.",
@@ -2749,7 +2756,7 @@
       "source_path": "crates/ui-egui/src/ribbon.rs",
       "source_sha256": "036692f8a885af7b61dfcd7e065f371f46c7db67854c0df9d205c91f35d9049a",
       "target_path": "crates/joydeck-ui-gpui/src/chrome.rs",
-      "adapted_sha256": "5c8752ccf3399004808e510040350f16363c1af4424438f7eca0cf2439fbfcb5",
+      "adapted_sha256": "59ed7ed83dfe5b80a66aa1fede0504985c8ca121a1f307e2325c1ced899ac9bd",
       "changes": [
         "R8: adapt typed media references / object ID and resource remapping / layout and theme tokens to pure engine or GPUI Kit; no egui dependency",
         "rustfmt; bounded transactions, errors and clipboard serialization; original MIT attribution retained",
@@ -2760,7 +2767,8 @@
         "Build the ribbon from typed tab and command routes, with shared GPUI controls and bounded viewport scrolling.",
         "JD-305: wire format painter, slide placeholder reset and change case into the Home ribbon (2026-12-25)",
         "JD-503 / JD-508: insert editable category charts from the bilingual ribbon and open Chart Design.",
-        "Share built-in chart style previews with rendering and connect the chart design gallery to the editor."
+        "Share built-in chart style previews with rendering and connect the chart design gallery to the editor.",
+        "Expose the localized chart quick layout gallery on Chart Design."
       ],
       "r9_ui2_adaptation": "Selection formatting, native workspace/review/control and migration changes; source fingerprint retained.",
       "text_box_layout": "Expose native text-box layout controls on the contextual formatting ribbon.",
@@ -2779,7 +2787,7 @@
       "source_path": "crates/ui-egui/src/widgets.rs",
       "source_sha256": "d62cc3cce0436f1118c6486f52c5d90175aeaa79751602a89dbf01aa8d233bf9",
       "target_path": "crates/joydeck-ui-gpui/src/chrome.rs",
-      "adapted_sha256": "5c8752ccf3399004808e510040350f16363c1af4424438f7eca0cf2439fbfcb5",
+      "adapted_sha256": "59ed7ed83dfe5b80a66aa1fede0504985c8ca121a1f307e2325c1ced899ac9bd",
       "changes": [
         "R8: adapt typed media references / object ID and resource remapping / layout and theme tokens to pure engine or GPUI Kit; no egui dependency",
         "rustfmt; bounded transactions, errors and clipboard serialization; original MIT attribution retained",
@@ -2790,7 +2798,8 @@
         "Build the ribbon from typed tab and command routes, with shared GPUI controls and bounded viewport scrolling.",
         "JD-305: wire format painter, slide placeholder reset and change case into the Home ribbon (2026-12-25)",
         "JD-503 / JD-508: insert editable category charts from the bilingual ribbon and open Chart Design.",
-        "Share built-in chart style previews with rendering and connect the chart design gallery to the editor."
+        "Share built-in chart style previews with rendering and connect the chart design gallery to the editor.",
+        "Expose the localized chart quick layout gallery on Chart Design."
       ],
       "r9_ui2_adaptation": "Selection formatting, native workspace/review/control and migration changes; source fingerprint retained.",
       "text_box_layout": "Expose native text-box layout controls on the contextual formatting ribbon.",
