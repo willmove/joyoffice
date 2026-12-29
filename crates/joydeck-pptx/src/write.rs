@@ -174,6 +174,7 @@ impl Exp<'_> {
             chart,
             &mut self.n_kept,
             original.is_none(),
+            Default::default(),
         );
         let data = if let Some(original) = original {
             original
@@ -210,13 +211,23 @@ impl Exp<'_> {
                 return String::new();
             }
         };
+        let rebuilt = original.is_none();
+        let change = match crate::modern_chart::Change::new(model) {
+            Ok(change) => change,
+            Err(error) => {
+                self.error = Some(error);
+                return String::new();
+            }
+        };
         let mut relationships = crate::chart_sidecars::write(
             &mut self.pkg,
             &name,
             model,
             &mut self.n_kept,
-            original.is_none(),
+            rebuilt,
+            change,
         );
+        change.attach(&mut self.pkg, &name, self.n_chart, &mut relationships);
         let data = if let Some(original) = original {
             original
         } else {
@@ -234,6 +245,13 @@ impl Exp<'_> {
                 )
             });
             chart::build(model, workbook.as_ref().zip(link.as_deref()))
+        };
+        let data = match change.export(data, model, rebuilt) {
+            Ok(data) => data,
+            Err(error) => {
+                self.error = Some(error);
+                return String::new();
+            }
         };
         self.pkg.rels(&name, &relationships);
         self.pkg.xml_part(&name, CT_CHART, data);

@@ -180,6 +180,47 @@ mod tests {
     use std::{collections::HashSet, sync::Arc};
 
     #[test]
+    fn modern_palettes_change_chart_pixels_and_follow_the_theme() -> Result<(), String> {
+        use joydeck_model::chart::{ChartDesign, ModernChartStyle};
+        let mut doc = defaults::blank_presentation(defaults::WIDE, Default::default(), true);
+        let id = ShapeId(doc.alloc_id().ok_or("frame id")?);
+        for kind in [ChartType::Column, ChartType::Line, ChartType::Pie] {
+            let mut pixels = HashSet::new();
+            for color in ModernChartStyle::PALETTES {
+                let mut chart = Chart::sample(kind);
+                let design = ModernChartStyle {
+                    style: ModernChartStyle::styles(kind)[0],
+                    color,
+                    compact: false,
+                };
+                chart.design = ChartDesign::Modern(design);
+                chart.title = None;
+                chart.legend = None;
+                let ctx =
+                    joydeck_model::resolve::Ctx::for_slide(&doc, &doc.slides[0]).ok_or("slide")?;
+                let slot = match color {
+                    11 => SchemeSlot::Accent3,
+                    13 => SchemeSlot::Accent5,
+                    _ => SchemeSlot::Accent2,
+                };
+                assert_eq!(
+                    crate::chart::series_color(&ctx, &chart, 1),
+                    ctx.scheme.get(slot)
+                );
+                Arc::make_mut(&mut doc.slides[0]).shapes = vec![Shape {
+                    id,
+                    kind: ShapeKind::Chart(Box::new(chart)),
+                    xfrm: Some(Xfrm::new(0., 0., 200., 120.)),
+                    ..Default::default()
+                }];
+                let image = crate::render_shape(&doc, &doc.slides[0], id, 1.).ok_or("image")?;
+                assert!(pixels.insert(image.pixels), "{kind:?} color {color}");
+            }
+        }
+        Ok(())
+    }
+
+    #[test]
     fn classic_styles_render_distinct_columns_lines_and_pie_slices() -> Result<(), String> {
         let mut doc = defaults::blank_presentation(defaults::WIDE, Default::default(), true);
         let id = ShapeId(doc.alloc_id().ok_or("frame id")?);

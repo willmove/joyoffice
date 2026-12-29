@@ -5,8 +5,10 @@ use serde::{Deserialize, Serialize};
 use crate::style::{ColorRef, Fill, Line};
 
 mod histogram;
+mod modern;
 mod quick_layout;
 pub use histogram::{Bin, MAX_BINS};
+pub use modern::{ChartDesign, ModernChartStyle};
 pub use quick_layout::QuickLayout;
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
@@ -492,6 +494,9 @@ pub struct Chart {
     pub axis_titles: (Option<String>, Option<String>),
     /// Chart style number (1–48) and colour palette (`colorful1`, `monochrome3`…).
     pub style: u32,
+    /// Separate from the classic fallback. Original leaves opaque relationships intact.
+    #[serde(skip_serializing_if = "ChartDesign::is_original")]
+    pub design: ChartDesign,
     pub palette: String,
     pub plot_fill: Option<Fill>,
     pub chart_fill: Option<Fill>,
@@ -629,6 +634,7 @@ impl Default for Chart {
             minor_gridlines: false,
             axis_titles: (None, None),
             style: 2,
+            design: ChartDesign::Original,
             palette: "colorful1".into(),
             plot_fill: None,
             chart_fill: None,
