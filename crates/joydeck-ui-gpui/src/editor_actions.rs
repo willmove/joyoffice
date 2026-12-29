@@ -993,6 +993,10 @@ impl Viewer {
     }
 
     fn pointer_move(&mut self, event: &MouseMoveEvent, w: &mut Window, cx: &mut Context<Self>) {
+        if self.motion_draft.is_some() {
+            self.motion_move(event, cx);
+            return;
+        }
         if self.inline_move(event, w, cx) {
             cx.stop_propagation();
             return;
@@ -1009,6 +1013,10 @@ impl Viewer {
     }
 
     fn pointer_up(&mut self, event: &MouseUpEvent, w: &mut Window, cx: &mut Context<Self>) {
+        if self.motion_draft.is_some() {
+            self.motion_up(event, cx);
+            return;
+        }
         if self.finish_inline_pointer()
             && self.painter.is_some()
             && w.is_window_active()

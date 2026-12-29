@@ -1,0 +1,4 @@
+[
+  {"command":"select","page":1,"shapes":[2]},
+  {"command":"content","action":{"kind":"redraw-motion-path","points":[[0,0],[0.22,0.1],[0.44,-0.16]],"index":0}}
+]

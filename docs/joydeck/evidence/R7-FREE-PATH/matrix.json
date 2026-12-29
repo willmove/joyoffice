@@ -1,0 +1,98 @@
+[
+  {
+    "application": "MS",
+    "sample": "MS-add",
+    "officeReadback": [
+      "M 0 0 L 0.19 -0.1 L 0.36 0.15 L 0.48 0 E"
+    ],
+    "joydeckPptxSHA256": "314aaba24bd003bab2cd99e68e5d0bb33ded04654c7e26eff0535297c93c0346",
+    "officeResaveSHA256": "76c37acbdd16825b59eb5a56b4872203f405fbc71eaa5ac816756d17d7496817",
+    "secondEditSHA256": "c3cbfd16148975c2ad7b537d7dcc5ba33b880fa2b397cbe3a71ba1c5020f51cb",
+    "secondReadback": "M 0 0 L 0.12 -0.03 L 0.44 0.2 L 0.57 -0.1 E",
+    "timingUnchangedExceptPath": true
+  },
+  {
+    "application": "MS",
+    "sample": "MS-redraw",
+    "officeReadback": [
+      "M 0 0 L 0.22 0.1 L 0.44 -0.16 E"
+    ],
+    "joydeckPptxSHA256": "07f1526c9ba3f2fdabbd0e1a83c40e26421209a3e5dde4e2c8d566f781c8e8ec",
+    "officeResaveSHA256": "ccf927b25aaaab8d1295c44ca6796d4abdbdaa1518e72773f1ff3cd7a355f96f",
+    "secondEditSHA256": "8909f0920c3216977abaedda15c819e092e9e8b9d6065942cf4a0d166aa66b03",
+    "secondReadback": "M 0 0 L 0.12 -0.03 L 0.44 0.2 L 0.57 -0.1 E",
+    "timingUnchangedExceptPath": true
+  },
+  {
+    "application": "MS",
+    "sample": "WPS-add",
+    "officeReadback": [
+      "M 0 0 L 0.19 -0.1 L 0.36 0.15 L 0.48 0 E"
+    ],
+    "joydeckPptxSHA256": "0d33002963d25fa4c49a2160180bbfd7f81bcc3ca9f82e2306428bdc63659888",
+    "officeResaveSHA256": "73b33508389e7ac119b7c6c14089097c694c8924b9013b9badde0c238e6956de",
+    "secondEditSHA256": "39129c814c172ca43d4351b9584fb65b0cc6b68bdd3b08ee1c2ef0abba5b14c8",
+    "secondReadback": "M 0 0 L 0.12 -0.03 L 0.44 0.2 L 0.57 -0.1 E",
+    "timingUnchangedExceptPath": true
+  },
+  {
+    "application": "MS",
+    "sample": "WPS-redraw",
+    "officeReadback": [
+      "M 0 0 L 0.22 0.1 L 0.44 -0.16 E"
+    ],
+    "joydeckPptxSHA256": "f89e85c0db3a45d260f0c6a859aee81961f2eff2a2205ffb40f6d3a850dbfebd",
+    "officeResaveSHA256": "fe2fe99fe3db67a062a168e1a89614f1befa1e864cf8759cfb0ae921c5608c39",
+    "secondEditSHA256": "beb1ccb43bca98e898082072cf24b619cd4b017177a6d3b90ca4b67adc61a1af",
+    "secondReadback": "M 0 0 L 0.12 -0.03 L 0.44 0.2 L 0.57 -0.1 E",
+    "timingUnchangedExceptPath": true
+  },
+  {
+    "application": "WPS",
+    "sample": "MS-add",
+    "officeReadback": [
+      "M 0 0 L 0.19 -0.1 L 0.36 0.15 L 0.48 0 E"
+    ],
+    "joydeckPptxSHA256": "314aaba24bd003bab2cd99e68e5d0bb33ded04654c7e26eff0535297c93c0346",
+    "officeResaveSHA256": "c09970bdf3bcb4572e1dece209a8660f7f70728e238c35bdad1bcc866b890a45",
+    "secondEditSHA256": "ccb13745b3249fee4732dce172dfbf791b4bd1f879465d533ea9be25c07cc114",
+    "secondReadback": "M 0 0 L 0.12 -0.03 L 0.44 0.2 L 0.57 -0.1 E",
+    "timingUnchangedExceptPath": true
+  },
+  {
+    "application": "WPS",
+    "sample": "MS-redraw",
+    "officeReadback": [
+      "M 0 0 L 0.22 0.1 L 0.44 -0.16 E"
+    ],
+    "joydeckPptxSHA256": "07f1526c9ba3f2fdabbd0e1a83c40e26421209a3e5dde4e2c8d566f781c8e8ec",
+    "officeResaveSHA256": "77fba81d5eb1a2abd300d72cd4899acd96afc314774a3ceb31dfec2ccec8fa14",
+    "secondEditSHA256": "e6889ec379e7f2b9b8749b883c5a4ed90f6ad6e3555f781eae9c5ed7656708d6",
+    "secondReadback": "M 0 0 L 0.12 -0.03 L 0.44 0.2 L 0.57 -0.1 E",
+    "timingUnchangedExceptPath": true
+  },
+  {
+    "application": "WPS",
+    "sample": "WPS-add",
+    "officeReadback": [
+      "M 0 0 L 0.19 -0.1 L 0.36 0.15 L 0.48 0 E"
+    ],
+    "joydeckPptxSHA256": "0d33002963d25fa4c49a2160180bbfd7f81bcc3ca9f82e2306428bdc63659888",
+    "officeResaveSHA256": "cd07b728022c7ca0b9b4364f75cee7d6f2ddc41df23d0e6192972bb75ed49870",
+    "secondEditSHA256": "9db6c6338fefb340c77ea3bfda378114077b46d5a0936595b45b124283888d93",
+    "secondReadback": "M 0 0 L 0.12 -0.03 L 0.44 0.2 L 0.57 -0.1 E",
+    "timingUnchangedExceptPath": true
+  },
+  {
+    "application": "WPS",
+    "sample": "WPS-redraw",
+    "officeReadback": [
+      "M 0 0 L 0.22 0.1 L 0.44 -0.16 E"
+    ],
+    "joydeckPptxSHA256": "f89e85c0db3a45d260f0c6a859aee81961f2eff2a2205ffb40f6d3a850dbfebd",
+    "officeResaveSHA256": "3baff0f7040998bccb853a8c13614fee51f832fef35b88b1a6363e1b8a608aa5",
+    "secondEditSHA256": "83b68ea2e05c7f8d242af3b6cfccbc1d8ddd23a48a3713aeb57f1ab45718697b",
+    "secondReadback": "M 0 0 L 0.12 -0.03 L 0.44 0.2 L 0.57 -0.1 E",
+    "timingUnchangedExceptPath": true
+  }
+]

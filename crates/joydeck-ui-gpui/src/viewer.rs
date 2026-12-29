@@ -60,6 +60,8 @@ actions!(
 mod animation_ui;
 #[path = "basic_edit.rs"]
 mod basic_edit;
+#[path = "free_motion.rs"]
+mod free_motion;
 #[path = "transition_sound.rs"]
 mod transition_sound;
 use basic_edit::BasicEdit;
@@ -205,6 +207,7 @@ pub struct Viewer {
     canvas_bounds: Bounds<Pixels>,
     zoom_bounds: Bounds<Pixels>,
     drag: Option<editing::Drag>,
+    motion_draft: Option<free_motion::Draft>,
     dark: bool,
     theme: joyoffice_ui::ThemePreset,
     locale: joyoffice_ui::UiLocale,
@@ -351,6 +354,7 @@ impl Viewer {
             canvas_bounds: Bounds::default(),
             zoom_bounds: Bounds::default(),
             drag: None,
+            motion_draft: None,
             dark,
             theme: cx.global::<joyoffice_ui::AppliedTheme>().0,
             locale,
@@ -656,6 +660,8 @@ impl Viewer {
             self.cancel_format_painter(cx);
         } else if self.inline.is_some() {
             self.cancel_inline(cx);
+        } else if self.motion_draft.is_some() {
+            self.cancel_motion(cx);
         } else if self.drag.take().is_some() {
             self.message = self.t("msg.gesture_cancelled").into();
             cx.notify();
@@ -928,6 +934,7 @@ impl Render for Viewer {
             }
         }
         self.sync_notes(window, cx);
+        self.validate_motion(cx);
         self.show_recoveries(window, cx);
         let scale = self.scale(window);
         if !self.tabbed
@@ -999,6 +1006,9 @@ impl Render for Viewer {
                         .child(
                             div()
                                 .id("editable-page")
+                                .when(self.motion_draft.is_some(), |d| {
+                                    d.cursor(CursorStyle::Crosshair)
+                                })
                                 .relative()
                                 .w(px(w))
                                 .h(px(h))
@@ -1022,6 +1032,7 @@ impl Render for Viewer {
                                                 s.paint_benchmark(bounds, scale, w, cx);
                                                 s.paint_inline(bounds, scale, w, cx);
                                                 s.paint_selection_frame(bounds, scale, w);
+                                                s.paint_motion(bounds, w);
                                             });
                                             move |bounds, _, w, cx| paint(bounds, w, cx)
                                         },
@@ -1036,13 +1047,22 @@ impl Render for Viewer {
                                 .on_mouse_down(
                                     MouseButton::Left,
                                     cx.listener(move |s, event, w, cx| {
-                                        s.pointer_down(event, scale, w, cx)
+                                        if s.motion_draft.is_some() {
+                                            s.motion_down(event, w, cx)
+                                        } else {
+                                            s.pointer_down(event, scale, w, cx)
+                                        }
                                     }),
                                 )
                                 .on_mouse_down(
                                     MouseButton::Right,
                                     cx.listener(move |s, event, w, cx| {
-                                        s.pointer_context_down(event, scale, w, cx)
+                                        if s.motion_draft.is_some() {
+                                            s.cancel_motion(cx);
+                                            cx.stop_propagation()
+                                        } else {
+                                            s.pointer_context_down(event, scale, w, cx)
+                                        }
                                     }),
                                 )
                                 .context_menu({
@@ -1107,7 +1127,13 @@ impl Render for Viewer {
             })
             .on_action(cx.listener(|s, _: &NextCell, w, cx| s.next_cell(false, w, cx)))
             .on_action(cx.listener(|s, _: &PreviousCell, w, cx| s.next_cell(true, w, cx)))
-            .on_key_down(cx.listener(Self::inline_key))
+            .on_key_down(cx.listener(|s, e, w, cx| {
+                if s.motion_draft.is_some() {
+                    s.motion_key(e, w, cx)
+                } else {
+                    s.inline_key(e, w, cx)
+                }
+            }))
             .on_action(cx.listener(Self::new_document))
             .on_action(cx.listener(Self::edit_text_link))
             .on_action(cx.listener(Self::request_close))

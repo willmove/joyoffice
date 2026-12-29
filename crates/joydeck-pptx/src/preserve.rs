@@ -17,6 +17,8 @@ mod content;
 mod fields;
 #[path = "preserve_links.rs"]
 mod links;
+#[path = "preserve_motion.rs"]
+mod motion;
 #[path = "preserve_placeholders.rs"]
 mod placeholders;
 #[path = "preserve_transition.rs"]
@@ -752,10 +754,12 @@ pub fn export_preserving(
             );
         }
         let retargeted = paragraph_targets_changed(slide, source_slide);
-        let append_only = existing
+        let patched_timing = existing
             && !retargeted
-            && assets::append_clip_timing(root, &generated_root, source_slide, slide)?;
-        if !append_only && (!existing || slide.animations != source_slide.animations || retargeted)
+            && (assets::append_clip_timing(root, &generated_root, source_slide, slide)?
+                || motion::redraw(root, source_slide, slide));
+        if !patched_timing
+            && (!existing || slide.animations != source_slide.animations || retargeted)
         {
             // Do not flatten imported effects, media or extensions that our model cannot represent.
             if existing
