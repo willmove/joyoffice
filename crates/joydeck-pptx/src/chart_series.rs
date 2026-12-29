@@ -18,6 +18,8 @@ pub(super) fn read_plot(
     axes: &AxisIndex<'_>,
     mut points: usize,
 ) -> Option<()> {
+    chart.data_table = plot.child("dTable").is_some();
+    chart.quick_layout_locked = crate::chart_layout::unsupported(plot);
     let mut first_kind = None;
     let mut different_kinds = false;
     let mut series = Vec::new();
@@ -106,14 +108,25 @@ fn number(node: &El, name: &str) -> Option<f64> {
     node.child(name)?.f64("val")
 }
 
-fn labels(node: &El) -> Option<bool> {
-    node.path(&["dLbls", "showVal"])
+fn label_flag(node: &El, name: &str) -> Option<bool> {
+    let labels = node.child("dLbls")?;
+    if labels
+        .child("delete")
+        .is_some_and(|value| value.bool("val").unwrap_or(true))
+    {
+        return Some(false);
+    }
+    labels
+        .child(name)
         .map(|value| value.bool("val").unwrap_or(true))
 }
 
+fn labels(node: &El) -> Option<bool> {
+    label_flag(node, "showVal")
+}
+
 fn percent_labels(node: &El) -> Option<bool> {
-    node.path(&["dLbls", "showPercent"])
-        .map(|value| value.bool("val").unwrap_or(true))
+    label_flag(node, "showPercent")
 }
 
 fn group_settings(chart: &mut Chart, group: &El, kind: ChartType) -> (Option<bool>, Option<bool>) {
@@ -138,6 +151,13 @@ fn group_settings(chart: &mut Chart, group: &El, kind: ChartType) -> (Option<boo
     }
     if let Some(hole) = number(group, "holeSize") {
         chart.hole_size = (hole / 100.0).clamp(0.0, 0.9);
+    }
+    if kind == ChartType::Pie {
+        chart.category_labels = group
+            .child("ser")
+            .and_then(|series| label_flag(series, "showCatName"))
+            .or_else(|| label_flag(group, "showCatName"))
+            .unwrap_or(false);
     }
     let value = labels(group);
     chart.data_labels |= value == Some(true);
@@ -473,7 +493,7 @@ fn write_group(
     for &(index, item) in &plot.series {
         write_series(xml, chart, item, index, plot.kind, sheet);
     }
-    if chart.data_labels || chart.data_label_percent {
+    if chart.data_labels || chart.data_label_percent || chart.category_labels {
         write_labels(
             xml,
             chart,
@@ -698,7 +718,7 @@ fn write_labels(
     for (name, on) in [
         ("c:showLegendKey", false),
         ("c:showVal", show_val),
-        ("c:showCatName", false),
+        ("c:showCatName", chart.category_labels),
         ("c:showSerName", false),
         ("c:showPercent", show_percent),
         ("c:showBubbleSize", false),

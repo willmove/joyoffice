@@ -172,6 +172,14 @@ pub enum ContentAction {
         index: usize,
         value: f64,
     },
+    /// Chart elements, grouped into one undoable command. Labels supply missing titles only.
+    ChartQuickLayout {
+        layout: u8,
+        #[serde(default)]
+        title: Option<String>,
+        #[serde(default)]
+        axis_title: Option<String>,
+    },
     ChartTitle {
         title: String,
     },
@@ -236,6 +244,8 @@ fn category_chart(c: &Chart) -> Result<(), String> {
     }
     Ok(())
 }
+mod quick_layout;
+
 fn chart_label(label: &str) -> Result<(), String> {
     short(label)?;
     if label.trim().is_empty() || label.chars().any(char::is_control) {
@@ -1081,6 +1091,16 @@ fn edit(st: &mut EditorSnapshot, action: &ContentAction) -> Result<(), String> {
                         .ok_or("chart cell outside data grid")?;
                     *cell = Some(*value);
                 }
+                ContentAction::ChartQuickLayout {
+                    layout,
+                    title,
+                    axis_title,
+                } => {
+                    let ShapeKind::Chart(chart) = &mut s.kind else {
+                        return Err("select a chart".into());
+                    };
+                    quick_layout::apply(chart, *layout, title.as_deref(), axis_title.as_deref())?;
+                }
                 ContentAction::ChartTitle { title } => {
                     short(title)?;
                     let ShapeKind::Chart(chart) = &mut s.kind else {
@@ -1110,6 +1130,16 @@ fn edit(st: &mut EditorSnapshot, action: &ContentAction) -> Result<(), String> {
                         return Err("select a chart".into());
                     };
                     category_chart(chart)?;
+                    if chart.kind == chart::ChartType::Pie && *chart_type != chart.kind {
+                        chart.category_labels = false;
+                        chart.data_label_percent = false;
+                    }
+                    if matches!(
+                        chart_type,
+                        chart::ChartType::Pie | chart::ChartType::Doughnut
+                    ) {
+                        chart.data_table = false;
+                    }
                     chart.kind = *chart_type;
                 }
                 _ => return Err("unsupported content edit".into()),
@@ -1623,6 +1653,37 @@ mod tests {
                 }
             })?);
         }
+        Ok(())
+    }
+    #[test]
+    fn quick_layout_is_one_undoable_session_command() -> Result<(), String> {
+        let mut s = session();
+        s.execute(Command::Content {
+            action: ContentAction::InsertChart {
+                chart_type: chart::ChartType::Column,
+                title: Some("销售额".into()),
+                series_names: vec![],
+            },
+        })?;
+        let before = s.snapshot();
+        let layout = |layout| Command::Content {
+            action: ContentAction::ChartQuickLayout {
+                layout,
+                title: None,
+                axis_title: None,
+            },
+        };
+        assert!(s.execute(layout(6)).is_err());
+        assert!(s.validate(layout(2))?);
+        assert!(Arc::ptr_eq(&before.model, &s.snapshot().model));
+        assert!(s.execute(layout(2))?);
+        let after = s.snapshot();
+        assert_eq!(after.selection, before.selection);
+        assert!(!s.execute(layout(2))?);
+        assert!(s.execute(Command::Undo)?);
+        assert!(Arc::ptr_eq(&before.model, &s.snapshot().model));
+        assert!(s.execute(Command::Redo)?);
+        assert!(Arc::ptr_eq(&after.model, &s.snapshot().model));
         Ok(())
     }
     #[test]

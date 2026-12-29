@@ -22,6 +22,7 @@ pub(crate) mod circular_series;
 use cartesian_series::{SeriesProjection, Stack, largest_bubble};
 mod category_bars;
 use category_bars::BarLayout;
+mod data_table;
 mod date_positions;
 mod plot_labels;
 use date_positions::DatePositions;
@@ -486,6 +487,8 @@ fn draw_inner(ctx: &mut RenderContext, rctx: &Ctx, c: &Chart, frame: ChartFrame<
         },
         area,
     );
+    let table_height = data_table::height(c, area, base);
+    area.y1 -= table_height;
     // As many major units as the value axis has room for labels (PowerPoint's automatic unit).
     let axis_len = if horiz {
         area.width() - base * 4.5
@@ -544,6 +547,11 @@ fn draw_inner(ctx: &mut RenderContext, rctx: &Ctx, c: &Chart, frame: ChartFrame<
             base * 1.5,
             area.width() * 0.3,
         )
+    };
+    let gutter = if table_height > 0. {
+        gutter.max(data_table::key_width(c, area, base))
+    } else {
+        gutter
     };
     let gutter_r = second
         .filter(|_| !c.y2_hidden)
@@ -659,23 +667,25 @@ fn draw_inner(ctx: &mut RenderContext, rctx: &Ctx, c: &Chart, frame: ChartFrame<
     let to_x = |v: f64| {
         xscale.map(|(lo, hi, _)| plot.x0 + (v - lo) / positive_span(hi - lo) * plot.width())
     };
-    draw_category_labels(
-        ctx,
-        &CategoryLabelDrawing {
-            rctx,
-            chart: c,
-            transform: m,
-            area,
-            plot,
-            horiz,
-            band,
-            slot: &slot,
-            xscale,
-            dates: dates.as_ref(),
-            base,
-            text_color: text_col,
-        },
-    );
+    let categories = CategoryLabelDrawing {
+        rctx,
+        chart: c,
+        transform: m,
+        area,
+        plot,
+        horiz,
+        band,
+        slot: &slot,
+        xscale,
+        dates: dates.as_ref(),
+        base,
+        text_color: text_col,
+    };
+    if table_height > 0. {
+        data_table::draw(ctx, &categories, table_height);
+    } else {
+        draw_category_labels(ctx, &categories);
+    }
     if let Some(b) = boxes {
         crate::chartex::draw_boxes(ctx, rctx, c, b, m, plot, band, horiz, &to_v);
         return;
@@ -751,6 +761,7 @@ fn draw_inner(ctx: &mut RenderContext, rctx: &Ctx, c: &Chart, frame: ChartFrame<
             to_axis: &to_axis,
             zero,
             base,
+            text_color: text_col,
             error_marks: &mut err_marks,
         },
     );
@@ -1239,6 +1250,7 @@ struct LineDrawing<'a, 'ctx> {
     to_axis: &'a dyn Fn(bool, f64) -> f64,
     zero: f64,
     base: f64,
+    text_color: Rgba,
     error_marks: &'a mut Vec<(f64, f64, f64, f64, bool)>,
 }
 
@@ -1264,6 +1276,8 @@ fn draw_lines(ctx: &mut RenderContext, draw: &mut LineDrawing<'_, '_>) {
         },
         max_bubble: largest_bubble(chart),
     };
+    let mut line_labels = Vec::new();
+    let mut top_labels = vec![f64::INFINITY; draw.category_count];
     for (i, series) in chart.series.iter().enumerate() {
         let kind = chart.series_kind(series);
         if kind.is_bar_like() || kind == ChartType::Stock {
@@ -1350,7 +1364,46 @@ fn draw_lines(ctx: &mut RenderContext, draw: &mut LineDrawing<'_, '_>) {
                     ctx.pop_layer();
                 }
             }
+            if matches!(kind, ChartType::Line | ChartType::LineMarkers)
+                && chart.series_data_labels(series)
+            {
+                for point in &vertices {
+                    if let Some(top) = top_labels.get_mut(point.index) {
+                        *top = top.min(point.position.y);
+                    }
+                    line_labels.push((point.position, series, point.index));
+                }
+            }
         }
+    }
+    // Draw values last so subsequent lines cannot paint through a label.
+    for (Point { x, y }, series, index) in line_labels {
+        let Some(text) = bar_data_label(chart, series, index) else {
+            continue;
+        };
+        let size = draw.base * 0.68;
+        let gap = size * 0.96;
+        // Keep adjacent values on opposite sides of a close pair of lines.
+        let above = top_labels.get(index) == Some(&y) || y + size * 1.5 > draw.plot.y1;
+        let y = if above && y > draw.plot.y0 + size {
+            y - gap
+        } else {
+            y + gap
+        };
+        label(
+            ctx,
+            draw.rctx,
+            draw.transform,
+            &text,
+            Rect::from_center_size((x, y), (draw.band, size * 2.)),
+            LabelStyle {
+                size,
+                align: Align::Center,
+                anchor: Anchor::Middle,
+                col: draw.text_color,
+                bold: false,
+            },
+        );
     }
 }
 
@@ -1576,7 +1629,12 @@ fn draw_pie(
         ctx.set_paint(color(edge.unwrap_or(Rgba::WHITE), 1.0));
         ctx.set_stroke(kurbo::Stroke::new(if edge.is_some() { 2. } else { 1. }));
         ctx.stroke_path(&p);
-        if let Some(text) = pie_data_label(c, s, slice.value, total) {
+        let text = pie_data_label(c, s, slice.value, total);
+        let text = match c.categories.get(slice.index).filter(|_| c.category_labels) {
+            Some(name) => Some(text.map_or_else(|| name.clone(), |v| format!("{name}, {v}"))),
+            None => text,
+        };
+        if let Some(text) = text {
             let lp = slice.label_anchor(cen, r);
             label(
                 ctx,
