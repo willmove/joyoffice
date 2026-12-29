@@ -11,7 +11,11 @@ mod content;
 mod footer;
 pub use footer::{ExistingFooterSummary, existing_footer_summary};
 mod history;
+mod insert_media;
+pub use insert_media::{ImportedClip, MAX_CLIP_BYTES, MediaFormat};
+mod wav;
 use history::History;
+pub use wav::{pcm_wav_duration, validate_pcm_wav};
 mod review;
 mod shape_transform;
 mod workspace;
@@ -117,6 +121,12 @@ pub enum Command {
         page: usize,
         target: Option<ShapeId>,
         replacement: Option<Box<transfer::Transfer>>,
+    },
+    /// Only explicit local file import may probe a codec. Never accept file paths or
+    /// unverified decoder output through the remote command protocol.
+    #[serde(skip)]
+    InsertMedia {
+        clip: Box<ImportedClip>,
     },
     InsertPicture {
         png: Vec<u8>,
@@ -233,6 +243,7 @@ impl Command {
             Self::Content { .. } => "content",
             Self::Review { .. } => "review",
             Self::AcceptObject { .. } => "accept-object",
+            Self::InsertMedia { .. } => "insert-media",
             Self::InsertPicture { .. } => "insert-picture",
             Self::Select { .. } => "select",
             Self::PasteObjects { .. } => "paste-objects",
@@ -556,6 +567,9 @@ fn apply(st: &mut EditorSnapshot, cmd: Command) -> std::result::Result<(), Strin
     }
     if let Command::PasteObjects { transfer } = &cmd {
         return transfer::paste(st, transfer, None);
+    }
+    if let Command::InsertMedia { clip } = cmd {
+        return insert_media::insert(st, *clip);
     }
     if let Some(result) = content::apply(st, &cmd) {
         return result;

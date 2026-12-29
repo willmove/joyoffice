@@ -1089,7 +1089,7 @@
       "source_path": "crates/anim/src/interact.rs",
       "source_sha256": "e17ae8513dff536d8cc00e21018bc016580f2d8ba8dee4d69ddccd4d4dafbc76",
       "target_path": "crates/joydeck-anim/src/interact.rs",
-      "adapted_sha256": "e0f442b3a42e7d7c82ef7d93f19f268c87d3fe8c0a1ec052ccf0b446f52074dc",
+      "adapted_sha256": "d249c7e6477b2cc0ec5d826ccfa59bc86807aa0b2b8354824e6fb28e9efa9b49",
       "changes": [
         "namespace and dependency alignment",
         "test assertion scope",
@@ -1448,7 +1448,7 @@
       "source_path": "crates/render/src/lib.rs",
       "source_sha256": "34736a5334491485d5026bfec7642fe44146d59332ea09a176ed0a10b3d1aa5b",
       "target_path": "crates/joydeck-render/src/lib.rs",
-      "adapted_sha256": "b87d8439c413c5cdf2f8c5bceb28f91888e028e7d638f7b91054ee7e8b9f0a6c",
+      "adapted_sha256": "64166634c49c1ea55b7e9fb11c81fdd6a946af5cc904a5d332329d271747ff53",
       "changes": [
         "namespace and dependency alignment",
         "test assertion scope",
@@ -1661,7 +1661,7 @@
       "source_path": "crates/render/src/renderer.rs",
       "source_sha256": "6c42227ce19c97d04122d572f0a8b64f2866ade5de7df47660fe2c6066cefa65",
       "target_path": "crates/joydeck-render/src/renderer.rs",
-      "adapted_sha256": "b8818e5b2db16beeb15b560fe9d4c443bbbff90a64815950a83e775fc22d754b",
+      "adapted_sha256": "8f52ef47ff3b3aa4df2fcf423af08f560448c48ca1ee16a5d4b2b151d101143e",
       "changes": [
         "namespace and dependency alignment",
         "test assertion scope",
@@ -2233,7 +2233,7 @@
       "source_path": "crates/pptx/src/write/timing.rs",
       "source_sha256": "7f96aaf7ba84e9c5a21c059d74cc15fbb66566147168aa4581b67c8619030d1d",
       "target_path": "crates/joydeck-pptx/src/write/timing.rs",
-      "adapted_sha256": "b43461cf1e61575a8d8fc89a90a5d08012fac8f7d1f142dab4e49dde8787fe94",
+      "adapted_sha256": "6bc30236b80fc71787193a3c75646e6d8d28aa1c29d590cbd20bf406ca10e83b",
       "changes": [
         "namespace and dependency alignment",
         "test assertion scope",
@@ -2717,7 +2717,7 @@
       "source_path": "crates/ui-egui/src/theme.rs",
       "source_sha256": "d8d6f55195ac5b0c22d49ec313b716fcfab6cb2c08b3c15445b1ed1fcbe97c6a",
       "target_path": "crates/joydeck-ui-gpui/src/chrome.rs",
-      "adapted_sha256": "ac3ff4f43c546d2e617146f4249bf7f677416b51856b68f2131a890a847c4d27",
+      "adapted_sha256": "18d4253ce219e3cbe3470429ff27329416e1e03480a55e6aa8165d8395007d39",
       "changes": [
         "R8: adapt typed media references / object ID and resource remapping / layout and theme tokens to pure engine or GPUI Kit; no egui dependency",
         "rustfmt; bounded transactions, errors and clipboard serialization; original MIT attribution retained",
@@ -2747,7 +2747,7 @@
       "source_path": "crates/ui-egui/src/ribbon.rs",
       "source_sha256": "036692f8a885af7b61dfcd7e065f371f46c7db67854c0df9d205c91f35d9049a",
       "target_path": "crates/joydeck-ui-gpui/src/chrome.rs",
-      "adapted_sha256": "ac3ff4f43c546d2e617146f4249bf7f677416b51856b68f2131a890a847c4d27",
+      "adapted_sha256": "18d4253ce219e3cbe3470429ff27329416e1e03480a55e6aa8165d8395007d39",
       "changes": [
         "R8: adapt typed media references / object ID and resource remapping / layout and theme tokens to pure engine or GPUI Kit; no egui dependency",
         "rustfmt; bounded transactions, errors and clipboard serialization; original MIT attribution retained",
@@ -2777,7 +2777,7 @@
       "source_path": "crates/ui-egui/src/widgets.rs",
       "source_sha256": "d62cc3cce0436f1118c6486f52c5d90175aeaa79751602a89dbf01aa8d233bf9",
       "target_path": "crates/joydeck-ui-gpui/src/chrome.rs",
-      "adapted_sha256": "ac3ff4f43c546d2e617146f4249bf7f677416b51856b68f2131a890a847c4d27",
+      "adapted_sha256": "18d4253ce219e3cbe3470429ff27329416e1e03480a55e6aa8165d8395007d39",
       "changes": [
         "R8: adapt typed media references / object ID and resource remapping / layout and theme tokens to pure engine or GPUI Kit; no egui dependency",
         "rustfmt; bounded transactions, errors and clipboard serialization; original MIT attribution retained",

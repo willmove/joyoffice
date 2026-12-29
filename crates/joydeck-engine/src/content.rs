@@ -1056,29 +1056,39 @@ fn edit(st: &mut EditorSnapshot, action: &ContentAction) -> Result<(), String> {
     }
     Ok(())
 }
+pub(super) fn validate_png(
+    png: &[u8],
+    width: u32,
+    height: u32,
+    max_alloc: u64,
+) -> Result<(), String> {
+    use image::ImageDecoder;
+    let mut limits = image::Limits::default();
+    limits.max_alloc = Some(max_alloc);
+    limits.max_image_width = Some(width);
+    limits.max_image_height = Some(height);
+    let decoder = image::codecs::png::PngDecoder::with_limits(Cursor::new(png), limits.clone())
+        .map_err(|e| e.to_string())?;
+    let (w, h) = decoder.dimensions();
+    if w == 0 || h == 0 || w > width || h > height || u64::from(w) * u64::from(h) > 16_000_000 {
+        return Err("picture dimensions exceed the pixel budget".into());
+    }
+    let mut reader = image::ImageReader::with_format(Cursor::new(png), image::ImageFormat::Png);
+    reader.limits(limits);
+    let _ = reader.decode().map_err(|e| e.to_string())?;
+    Ok(())
+}
+
 fn picture(
     st: &mut EditorSnapshot,
     png: &[u8],
     box_: [f64; 4],
     replace: bool,
 ) -> Result<(), String> {
-    use image::ImageDecoder;
     if png.len() > 16 << 20 {
         return Err("picture exceeds 16 MiB".into());
     }
-    let mut limits = image::Limits::default();
-    limits.max_alloc = Some(64 << 20);
-    limits.max_image_width = Some(8192);
-    limits.max_image_height = Some(8192);
-    let decoder = image::codecs::png::PngDecoder::with_limits(Cursor::new(png), limits.clone())
-        .map_err(|e| e.to_string())?;
-    let (w, h) = decoder.dimensions();
-    if w == 0 || h == 0 || w > 8192 || h > 8192 || u64::from(w) * u64::from(h) > 16_000_000 {
-        return Err("picture exceeds 8192 side / 16 MP".into());
-    }
-    let mut reader = image::ImageReader::with_format(Cursor::new(png), image::ImageFormat::Png);
-    reader.limits(limits);
-    let _ = reader.decode().map_err(|e| e.to_string())?;
+    validate_png(png, 8192, 8192, 64 << 20)?;
     let [x, y, w, h] = box_;
     for v in box_ {
         checked(v)?;

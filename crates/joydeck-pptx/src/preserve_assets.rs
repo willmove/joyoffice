@@ -62,6 +62,93 @@ impl<'a> Assets<'a> {
     }
 }
 
+/// Native PowerPoint timing often contains extra unmodelled nodes. For a pure
+/// append of new self-triggered clips, keep that entire tree and insert only
+/// their independent sequences and media nodes under the existing time root.
+pub(super) fn append_clip_timing(
+    root: &mut El,
+    generated: &El,
+    before: &joydeck_model::Slide,
+    after: &joydeck_model::Slide,
+) -> Result<bool, PptxError> {
+    use joydeck_model::{ShapeId, ShapeKind, anim::AnimClass};
+    use std::collections::BTreeSet;
+
+    let Some(added) = after.animations.strip_prefix(before.animations.as_slice()) else {
+        return Ok(false);
+    };
+    if added.is_empty()
+        || root.children_named("timing").count() != 1
+        || root.find("timing") != root.child("timing")
+    {
+        return Ok(false);
+    }
+    let mut ids = BTreeSet::new();
+    for animation in added {
+        let id = animation.shape;
+        if animation.class != AnimClass::Media
+            || animation.trigger != Some(id)
+            || before.shape(id).is_some()
+            || !matches!(after.shape(id).map(|s| &s.kind), Some(ShapeKind::Media(_)))
+            || !ids.insert(id)
+        {
+            return Ok(false);
+        }
+    }
+    let Some(timing) = super::child_mut(root, "timing") else {
+        return Ok(false);
+    };
+    let mut clocks = vec![];
+    timing.find_all("cTn", &mut clocks);
+    let mut last = clocks.iter().filter_map(|e| e.u32("id")).max().unwrap_or(0);
+    let Some(target) = super::child_mut(timing, "tnLst")
+        .and_then(|nodes| super::child_mut(nodes, "par"))
+        .and_then(|par| super::child_mut(par, "cTn"))
+        .filter(|clock| clock.attr("nodeType") == Some("tmRoot"))
+        .and_then(|root| super::child_mut(root, "childTnLst"))
+    else {
+        return Ok(false);
+    };
+    let source = generated
+        .path(&["timing", "tnLst", "par", "cTn", "childTnLst"])
+        .ok_or_else(|| error("missing generated clip timing"))?;
+    fn renumber(node: &mut El, last: &mut u32) -> Result<(), PptxError> {
+        if node.is("cTn") {
+            *last = last
+                .checked_add(1)
+                .ok_or_else(|| error("media timing ID space exhausted"))?;
+            node.set_attr("id", &last.to_string());
+        }
+        for child in node.elements_mut() {
+            renumber(child, last)?;
+        }
+        Ok(())
+    }
+    let mut sequences = ids.clone();
+    let mut media = ids;
+    for item in source.elements() {
+        let (path, expected): (&[&str], _) = match item.local() {
+            "seq" => (
+                &["cTn", "stCondLst", "cond", "tgtEl", "spTgt"],
+                &mut sequences,
+            ),
+            "video" | "audio" => (&["cMediaNode", "tgtEl", "spTgt"], &mut media),
+            _ => continue,
+        };
+        if let Some(id) = item.path(path).and_then(|e| e.u32("spid"))
+            && expected.remove(&ShapeId(id))
+        {
+            let mut node = item.clone();
+            renumber(&mut node, &mut last)?;
+            target.children.push(super::Node::El(node));
+        }
+    }
+    if !sequences.is_empty() || !media.is_empty() {
+        return Err(error("incomplete generated clip timing"));
+    }
+    Ok(true)
+}
+
 fn role(node: &El) -> Option<(&'static str, &'static str)> {
     match node.name.as_str() {
         "a:blip" => Some(("r:embed", "image")),
