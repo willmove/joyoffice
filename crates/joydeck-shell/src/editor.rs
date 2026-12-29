@@ -376,6 +376,14 @@ impl SaveJob {
             let after = joydeck_model::resolve::Ctx::for_slide(&reopened.presentation, actual)
                 .ok_or("missing output layout")?;
             for (a, b) in expected.shapes.iter().zip(&actual.shapes) {
+                if a.ph_type() == Some(joydeck_model::PhType::Footer)
+                    && (a.hidden != b.hidden || a.ph != b.ph)
+                {
+                    return Err(format!(
+                        "page {} cannot preserve footer visibility or identity; save .joydeck instead",
+                        index + 1
+                    ));
+                }
                 if let (joydeck_model::ShapeKind::Table(a), joydeck_model::ShapeKind::Table(b)) =
                     (&a.kind, &b.kind)
                     && (a.n_rows() != b.n_rows()

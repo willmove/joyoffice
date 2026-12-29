@@ -686,7 +686,7 @@
     "source_path": "apps/joydeck/src/chrome.rs",
     "target_path": "crates/joydeck-ui-gpui/src/chrome_nav.rs",
     "source_sha256": "68b6b3800e63f68f65ccab43e81304728295aa7aaa407c3ba4a46408666e6328",
-    "adapted_sha256": "d9a2a6e3ac98bec25f1d670a2eeb189583f20f0367b7d699afc115a89c1b6c41",
+    "adapted_sha256": "6dac7cb81a41704ad6ec5f8858f75a4ebf27862b9b2f1c36eb05d27f09dcff97",
     "notes_pane_resize": "2026-12-24: draggable notes divider with the row-resize cursor, pane height clamping and the Windows cursor refresh.",
     "local_changes": "R8 native Save As prompt and deferred window update pattern adapted to v2 save jobs; own notes/placeholder/navigation implementation; 2026-11-11: shared application theme catalog, persistent preset selection and palette projection; preserve document colors and original source identity; 2026-12-14: default new files and copies to PPTX and retain explicit JoyDeck saves",
     "r9_ui2_adaptation": "Selection formatting, native workspace/review/control and migration changes; source fingerprint retained.",
@@ -694,7 +694,8 @@
     "shared_document_view": "Separate window selection and state from the shared editor session and preserve revision guards.",
     "native_save_target": "Bind the native save panel and its callback to the originating document.",
     "l10n": "2026-11-26: shared joyoffice-l10n locale architecture and JoyDeck bilingual UI localization",
-    "document_tabs": "2026-12-25: notify the tab host when Save As is cancelled during tab close."
+    "document_tabs": "2026-12-25: notify the tab host when Save As is cancelled during tab close.",
+    "chart_overlay": "JD-503: hide overlapping empty placeholder buttons behind visible foreground charts."
   },
   {
     "source_commit": "a973f75d7d58ab8dd5f05b0e3db5f0c53137d57d",
@@ -702,7 +703,7 @@
     "target_path": "crates/joydeck-ui-gpui/src/chrome.rs",
     "source_sha256": "efd229d2bca36c8887fa16026f4946bbe3240cd9ea9b1b9b65c8c83c11933438",
     "local_changes": "R8 per-tab bounded GPUI construction frames follow the old JoyDeck ribbon pattern; split Home into groups and keep intrinsic horizontal scroll width on default MSVC stack.; 2026-11-11: shared application theme catalog, persistent preset selection and palette projection; preserve document colors and original source identity Build the ribbon from typed tab and command routes, with shared GPUI controls and bounded viewport scrolling.",
-    "adapted_sha256": "1f856f62f5984bf5b962214861f13a374c5544144960e95ad72ff8b65b74d5b9",
+    "adapted_sha256": "93408a0a7337281c99fadac3ce530624e7214d6a11f70c972df8bdb8789a7a5d",
     "r9_ui2_adaptation": "Selection formatting, native workspace/review/control and migration changes; source fingerprint retained.",
     "cancellable_open": "Add an explicit cancel action to the status bar while opening a document.",
     "shared_document_view": "Separate window selection and state from the shared editor session and preserve revision guards.",
@@ -719,7 +720,8 @@
     "gpui_kit_1_1_0": "Use Kit search controls, font match highlighting and report asynchronous slideshow failures.",
     "document_tabs": "2026-12-25: omit the macOS window-control inset in the title bar when the tab bar supplies it.",
     "changes": [
-      "JD-305: wire format painter, slide placeholder reset and change case into the Home ribbon (2026-12-25)"
+      "JD-305: wire format painter, slide placeholder reset and change case into the Home ribbon (2026-12-25)",
+      "JD-503 / JD-508: insert editable category charts from the bilingual ribbon and open Chart Design."
     ]
   }
 ]

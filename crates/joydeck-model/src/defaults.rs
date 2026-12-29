@@ -14,7 +14,7 @@ use crate::text::{
 use crate::theme::Theme;
 use crate::{
     Background, Fill, HeaderFooter, Layout, LayoutId, LayoutType, Master, MasterId, PhType,
-    Placeholder, Presentation, Shape, ShapeId, ShapeKind, Slide, SlideId,
+    Placeholder, PlaceholderVisibility, Presentation, Shape, ShapeId, ShapeKind, Slide, SlideId,
 };
 
 pub const WIDE: Size = Size::new(960.0, 540.0);
@@ -293,7 +293,7 @@ pub fn build_master(size: Size, theme: Theme, first_id: u32) -> (Master, u32) {
     let mut lay = |b: &mut B, name: &str, kind: LayoutType, shapes: Vec<Shape>| {
         b.next += 1;
         layouts.push(Layout {
-            placeholder_visibility: None,
+            placeholder_visibility: Some(PlaceholderVisibility::implicit()),
             id: LayoutId(b.next),
             name: name.into(),
             kind,
@@ -733,7 +733,7 @@ pub fn build_master(size: Size, theme: Theme, first_id: u32) -> (Master, u32) {
     let (title_style, body_style, other_style) = master_styles();
     b.next += 1;
     let master = Master {
-        placeholder_visibility: None,
+        placeholder_visibility: Some(PlaceholderVisibility::implicit()),
         id: MasterId(b.next),
         name: theme.name.clone(),
         theme,

@@ -1959,6 +1959,88 @@ fn a_tab_past_the_end_moves_to_the_next_line() {
     assert!((l.lines[1].edges[1].0 - l.inner.x0 - 72.0).abs() < 0.01);
 }
 
+/// The two-column probe has 274.8 pt per column. Give the single-column control
+/// the same available space so only the column count changes wrapping.
+fn column_probe(text: &str, columns: u32, wrap: bool, stop: (f64, &str)) -> TextLayout {
+    let w = if columns == 2 { 576.0 } else { 289.2 };
+    let (p, mut sh) = setup(text, w, 216.0);
+    sh.ph = None;
+    sh.text_box = true;
+    let body = sh.text.as_mut().unwrap();
+    body.body.columns = Some(columns);
+    body.body.col_spacing = Some(12.0);
+    body.body.wrap = Some(wrap);
+    let para = &mut body.paragraphs[0];
+    para.props.tabs = Some(
+        [(144.0, "l"), stop]
+            .into_iter()
+            .map(|(pos, align)| joydeck_model::text::TabStop {
+                pos,
+                align: align.into(),
+            })
+            .collect(),
+    );
+    for run in &mut para.runs {
+        run.props.size = Some(22.0);
+        run.props.spacing = Some(1.25);
+    }
+    lay(&p, &sh, w, 216.0)
+}
+
+#[test]
+fn multi_column_text_wraps_even_with_wrap_none() {
+    let text = "Alpha Beta Gamma Delta Epsilon Zeta Eta Theta Iota";
+    let multiple = column_probe(text, 2, false, (330.0, "l"));
+    let single = column_probe(text, 1, false, (330.0, "l"));
+    assert!(multiple.lines.len() > 1);
+    assert!(multiple.content_width <= 274.81);
+    assert_eq!(single.lines.len(), 1);
+    assert!(single.content_width > 274.81);
+}
+
+#[test]
+fn left_tab_follows_its_first_word_to_the_next_line() {
+    for (columns, wrap) in [(2, false), (2, true), (1, true)] {
+        for stop in [261.0, 330.0] {
+            let l = column_probe("Alpha\tBeta\t3.5", columns, wrap, (stop, "l"));
+            assert_eq!(l.lines.len(), 2);
+            assert_eq!((l.lines[0].end, l.lines[1].start), (10, 10));
+            let pos = Pos { para: 0, ch: 11 };
+            let (x, top, bottom) = l.caret_at(pos, Affinity::Downstream).unwrap();
+            assert!((x - l.inner.x0 - 144.0).abs() < 0.01);
+            assert_eq!(l.hit(Point::new(x, (top + bottom) / 2.0)), pos);
+        }
+    }
+    let l = column_probe("A\tB\t3 1234567890", 2, false, (220.0, "l"));
+    assert_eq!(l.lines[0].end, 5);
+    assert_eq!(l.lines[1].start, 6);
+}
+
+#[test]
+fn aligned_tabs_keep_the_number_inside_the_wrapped_column() {
+    for align in ["ctr", "r", "dec"] {
+        for (columns, wrap) in [(2, false), (2, true), (1, true), (1, false)] {
+            let l = column_probe("A\tB\t3.5", columns, wrap, (330.0, align));
+            assert_eq!(l.lines.len(), 1);
+            let end = l.lines[0].extent.1 - l.inner.x0;
+            if columns == 1 && !wrap {
+                assert!(end >= 329.99);
+            } else {
+                assert!((end - 274.8).abs() < 0.01, "{align} {end}");
+            }
+        }
+    }
+}
+
+#[test]
+fn right_tab_aligns_only_the_visible_part_of_a_wrapped_field() {
+    let l = column_probe("A\tB\tAAA BBB BBB BBB BBB", 2, false, (330.0, "r"));
+    assert!(l.lines.len() > 1);
+    assert!(l.lines[0].end >= 7);
+    assert!((l.lines[0].extent.1 - l.inner.x0 - 274.8).abs() < 0.01);
+    assert!((l.lines[1].extent.0 - l.inner.x0).abs() < 0.01);
+}
+
 /// Underline decorations of "ab cd" underlined `u` at 40 pt.
 fn underline_decos(u: &str) -> (TextLayout, Vec<Deco>) {
     let (p, mut sh) = setup("ab cd", 2000.0, 300.0);

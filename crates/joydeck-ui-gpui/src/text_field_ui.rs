@@ -56,12 +56,39 @@ impl FooterScope {
     }
 }
 
+const VISIBILITY_ACTIONS: [(&str, bool, bool); 4] = [
+    ("field.footer_hide_current", false, false),
+    ("field.footer_show_current", true, false),
+    ("field.footer_hide_all", false, true),
+    ("field.footer_show_all", true, true),
+];
+
+fn visibility_actions(model: &joydeck_model::Presentation, current: usize) -> [bool; 4] {
+    let mut enabled = [false; 4];
+    for (page, slide) in model.slides.iter().enumerate() {
+        for shape in &slide.shapes {
+            if shape.ph_type() == Some(joydeck_model::PhType::Footer) {
+                for (slot, (_, visible, all)) in enabled.iter_mut().zip(VISIBILITY_ACTIONS) {
+                    *slot |= (all || page == current) && shape.hidden == visible;
+                }
+            }
+        }
+    }
+    enabled
+}
+
 impl Viewer {
     #[inline(never)]
     pub(super) fn footer_control(&self, cx: &mut Context<Self>) -> impl IntoElement {
         let view = cx.entity().downgrade();
         let locale = self.locale;
         let disabled = self.editor.is_none() || self.loading || self.composing();
+        let target = self.editor.as_ref().map(|editor| {
+            (
+                editor.session.model_snapshot(),
+                editor.session.selection().page,
+            )
+        });
         Popover::new("footer-menu")
             .trigger(
                 chrome::tool(
@@ -74,28 +101,56 @@ impl Viewer {
             )
             .content(move |_, _, cx| {
                 let popup = cx.entity().downgrade();
-                div().flex().flex_col().gap_1().children(
-                    [
-                        FooterScope::CurrentMissing,
-                        FooterScope::AllMissing,
-                        FooterScope::Existing,
-                        FooterScope::ClearExisting,
-                    ]
-                    .into_iter()
-                    .enumerate()
-                    .map(|(index, scope)| {
-                        let popup = popup.clone();
-                        let view = view.clone();
-                        Button::new(("footer-scope", index))
-                            .ghost()
-                            .small()
-                            .label(scope.label(locale))
-                            .on_click(move |_, w, cx| {
-                                let _ = popup.update(cx, |p, cx| p.dismiss(w, cx));
-                                let _ = view.update(cx, |s, cx| s.footer_dialog(scope, w, cx));
-                            })
-                    }),
-                )
+                let enabled = target
+                    .as_ref()
+                    .map_or([false; 4], |(model, page)| visibility_actions(model, *page));
+                div()
+                    .flex()
+                    .flex_col()
+                    .gap_1()
+                    .children(
+                        [
+                            FooterScope::CurrentMissing,
+                            FooterScope::AllMissing,
+                            FooterScope::Existing,
+                            FooterScope::ClearExisting,
+                        ]
+                        .into_iter()
+                        .enumerate()
+                        .map(|(index, scope)| {
+                            let popup = popup.clone();
+                            let view = view.clone();
+                            Button::new(("footer-scope", index))
+                                .ghost()
+                                .small()
+                                .label(scope.label(locale))
+                                .on_click(move |_, w, cx| {
+                                    let _ = popup.update(cx, |p, cx| p.dismiss(w, cx));
+                                    let _ = view.update(cx, |s, cx| s.footer_dialog(scope, w, cx));
+                                })
+                        }),
+                    )
+                    .children(VISIBILITY_ACTIONS.into_iter().enumerate().map(
+                        |(index, (label, visible, all))| {
+                            let popup = popup.clone();
+                            let view = view.clone();
+                            Button::new(("footer-visibility", index))
+                                .ghost()
+                                .small()
+                                .label(crate::l10n::t(locale, label))
+                                .disabled(!enabled[index])
+                                .on_click(move |_, w, cx| {
+                                    let _ = popup.update(cx, |p, cx| p.dismiss(w, cx));
+                                    let _ = view.update(cx, |s, cx| {
+                                        s.dispatch(
+                                            Command::SetFooterVisibility { visible, all },
+                                            w,
+                                            cx,
+                                        );
+                                    });
+                                })
+                        },
+                    ))
             })
     }
 
@@ -297,5 +352,33 @@ impl Viewer {
                 cx.notify();
             }
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::visibility_actions;
+    use joydeck_model::{PhType, Placeholder, Presentation, Shape};
+    use std::sync::Arc;
+
+    #[test]
+    fn footer_menu_scopes_follow_each_page_in_a_mixed_deck() {
+        let mut model = Presentation::default();
+        assert_eq!(visibility_actions(&model, 0), [false; 4]);
+        for hidden in [true, false] {
+            let mut slide = (*model.slides[0]).clone();
+            slide.shapes.push(Shape {
+                ph: Some(Placeholder {
+                    kind: PhType::Footer,
+                    ..Default::default()
+                }),
+                hidden,
+                ..Default::default()
+            });
+            model.slides.push(Arc::new(slide));
+        }
+        assert_eq!(visibility_actions(&model, 0), [false, false, true, true]);
+        assert_eq!(visibility_actions(&model, 1), [false, true, true, true]);
+        assert_eq!(visibility_actions(&model, 2), [true, false, true, true]);
     }
 }

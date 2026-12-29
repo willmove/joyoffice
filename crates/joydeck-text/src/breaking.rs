@@ -157,9 +157,8 @@ pub(crate) struct RawLine {
 
 /// Available space and tab coordinates for the first and remaining lines.
 pub(crate) struct BreakParams<'a> {
-    pub(crate) first_w: f64,
-    pub(crate) rest_w: f64,
-    pub(crate) wrap: bool,
+    /// Column end minus the paragraph's trailing margin, or unbounded for no-wrap.
+    pub(crate) wrap_edge: Option<f64>,
     pub(crate) tab_stops: &'a [Tab],
     pub(crate) default_tab: f64,
     pub(crate) x0_first: f64,
@@ -177,12 +176,8 @@ pub(crate) fn break_lines(paragraph: &ParaShaped, params: &BreakParams<'_>) -> V
     let mut lines = Vec::new();
     let mut start = 0;
     while start < cells.len() {
-        let (width, origin) = if lines.is_empty() {
-            (params.first_w, params.x0_first)
-        } else {
-            (params.rest_w, params.x0_rest)
-        };
-        let (end, next) = line_end(cells, &breaks, start, (width, origin), params, hanging);
+        let origin = params.start_x(lines.len());
+        let (end, next) = line_end(cells, &breaks, start, origin, params, hanging);
         lines.push(RawLine { start, end });
         start = next;
     }
@@ -196,11 +191,13 @@ fn line_end(
     cells: &[Cell],
     breaks: &[Opportunity],
     start: usize,
-    geometry: (f64, f64),
+    origin: f64,
     params: &BreakParams<'_>,
     hanging: bool,
 ) -> (usize, usize) {
-    let (width, origin) = geometry;
+    let limit = params
+        .wrap_edge
+        .map_or(f64::INFINITY, |edge| (edge - origin).max(1.0) + 0.01);
     let mut advance = 0.0;
     let mut legal = None;
     let mut cluster = None;
@@ -211,25 +208,20 @@ fn line_end(
         }
         if index > start && cell.breakable(index) {
             cluster = Some(index);
-            if breaks
-                .get(index)
-                .is_some_and(|boundary| *boundary != Opportunity::Blocked)
+            // Keep a tab with its first word. On the next line it measures from
+            // the new origin, often landing on a different stop.
+            if character == '\t'
+                || (cells[index - 1].ch != '\t' && breaks[index] != Opportunity::Blocked)
             {
                 legal = Some(index);
             }
         }
         let step = if character == '\t' {
-            tab_advance(
-                origin + advance,
-                params.tab_stops,
-                params.default_tab,
-                tab_segment(cells, index),
-            )
+            params.tab_advance(origin + advance, cells, index)
         } else {
             cell.adv
         };
-        let limit = width + 0.01;
-        if params.wrap && index > start && advance + step > limit {
+        if index > start && advance + step > limit {
             if hanging && advance <= limit && is_hanging_punct(character) {
                 return (index + 1, index + 1);
             }
@@ -295,7 +287,7 @@ pub(crate) fn tabs_of(props: &ParaProps) -> Vec<Tab> {
 
 /// Width of the text after the tab at cell `i` up to the next tab or line break, and the width of
 /// that text before its first ".".
-pub(crate) fn tab_segment(cells: &[Cell], i: usize) -> (f64, f64) {
+fn tab_segment(cells: &[Cell], i: usize) -> (f64, f64) {
     let mut w = 0.0;
     let mut dec = None;
     for c in cells.iter().skip(i + 1) {
@@ -310,22 +302,39 @@ pub(crate) fn tab_segment(cells: &[Cell], i: usize) -> (f64, f64) {
     (w, dec.unwrap_or(w))
 }
 
-/// Advance of a tab at `x` (from the start edge) to the next stop, placing the text after it
-/// (`seg`: its width, and its width before the decimal point) as the stop aligns it but never
-/// moving back, as PowerPoint does; past the last stop, to the next default stop.
-pub(crate) fn tab_advance(x: f64, stops: &[Tab], default_tab: f64, seg: (f64, f64)) -> f64 {
-    for s in stops {
-        if s.pos > x + 0.5 {
-            let to = s.pos - x;
-            return match s.align {
-                TabAlign::Left => to,
-                TabAlign::Right => (to - seg.0).max(0.0),
-                TabAlign::Center => (to - seg.0 / 2.0).max(0.0),
-                TabAlign::Decimal => (to - seg.1).max(0.0),
-            };
+impl BreakParams<'_> {
+    pub(crate) fn start_x(&self, line: usize) -> f64 {
+        if line == 0 {
+            self.x0_first
+        } else {
+            self.x0_rest
         }
     }
-    let d = if default_tab > 1.0 { default_tab } else { 72.0 };
-    let next = ((x / d).floor() + 1.0) * d;
-    (next - x).max(1.0)
+
+    /// Advance from x to the next stop, aligning the following text without moving back.
+    pub(crate) fn tab_advance(&self, x: f64, cells: &[Cell], index: usize) -> f64 {
+        if let Some(stop) = self.tab_stops.iter().find(|stop| stop.pos > x + 0.5) {
+            let to = stop.pos - x;
+            let (width, before_decimal) = tab_segment(cells, index);
+            let offset = match stop.align {
+                TabAlign::Left => return to,
+                TabAlign::Right => width,
+                TabAlign::Center => width / 2.0,
+                TabAlign::Decimal => before_decimal,
+            };
+            // PowerPoint shifts an aligned field back to fit the column, but
+            // never past the text preceding it. A left stop moves with its tab.
+            let room = self
+                .wrap_edge
+                .map_or(f64::INFINITY, |edge| edge - x - width);
+            return (to - offset).min(room).max(0.0);
+        }
+        let d = if self.default_tab > 1.0 {
+            self.default_tab
+        } else {
+            72.0
+        };
+        let next = ((x / d).floor() + 1.0) * d;
+        (next - x).max(1.0)
+    }
 }

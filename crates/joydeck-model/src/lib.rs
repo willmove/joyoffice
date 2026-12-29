@@ -20,6 +20,7 @@ pub mod chart;
 pub mod coordinates;
 pub mod defaults;
 pub mod edit;
+pub mod motion;
 #[path = "chart_number.rs"]
 pub mod numfmt;
 pub mod resolve;
@@ -392,16 +393,28 @@ pub struct Layout {
     pub raw_ext: Option<String>,
 }
 
-/// Explicit, recognized `p:hf` attributes on a layout or master.
+/// Recognized `p:hf` attributes on a layout or master.
 /// Missing attributes use the Open XML default of true within this element.
-/// An absent owner field means no recognized element, not permission to add shapes.
+/// An absent owner field still means unclassified (including older native files).
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 #[serde(default, rename_all = "camelCase")]
 pub struct PlaceholderVisibility {
+    /// A standard owner with no `p:hf`. Keep distinct from `<p:hf/>` and malformed input.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub implicit: bool,
     pub date: Option<bool>,
     pub footer: Option<bool>,
     pub header: Option<bool>,
     pub slide_number: Option<bool>,
+}
+
+impl PlaceholderVisibility {
+    pub fn implicit() -> Self {
+        Self {
+            implicit: true,
+            ..Self::default()
+        }
+    }
 }
 
 /// Which placeholders slides show in the footer row (Header & Footer dialog).

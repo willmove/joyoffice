@@ -1,0 +1,694 @@
+{
+  "PowerPoint": "16.0.20625",
+  "WPS": "12.1.0.30323",
+  "footers": [
+    {
+      "sample": "MS-hide",
+      "reader": "MS",
+      "shown": false,
+      "left": 318.0,
+      "top": 500.5,
+      "preserved": true
+    },
+    {
+      "sample": "MS-hide",
+      "reader": "WPS",
+      "shown": false,
+      "left": 318.0,
+      "top": 500.5,
+      "preserved": true
+    },
+    {
+      "sample": "MS-restore",
+      "reader": "MS",
+      "shown": true,
+      "left": 318.0,
+      "top": 500.5,
+      "preserved": true
+    },
+    {
+      "sample": "MS-restore",
+      "reader": "WPS",
+      "shown": true,
+      "left": 318.0,
+      "top": 500.5,
+      "preserved": true
+    },
+    {
+      "sample": "MS-add",
+      "reader": "MS",
+      "shown": true,
+      "left": 318.0,
+      "top": 500.5,
+      "preserved": true
+    },
+    {
+      "sample": "MS-add",
+      "reader": "WPS",
+      "shown": true,
+      "left": 318.0,
+      "top": 500.5,
+      "preserved": true
+    },
+    {
+      "sample": "MS-fill",
+      "reader": "MS",
+      "shown": true,
+      "left": 318.0,
+      "top": 500.5,
+      "preserved": true
+    },
+    {
+      "sample": "MS-fill",
+      "reader": "WPS",
+      "shown": true,
+      "left": 318.0,
+      "top": 500.5,
+      "preserved": true
+    },
+    {
+      "sample": "MS-both-hidden",
+      "reader": "MS",
+      "shown": false,
+      "left": 318.0,
+      "top": 500.5,
+      "preserved": true
+    },
+    {
+      "sample": "MS-both-hidden",
+      "reader": "WPS",
+      "shown": false,
+      "left": 318.0,
+      "top": 500.5,
+      "preserved": true
+    },
+    {
+      "sample": "MS-both-restored",
+      "reader": "MS",
+      "shown": true,
+      "left": 318.0,
+      "top": 500.5,
+      "preserved": true
+    },
+    {
+      "sample": "MS-both-restored",
+      "reader": "WPS",
+      "shown": true,
+      "left": 318.0,
+      "top": 500.5,
+      "preserved": true
+    },
+    {
+      "sample": "WPS-hide",
+      "reader": "MS",
+      "shown": false,
+      "left": 324.09,
+      "top": 497.2,
+      "preserved": true
+    },
+    {
+      "sample": "WPS-hide",
+      "reader": "WPS",
+      "shown": false,
+      "left": 324.09,
+      "top": 497.2,
+      "preserved": true
+    },
+    {
+      "sample": "WPS-restore",
+      "reader": "MS",
+      "shown": true,
+      "left": 324.09,
+      "top": 497.2,
+      "preserved": true
+    },
+    {
+      "sample": "WPS-restore",
+      "reader": "WPS",
+      "shown": true,
+      "left": 324.09,
+      "top": 497.2,
+      "preserved": true
+    },
+    {
+      "sample": "WPS-add",
+      "reader": "MS",
+      "shown": true,
+      "left": 324.09,
+      "top": 497.2,
+      "preserved": true
+    },
+    {
+      "sample": "WPS-add",
+      "reader": "WPS",
+      "shown": true,
+      "left": 324.09,
+      "top": 497.2,
+      "preserved": true
+    },
+    {
+      "sample": "WPS-fill",
+      "reader": "MS",
+      "shown": true,
+      "left": 324.09,
+      "top": 497.2,
+      "preserved": true
+    },
+    {
+      "sample": "WPS-fill",
+      "reader": "WPS",
+      "shown": true,
+      "left": 324.09,
+      "top": 497.2,
+      "preserved": true
+    },
+    {
+      "sample": "WPS-both-hidden",
+      "reader": "MS",
+      "shown": false,
+      "left": 324.09,
+      "top": 497.2,
+      "preserved": true
+    },
+    {
+      "sample": "WPS-both-hidden",
+      "reader": "WPS",
+      "shown": false,
+      "left": 324.09,
+      "top": 497.2,
+      "preserved": true
+    },
+    {
+      "sample": "WPS-both-restored",
+      "reader": "MS",
+      "shown": true,
+      "left": 324.09,
+      "top": 497.2,
+      "preserved": true
+    },
+    {
+      "sample": "WPS-both-restored",
+      "reader": "WPS",
+      "shown": true,
+      "left": 324.09,
+      "top": 497.2,
+      "preserved": true
+    }
+  ],
+  "roundtrips": [
+    {
+      "name": "JD-animation",
+      "input": "30c56c1a3a59f31fec2009d683ba0d0f06a3cc62635b13d562193b4d37622601",
+      "MS": {
+        "sha256": "1c49131dbb11da86f2807c36c7a6378f925edce6fc4ef0a10482127cf2f2d4d6",
+        "pages": 2,
+        "nativeEffectIds": [
+          10,
+          10,
+          10,
+          122
+        ],
+        "onClick": true,
+        "joydeckPresets": [
+          10,
+          37
+        ],
+        "textBuild": "byParagraph"
+      },
+      "WPS": {
+        "sha256": "211ad4024dcba8d981eb12e0d470511c5ee8dedb0e3669612019ece5af5c58c9",
+        "pages": 2,
+        "nativeEffectIds": [
+          10,
+          10,
+          10,
+          122
+        ],
+        "onClick": true,
+        "joydeckPresets": [
+          10,
+          37
+        ],
+        "textBuild": "byParagraph"
+      }
+    },
+    {
+      "name": "MS-from-JD",
+      "input": "4fd6db95870541fd6e5976bb5085a4ed92550bd8706b974e18fb354a3a9a377a",
+      "MS": {
+        "sha256": "804af7a2892282b69435dccc9b74134563cf247db6d4102a64df83f378312e44",
+        "pages": 2,
+        "nativeEffectIds": [
+          10,
+          10,
+          10,
+          149,
+          127,
+          120,
+          148,
+          143,
+          122,
+          136,
+          129,
+          121,
+          135,
+          142,
+          128
+        ],
+        "onClick": true,
+        "joydeckPresets": [
+          10,
+          63,
+          42,
+          35,
+          64,
+          58,
+          37,
+          51,
+          44,
+          36,
+          50,
+          57,
+          43
+        ],
+        "textBuild": "byParagraph"
+      },
+      "WPS": {
+        "sha256": "51e9e0c175b8e021646b5b66fec15323ca3ee77ec0c1e9fa12c442e3976a5161",
+        "pages": 2,
+        "nativeEffectIds": [
+          10,
+          10,
+          10,
+          149,
+          127,
+          120,
+          148,
+          143,
+          122,
+          136,
+          129,
+          121,
+          135,
+          142,
+          128
+        ],
+        "onClick": true,
+        "joydeckPresets": [
+          10,
+          63,
+          42,
+          35,
+          64,
+          58,
+          37,
+          51,
+          44,
+          36,
+          50,
+          57,
+          43
+        ],
+        "textBuild": "byParagraph"
+      }
+    },
+    {
+      "name": "WPS-from-JD",
+      "input": "a884ef2350462e1c62acb6ad340061416db3b285a8eb125cef69a480fa4ef3dd",
+      "MS": {
+        "sha256": "ca0457e31adde7647dffe28b4e9e86aada9138bf4aad81a545dcce5d380c5069",
+        "pages": 2,
+        "nativeEffectIds": [
+          10,
+          10,
+          10,
+          149,
+          127,
+          120,
+          148,
+          143,
+          122,
+          136,
+          129,
+          121,
+          135,
+          142,
+          128
+        ],
+        "onClick": true,
+        "joydeckPresets": [
+          10,
+          63,
+          42,
+          35,
+          64,
+          58,
+          37,
+          51,
+          44,
+          36,
+          50,
+          57,
+          43
+        ],
+        "textBuild": "byParagraph"
+      },
+      "WPS": {
+        "sha256": "4a5b435c617f5a004a20e35b4670afcc6aab4eb7c83f1e3a02612a23c07b40ee",
+        "pages": 2,
+        "nativeEffectIds": [
+          10,
+          10,
+          10,
+          149,
+          127,
+          120,
+          148,
+          143,
+          122,
+          136,
+          129,
+          121,
+          135,
+          142,
+          128
+        ],
+        "onClick": true,
+        "joydeckPresets": [
+          10,
+          63,
+          42,
+          35,
+          64,
+          58,
+          37,
+          51,
+          44,
+          36,
+          50,
+          57,
+          43
+        ],
+        "textBuild": "byParagraph"
+      }
+    },
+    {
+      "name": "JD-footer",
+      "input": "58224c5085571802d505268c719a31721273145ab87681da46361c05e89d5a56",
+      "MS": {
+        "sha256": "79b741ed19d9c3c66046a70a0d55f0b28e0d3c99e27745600ac097ca66aeb451",
+        "pages": 2,
+        "footers": [
+          [
+            [
+              "研发中心 · 内部资料",
+              0
+            ]
+          ],
+          []
+        ],
+        "shapeVisible": -1
+      },
+      "WPS": {
+        "sha256": "780d3e28db7611e304a7673ab99cfbc82b0d745875b8aaa438781b634ff37eb4",
+        "pages": 2,
+        "footers": [
+          [
+            [
+              "研发中心 · 内部资料",
+              0
+            ]
+          ],
+          []
+        ],
+        "shapeVisible": -1
+      }
+    },
+    {
+      "name": "JD-footer-hidden",
+      "input": "caaeb87064f5fe72b87397faf093d29f173c1bb9a15b6d1bbed7efaa17f66d65",
+      "MS": {
+        "sha256": "c752170400d6669593f857165d5ae894770ec80b9c1fe0183be4eee05aab87fe",
+        "pages": 2,
+        "footers": [
+          [
+            [
+              "研发中心 · 内部资料",
+              1
+            ]
+          ],
+          []
+        ],
+        "shapeVisible": 0
+      },
+      "WPS": {
+        "sha256": "3f5f7e1f289122d13f3f45699772271550cb33a4d775dc7d2e16df261176b37f",
+        "pages": 2,
+        "footers": [
+          [
+            [
+              "研发中心 · 内部资料",
+              1
+            ]
+          ],
+          []
+        ],
+        "shapeVisible": 0
+      }
+    },
+    {
+      "name": "JD-tabs",
+      "input": "4b2761daba9ded8f679325d1c07cad6d660895a9aefd24dcb7f743381d3e9251",
+      "MS": {
+        "sha256": "64d5a2f3cdfa35a566c1aaa0199e7992fdf2064f0678cf99dad1d275314d6ec3",
+        "pages": 3,
+        "tabs": [
+          [
+            96.0,
+            "l"
+          ],
+          [
+            330.0,
+            "dec"
+          ],
+          [
+            420.0,
+            "ctr"
+          ],
+          [
+            510.0,
+            "r"
+          ]
+        ]
+      },
+      "WPS": {
+        "sha256": "510516d81dd46064f91c5587436b411816f84e1594b271ddc6c23e2bd079e7e0",
+        "pages": 3,
+        "tabs": [
+          [
+            96.0,
+            "l"
+          ],
+          [
+            330.0,
+            "dec"
+          ],
+          [
+            420.0,
+            "ctr"
+          ],
+          [
+            510.0,
+            "r"
+          ]
+        ]
+      }
+    },
+    {
+      "name": "JD-data",
+      "input": "3c7d0b28dc96c5216fe43064b7ebb2a2d34839c5425544480da41245cdcfdf56",
+      "charts": [
+        {
+          "page": 1,
+          "title": "季度对比 1",
+          "series": [
+            "销售",
+            "支出",
+            "毛利"
+          ],
+          "categories": [
+            "春",
+            "夏",
+            "秋",
+            "冬"
+          ],
+          "values": [
+            [
+              17.0,
+              92.5,
+              42.0,
+              19.0
+            ],
+            [
+              12.0,
+              70.0,
+              35.0,
+              13.0
+            ],
+            [
+              5.0,
+              22.5,
+              7.0,
+              6.0
+            ]
+          ]
+        },
+        {
+          "page": 2,
+          "title": "Original chart / 可编辑数据",
+          "series": [
+            "销售",
+            "支出"
+          ],
+          "categories": [
+            "春",
+            "夏",
+            "秋",
+            "冬"
+          ],
+          "values": [
+            [
+              17.0,
+              92.5,
+              42.0,
+              19.0
+            ],
+            [
+              12.0,
+              70.0,
+              35.0,
+              13.0
+            ]
+          ]
+        },
+        {
+          "page": 2,
+          "title": "季度对比 2",
+          "series": [
+            "收入",
+            "成本",
+            "利润"
+          ],
+          "categories": [
+            "Q1",
+            "Q2",
+            "Q3",
+            "Q4"
+          ],
+          "values": [
+            [
+              4.2,
+              62.5,
+              3.6,
+              4.7
+            ],
+            [
+              2.6,
+              4.1,
+              1.9,
+              3.0
+            ],
+            [
+              2.1,
+              2.4,
+              3.3,
+              5.1
+            ]
+          ]
+        },
+        {
+          "page": 3,
+          "title": "季度对比 3",
+          "series": [
+            "收入"
+          ],
+          "categories": [
+            "Q1",
+            "Q2",
+            "Q3",
+            "Q4"
+          ],
+          "values": [
+            [
+              4.2,
+              63.5,
+              3.6,
+              4.7
+            ]
+          ]
+        }
+      ],
+      "MS": {
+        "sha256": "9899680b4ea291c79e7e303d4c228b6a46fe15a6cd9a42c172154b114ff9af5f",
+        "pages": 3,
+        "chartCacheAndWorkbookMatch": true
+      },
+      "WPS": {
+        "sha256": "41b9d339eae108b243587f049be784dec2bc50ed56af832f8398807891bd1130",
+        "pages": 3,
+        "chartCacheAndWorkbookMatch": true
+      }
+    },
+    {
+      "name": "JD-charts",
+      "input": "cce8ac519a6793e32f4d4c23c3901a8f5cf10fb4db96779476835d1f6fe06643",
+      "charts": [
+        {
+          "page": 2,
+          "title": "图表标题",
+          "series": [
+            "系列 1",
+            "系列 2",
+            "系列 3"
+          ],
+          "categories": [
+            "Q1",
+            "Q2",
+            "Q3",
+            "Q4"
+          ],
+          "values": [
+            [
+              4.2,
+              9.0,
+              3.6,
+              4.7
+            ],
+            [
+              2.6,
+              4.1,
+              1.9,
+              3.0
+            ],
+            [
+              2.1,
+              2.4,
+              3.3,
+              5.1
+            ]
+          ]
+        }
+      ],
+      "MS": {
+        "sha256": "9f75493362c79deea94e2f885a70eaf135c33878e5b348ba106616c7f0c05c7d",
+        "pages": 2,
+        "chartCacheAndWorkbookMatch": true
+      },
+      "WPS": {
+        "sha256": "7286f432007c6d937fd8641cdd89444827842410ff1c293ec2009f2ec56eeac4",
+        "pages": 2,
+        "chartCacheAndWorkbookMatch": true
+      }
+    }
+  ]
+}

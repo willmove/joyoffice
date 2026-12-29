@@ -38,6 +38,211 @@ fn zip(parts: BTreeMap<String, Vec<u8>>) -> Vec<u8> {
     z.finish().unwrap().into_inner()
 }
 #[test]
+fn inserted_charts_survive_native_and_public_round_trips_and_remain_editable() {
+    use joydeck_engine::ContentAction;
+    use joydeck_model::{ShapeKind, chart::ChartType};
+    let root = work();
+    let mut editor = Editor::new(root.join("chart-recovery")).unwrap();
+    let mut inserted = Vec::new();
+    for kind in [ChartType::Column, ChartType::Line, ChartType::Pie] {
+        let names = if kind == ChartType::Pie {
+            vec!["收入".to_owned()]
+        } else {
+            vec!["收入".to_owned(), "成本".into(), "利润".into()]
+        };
+        for action in [
+            ContentAction::InsertChart {
+                chart_type: kind,
+                title: None,
+                series_names: names.clone(),
+            },
+            ContentAction::ChartTitle {
+                title: "季度 <目标> & 实际".into(),
+            },
+            ContentAction::ChartValue {
+                series: 0,
+                index: 2,
+                value: 88.5,
+            },
+        ] {
+            assert!(editor.session.execute(Command::Content { action }).unwrap());
+        }
+        inserted.push((editor.session.selection().shapes[0], kind, names));
+    }
+    for extension in ["joydeck", "pptx"] {
+        let source = root.join(format!("图表.{extension}"));
+        editor.save_job(source.clone()).unwrap().run().unwrap();
+        let mut reopened = Editor::open(&source, root.join("reopened")).unwrap();
+        for (id, kind, names) in &inserted {
+            let shape = reopened.session.model().slides[0].shape(*id).unwrap();
+            let ShapeKind::Chart(chart) = &shape.kind else {
+                unreachable!()
+            };
+            assert_eq!(chart.kind, *kind);
+            assert_eq!(chart.title.as_deref(), Some("季度 <目标> & 实际"));
+            assert_eq!(
+                chart.series.iter().map(|s| &s.name).collect::<Vec<_>>(),
+                names.iter().collect::<Vec<_>>()
+            );
+            assert_eq!(chart.series[0].values[2], Some(88.5));
+        }
+        let first = inserted[0].0;
+        reopened.session.select(0, vec![first]).unwrap();
+        reopened
+            .session
+            .execute(Command::Content {
+                action: ContentAction::ChartData {
+                    categories: ["春", "夏", "秋", "冬"].map(String::from).to_vec(),
+                    series_names: ["销售", "支出", "毛利"].map(String::from).to_vec(),
+                    rows: vec![
+                        vec![90., 60., 30.],
+                        vec![85., 65., 20.],
+                        vec![99.25, 80., 19.25],
+                        vec![80., 50., 30.],
+                    ],
+                },
+            })
+            .unwrap();
+        let updated = reopened.session.snapshot();
+        assert!(reopened.session.execute(Command::Undo).unwrap());
+        let ShapeKind::Chart(previous) = &reopened.session.model().slides[0]
+            .shape(first)
+            .unwrap()
+            .kind
+        else {
+            unreachable!()
+        };
+        assert_eq!(previous.categories[2], "Q3");
+        assert_eq!(previous.series[0].name, "收入");
+        assert_eq!(previous.series[0].values[2], Some(88.5));
+        assert!(reopened.session.execute(Command::Redo).unwrap());
+        assert!(Arc::ptr_eq(
+            &updated.model,
+            &reopened.session.snapshot().model
+        ));
+        let final_path = root.join(format!("edited-{extension}.pptx"));
+        reopened
+            .save_job(final_path.clone())
+            .unwrap()
+            .run()
+            .unwrap();
+        let output = Document::open(&final_path, &Cancellation::default()).unwrap();
+        for (id, _, _) in &inserted {
+            let shape = output.presentation.slides[0].shape(*id).unwrap();
+            let ShapeKind::Chart(chart) = &shape.kind else {
+                unreachable!()
+            };
+            assert_eq!(
+                chart.series[0].values[2],
+                Some(if *id == first { 99.25 } else { 88.5 })
+            );
+            assert_eq!(
+                chart.series[0].name,
+                if *id == first { "销售" } else { "收入" }
+            );
+            assert_eq!(chart.categories[2], if *id == first { "秋" } else { "Q3" });
+        }
+    }
+}
+#[test]
+fn imported_chart_labels_keep_shared_strings_and_reject_stale_workbooks() {
+    use joydeck_engine::ContentAction;
+    use joydeck_model::ShapeKind;
+    let source = include_bytes!("../../../tests/fixtures/joydeck/r4-r5/independent-complex.pptx");
+    let root = work();
+    let original = parts(source);
+    let (name, data) = original
+        .iter()
+        .find(|(name, _)| name.ends_with(".xlsx"))
+        .unwrap();
+    let table = "xl/sharedStrings.xml";
+    let sheet = "xl/worksheets/sheet1.xml";
+    let cells = parts(data);
+    for issue in ["ok", "stale", "formula", "duplicate", "alias", "bad-index"] {
+        let mut package = original.clone();
+        if issue == "alias" {
+            let path = "ppt/charts/chart1.xml";
+            let chart = String::from_utf8(original[path].clone())
+                .unwrap()
+                .replace("$C$1", "$B$1")
+                .replace(">Actual<", ">Plan<");
+            package.insert(path.into(), chart.into_bytes());
+        } else if issue != "ok" {
+            let mut workbook = cells.clone();
+            if issue == "bad-index" {
+                // B1 will append "计划" at index 6. A3 must refer to an
+                // original entry even if the appended text matches its cache.
+                let path = "ppt/charts/chart1.xml";
+                let chart = String::from_utf8(original[path].clone())
+                    .unwrap()
+                    .replace(">Beta<", ">计划<");
+                package.insert(path.into(), chart.into_bytes());
+            }
+            let (part, from, to) = match issue {
+                "stale" => (table, "Beta", "Oops"),
+                "bad-index" => (sheet, "<v>1</v>", "<v>6</v>"),
+                "duplicate" => (
+                    sheet,
+                    r#"<c r="B1""#,
+                    r#"<c r="B1" t="s"><v>4</v></c><c r="B1""#,
+                ),
+                _ => (sheet, "<v>18</v>", "<f>9+9</f><v>18</v>"),
+            };
+            let edited = String::from_utf8(cells[part].clone())
+                .unwrap()
+                .replace(from, to);
+            assert_ne!(edited.as_bytes(), cells[part]);
+            workbook.insert(part.into(), edited.into_bytes());
+            package.insert(name.clone(), zip(workbook));
+        }
+        let input = root.join(format!("{issue}.pptx"));
+        let bytes = zip(package);
+        std::fs::write(&input, &bytes).unwrap();
+        let mut editor = Editor::open(&input, root.join(issue)).unwrap();
+        let id = editor.session.model().slides[1]
+            .shapes
+            .iter()
+            .find(|s| matches!(s.kind, ShapeKind::Chart(_)))
+            .unwrap()
+            .id;
+        editor.session.select(1, vec![id]).unwrap();
+        editor
+            .session
+            .execute(Command::Content {
+                action: ContentAction::ChartData {
+                    categories: ["Alpha", "乙", "Gamma", "Delta"].map(String::from).to_vec(),
+                    series_names: vec![
+                        "计划".into(),
+                        if issue == "alias" { "Plan" } else { "Actual" }.into(),
+                    ],
+                    rows: vec![vec![10., 12.], vec![19., 16.], vec![14., 0.], vec![24., 1.]],
+                },
+            })
+            .unwrap();
+        let output = root.join(format!("{issue}-out.pptx"));
+        let result = editor.save_job(output.clone()).unwrap().run();
+        assert_eq!(std::fs::read(&input).unwrap(), bytes);
+        if issue != "ok" {
+            assert!(result.is_err() && !output.exists());
+            assert!(editor.session.dirty());
+            continue;
+        }
+        result.unwrap();
+        let edited = parts(&std::fs::read(output).unwrap());
+        assert_eq!(edited[name], *data);
+        let (_, new) = edited
+            .iter()
+            .find(|(n, _)| n.ends_with(".xlsx") && *n != name)
+            .unwrap();
+        let workbook = parts(new);
+        let strings = std::str::from_utf8(&workbook[table]).unwrap();
+        for value in ["Beta", "乙", "Plan", "计划"] {
+            assert!(strings.contains(value));
+        }
+        assert_eq!(workbook["xl/styles.xml"], cells["xl/styles.xml"]);
+    }
+}
+#[test]
 fn review_round_trip_keeps_each_copy_bound_and_declines_stale_preserving_save() {
     use joydeck_engine::ReviewAction;
     let root = work();
@@ -845,6 +1050,150 @@ fn master_layout_edits_inherit_across_pages_and_preserve_overrides() {
             .is_none()
     );
     std::fs::remove_dir_all(root).unwrap();
+}
+
+#[test]
+fn animation_paragraphs_survive_reopen_and_rebuild_after_text_edits() {
+    use joydeck_engine::{ContentAction::*, TextTarget};
+    use joydeck_model::{TextBody, anim::TextBuild};
+    let root = work();
+    for ext in ["pptx", "joydeck"] {
+        let path = root.join(format!("逐段.{ext}"));
+        let mut e = Editor::new(root.join(format!("recovery-{ext}"))).unwrap();
+        let id = e.session.model().slides[0].shapes[0].id;
+        let text = |shape, value| Command::SetText {
+            target: TextTarget::Shape { shape },
+            body: Box::new(TextBody::from_text(value)),
+        };
+        e.session.execute(text(id, "计划\n实施\n复盘")).unwrap();
+        e.session.select(0, vec![id]).unwrap();
+        deck_edit(
+            &mut e,
+            AddAnimation {
+                effect: "fade".into(),
+            },
+        );
+        let toggle = |enabled| AnimationByParagraph { index: 0, enabled };
+        deck_edit(&mut e, toggle(true));
+        e.session.execute(Command::Undo).unwrap();
+        assert_eq!(
+            e.session.model().slides[0].animations[0].text_build,
+            TextBuild::AsOne
+        );
+        e.session.execute(Command::Redo).unwrap();
+        let mut e = save_and_open(&mut e, &path);
+        for count in [3, 4] {
+            let s = &e.session.model().slides[0];
+            let shape = s.shapes[0].id;
+            assert_eq!(s.animations.len(), 1);
+            assert_eq!(s.animations[0].text_build, TextBuild::ByParagraph);
+            let t = joydeck_anim::Timeline::new(s, 960., 540.);
+            assert_eq!(t.steps(), count);
+            assert!(t.state(shape, Some(0), 1, 0.).visible);
+            assert!(!t.state(shape, Some(1), 1, 0.).visible);
+            if count == 3 {
+                e.session
+                    .execute(text(shape, "计划\n实施\n复盘\n反馈"))
+                    .unwrap();
+                e = save_and_open(&mut e, &path);
+            }
+        }
+        deck_edit(&mut e, toggle(false));
+        let e = save_and_open(&mut e, &path);
+        assert_eq!(
+            e.session.model().slides[0].animations[0].text_build,
+            TextBuild::AsOne
+        );
+    }
+}
+
+#[test]
+fn animation_motion_directions_preserve_native_ids_geometry_and_timeline() {
+    use joydeck_engine::ContentAction::*;
+    use joydeck_model::motion::PRESETS;
+    let root = work();
+    for ext in ["pptx", "joydeck"] {
+        let path = root.join(format!("路径.{ext}"));
+        let mut e = Editor::new(root.join(format!("recovery-{ext}"))).unwrap();
+        for (index, &(effect, direction, _)) in PRESETS.iter().enumerate() {
+            add_object(&mut e, 50. + 12. * index as f64);
+            deck_edit(
+                &mut e,
+                AddAnimation {
+                    effect: effect.into(),
+                },
+            );
+            let rev = e.session.revision();
+            for invalid in [
+                MotionDirection {
+                    index,
+                    direction: "diagonal".into(),
+                },
+                AnimationByParagraph {
+                    index,
+                    enabled: true,
+                },
+            ] {
+                assert!(
+                    e.session
+                        .execute(Command::Content { action: invalid })
+                        .is_err()
+                );
+            }
+            assert_eq!(rev, e.session.revision());
+            if direction != "right" {
+                deck_edit(
+                    &mut e,
+                    MotionDirection {
+                        index,
+                        direction: direction.into(),
+                    },
+                );
+                e.session.execute(Command::Undo).unwrap();
+                assert_eq!(
+                    e.session.model().slides[0].animations[index].option,
+                    "right"
+                );
+                e.session.execute(Command::Redo).unwrap();
+            }
+        }
+        let saved = save_and_open(&mut e, &path);
+        let s = &saved.session.model().slides[0];
+        assert_eq!(s.animations.len(), 12);
+        let t = joydeck_anim::Timeline::new(s, 960., 540.);
+        assert_eq!(t.steps(), 12);
+        let expected_ends = [
+            (240., 0.),
+            (0., 135.),
+            (-240., 0.),
+            (0., -135.),
+            (0., 135.),
+            (240., 0.),
+            (0., 135.),
+            (240., 0.),
+            (240., 135.),
+            (240., 135.),
+            (240., -135.),
+            (240., -135.),
+        ];
+        for (index, a) in s.animations.iter().enumerate() {
+            let (effect, direction, preset) = PRESETS[index];
+            assert_eq!((a.effect.as_str(), a.option.as_str()), (effect, direction));
+            assert_eq!((a.preset_id, a.preset_subtype), (Some(preset), Some(0)));
+            assert_eq!(a.path, e.session.model().slides[0].animations[index].path);
+            let mid = t.state(a.shape, None, index, 1.);
+            let end = t.state(a.shape, None, index + 1, 0.);
+            let (x, y) = expected_ends[index];
+            assert!(
+                (end.offset_x - x).abs() < 1e-6 && (end.offset_y - y).abs() < 1e-6,
+                "{preset}: {end:?}"
+            );
+            assert!(mid.offset_x.hypot(mid.offset_y) > 1.);
+            if effect == "arcs" {
+                assert!(mid.offset_x.abs() > 1. && mid.offset_y.abs() > 1.);
+            }
+        }
+    }
 }
 
 #[test]

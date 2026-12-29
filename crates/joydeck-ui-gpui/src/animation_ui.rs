@@ -5,7 +5,7 @@ use super::*;
 use crate::l10n::t;
 use gpui_kit::component::{Icon, Selectable, Sizable, button::ButtonVariants};
 use joydeck_engine::{Command, ContentAction};
-use joydeck_model::anim::AnimStart;
+use joydeck_model::anim::{AnimClass, AnimStart, TextBuild};
 use joyoffice_ui::IconName as I;
 
 const EFFECTS: &[(&str, I, &str)] = &[
@@ -18,6 +18,9 @@ const EFFECTS: &[(&str, I, &str)] = &[
     ("fadeOut", I::Blend, "anim.fade_out"),
     ("flyOut", I::ArrowDown, "anim.fly_out"),
     ("disappear", I::Star, "anim.disappear"),
+    ("lines", I::MoveRight, "anim.lines"),
+    ("arcs", I::Spline, "anim.arcs"),
+    ("turns", I::CornerDownRight, "anim.turns"),
 ];
 
 impl Viewer {
@@ -53,7 +56,8 @@ impl Viewer {
         for (label, tint, effects) in [
             ("anim.group.entrance", GREEN, &EFFECTS[..4]),
             ("anim.group.emphasis", 0xb1812a, &EFFECTS[4..6]),
-            ("anim.exit", 0xbb554e, &EFFECTS[6..]),
+            ("anim.exit", 0xbb554e, &EFFECTS[6..9]),
+            ("anim.path", BLUE, &EFFECTS[9..]),
         ] {
             let tiles =
                 gallery(self.palette()).children(effects.iter().map(|&(effect, icon, key)| {
@@ -160,6 +164,49 @@ impl Viewer {
                         .selected(a.start == start),
                 );
             }
+            let mut options = row();
+            if let Some(shape) = slide.shape(a.shape)
+                && joydeck_engine::paragraph_animation_available(a, shape)
+            {
+                for (key, enabled) in [("anim.as_one", false), ("anim.by_paragraph", true)] {
+                    options = options.child(
+                        action_button(
+                            key,
+                            t(locale, key),
+                            ContentAction::AnimationByParagraph { index, enabled },
+                            false,
+                        )
+                        .selected((a.text_build == TextBuild::ByParagraph) == enabled),
+                    );
+                }
+            }
+            if a.class == AnimClass::Path {
+                for &(_, direction, _) in joydeck_model::motion::PRESETS
+                    .iter()
+                    .filter(|p| p.0 == a.effect)
+                {
+                    let key = match direction {
+                        "up" => "anim.path_up",
+                        "down" => "anim.path_down",
+                        "left" => "anim.path_left",
+                        "right" => "anim.path_right",
+                        "upRight" => "anim.path_up_right",
+                        _ => continue,
+                    };
+                    options = options.child(
+                        action_button(
+                            key,
+                            t(locale, key),
+                            ContentAction::MotionDirection {
+                                index,
+                                direction: direction.into(),
+                            },
+                            false,
+                        )
+                        .selected(a.option == direction),
+                    );
+                }
+            }
             let mut controls = row();
             for (key, to) in [
                 ("anim.up", index.checked_sub(1)),
@@ -216,6 +263,7 @@ impl Viewer {
                         name,
                         object(a.shape)
                     )))
+                    .child(options)
                     .child(starts)
                     .child(
                         Button::new(("anim-time", index))

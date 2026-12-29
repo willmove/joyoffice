@@ -7,7 +7,19 @@ use super::*;
 use crate::l10n::{presentation_theme_hint, presentation_theme_name, t, tf};
 use gpui_kit::component::{Icon, Selectable, Sizable, button::ButtonVariants, popover::Popover};
 use joydeck_engine::{AlignEdge, Command, DistributeAxis};
+use joydeck_model::chart::ChartType;
 use joyoffice_ui::{IconName as I, Palette, UiLocale};
+
+const CHART_CHOICES: [(&str, &str, I, ChartType); 3] = [
+    (
+        "chart-column",
+        "chart.column",
+        I::ChartColumn,
+        ChartType::Column,
+    ),
+    ("chart-line", "chart.line", I::ChartLine, ChartType::Line),
+    ("chart-pie", "chart.pie", I::ChartPie, ChartType::Pie),
+];
 
 pub(super) fn small(id: &'static str, icon: I, label: &'static str) -> Button {
     Button::new(id)
@@ -1415,9 +1427,9 @@ impl Viewer {
                             ("insert-icons", I::Shapes, t(locale, "insert.icons")),
                             ("insert-3d", I::Box, t(locale, "insert.models_3d")),
                             ("insert-smartart", I::Network, "SmartArt"),
-                            ("insert-chart", I::ChartColumn, t(locale, "insert.chart")),
                         ],
-                    )),
+                    ))
+                    .child(self.insert_chart_popover(disabled, cx)),
             ))
             .child(group(
                 t(locale, "insert.group.links"),
@@ -1946,10 +1958,65 @@ impl Viewer {
         )
     }
 
+    #[inline(never)]
+    fn insert_chart_popover(&self, disabled: bool, cx: &mut Context<Self>) -> Popover {
+        let locale = self.locale;
+        let view = cx.entity().downgrade();
+        Popover::new("insert-chart-menu")
+            .trigger(
+                tool(
+                    "insert-chart",
+                    I::ChartColumn,
+                    t(locale, "insert.chart"),
+                    BLUE,
+                )
+                .dropdown_caret(true)
+                .disabled(disabled),
+            )
+            .content(move |_, _, cx| {
+                let popup = cx.entity().downgrade();
+                let mut choices = row().gap_1();
+                for (id, key, icon, chart_type) in CHART_CHOICES {
+                    let popup = popup.clone();
+                    let view = view.clone();
+                    choices = choices.child(
+                        tool(id, icon, t(locale, key), BLUE)
+                            .w(px(72.))
+                            .disabled(disabled)
+                            .on_click(move |_, w, cx| {
+                                let _ = popup.update(cx, |p, cx| p.dismiss(w, cx));
+                                let _ = view.update(cx, |s, cx| s.insert_chart(chart_type, w, cx));
+                            }),
+                    );
+                }
+                choices
+            })
+    }
+
+    fn insert_chart(&mut self, chart_type: ChartType, w: &mut Window, cx: &mut Context<Self>) {
+        let count = if chart_type == ChartType::Pie { 1 } else { 3 };
+        let action = joydeck_engine::ContentAction::InsertChart {
+            chart_type,
+            title: Some(self.t("form.chart_title").into()),
+            series_names: (1..=count)
+                .map(|i| self.tf("chart.series_name", &[("num", &i.to_string())]))
+                .collect(),
+        };
+        match self.try_dispatch(Command::Content { action }, w, cx) {
+            Ok(true) => {
+                self.ribbon = RibbonTab::ChartDesign;
+                self.ribbon_scroll.set_offset(point(px(0.), px(0.)));
+                self.focus.focus(w, cx);
+            }
+            Ok(false) => return,
+            Err(error) => self.message = error,
+        }
+        cx.notify();
+    }
+
     // Keep ribbon construction in bounded frames on the Windows default stack.
     #[inline(never)]
     fn ribbon_chart(&self, cx: &mut Context<Self>, selected: bool) -> Div {
-        use joydeck_model::chart::ChartType;
         let locale = self.locale;
         let current = self.editor.as_ref().and_then(|e| {
             let id = e.session.selection().shapes.first()?;
@@ -1960,28 +2027,9 @@ impl Viewer {
             }
         });
         let mut kinds = gallery(self.palette());
-        for (id, label, icon, kind) in [
-            (
-                "chart-column",
-                t(locale, "chart.column"),
-                I::ChartColumn,
-                ChartType::Column,
-            ),
-            (
-                "chart-line",
-                t(locale, "chart.line"),
-                I::ChartLine,
-                ChartType::Line,
-            ),
-            (
-                "chart-pie",
-                t(locale, "chart.pie"),
-                I::ChartPie,
-                ChartType::Pie,
-            ),
-        ] {
+        for (id, key, icon, kind) in CHART_CHOICES {
             kinds = kinds.child(
-                tool(id, icon, label, BLUE)
+                tool(id, icon, t(locale, key), BLUE)
                     .w(px(80.))
                     .h(px(52.))
                     .selected(current == Some(&kind))
