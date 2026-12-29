@@ -1,6 +1,6 @@
 # JoyDeck 图表、路径、读屏与媒体验证
 
-2026-12-29，Windows x64，PowerPoint 16.0 Build 20625、WPS 演示 12.1.0.30323。基线 `68330b42`，集成回归版本 `db4db4c9`。本页记录开发构建，不适用于已发布的 0.6.1。
+2026-12-29，Windows x64，PowerPoint 16.0 Build 20625、WPS 演示 12.1.0.30323。基线 `68330b42`，图表与路径集成版本 `db4db4c9`，在 `5395dff6` 上补做 NVDA 修改前后对照。本页记录开发构建，不适用于已发布的 0.6.1。
 
 ## 图表设计
 
@@ -42,7 +42,7 @@ python -X utf8 "$dir/combinations.py" ./target/chart-check --native --readback .
 
 ## 读屏与媒体
 
-[中文 NVDA 和媒体测试说明](../../../joydeck/evidence/R8-NVDA-MEDIA/README.md)列出采集步骤、11 条预期朗读及无设备处理。NVDA 在备注可见的深色窄窗中正确读出所属系列、类别、数值与退出回焦。记录的是传给合成器的文本。鼠标初次悬停仍可能重读「编辑数据」，实际发音、VoiceOver、Orca 和完整键盘矩阵未验。
+[中文 NVDA 和媒体测试说明](../../../joydeck/evidence/R8-NVDA-MEDIA/README.md)列出采集步骤、12 条预期朗读及无设备处理。NVDA 在备注可见的深色窄窗中正确读出所属系列、类别、数值与退出回焦。记录的是传给合成器的文本。鼠标初次移入时的重复名称已修复，复验合成器输入为「编辑数据 修改系列名、类别和数值。」实际发音、VoiceOver、Orca 和完整键盘矩阵未验。
 
 在 Windows 实窗用 5 秒 PCM 测试音设置首张幻灯片循环切换声。为减少干扰，样本振幅缩至原测试音的六分之一，系统音量及静音设置保持原值。WPF 播放器出现两个会话，第一个空闲。活动会话峰值 0.009153，应用静音后该会话的表头仍有读数。改用 Windows Core Audio 默认播放端点的 `IAudioMeterInformation`，在稳定状态各取 25 次峰值，间隔约 20 毫秒。未录制声音。
 
@@ -60,4 +60,4 @@ python -X utf8 "$dir/combinations.py" ./target/chart-check --native --readback .
 ## 回归结果
 
 - Windows 开启 `JOYDECK_REQUIRE_MEDIA=1` 运行 `cargo xtask check joydeck --validation` 及 `cargo xtask build joydeck`。格式、Clippy、构建通过，1,269 项通过、0 失败。按仓库默认设置忽略 1 项依赖 NSIS 3.11 及匹配运行库的安装升级测试。
-- R1 注册表对账保留 329 个上游 ID。R1 至 R7 共 128 次可执行检查，另有 76 次 MCP 响应通过。文档和命令矩阵按实际入口更新，父任务状态总数不变。
+- R1 注册表对账保留 329 个上游 ID。R1 至 R7 共 128 次可执行检查，另有 76 次 MCP 响应通过。20 项工程脚本测试通过。文档和命令矩阵按实际入口更新，父任务状态总数不变。

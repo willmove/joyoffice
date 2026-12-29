@@ -62,8 +62,8 @@
 - [ ] **JD-501 / JD-502 / JD-503** 已验证小型图表数据网格与嵌入工作簿同步。[经典样式 1–48](../joydeck/evidence/R5-CHART-STYLES/README.md)已接入，样式 42 经两款原生应用读回。[图表设计](validation/20261229-joydeck-layout/README.md)新增 23 种快速布局及 201、202、227、251 四种现代样式，支持配色 10、11、13。修复切换布局导致样式回退的问题。继续补齐形状快速样式与完整图库、图片样式/去背/完整调整、画表格与完整表格样式选项、更多图表样式、逐点标签及完整 Excel 数据编辑。出处：[UI-PARITY 形状格式/图片格式/表格设计/图表设计行](../joydeck/UI-PARITY.md)。
 - [ ] **JD-507 / JD-509** 审阅页拼写、翻译、辅助功能检查和命令覆盖仍待补；录制页五个命令已在 macOS 和 UOS 核实为禁用并登记延期，仍待实现和验收，不得静默视为已实现。出处：[UI-PARITY 审阅/录制行](../joydeck/UI-PARITY.md)、[TASKS 覆盖规则](../joydeck/TASKS.md)。
 - [ ] **JD-307** Windows 实窗已验证跨进程原位文字复制到画布，PPTX 重开保留粗体和网页链接，不误连目标同号页。macOS 已验[跨进程表格、图片、粗体文本框](validation/20261227-macos/deck-paste.json)及图表拒绝。[macOS 补验](validation/20261228-macos/README.md)覆盖 Word、Safari、HTML／RTF、图片、原位粘贴与隐藏文字保护。UOS X11 已验证外部 HTML 粗体与 RTF 斜体的粘贴、撤销、重做、保存重开。继续验复杂表格、外部 Office 对象、Windows 原位富粘贴和 Wayland，扩大[图片资源](../joydeck/evidence/R9-CLIPBOARD-CANVAS/README.md)覆盖。出处：[TASKS R3](../joydeck/TASKS.md)、[R9 交接兼容表](JOYDECK-R9-HANDOFF.md)。
-- [ ] **JD-308**（已实现待验收）Windows 实窗已测 Enter、Ctrl+C、跨窗口激活与 Ctrl+V。[macOS 补验](validation/20261228-macos/README.md)覆盖文本框及单元格编辑、Esc、粘贴与撤销重做。Windows 已补 Ctrl+Z/Y/S、Esc、放映方向键和空格，图表数据格输入与校验已验。[编辑数据回焦](../joydeck/evidence/R8-GRID-FOCUS/README.md)已修复，Windows UIA 实窗 8 步和[中文 NVDA](../joydeck/evidence/R8-NVDA-MEDIA/README.md)的 11 条朗读已通过，仍需复核其余快捷键。出处：[TASKS R3](../joydeck/TASKS.md)。
-- [ ] **JD-804** macOS 单屏 1× 已补验[深色模式、窄窗和六个上下文页](validation/20261227-macos/README.md)。Windows 已补测 930 × 760 深色图表网格和遮挡修复。Windows 系统焦点随网格导航移动，窗口工具仍显示备注。中文 NVDA 已验图表网格正反导航、读值和回焦。跟进鼠标悬停重读、VoiceOver、Orca、其他 DPI、完整键盘可达性和多屏。
+- [ ] **JD-308**（已实现待验收）Windows 实窗已测 Enter、Ctrl+C、跨窗口激活与 Ctrl+V。[macOS 补验](validation/20261228-macos/README.md)覆盖文本框及单元格编辑、Esc、粘贴与撤销重做。Windows 已补 Ctrl+Z/Y/S、Esc、放映方向键和空格，图表数据格输入与校验已验。[编辑数据回焦](../joydeck/evidence/R8-GRID-FOCUS/README.md)已修复，Windows UIA 实窗 8 步和[中文 NVDA](../joydeck/evidence/R8-NVDA-MEDIA/README.md)的 12 条朗读已通过，仍需复核其余快捷键。出处：[TASKS R3](../joydeck/TASKS.md)。
+- [ ] **JD-804** macOS 单屏 1× 已补验[深色模式、窄窗和六个上下文页](validation/20261227-macos/README.md)。Windows 已补测 930 × 760 深色图表网格和遮挡修复。Windows 系统焦点随网格导航移动，窗口工具仍显示备注。中文 NVDA 已验图表网格正反导航、读值和回焦。已解决「编辑数据」鼠标移入重读。继续核验 VoiceOver、Orca、其他 DPI、完整键盘可达性和多屏。
 
 ## B · 功能长尾与旧功能无回退
 
@@ -125,7 +125,7 @@
 
 ## 建议执行顺序
 
-1. **A 组 JoyDeck UI 切片** 下一批建议先补 macOS、Linux 真机放映与读屏、Windows 鼠标悬停重读及音频设备切换，再推进图表逐点标签与样式扩展、路径控点及反向转场。每个切片都应构建、实窗操作、保存重开。
+1. **A 组 JoyDeck UI 切片** 下一批建议先补 macOS、Linux 真机放映与读屏、Windows 音频设备切换，再推进图表逐点标签与样式扩展、路径控点及反向转场。每个切片都应构建、实窗操作、保存重开。
 2. **B2 Sheet 公式长尾** 以 [财务函数原生对照](../joysheet/validation/20261226-financial.md) 为起点，沿用[新增数值基准](validation/20261227-desktop/README.md) 扩展其余证券、工程单位和概率分布函数，补充新样本的 Excel 实时重算和回退登记。
 3. **B3 Word 打印闭环 + JW-810/899 收尾**：打印队列/出纸验收后，清理重复实现并推进宿主替换总验收。
 4. **C 组分发资格**：签名/公证、安装/升级回退、许可正文——正式发行的共同前置，可与 1–3 并行。

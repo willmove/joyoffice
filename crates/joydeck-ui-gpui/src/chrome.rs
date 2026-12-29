@@ -2091,6 +2091,7 @@ impl Viewer {
                     .child(
                         tool("chart-data", I::Table, t(locale, "chart.edit_data"), BLUE)
                             .accessibility_id("chart-data")
+                            .tooltip(t(locale, "chart.edit_hint"))
                             .track_focus(&self.chart_data_focus)
                             .disabled(!selected)
                             .on_click(cx.listener(|s, _, w, cx| {

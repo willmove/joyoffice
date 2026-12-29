@@ -434,6 +434,8 @@ mod tests {
             let trigger = w.find("chart-data");
             assert_eq!(trigger.focused(), Some(true));
             assert_eq!(trigger.author_id(), Some("chart-data"));
+            assert_eq!(trigger.label(), Some("编辑数据"));
+            assert_eq!(trigger.description(), Some("修改系列名、类别和数值。"));
             let viewer = view.read(cx);
             assert_eq!(viewer.notes_input.read(cx).value().as_ref(), "");
             assert_eq!(

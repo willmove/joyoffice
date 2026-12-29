@@ -8,14 +8,20 @@
     760
   ],
   "theme": "dark",
-  "baseline": "68330b42",
-  "binary": "03ee134a2b048182140a17727d69f99096bc05db53cd328ca32fb94b4b2dd96b",
+  "baseline": "5395dff6",
+  "binary": "9fa54f4e0b3a885f14a7c650096b423f1565ac5064d1121ddd0be5397fab54e5",
   "steps": [
     {
       "action": "notes",
       "speech": [
         "演讲备注",
         "编辑框"
+      ]
+    },
+    {
+      "action": "pointer",
+      "speech": [
+        "编辑数据 修改系列名、类别和数值。"
       ]
     },
     {
@@ -61,7 +67,8 @@
       "action": "escape",
       "speech": [
         "编辑数据",
-        "按钮"
+        "按钮",
+        "修改系列名、类别和数值。"
       ]
     },
     {
@@ -89,7 +96,8 @@
       "action": "return",
       "speech": [
         "编辑数据",
-        "按钮"
+        "按钮",
+        "修改系列名、类别和数值。"
       ]
     }
   ]

@@ -7,16 +7,17 @@ import re
 # Only these known test fields can reach the output. Never print arbitrary spoken text.
 EXPECTED = (
     ("notes", ("演讲备注", "编辑框")),
+    ("pointer", ("编辑数据 修改系列名、类别和数值。",)),
     ("open", ("图表数据 · 3 系列 / 4 分类", "对话框")),
     ("first", ("系列 1", "编辑框", "系列 1")),
     ("click", ("类别 2，系列 1", "编辑框", "9")),
     ("tab", ("类别 2，系列 2", "编辑框", "4.1")),
     ("shift-tab", ("类别 2，系列 1", "编辑框", "9")),
-    ("escape", ("编辑数据", "按钮")),
+    ("escape", ("编辑数据", "按钮", "修改系列名、类别和数值。")),
     ("reopen", ("图表数据 · 3 系列 / 4 分类", "对话框")),
     ("first-again", ("系列 1", "编辑框", "系列 1")),
     ("apply", ("应用",)),
-    ("return", ("编辑数据", "按钮")),
+    ("return", ("编辑数据", "按钮", "修改系列名、类别和数值。")),
 )
 
 
@@ -28,6 +29,8 @@ def verify(lines):
         tokens = re.findall(r"'([^']*)'", line)
         if tokens and tokens[0] in ("cmn", "zh", "zh_CN"):
             tokens.pop(0)
+        if "编辑数据 编辑数据" in tokens:
+            raise ValueError("Duplicate chart button name")
         name, expected = EXPECTED[len(steps)]
         if tuple(tokens[:len(expected)]) == expected:
             steps.append(dict(action=name, speech=expected))
