@@ -878,6 +878,7 @@ fn edit(st: &mut EditorSnapshot, action: &ContentAction) -> Result<(), String> {
             let id = p
                 .add_media(name, "audio/wav", wav.clone())
                 .ok_or("media id exhausted")?;
+            crate::insert_media::check_media_budget(p)?;
             let tr = Arc::make_mut(&mut p.slides[page])
                 .transition
                 .get_or_insert_default();

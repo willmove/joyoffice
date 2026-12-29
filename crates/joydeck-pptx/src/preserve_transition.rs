@@ -5,6 +5,12 @@ pub(super) fn transition(node: &El) -> bool {
     node.is("transition") || (node.is("AlternateContent") && node.find("transition").is_some())
 }
 
+fn unknown_attributes(node: &El, allowed: &[&str]) -> bool {
+    node.attrs.iter().any(|(key, _)| {
+        !allowed.contains(&key.as_str()) && key != "xmlns" && !key.starts_with("xmlns:")
+    })
+}
+
 fn patch_action(node: &mut El, action: Option<&El>) -> Result<usize, PptxError> {
     if !node.is("transition") {
         let mut count = 0;
@@ -20,14 +26,18 @@ fn patch_action(node: &mut El, action: Option<&El>) -> Result<usize, PptxError> 
     }
     if let Some(old) = node.child("sndAc") {
         // Do not silently discard effect extensions on a sound edit.
-        if node.elements().filter(|e| e.is("sndAc")).count() != 1
+        if node.children_named("sndAc").count() != 1
+            || unknown_attributes(old, &[])
             || old.elements().count() != 1
             || old.elements().any(|e| match e.local() {
-                "endSnd" => e.elements().next().is_some(),
+                "endSnd" => unknown_attributes(e, &[]) || e.elements().next().is_some(),
                 "stSnd" => {
-                    e.elements().count() != 1
-                        || e.child("snd")
-                            .is_none_or(|snd| snd.elements().next().is_some())
+                    unknown_attributes(e, &["loop"])
+                        || e.elements().count() != 1
+                        || e.child("snd").is_none_or(|snd| {
+                            unknown_attributes(snd, &["r:embed", "name", "builtIn"])
+                                || snd.elements().next().is_some()
+                        })
                 }
                 _ => true,
             })
@@ -70,6 +80,13 @@ pub(super) fn patch(
         return Err(error("transition sound has no embedded relationship"));
     }
     let mut before = old.transition.clone().unwrap_or_default();
+    if before.kind == "none" && after.kind == "none" {
+        // Transitionless native slides can encode an otherwise inactive speed.
+        before.duration_ms = after.duration_ms;
+    }
+    if root.elements().filter(|e| transition(e)).count() > 1 {
+        return Err(error("ambiguous slide transitions"));
+    }
     before.sound = after.sound;
     before.sound_loop = after.sound_loop;
     before.stop_sound = after.stop_sound;
@@ -93,4 +110,29 @@ pub(super) fn patch(
         root.children.insert(at, Node::El(node));
     }
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn patch_sound_keeps_effects_and_extensions_in_both_branches()
+    -> Result<(), Box<dyn std::error::Error>> {
+        let mut doc=crate::xml::parse(br#"<mc:AlternateContent xmlns:mc="mc" xmlns:p="p" xmlns:x="x"><mc:Choice Requires="x"><p:transition><x:special/><p:extLst><x:opaque/></p:extLst></p:transition></mc:Choice><mc:Fallback><p:transition><p:fade/></p:transition></mc:Fallback></mc:AlternateContent>"#)?;
+        let before = doc.root.clone();
+        let sound = crate::xml::parse(br#"<p:sndAc xmlns:p="p"><p:endSnd/></p:sndAc>"#)?;
+        assert_eq!(patch_action(&mut doc.root, Some(&sound.root))?, 2);
+        let mut refs = Vec::new();
+        doc.root.find_all("endSnd", &mut refs);
+        assert_eq!(refs.len(), 2);
+        assert_eq!(patch_action(&mut doc.root, None)?, 2);
+        assert_eq!(doc.root, before);
+        Ok(())
+    }
+    #[test]
+    fn reject_unknown_sound_fields() -> Result<(), Box<dyn std::error::Error>> {
+        let mut doc=crate::xml::parse(br#"<p:transition xmlns:p="p"><p:sndAc><p:stSnd><p:snd unknown="keep"/></p:stSnd></p:sndAc></p:transition>"#)?;
+        assert!(patch_action(&mut doc.root, None).is_err());
+        Ok(())
+    }
 }
