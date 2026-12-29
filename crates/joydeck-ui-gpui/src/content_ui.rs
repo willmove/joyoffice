@@ -698,6 +698,71 @@ impl Viewer {
                 )
         });
     }
+    pub(super) fn insert_media(
+        &mut self,
+        kind: joydeck_shell::insert_media::Kind,
+        w: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        use joydeck_shell::insert_media::{Kind, command};
+        if self.loading || self.composing() {
+            return;
+        }
+        self.end_inline(cx);
+        let Some(editor) = &self.editor else { return };
+        let generation = self.generation;
+        let revision = editor.session.revision();
+        let selection = editor.session.selection().clone();
+        let prompt = match kind {
+            Kind::Video => self.t("insert.video_prompt"),
+            Kind::Audio => self.t("insert.audio_prompt"),
+        };
+        let receiver = cx.prompt_for_paths(PathPromptOptions {
+            files: true,
+            directories: false,
+            multiple: false,
+            prompt: Some(prompt.into()),
+        });
+        self.dialog_task = Some(cx.spawn_in(w, async move |view, cx| {
+            let result = match receiver.await {
+                Ok(Ok(Some(paths))) => {
+                    let Some(path) = paths.into_iter().next() else {
+                        return;
+                    };
+                    let _ = view.update(cx, |s, cx| {
+                        if s.generation == generation {
+                            s.message = s.t("insert.media_loading").into();
+                            cx.notify();
+                        }
+                    });
+                    cx.background_executor()
+                        .spawn(async move { command(&path, kind) })
+                        .await
+                }
+                Ok(Err(error)) => Err(error.to_string()),
+                _ => return,
+            };
+            let _ = view.update_in(cx, |s, w, cx| {
+                if s.generation != generation {
+                    return;
+                }
+                if s.editor.as_ref().is_none_or(|e| {
+                    e.session.revision() != revision || e.session.selection() != &selection
+                }) {
+                    s.message = s.t("insert.media_stale").into();
+                } else {
+                    match result {
+                        Ok(command) => s.dispatch(command, w, cx),
+                        Err(reason) => {
+                            s.message = tf(s.locale, "insert.media_failed", &[("reason", &reason)])
+                        }
+                    }
+                }
+                cx.notify();
+            });
+        }));
+    }
+
     pub(super) fn paste_image(&mut self, bytes: Vec<u8>, cx: &mut Context<Self>) {
         let generation = self.generation;
         let selection = self

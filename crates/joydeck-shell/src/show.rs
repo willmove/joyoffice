@@ -18,6 +18,8 @@ pub struct Player {
     pub total: f64,
     pub transition_elapsed: f64,
     pub previous: Option<usize>,
+    /// A poster explicitly selected in the audience window on this slide.
+    pub media_target: Option<ShapeId>,
     pub serial: u64,
 }
 impl Player {
@@ -47,6 +49,7 @@ impl Player {
             total: 0.,
             transition_elapsed: 0.,
             previous: None,
+            media_target: None,
             serial: 0,
         })
     }
@@ -71,6 +74,7 @@ impl Player {
     fn changed(&mut self, old: usize, action: ShowAction) {
         if matches!(action, ShowAction::Slide(_)) {
             self.previous = Some(old);
+            self.media_target = None;
             self.elapsed = 0.;
             self.slide_elapsed = 0.;
             self.hold_elapsed = 0.;
@@ -233,6 +237,10 @@ impl Player {
         )
     }
     pub fn click(&mut self, x: f64, y: f64) -> Result<Option<String>, String> {
+        self.click_with_media(x, y).map(|(url, _)| url)
+    }
+    /// Reuse visibility, z-order and animation trigger handling for poster clicks.
+    pub fn click_with_media(&mut self, x: f64, y: f64) -> Result<(Option<String>, bool), String> {
         if !x.is_finite() || !y.is_finite() {
             return Err("invalid pointer".into());
         }
@@ -274,14 +282,24 @@ impl Player {
         );
         match action {
             joydeck_anim::Click::Show(a) => self.changed(old, a),
-            joydeck_anim::Click::Open(url) => return Ok(Some(url)),
+            joydeck_anim::Click::Open(url) => return Ok((Some(url), false)),
+            joydeck_anim::Click::Media(id)
+                if self.blank.is_none()
+                    && self.model.slides[old].shapes.iter().any(|s| {
+                        s.id == id && matches!(s.kind, joydeck_model::ShapeKind::Media(_))
+                    }) =>
+            {
+                self.media_target = Some(id);
+                self.serial += 1;
+                return Ok((None, true));
+            }
             joydeck_anim::Click::Animated => {
                 self.hold_elapsed = 0.;
                 self.serial += 1;
             }
             _ => self.serial += 1,
         }
-        Ok(None)
+        Ok((None, false))
     }
     pub fn frame(
         &self,

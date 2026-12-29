@@ -458,7 +458,15 @@ fn media_command(w: &mut W, ids: &mut Ids, effect: &Eff) {
         _ => "playFrom(0.0)",
     };
     w.open("p:cmd", A::new().a("type", "call").a("cmd", command));
-    cbhvr(w, ids, effect, 1, None, &[], None);
+    cbhvr(
+        w,
+        ids,
+        effect,
+        effect.a.duration_ms.clamp(1, 3_600_000),
+        None,
+        &[],
+        None,
+    );
     w.close("p:cmd");
 }
 
@@ -742,6 +750,18 @@ pub fn timing(w: &mut W, anims: &[Animation], shapes: &[Shape], idmap: &IdMap) {
     for (target, effects) in triggered {
         write_sequence(w, &mut ids, effects, Some(target));
     }
+    // PowerPoint binds a media-call behavior to a sibling media node. There
+    // must be only one such node per clip even if it has several controls.
+    let mut written = std::collections::BTreeSet::new();
+    for a in anims {
+        if a.class == AnimClass::Media
+            && let Some(spid) = idmap.get(a.shape)
+            && written.insert(spid)
+            && let Some(ShapeKind::Media(clip)) = find_shape(shapes, a.shape).map(|s| &s.kind)
+        {
+            media_node(w, &mut ids, spid, clip);
+        }
+    }
     w.close("p:childTnLst");
     w.close("p:cTn");
     w.close("p:par");
@@ -802,6 +822,36 @@ fn write_sequence(w: &mut W, ids: &mut Ids, mut effects: Vec<Eff<'_>>, target: O
         sequence_condition(w, "p:nextCondLst", "onNext", None);
     }
     w.close("p:seq");
+}
+
+fn media_node(w: &mut W, ids: &mut Ids, spid: u32, clip: &joydeck_model::MediaClip) {
+    let tag = if clip.video { "p:video" } else { "p:audio" };
+    w.open(tag, A::new().t("fullScrn", clip.video && clip.full_screen));
+    let volume = (clip.volume.clamp(0., 1.) * 100_000.).round() as u32;
+    w.open(
+        "p:cMediaNode",
+        A::new()
+            .a("vol", volume)
+            .o("showWhenStopped", clip.hide_while_not_playing.then_some(0)),
+    );
+    w.open(
+        "p:cTn",
+        A::new()
+            .a("id", ids.next())
+            .a("fill", "hold")
+            .a("display", 0)
+            .o("repeatCount", clip.loop_play.then_some("indefinite")),
+    );
+    w.open0("p:stCondLst");
+    w.empty("p:cond", A::new().a("delay", "indefinite"));
+    w.close("p:stCondLst");
+    if !clip.video {
+        sequence_condition(w, "p:endCondLst", "onStopAudio", None);
+    }
+    w.close("p:cTn");
+    tgt(w, spid, None);
+    w.close("p:cMediaNode");
+    w.close(tag);
 }
 
 fn sequence_condition(w: &mut W, list: &str, event: &str, shape: Option<u32>) {

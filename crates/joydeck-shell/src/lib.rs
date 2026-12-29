@@ -17,6 +17,7 @@ pub mod document;
 pub mod editor;
 pub mod exchange;
 pub mod helpers;
+pub mod insert_media;
 pub mod legacy_commands;
 mod legacy_semantics;
 pub mod native;
