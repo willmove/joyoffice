@@ -176,9 +176,17 @@ impl Imp<'_> {
     }
 }
 
+/// PowerPoint refuses a package when a p14:media clip and a p:snd transition
+/// share one physical part. Legacy and modern clip references must still agree.
+pub(super) enum Role<'a> {
+    Legacy(&'a str),
+    Embedded(&'a str),
+    Sound,
+}
+
 #[derive(Default)]
 pub(super) struct Writer {
-    embedded: HashMap<MediaId, String>,
+    embedded: HashMap<(MediaId, bool), String>,
     pictures: u32,
     other: u32,
     missing_picture: Option<String>,
@@ -191,15 +199,20 @@ impl Writer {
         package: &mut PackageOut,
         owner: &mut Out,
         id: MediaId,
-        kind: &str,
-        allow_external: bool,
+        role: Role<'_>,
     ) -> Option<String> {
+        let key = (id, matches!(role, Role::Sound));
+        let (kind, allow_external) = match role {
+            Role::Legacy(k) => (k, true),
+            Role::Embedded(k) => (k, false),
+            Role::Sound => ("audio", true),
+        };
         let media = model.media(id)?;
         if media.data.is_empty() {
             let uri = media.link.as_deref().filter(|_| allow_external)?;
             return Some(owner.rels.add(kind, uri, true));
         }
-        let path = if let Some(path) = self.embedded.get(&id) {
+        let path = if let Some(path) = self.embedded.get(&key) {
             path.clone()
         } else {
             let ext = extension(media);
@@ -210,7 +223,7 @@ impl Writer {
             };
             let path = self.next_path(content_type.starts_with("image/"), &ext);
             package.binary(&path, &content_type, media.data.as_ref().clone());
-            self.embedded.insert(id, path.clone());
+            self.embedded.insert(key, path.clone());
             path
         };
         Some(

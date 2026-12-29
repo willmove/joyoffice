@@ -145,7 +145,9 @@ mod tests {
         assert_eq!(exercise_grid(cx), Ok(()));
     }
 
-    fn exercise_grid(cx: &mut TestAppContext) -> Result<(), String> {
+    fn chart_window(
+        cx: &mut TestAppContext,
+    ) -> Result<(gpui::Entity<Viewer>, u64, &mut gpui::VisualTestContext), String> {
         cx.update(|cx| {
             gpui_kit::init(cx);
             crate::apply_theme(joyoffice_ui::ThemePreset::ClassicDark, None, cx);
@@ -176,6 +178,136 @@ mod tests {
             Root::new(view, window, cx)
         });
         let view = viewer.ok_or("viewer missing")?;
+        Ok((view, revision, cx))
+    }
+
+    #[gpui::test]
+    fn chart_gallery_and_transition_sound_share_one_edit_session(cx: &mut TestAppContext) {
+        assert_eq!(exercise_ribbon(cx), Ok(()));
+    }
+
+    fn exercise_ribbon(cx: &mut TestAppContext) -> Result<(), String> {
+        let (view, _, cx) = chart_window(cx)?;
+        cx.simulate_resize(size(px(1330.), px(850.)));
+        let click = |cx: &mut gpui::VisualTestContext, id: &'static str| {
+            cx.update(|w, cx| {
+                w.render_frame(cx);
+                w.click(id, cx);
+            });
+            cx.run_until_parked();
+        };
+        click(cx, "chart-styles");
+        cx.update(|w, cx| {
+            w.render_frame(cx);
+            assert_eq!(
+                w.elements()
+                    .iter()
+                    .filter(|node| node
+                        .author_id()
+                        .is_some_and(|id| id.starts_with("chart-style-option-")))
+                    .count(),
+                48
+            );
+        });
+        cx.update(|w, cx| w.click(("chart-style-option", 42usize), cx));
+        cx.run_until_parked();
+        cx.update(|w, cx| {
+            w.render_frame(cx);
+            let slide = view.read(cx).current_slide().ok_or("slide missing")?;
+            assert!(
+                slide
+                    .shapes
+                    .iter()
+                    .any(|s| matches!(&s.kind,joydeck_model::ShapeKind::Chart(c) if c.style==42))
+            );
+            Ok::<_, String>(())
+        })?;
+        click(cx, "tab-transitions");
+        click(cx, "trans-sound");
+        click(cx, "trans.sound_pick");
+        let tone = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("../../tests/fixtures/joydeck/media/original-tone.wav");
+        cx.simulate_path_prompt_response(|_| Some(vec![tone]));
+        cx.run_until_parked();
+        click(cx, "trans-sound-loop");
+        cx.update(|_, cx| {
+            assert!(
+                view.read(cx)
+                    .current_slide()
+                    .and_then(|s| s.transition.as_ref())
+                    .is_some_and(|t| t.sound.is_some() && t.sound_loop && !t.stop_sound)
+            );
+        });
+        click(cx, "trans-sound");
+        click(cx, "trans.sound_stop");
+        cx.update(|_, cx| {
+            assert!(
+                view.read(cx)
+                    .current_slide()
+                    .and_then(|s| s.transition.as_ref())
+                    .is_some_and(|t| t.sound.is_none() && !t.sound_loop && t.stop_sound)
+            );
+        });
+        click(cx, "trans-sound");
+        click(cx, "trans.sound_none");
+        cx.update(|_, cx| {
+            assert!(
+                view.read(cx)
+                    .current_slide()
+                    .is_some_and(|s| s.transition.is_none())
+            );
+        });
+        Ok(())
+    }
+
+    #[gpui::test]
+    fn insert_media_ribbon_uses_local_file_prompts(cx: &mut TestAppContext) {
+        assert_eq!(exercise_insert(cx), Ok(()));
+    }
+
+    fn exercise_insert(cx: &mut TestAppContext) -> Result<(), String> {
+        let (view, revision, cx) = chart_window(cx)?;
+        cx.simulate_resize(size(px(1680.), px(900.)));
+        let click = |cx: &mut gpui::VisualTestContext, id: &'static str| {
+            cx.update(|w, cx| {
+                w.render_frame(cx);
+                w.click(id, cx)
+            });
+            cx.run_until_parked();
+        };
+        click(cx, "tab-insert");
+        click(cx, "insert-video");
+        cx.simulate_path_prompt_response(|_| None);
+        cx.run_until_parked();
+        cx.update(|_, cx| {
+            assert_eq!(
+                view.read(cx).editor.as_ref().map(|e| e.session.revision()),
+                Some(revision)
+            );
+        });
+        let media = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("../../tests/fixtures/joydeck/media");
+        for (id, name, video) in [
+            ("insert-audio", "original-tone.wav", false),
+            #[cfg(windows)]
+            ("insert-video", "original-h264-aac.mp4", true),
+        ] {
+            if cx.update(|_, cx| view.read(cx).ribbon != RibbonTab::Insert) {
+                click(cx, "tab-insert");
+            }
+            click(cx, id);
+            cx.simulate_path_prompt_response(|_| Some(vec![media.join(name)]));
+            cx.run_until_parked();
+            cx.update(|w,cx|{
+                w.render_frame(cx);
+                let s=view.read(cx);
+                assert!(s.current_slide().is_some_and(|slide|slide.shapes.iter().any(|shape|matches!(&shape.kind,joydeck_model::ShapeKind::Media(clip) if clip.video==video && clip.poster.is_some()))),"{id}: {}",s.message);
+            });
+        }
+        Ok(())
+    }
+    fn exercise_grid(cx: &mut TestAppContext) -> Result<(), String> {
+        let (view, revision, cx) = chart_window(cx)?;
         cx.simulate_resize(size(px(930.), px(760.)));
         cx.update(|w, cx| {
             w.render_frame(cx);

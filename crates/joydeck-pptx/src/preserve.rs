@@ -580,7 +580,8 @@ pub fn export_preserving(
         .ok_or_else(|| error("slide ID space exhausted"))?;
     let mut destinations = BTreeMap::new();
     let mut generated_slides = BTreeMap::new();
-    let mut assets = assets::Assets::new(&pkg);
+    let sound_parts = sound::original_parts(&pkg, &ordered, base);
+    let mut assets = assets::Assets::new(&pkg, sound_parts);
     for (index, slide) in current.slides.iter().enumerate() {
         let binding = bindings
             .iter()

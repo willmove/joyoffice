@@ -5,6 +5,37 @@ pub(super) fn transition(node: &El) -> bool {
     node.is("transition") || (node.is("AlternateContent") && node.find("transition").is_some())
 }
 
+/// Keep the original role when matching by bytes on a preserving save. Scan only
+/// the source slides that actually reference a sound, not every image or video.
+pub(super) fn original_parts(
+    pkg: &super::opc::Package,
+    ordered: &[(El, String)],
+    base: &super::Presentation,
+) -> std::collections::BTreeSet<String> {
+    let mut sounds = std::collections::BTreeSet::new();
+    for ((_, part), slide) in ordered.iter().zip(&base.slides) {
+        if slide.transition.as_ref().and_then(|t| t.sound).is_none() {
+            continue;
+        }
+        let Some(doc) = pkg.xml(part) else { continue };
+        let rels = pkg.rels(part);
+        for tr in doc.root.elements().filter(|e| transition(e)) {
+            let mut nodes = vec![];
+            tr.find_all("snd", &mut nodes);
+            for node in nodes {
+                if let Some(edge) = node
+                    .attr("r:embed")
+                    .and_then(|id| rels.get(id))
+                    .filter(|r| !r.external && r.kind == "audio")
+                {
+                    sounds.insert(super::opc::norm(&edge.target));
+                }
+            }
+        }
+    }
+    sounds
+}
+
 fn unknown_attributes(node: &El, allowed: &[&str]) -> bool {
     node.attrs.iter().any(|(key, _)| {
         !allowed.contains(&key.as_str()) && key != "xmlns" && !key.starts_with("xmlns:")

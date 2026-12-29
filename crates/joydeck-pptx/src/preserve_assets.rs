@@ -7,9 +7,9 @@ pub(super) struct Assets<'a> {
 }
 
 impl<'a> Assets<'a> {
-    pub fn new(original: &'a opc::Package) -> Self {
+    pub fn new(original: &'a opc::Package, sounds: std::collections::BTreeSet<String>) -> Self {
         Self {
-            pictures: content::Pictures::new(original),
+            pictures: content::Pictures::new(original, sounds),
         }
     }
 
@@ -20,7 +20,7 @@ impl<'a> Assets<'a> {
         parts: &mut PartEdits<'_>,
         types: &mut El,
     ) -> Result<String, PptxError> {
-        self.pictures.target(generated, path, parts, types)
+        self.pictures.target(generated, path, parts, types, false)
     }
 
     pub fn rebind(
@@ -48,7 +48,8 @@ impl<'a> Assets<'a> {
                 }
                 edge.target.clone()
             } else {
-                self.picture(generated, &edge.target, parts, types)?
+                self.pictures
+                    .target(generated, &edge.target, parts, types, node.is("snd"))?
             };
             node.set_attr(
                 attribute,
