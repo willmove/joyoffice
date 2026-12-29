@@ -577,9 +577,9 @@
     "target_path": "crates/joydeck-shell/src/helpers.rs",
     "source_sha256": "bfdaa2a67622fde5309842ae12d7a7be1cb6ef3dabd9efd5e7e45d9ed918e5e5",
     "local_changes": "Owned helper lookup, isolated scratch and kill-on-drop approach adapted to Windows and canonical native paths.; R9: cfg-scoped Windows command mutability",
-    "adapted_sha256": "60c962c36b57eff7f665a3caac99ed001a120183cb2848c37ffe19cc1915b744",
+    "adapted_sha256": "23b971b72de2325840f01def50d0e657f261b3e897c61c75f5e0dd3b640a795d",
     "macos_static_video": "Discover the bundled macOS video helper while preserving Windows adapter lookup.",
-    "macos_media_playback": "Discover the bundled macOS AVFoundation media helper alongside the executable and Cargo integration test profile directory.",
+    "macos_media_playback": "Discover the bundled macOS AVFoundation media helper beside the executable and in the Cargo profile for both deps and nested joydeck-shell unit output directories.",
     "windows_embedded_adapters": "Materialize the Cargo-embedded Windows playback, print and video export adapters in each operation's owned scratch directory."
   },
   {
