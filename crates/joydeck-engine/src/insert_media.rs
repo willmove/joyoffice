@@ -1,4 +1,5 @@
 //! One undo unit for an embedded clip, its poster, and click-to-play timing.
+mod container;
 use super::{EditorSnapshot, checked, next_id};
 use joydeck_model::{
     MediaClip, Shape, ShapeId, ShapeKind, Xfrm,
@@ -64,18 +65,15 @@ pub(super) fn check_media_budget(p: &joydeck_model::Presentation) -> Result<(), 
 
 pub(super) fn insert(st: &mut EditorSnapshot, clip: ImportedClip) -> Result<(), String> {
     let video = clip.format == MediaFormat::Mp4;
-    if clip.data.is_empty()
-        || clip.data.len() > MAX_CLIP_BYTES
-        || clip.poster_png.len() > 2 << 20
-        || !clip.poster_png.starts_with(b"\x89PNG\r\n\x1a\n")
+    clip.format.validate_container(&clip.data)?;
+    if clip.poster_png.len() > 2 << 20
         || clip.duration_ms > 3_600_000
         || clip.video_size.is_some() != video
     {
         return Err("invalid or oversized local media".into());
     }
-    if clip.format == MediaFormat::Wav {
-        super::validate_pcm_wav(&clip.data)?;
-    }
+    super::content::validate_png(&clip.poster_png, 640, 360, 4 << 20)
+        .map_err(|e| format!("invalid clip poster: {e}"))?;
     let page = st.selection.page;
     let p = Arc::make_mut(&mut st.model);
     let w = checked(p.slide_size.width)?;
