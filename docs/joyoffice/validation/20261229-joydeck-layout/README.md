@@ -57,7 +57,9 @@ python -X utf8 "$dir/combinations.py" ./target/chart-check --native --readback .
 
 [Linux x64](https://github.com/willmove/joyoffice/actions/runs/52543378008/job/162566672470) 和 [Linux ARM64](https://github.com/willmove/joyoffice/actions/runs/52543378008/job/162566672291) 的桌面作业均通过。两份日志中 `JOYDECK_REQUIRE_MEDIA=1` 生效，视频定位与合成、重开点选第二个海报、压缩媒体预检、切换声暂停循环及停止在普通和 validation 两轮各通过一次。CI 只计自动化，macOS 和 Linux 实体设备仍待补验。
 
+2026-12-30 在 `361d7d88` 同步 [macOS 辅助程序查找修复](../../../joydeck/evidence/R8-NVDA-MEDIA/README.md)。[修复后的桌面回归](https://github.com/willmove/joyoffice/actions/runs/52577781111)以 AVFoundation 后端、非空视频合成帧和真实时钟推进作为验收条件。作业被取消或缺少运行器均不计通过。
+
 ## 回归结果
 
-- Windows 开启 `JOYDECK_REQUIRE_MEDIA=1` 运行 `cargo xtask check joydeck --validation` 及 `cargo xtask build joydeck`。格式、Clippy、构建通过，1,269 项通过、0 失败。按仓库默认设置忽略 1 项依赖 NSIS 3.11 及匹配运行库的安装升级测试。
+- Windows 开启 `JOYDECK_REQUIRE_MEDIA=1` 运行 `cargo xtask check joydeck --validation` 及 `cargo xtask build joydeck`。格式、Clippy、构建通过，1,270 项通过、0 失败。按仓库默认设置忽略 1 项依赖 NSIS 3.11 及匹配运行库的安装升级测试。
 - R1 注册表对账保留 329 个上游 ID。R1 至 R7 共 128 次可执行检查，另有 76 次 MCP 响应通过。20 项工程脚本测试通过。文档和命令矩阵按实际入口更新，父任务状态总数不变。
