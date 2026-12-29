@@ -44,6 +44,9 @@ fn recolor(
     from: Option<ModernChartStyle>,
     to: Option<ModernChartStyle>,
 ) -> Result<(), PptxError> {
+    if owner.children_named("spPr").nth(1).is_some() {
+        return Err(invalid());
+    }
     if let Some(old) = owner.child("spPr") {
         let Some(from) = from else { return Ok(()) };
         if old != &shape(from, index)? {
