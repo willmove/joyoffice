@@ -1,0 +1,134 @@
+{
+  "viewport": [
+    930,
+    760
+  ],
+  "theme": "dark",
+  "actions": [
+    "notes",
+    "edit data",
+    "click",
+    "Tab",
+    "Shift+Tab",
+    "Escape",
+    "Enter",
+    "apply"
+  ],
+  "uia": [
+    {
+      "id": "speaker-notes",
+      "name": "演讲备注",
+      "focused": true,
+      "notesFocused": true
+    },
+    {
+      "id": "chart-grid-0-1",
+      "name": "系列 1",
+      "focused": true,
+      "notesFocused": false
+    },
+    {
+      "id": "chart-grid-2-1",
+      "name": "类别 2，系列 1",
+      "focused": true,
+      "notesFocused": false,
+      "value": "9"
+    },
+    {
+      "id": "chart-grid-2-2",
+      "name": "类别 2，系列 2",
+      "focused": true,
+      "notesFocused": false,
+      "value": "4.1"
+    },
+    {
+      "id": "chart-grid-2-1",
+      "name": "类别 2，系列 1",
+      "focused": true,
+      "notesFocused": false,
+      "value": "9"
+    },
+    {
+      "id": "chart-data",
+      "name": "编辑数据",
+      "focused": true,
+      "notesFocused": false
+    },
+    {
+      "id": "chart-grid-0-1",
+      "name": "系列 1",
+      "focused": true,
+      "notesFocused": false
+    },
+    {
+      "id": "chart-data",
+      "name": "编辑数据",
+      "focused": true,
+      "notesFocused": false
+    }
+  ],
+  "windowToolFocus": "speaker-notes",
+  "fileSHA256": "d443ab8b861073a94dc5e1c8bb1f59899ed62561081838713e2c4a02ebc0b05b",
+  "native": [
+    {
+      "product": "MS",
+      "version": "16.0",
+      "build": "20625",
+      "pages": [
+        {
+          "page": 1,
+          "transition": 0,
+          "sound": 0,
+          "soundName": null,
+          "loop": 0,
+          "clips": [],
+          "charts": []
+        },
+        {
+          "page": 2,
+          "transition": 0,
+          "sound": 1,
+          "soundName": null,
+          "loop": 0,
+          "clips": [],
+          "charts": [
+            {
+              "style": 42,
+              "type": 51
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "product": "WPS",
+      "version": "12.0",
+      "build": "12.1.0.30323",
+      "pages": [
+        {
+          "page": 1,
+          "transition": 0,
+          "sound": 0,
+          "soundName": null,
+          "loop": 0,
+          "clips": [],
+          "charts": []
+        },
+        {
+          "page": 2,
+          "transition": 0,
+          "sound": 1,
+          "soundName": null,
+          "loop": 0,
+          "clips": [],
+          "charts": [
+            {
+              "style": 42,
+              "type": 51
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

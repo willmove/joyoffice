@@ -37,4 +37,4 @@ pwsh.exe -NoProfile -File scripts/joydeck/check-grid-focus.ps1 -OwnerProcessId $
 | Shift+Tab | `chart-grid-2-1` |
 | Esc 退出，或重新打开后点「应用」 | `chart-data` |
 
-该脚本对比系统 `FocusedElement`、指定窗口内唯一的 `HasKeyboardFocus` 节点与预期 ID，另检查备注节点及可选的输入值。桌面已锁定，本次尚未执行上述 Windows UIA 实窗检查或实际读屏验证。
+该脚本对比系统 `FocusedElement`、指定窗口内唯一的 `HasKeyboardFocus` 节点与预期 ID，另检查备注节点及可选的输入值。分支验证时桌面锁定。随后在集成构建的 Windows 深色实窗执行上述检查，加测 Esc 后按 Enter 重开，再点「应用」。[8 步原始数据](../../../joyoffice/validation/20261229-joydeck-media/desktop.json)均通过。实窗样本两格为 9 和 4.1。窗口工具的 focused_element 字段始终显示备注，同一时刻 Windows UIA 报告的唯一键盘焦点与可见输入框一致。实际读屏播报尚未验证。
