@@ -7,7 +7,7 @@ pub(super) const STYLE_REL: &str =
     "http://schemas.microsoft.com/office/2011/relationships/chartStyle";
 pub(super) const PALETTE_REL: &str =
     "http://schemas.microsoft.com/office/2011/relationships/chartColorStyle";
-const NS_STYLE: &str = "http://schemas.microsoft.com/office/drawing/2012/chartStyle";
+pub(super) const NS_STYLE: &str = "http://schemas.microsoft.com/office/drawing/2012/chartStyle";
 
 pub(super) fn ensure(
     package: &mut PackageOut,
@@ -38,6 +38,41 @@ pub(super) fn ensure(
     }
 }
 
+// CT_ChartStyle has one required entry per role, in schema order.
+pub(super) const ROLES: [&str; 31] = [
+    "axisTitle",
+    "categoryAxis",
+    "chartArea",
+    "dataLabel",
+    "dataLabelCallout",
+    "dataPoint",
+    "dataPoint3D",
+    "dataPointLine",
+    "dataPointMarker",
+    "dataPointMarkerLayout",
+    "dataPointWireframe",
+    "dataTable",
+    "downBar",
+    "dropLine",
+    "errorBar",
+    "floor",
+    "gridlineMajor",
+    "gridlineMinor",
+    "hiLoLine",
+    "leaderLine",
+    "legend",
+    "plotArea",
+    "plotArea3D",
+    "seriesAxis",
+    "seriesLine",
+    "title",
+    "trendline",
+    "trendlineLabel",
+    "upBar",
+    "valueAxis",
+    "wall",
+];
+
 fn style() -> Vec<u8> {
     let mut xml = W::new();
     xml.open(
@@ -47,40 +82,7 @@ fn style() -> Vec<u8> {
             .a("xmlns:a", NS_A)
             .a("id", 410),
     );
-    // CT_ChartStyle has one required entry per role, in schema order.
-    for name in [
-        "axisTitle",
-        "categoryAxis",
-        "chartArea",
-        "dataLabel",
-        "dataLabelCallout",
-        "dataPoint",
-        "dataPoint3D",
-        "dataPointLine",
-        "dataPointMarker",
-        "dataPointMarkerLayout",
-        "dataPointWireframe",
-        "dataTable",
-        "downBar",
-        "dropLine",
-        "errorBar",
-        "floor",
-        "gridlineMajor",
-        "gridlineMinor",
-        "hiLoLine",
-        "leaderLine",
-        "legend",
-        "plotArea",
-        "plotArea3D",
-        "seriesAxis",
-        "seriesLine",
-        "title",
-        "trendline",
-        "trendlineLabel",
-        "upBar",
-        "valueAxis",
-        "wall",
-    ] {
+    for name in ROLES {
         let tag = format!("cs:{name}");
         if name == "dataPointMarkerLayout" {
             xml.empty(&tag, A::new().a("symbol", "circle").a("size", 5));

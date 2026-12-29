@@ -34,6 +34,9 @@ use plot_segments::clip_seg;
 
 /// Automatic colour of series or point `i`.
 pub fn series_color(ctx: &Ctx, c: &Chart, i: usize) -> Rgba {
+    if let Some(design) = c.design.modern().filter(|d| d.supported(c.kind)) {
+        return ctx.color(&design.series(i), None);
+    }
     let style = if c.palette.starts_with("monochrome") {
         3
     } else {
@@ -414,24 +417,31 @@ fn draw_inner(ctx: &mut RenderContext, rctx: &Ctx, c: &Chart, frame: ChartFrame<
     }
     // The file's text sizes when it has them (PowerPoint draws chart text at them); otherwise a size
     // that suits the chart.
+    let modern = c.design.modern().filter(|d| d.supported(c.kind));
+    let emphasized = modern.is_some_and(|s| s.style == 202);
     let base = c
         .text_size
+        .or_else(|| modern.map(|s| s.size(9) as f64 / 100.))
         .unwrap_or_else(|| (h.min(w) / 22.0).clamp(7.0, 18.0));
-    let title_size = c.title_size.unwrap_or(base * 1.4);
+    let title_size = c
+        .title_size
+        .or_else(|| modern.map(|s| s.title_size() as f64 / 100.))
+        .unwrap_or(base * 1.4);
     let mut area = Rect::new(w * 0.04, h * 0.04, w * 0.96, h * 0.96);
     if let Some(t) = &c.title {
+        let caps = emphasized.then(|| t.to_uppercase());
         label(
             ctx,
             rctx,
             m,
-            t,
+            caps.as_deref().unwrap_or(t),
             Rect::new(0.0, area.y0, w, area.y0 + title_size * 1.3),
             LabelStyle {
                 size: title_size,
                 align: Align::Center,
                 anchor: Anchor::Top,
                 col: text_col,
-                bold: false,
+                bold: emphasized,
             },
         );
         area.y0 += title_size * 1.7;

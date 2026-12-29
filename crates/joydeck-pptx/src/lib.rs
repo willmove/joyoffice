@@ -38,6 +38,7 @@ mod maps;
 mod master_part;
 mod media_part;
 mod model3d_part;
+mod modern_chart;
 mod opc;
 mod package_writer;
 mod png;

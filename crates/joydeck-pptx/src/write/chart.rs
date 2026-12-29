@@ -127,12 +127,14 @@ pub(crate) fn retained(chart: &Chart) -> Option<Vec<u8>> {
     let raw = chart.raw.as_ref()?;
     let mut doc = crate::xml::parse(raw.as_bytes()).ok()?;
     let mut resolved = doc.root.clone();
+    crate::modern_chart::normalize_original(&mut resolved, chart).ok()?;
     crate::read::resolve_mc(&mut resolved, 0);
     let original = crate::read::chart_from_el(&resolved)?;
     let mut current = chart.clone();
     current.raw = None;
     current.kept = Default::default();
     current.style = original.style;
+    current.design = original.design;
     if original != current {
         return None;
     }

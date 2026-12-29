@@ -273,7 +273,7 @@
       "source_path": "crates/model/src/chart.rs",
       "source_sha256": "116161d8208a9e578fc85bb4c1e099e4a1c1289cee9b84245a9f85d9dc67d870",
       "target_path": "crates/joydeck-model/src/chart.rs",
-      "adapted_sha256": "62caee497915cb338d43731c28fd698ab31fb91cd48c0563ca01509ed092ca4e",
+      "adapted_sha256": "5855602a8e816a3d403fc6f1243b7b41f1983be66432c07d46344f2835410c9c",
       "changes": [
         "crate/import namespace deckcraft -> joydeck",
         "LF normalization",
@@ -284,7 +284,8 @@
         "Bucket ChartEx box observations by category and compute finite quartiles, fences and means.",
         "Replace the histogram and Pareto frequency and axis projection with chart/histogram.rs.",
         "Retain ChartEx bin limits and region value colors in the chart model.",
-        "Retain the native ChartEx region value-color stop count when rebuilding a chart."
+        "Retain the native ChartEx region value-color stop count when rebuilding a chart.",
+        "Bind validated modern chart style and color parts to the chart model, rendering and writeback."
       ]
     },
     {
@@ -1327,7 +1328,7 @@
       "source_path": "crates/render/src/chart.rs",
       "source_sha256": "e38397bb713239f024179b35c7ee404c5d749403f792361769353f8a37e2abd1",
       "target_path": "crates/joydeck-render/src/chart.rs",
-      "adapted_sha256": "681e87de4dd91a5d1833838c8592b8f33b5c4be2c0daae134727210272f26f87",
+      "adapted_sha256": "42a270ab0e818bd1c94890c728003211cddc4204ed0ea2b9fc180bbe27f305b1",
       "changes": [
         "namespace and dependency alignment",
         "test assertion scope",
@@ -1340,7 +1341,8 @@
         "JoyDeck circular_series.rs computes pie and doughnut geometry.",
         "Use the JoyDeck renderer for independently measured DrawingML presets.",
         "Route radar and stock marks through the JoyDeck chart renderer.",
-        "Share built-in chart style previews with rendering and connect the chart design gallery to the editor."
+        "Share built-in chart style previews with rendering and connect the chart design gallery to the editor.",
+        "Bind validated modern chart style and color parts to the chart model, rendering and writeback."
       ]
     },
     {
@@ -1970,7 +1972,7 @@
       "source_path": "crates/pptx/src/lib.rs",
       "source_sha256": "7886430c0095c036472d8a84d8b4d2eccf001b0c8660e5c2b43572f6a0f79c1f",
       "target_path": "crates/joydeck-pptx/src/lib.rs",
-      "adapted_sha256": "e75fc71384f71ce7d9651cbdf08d47ad3ea86b4c0bcd78599c2dcb9a12537a10",
+      "adapted_sha256": "39c20f89da3e5c7940b144339382634173e55ac5a9e801b8cb9086e8d201f023",
       "changes": [
         "namespace and dependency alignment",
         "test assertion scope",
@@ -1987,7 +1989,8 @@
         "Replace the inherited XML DOM and output with first-party tree and writer modules.",
         "Register the generated OPC inventory writer and the table style codec.",
         "Route custom DrawingML geometry through the first-party path codec.",
-        "Read classic chart style numbers and preserve the matching Office 2010 choice and DrawingML fallback."
+        "Read classic chart style numbers and preserve the matching Office 2010 choice and DrawingML fallback.",
+        "Bind validated modern chart style and color parts to the chart model, rendering and writeback."
       ],
       "safety_integration": "Register footer import and preservation regression tests (d28049dc)."
     },
@@ -2084,7 +2087,7 @@
       "source_path": "crates/pptx/src/read/shapes.rs",
       "source_sha256": "9df34bf672f801a9fe96569f10829fa82486d39b225c9231da2adbb0b4ced9f8",
       "target_path": "crates/joydeck-pptx/src/read/shapes.rs",
-      "adapted_sha256": "a61ee9893cf472d5ec3b59e14d299442988ab2691a41f39f7ca21dc164d97791",
+      "adapted_sha256": "3a61054526ceedc4f025cfa3dffd690fa9ee00a13441a68b8d219811a614a151",
       "changes": [
         "namespace and dependency alignment",
         "test assertion scope",
@@ -2094,7 +2097,8 @@
         "Use the same bounded preset reader to verify preservation writes.",
         "Read table frames and chart sidecars through the new part readers.",
         "Route shape geometry, rich text, diagrams and Office 3-D payloads through the DrawingML exchange codecs.",
-        "Route audio and video metadata through the shared media part codec."
+        "Route audio and video metadata through the shared media part codec.",
+        "Bind validated modern chart style and color parts to the chart model, rendering and writeback."
       ]
     },
     {
@@ -2170,7 +2174,7 @@
       "source_path": "crates/pptx/src/write/chart.rs",
       "source_sha256": "200e062c4bd2928c99200b4eb36004367be3f5923656e276fee393f4d728d4a9",
       "target_path": "crates/joydeck-pptx/src/write/chart.rs",
-      "adapted_sha256": "22572f9181067a79af9268d676d4fd8d3f566b65d0f9bb5fa50f386d83a75b1b",
+      "adapted_sha256": "be1f0cbc546da1fa330fa3dcf3f6551df7fd2756c1166836b24366bb94b52b84",
       "changes": [
         "namespace and dependency alignment",
         "test assertion scope",
@@ -2178,7 +2182,8 @@
         "R1: JoyOffice pinned APIs; scoped test/style lint adaptation; rustfmt/LF; see R1 evidence for renderer budgets, font asset replacement and deferred engine integration tests",
         "Use the first-party sparse point writer and relocatable chart sidecars.",
         "Delegate classic chart series and axes to the new codecs. Emit workbook references when emitting the chart space.",
-        "Read classic chart style numbers and preserve the matching Office 2010 choice and DrawingML fallback."
+        "Read classic chart style numbers and preserve the matching Office 2010 choice and DrawingML fallback.",
+        "Bind validated modern chart style and color parts to the chart model, rendering and writeback."
       ]
     },
     {
@@ -2248,7 +2253,7 @@
       "source_path": "crates/pptx/src/write.rs",
       "source_sha256": "ca721cabd36b0853a69a1f2e69cf02211100fe1b4f499ced1c066a3321a92e65",
       "target_path": "crates/joydeck-pptx/src/write.rs",
-      "adapted_sha256": "f34fc39f8b94edcb53f443a75cbbbb8de0d40862d0a5b55dad5fed4785bb2a6d",
+      "adapted_sha256": "0f2757404a9a5c422c3673085b7adbb2f1ed26d42b23b9fc66f9c9a16bb6329f",
       "changes": [
         "namespace and dependency alignment",
         "test assertion scope",
@@ -2263,7 +2268,8 @@
         "Route object effects and their timing nodes through the PresentationML sequence codec.",
         "Use one comment representation per presentation and share the actual slide shape id mapping with the thread writer.",
         "JD-701: keep motion preset direction and bound expanded paragraph effects",
-        "JD-305: retain the suppressed title-slide footer policy in new PPTX output."
+        "JD-305: retain the suppressed title-slide footer policy in new PPTX output.",
+        "Bind validated modern chart style and color parts to the chart model, rendering and writeback."
       ],
       "dynamic_text_fields": "Support atomic dynamic text fields, native authoring, and separate rendered/source offsets.",
       "daily_editing_20261229": "Write separate clip and transition-sound package parts for identical WAV data."

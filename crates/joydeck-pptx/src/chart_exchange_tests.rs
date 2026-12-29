@@ -48,6 +48,132 @@ fn sheet(archive: &Package, owner: &str) -> Doc {
 }
 
 #[test]
+fn matching_ids_do_not_authorize_custom_or_ambiguous_styles()
+-> Result<(), Box<dyn std::error::Error>> {
+    use joydeck_model::chart::{ChartDesign, ModernChartStyle};
+    let mut chart = Chart::sample(ChartType::Column);
+    let design = ModernChartStyle {
+        style: 201,
+        color: 13,
+        compact: false,
+    };
+    chart.design = ChartDesign::Modern(design);
+    let mut doc = crate::import(&crate::export(&chart_document(chart))?)?;
+    let chart = only_chart(&mut doc);
+    let role = chart
+        .kept
+        .parts
+        .iter_mut()
+        .find(|p| p.content_type.ends_with("chartstyle+xml"))
+        .ok_or("style")?;
+    role.bytes = std::str::from_utf8(&role.bytes)?
+        .replace("1197", "1195")
+        .replace("1862", "1860")
+        .into_bytes();
+    assert_eq!(crate::modern_chart::recognized(chart), Some(design));
+    let mut duplicate = chart.clone();
+    let link = duplicate
+        .kept
+        .rels
+        .iter()
+        .find(|e| e.rel_type == STYLE_REL)
+        .ok_or("relationship")?
+        .clone();
+    duplicate.kept.rels.push(link);
+    assert!(crate::modern_chart::recognized(&duplicate).is_none());
+    let palette = chart
+        .kept
+        .parts
+        .iter_mut()
+        .find(|p| p.content_type.ends_with("chartcolorstyle+xml"))
+        .ok_or("palette")?;
+    palette.bytes = std::str::from_utf8(&palette.bytes)?
+        .replace("accent6", "accent3")
+        .into_bytes();
+    assert!(crate::modern_chart::recognized(chart).is_none());
+    assert!(crate::modern_chart::Change::new(chart).is_err());
+    Ok(())
+}
+
+#[test]
+fn modern_chart_parts_render_all_roles_and_survive_relocation()
+-> Result<(), Box<dyn std::error::Error>> {
+    use joydeck_model::chart::{ChartDesign, ModernChartStyle};
+    let custom = joydeck_model::Fill::solid(joydeck_model::ColorRef::rgb(
+        joydeck_model::Rgba::rgb(22, 43, 120),
+    ));
+    for kind in [ChartType::Column, ChartType::Line, ChartType::Pie] {
+        for &style in ModernChartStyle::styles(kind) {
+            for color in ModernChartStyle::PALETTES {
+                let mut source = Chart::sample(kind);
+                source.title = Some("Revenue".into());
+                let design = ModernChartStyle {
+                    style,
+                    color,
+                    compact: false,
+                };
+                source.design = ChartDesign::Modern(design);
+                if kind == ChartType::Column {
+                    source.series[1].fill = Some(custom.clone());
+                }
+                let bytes = crate::export(&chart_document(source.clone()))?;
+                let pkg = Package::open(&bytes)?;
+                let owner = "ppt/charts/chart1.xml";
+                let original = pkg.xml(owner).ok_or("chart")?.root;
+                let pr = original
+                    .path(&["chart", "title", "tx", "rich", "p", "pPr", "defRPr"])
+                    .ok_or("title defaults")?;
+                assert_eq!(pr.u32("sz"), Some(design.title_size()));
+                assert_eq!(
+                    pr.child("latin").and_then(|e| e.attr("typeface")),
+                    Some("+mn-lt")
+                );
+                let style_path = resolve(&pkg, owner, STYLE_REL).target;
+                let style_xml = pkg.xml(&style_path).ok_or("style")?.root;
+                assert_eq!(style_xml.u32("id"), Some(style));
+                assert_eq!(style_xml.elements().count(), 31);
+                assert_eq!(
+                    style_xml
+                        .path(&["dataPoint", "fillRef", "styleClr"])
+                        .and_then(|e| e.attr("val")),
+                    Some("auto")
+                );
+                let color_path = resolve(&pkg, owner, PALETTE_REL).target;
+                let palette = pkg.xml(&color_path).ok_or("palette")?.root;
+                assert_eq!(palette.u32("id"), Some(color));
+                assert_eq!(palette.children_named("variation").count(), 9);
+                assert_eq!(
+                    palette.child("schemeClr").and_then(|e| e.attr("val")),
+                    Some(if color == 13 { "accent6" } else { "accent1" })
+                );
+                let mut reopened = crate::import(&bytes)?;
+                let chart = only_chart(&mut reopened);
+                assert_eq!(chart.design, source.design);
+                assert_eq!(chart.series[0].values, source.series[0].values);
+                assert!(chart.series[0].point_fills.is_empty());
+                if kind == ChartType::Column {
+                    assert_eq!(chart.series[1].fill.as_ref(), Some(&custom));
+                }
+                let mut relocated = crate::import(&crate::export(&reopened)?)?;
+                let after = only_chart(&mut relocated);
+                assert_eq!(after.design, source.design);
+                assert_eq!(after.series[0].values, source.series[0].values);
+                assert_eq!(
+                    after
+                        .kept
+                        .rels
+                        .iter()
+                        .filter(|r| r.rel_type == STYLE_REL || r.rel_type == PALETTE_REL)
+                        .count(),
+                    2
+                );
+            }
+        }
+    }
+    Ok(())
+}
+
+#[test]
 fn classic_styles_use_paired_office_values_and_preserve_data()
 -> Result<(), Box<dyn std::error::Error>> {
     let mut source = Chart::sample(ChartType::Column);

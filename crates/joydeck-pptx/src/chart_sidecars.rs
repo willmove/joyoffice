@@ -177,6 +177,7 @@ pub(super) fn write(
     chart: &Chart,
     next: &mut u32,
     rebuilt: bool,
+    change: crate::modern_chart::Change,
 ) -> RelsOut {
     if chart.kept.rels.is_empty() {
         return RelsOut::default();
@@ -185,6 +186,7 @@ pub(super) fn write(
         .kept
         .rels
         .iter()
+        .filter(|rel| !change.replaces(&rel.rel_type))
         .filter(|rel| {
             !rebuilt || (!rel.external && matches!(rel.rel_type.as_str(), STYLE_REL | PALETTE_REL))
         })
@@ -195,7 +197,7 @@ pub(super) fn write(
         .iter()
         .map(|part| (opc::norm(&part.name), part))
         .collect();
-    let selection = rebuilt.then(|| reachable(&direct, &originals));
+    let selection = (rebuilt || change.changed()).then(|| reachable(&direct, &originals));
     let mut renamed = HashMap::new();
     let mut moved = Vec::new();
     for part in chart.kept.parts.iter().filter(|part| payload(part)) {

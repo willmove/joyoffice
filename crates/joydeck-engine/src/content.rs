@@ -179,6 +179,10 @@ pub enum ContentAction {
     ChartStyle {
         style: u32,
     },
+    ModernChartStyle {
+        style: u32,
+        color: u32,
+    },
     ChartType {
         chart_type: chart::ChartType,
     },
@@ -254,10 +258,18 @@ fn insertable(kind: chart::ChartType) -> bool {
 impl ContentAction {
     /// Modern chart style parts have their own identifiers and take precedence over c:style.
     pub fn chart_style_editable(c: &Chart) -> bool {
-        category_chart(c).is_ok()
-            && !c.kept.rels.iter().any(|rel| {
-                rel.rel_type.ends_with("/chartStyle") || rel.rel_type.ends_with("/chartColorStyle")
-            })
+        category_chart(c).is_ok() && (!c.has_style_parts() || !c.design.is_original())
+    }
+
+    pub fn modern_chart_styles(c: &Chart) -> &'static [u32] {
+        if Self::chart_style_editable(c)
+            && !c.series.is_empty()
+            && c.series.iter().all(|s| s.kind.is_none_or(|k| k == c.kind))
+        {
+            chart::ModernChartStyle::styles(c.kind)
+        } else {
+            &[]
+        }
     }
 
     /// Sparse, date and large category ranges keep the individual value editor.
@@ -1101,6 +1113,28 @@ fn edit(st: &mut EditorSnapshot, action: &ContentAction) -> Result<(), String> {
                         return Err("choose style 1–48 for a classic category chart".into());
                     }
                     chart.style = *style;
+                    chart.design = if chart.has_style_parts() {
+                        chart::ChartDesign::Classic
+                    } else {
+                        chart::ChartDesign::Original
+                    };
+                }
+                ContentAction::ModernChartStyle { style, color } => {
+                    let ShapeKind::Chart(chart) = &mut s.kind else {
+                        return Err("select a chart".into());
+                    };
+                    if !ContentAction::modern_chart_styles(chart).contains(style)
+                        || !chart::ModernChartStyle::PALETTES.contains(color)
+                    {
+                        return Err("choose an available modern chart style and palette".into());
+                    }
+                    chart.design = chart::ChartDesign::Modern(chart::ModernChartStyle {
+                        style: *style,
+                        color: *color,
+                        compact: chart.design.modern().is_some_and(|s| s.compact),
+                    });
+                    // The three multi-accent palettes have the same classic fallback.
+                    chart.style = 2;
                 }
                 ContentAction::ChartType { chart_type } => {
                     if !supported_chart(*chart_type) {
@@ -1110,6 +1144,12 @@ fn edit(st: &mut EditorSnapshot, action: &ContentAction) -> Result<(), String> {
                         return Err("select a chart".into());
                     };
                     category_chart(chart)?;
+                    if chart.kind != *chart_type
+                        && (chart.design.modern().is_some()
+                            || (chart.has_style_parts() && chart.design.is_original()))
+                    {
+                        return Err("choose a classic style before converting this chart".into());
+                    }
                     chart.kind = *chart_type;
                 }
                 _ => return Err("unsupported content edit".into()),
@@ -1623,6 +1663,49 @@ mod tests {
                 }
             })?);
         }
+        Ok(())
+    }
+    #[test]
+    fn modern_styles_require_matching_families_and_undo_atomically() -> Result<(), String> {
+        use chart::ChartType;
+        let mut s = session();
+        let choose = |style, color| Command::Content {
+            action: ContentAction::ModernChartStyle { style, color },
+        };
+        assert!(s.execute(choose(201, 13)).is_err());
+        assert!(s.execute(Command::Content {
+            action: ContentAction::InsertChart {
+                chart_type: ChartType::Column,
+                title: None,
+                series_names: vec![],
+            },
+        })?);
+        let before = s.snapshot();
+        for (style, color) in [(42, 13), (227, 10), (251, 11), (201, 17), (210, 11)] {
+            assert!(s.validate(choose(style, color)).is_err());
+            assert!(s.execute(choose(style, color)).is_err());
+        }
+        assert!(Arc::ptr_eq(&before.model, &s.snapshot().model));
+        assert!(s.execute(choose(202, 13))?);
+        let edited = s.snapshot();
+        assert_eq!(before.selection, edited.selection);
+        assert!(!s.execute(choose(202, 13))?);
+        assert!(
+            s.execute(Command::Content {
+                action: ContentAction::ChartType {
+                    chart_type: ChartType::Pie
+                },
+            })
+            .is_err()
+        );
+        assert!(s.execute(Command::Undo)?);
+        assert!(Arc::ptr_eq(&before.model, &s.snapshot().model));
+        assert!(s.execute(Command::Redo)?);
+        assert!(Arc::ptr_eq(&edited.model, &s.snapshot().model));
+        assert!(s.execute(Command::Content {
+            action: ContentAction::ChartStyle { style: 2 },
+        })?);
+        assert_eq!(s.snapshot().model, before.model);
         Ok(())
     }
     #[test]
