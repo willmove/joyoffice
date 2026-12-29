@@ -30,6 +30,7 @@ mod recovery_io;
 pub mod show;
 pub mod show_media;
 pub mod show_render;
+pub mod show_sound;
 #[cfg(test)]
 #[allow(
     clippy::unwrap_used,

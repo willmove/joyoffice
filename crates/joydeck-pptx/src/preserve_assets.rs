@@ -43,7 +43,7 @@ impl<'a> Assets<'a> {
                 .filter(|edge| edge.kind == kind)
                 .ok_or_else(|| error("missing generated drawing resource relationship"))?;
             let target = if edge.external {
-                if !matches!(kind, "audio" | "video") {
+                if node.is("snd") || !matches!(kind, "audio" | "video") {
                     return Err(error("edited linked resources need .joydeck Save As"));
                 }
                 edge.target.clone()
@@ -154,6 +154,7 @@ fn role(node: &El) -> Option<(&'static str, &'static str)> {
         "a:blip" => Some(("r:embed", "image")),
         "a:videoFile" => Some(("r:link", "video")),
         "a:audioFile" => Some(("r:link", "audio")),
+        "p:snd" => Some(("r:embed", "audio")),
         "p14:media" => Some(("r:embed", "media")),
         _ => None,
     }

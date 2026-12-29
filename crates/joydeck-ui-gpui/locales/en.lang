@@ -452,6 +452,13 @@ pres_theme.default_hint = Built-in Presentation Theme
 
 # === Transitions Tab ===
 trans.group.preview = Preview
+trans.sound = Sound
+trans.sound_none = No sound
+trans.sound_stop = Stop previous sound
+trans.sound_pick = Other sound (PCM WAV)…
+trans.sound_loop = Loop until next sound
+trans.sound_invalid = Cannot load transition sound. Choose a PCM WAV file up to 16 MiB.
+trans.sound_stale = The document or current slide changed. Choose the sound again.
 trans.group.style = Transition to This Slide
 trans.group.timing = Timing
 trans.preview = Preview

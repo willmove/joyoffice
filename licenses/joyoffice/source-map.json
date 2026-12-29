@@ -174,7 +174,7 @@
     "target_path": "crates/joydeck-ui-gpui/src/viewer.rs",
     "source_sha256": "249104bdece51947664a50fe4b8166f358662e78d0000ed7d0024b10fade5584",
     "tab_stops_20261227": "Register the paragraph tab stop dialog.",
-    "adapted_sha256": "7d5272ef195995f638771dd18980b80af9a4bd26f2cf4f35a061a1f5df7e1c29",
+    "adapted_sha256": "b0037de543531a3718265552373fca7c853031115f488e9771d96db705c32db8",
     "notes_pane_resize": "2026-12-24: notes pane height state, divider drag gesture registration and fit/canvas height offsets follow the draggable divider.",
     "local_changes": "Reuse asynchronous read-only viewer, generation guards, cancellation, virtual thumbnail rail and bounded cache; adapt to DeckCraft model and shared CPU renderer; R1 branding and aspect fit; upstream validation modules deferred; R1 rustfmt and bounded reader/CPU-renderer/palette/notes adapters as applicable; R2 editable viewer adapter, background save/recovery, command-driven gestures, coordinate anchoring and close guard; rustfmt; R4/R5 scene/content workspace adaptation; R6/R7 adapter additions and repository rustfmt/LF normalization.; R8 native editor, clipboard or product package version adaptation; R9-UI1 native formatting controls and schema-2 validation/history compatibility (see slice evidence); 2026-11-11: shared application theme catalog, persistent preset selection and palette projection; preserve document colors and original source identity Store the selected JoyDeck ribbon tab by command identity.",
     "r9_ui2_adaptation": "Formatting, desktop control and reviewed preservation validation; LF source representation.",
@@ -201,16 +201,18 @@
     "changes": [
       "JD-305: wire format painter, slide placeholder reset and change case into the Home ribbon (2026-12-25)"
     ],
-    "home_editing_review": "2026-12-26: Cancel the armed format painter before closing inline editing."
+    "home_editing_review": "2026-12-26: Cancel the armed format painter before closing inline editing.",
+    "daily_editing_20261229": "Register slide transition sound controls."
   },
   {
     "source_commit": "a973f75d7d58ab8dd5f05b0e3db5f0c53137d57d",
     "source_path": "crates/joydeck-platform/src/files.rs",
     "target_path": "crates/joydeck-shell/src/platform.rs",
     "source_sha256": "fa05e64cb6b044a0db850990889d8ead4b0012339aad9133ed9cb381d1485496",
-    "adapted_sha256": "9cdbf7189b723fd7af2115d8875f5a010167121670e342d1d52d943b0306dca5",
+    "adapted_sha256": "c109aade07385f9d42da34173225455ba8557088e3610c13aea25dfeccfd7d0e",
     "local_changes": "R2 adapt bounded IO/fingerprints and leased revision recovery to encoded JoyDeck v2 packages; recovery indexes read under bound; tests replaced by new-model integration tests; R2 editable viewer adapter, background save/recovery, command-driven gestures, coordinate anchoring and close guard; rustfmt; R4/R5 scene/content workspace adaptation; R8 native editor, clipboard or product package version adaptation",
-    "r9_ui2_adaptation": "Selection formatting, native workspace/review/control and migration changes; source fingerprint retained."
+    "r9_ui2_adaptation": "Selection formatting, native workspace/review/control and migration changes; source fingerprint retained.",
+    "daily_editing_20261229": "Load bounded PCM clips and keep local paths out of slide history."
   },
   {
     "source_commit": "a973f75d7d58ab8dd5f05b0e3db5f0c53137d57d",
@@ -557,7 +559,7 @@
     "target_path": "crates/joydeck-ui-gpui/src/slideshow.rs",
     "source_sha256": "ba57a296c7911ccd7767e4b655906fb1cc9b479ccc0f4e442f00e878acb1e17c",
     "local_changes": "Audience/presenter ownership, separate clocks/windows and media worker adapted to new immutable model; new GPUI controls, frame guards and CPU rendering.; 2026-11-13: device-pixel slideshow targets, single-flight resolution-aware invalidation and bounded static media raster reuse; retain animation, transition and media sampling",
-    "adapted_sha256": "7fc923f3bbf545810b5aeb2652a909af28fbd9a6614abc0425007caae07ba9f5",
+    "adapted_sha256": "4cb3ef253b7a8a1f07d998091e4ae7d187454b0fb4149946eb563d70426c6dd9",
     "font_environment": "Refresh font selection, editor geometry and rendering caches when installed font files change.",
     "text_hyperlinks": "Dispatch a validated URL returned by the slide show click player.",
     "product_branding": "Group audience and presenter windows with the JoyDeck desktop launcher.",
@@ -565,7 +567,8 @@
     "desktop_product_icons": "2026-11-18: embedded native product icons/logos for every product window; portable desktop registration and complete shared artwork source fingerprints; original attribution retained.",
     "transition_presentation": "The audience opts into the JoyOffice device compositor. Validation builds optionally report completed frame preparation and the sampled transition clock.",
     "l10n": "2026-11-26: shared joyoffice-l10n locale architecture and JoyDeck bilingual UI localization",
-    "gpui_kit_1_1_0": "Chain audience and presenter window tasks and handle cancellation and errors."
+    "gpui_kit_1_1_0": "Chain audience and presenter window tasks and handle cancellation and errors.",
+    "daily_editing_20261229": "Use an independent transition sound worker with pause, mute, loop and audience cancellation."
   },
   {
     "source_commit": "a973f75d7d58ab8dd5f05b0e3db5f0c53137d57d",

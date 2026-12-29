@@ -14,6 +14,23 @@ pub fn random_token() -> Result<[u8; 16]> {
     Ok(nonce)
 }
 
+/// The command stores validated bytes so history never depends on the original path.
+pub fn transition_sound_command(path: &Path) -> Result<joydeck_engine::Command> {
+    let name = path
+        .file_name()
+        .and_then(|n| n.to_str())
+        .ok_or("expected a WAV file name")?;
+    let wav = read_bounded(path, 16 << 20)?;
+    joydeck_engine::validate_pcm_wav(&wav)?;
+    Ok(joydeck_engine::Command::Content {
+        action: joydeck_engine::ContentAction::TransitionSound {
+            name: name.to_owned(),
+            wav,
+            loop_play: false,
+        },
+    })
+}
+
 /// Read and normalize a local raster picture under the same byte/pixel budgets as the editor.
 pub fn picture_command(path: &Path, replace: bool) -> Result<joydeck_engine::Command> {
     let bytes = read_bounded(path, 16 << 20)?;

@@ -956,6 +956,105 @@ fn add_object(e: &mut Editor, x: f64) -> joydeck_model::ShapeId {
         .unwrap();
     e.session.selection().shapes[0]
 }
+#[test]
+fn transition_sound_preserves_relationships_history_and_all_slides() {
+    use joydeck_engine::ContentAction::*;
+    let root = work();
+    let mut e = editor(&root);
+    let wav = include_bytes!("../../../tests/fixtures/joydeck/media/original-tone.wav");
+    let revision = e.session.revision();
+    for action in [
+        TransitionSoundLoop { enabled: true },
+        TransitionSound {
+            name: "../file.wav".into(),
+            wav: wav.to_vec(),
+            loop_play: false,
+        },
+        TransitionSound {
+            name: "tone.wav".into(),
+            wav: wav[..32].to_vec(),
+            loop_play: false,
+        },
+    ] {
+        assert!(e.session.execute(Command::Content { action }).is_err());
+        assert_eq!(e.session.revision(), revision);
+    }
+    deck_edit(
+        &mut e,
+        TransitionSound {
+            name: "提示音.wav".into(),
+            wav: wav.to_vec(),
+            loop_play: false,
+        },
+    );
+    deck_edit(&mut e, TransitionSoundLoop { enabled: true });
+    deck_edit(
+        &mut e,
+        SlideTransition {
+            effect: "fade".into(),
+            option: String::new(),
+            duration_ms: 700,
+            advance_on_click: true,
+            advance_after_ms: None,
+        },
+    );
+    deck_edit(&mut e, ApplyTransitionAll);
+    let path = root.join("all.pptx");
+    let mut copy = save_and_open(&mut e, &path);
+    let pkg = parts(&std::fs::read(&path).unwrap());
+    assert_eq!(pkg.values().filter(|b| b.as_slice() == wav).count(), 1);
+    let model = copy.session.model();
+    assert!(model.slides.len() > 1);
+    for s in &model.slides {
+        let tr = s.transition.as_ref().unwrap();
+        assert_eq!(tr.kind, "fade");
+        assert!(tr.sound_loop && !tr.stop_sound);
+        let item = model.media(tr.sound.unwrap()).unwrap();
+        assert!(item.link.is_none());
+        assert_eq!(&**item.data, wav);
+    }
+    deck_edit(
+        &mut copy,
+        ClearTransitionSound {
+            stop_previous: true,
+        },
+    );
+    copy.session.execute(Command::Undo).unwrap();
+    assert!(
+        copy.session.model().slides[0]
+            .transition
+            .as_ref()
+            .unwrap()
+            .sound_loop
+    );
+    copy.session.execute(Command::Redo).unwrap();
+    let mut closed = save_and_open(&mut copy, &root.join("stop.pptx"));
+    let stop = closed.session.model().slides[0]
+        .transition
+        .as_ref()
+        .unwrap();
+    assert!(stop.stop_sound && !stop.sound_loop && stop.sound.is_none());
+    deck_edit(
+        &mut closed,
+        ClearTransitionSound {
+            stop_previous: false,
+        },
+    );
+    let mut native = save_and_open(&mut closed, &root.join("clear.joydeck"));
+    let back = save_and_open(&mut native, &root.join("clear.pptx"));
+    let first = back.session.model().slides[0].transition.as_ref().unwrap();
+    assert!(!first.stop_sound && first.sound.is_none());
+    assert_eq!(first.kind, "fade");
+    assert!(
+        back.session.model().slides[1]
+            .transition
+            .as_ref()
+            .unwrap()
+            .sound_loop
+    );
+    std::fs::remove_dir_all(root).unwrap();
+}
+
 fn save_and_open(e: &mut Editor, path: &std::path::Path) -> Editor {
     let saved = e.save_job(path.to_owned()).unwrap().run().unwrap();
     e.apply_saved(saved);

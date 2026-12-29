@@ -60,6 +60,8 @@ actions!(
 mod animation_ui;
 #[path = "basic_edit.rs"]
 mod basic_edit;
+#[path = "transition_sound.rs"]
+mod transition_sound;
 use basic_edit::BasicEdit;
 #[path = "chrome.rs"]
 mod chrome;

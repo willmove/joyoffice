@@ -21,6 +21,7 @@ pub struct Player {
     /// A poster explicitly selected in the audience window on this slide.
     pub media_target: Option<ShapeId>,
     pub serial: u64,
+    pub(crate) sound: Option<crate::show_sound::Cue>,
 }
 impl Player {
     pub fn new(
@@ -38,7 +39,16 @@ impl Player {
         } else {
             ShowState::new(&model)
         };
+        let sound = crate::show_sound::enter(
+            None,
+            model
+                .slides
+                .get(state.slide)
+                .and_then(|s| s.transition.as_ref()),
+            0,
+        );
         Ok(Self {
+            sound,
             model,
             state,
             paused: false,
@@ -73,6 +83,11 @@ impl Player {
 
     fn changed(&mut self, old: usize, action: ShowAction) {
         if matches!(action, ShowAction::Slide(_)) {
+            self.sound = crate::show_sound::enter(
+                self.sound,
+                self.model.slides[self.state.slide].transition.as_ref(),
+                self.serial + 1,
+            );
             self.previous = Some(old);
             self.media_target = None;
             self.elapsed = 0.;

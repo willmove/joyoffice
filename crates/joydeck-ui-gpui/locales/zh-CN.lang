@@ -452,6 +452,13 @@ pres_theme.default_hint = 内置演示主题
 
 # === Transitions Tab ===
 trans.group.preview = 预览
+trans.sound = 声音
+trans.sound_none = 无声音
+trans.sound_stop = 停止前一声音
+trans.sound_pick = 其他声音（PCM WAV）…
+trans.sound_loop = 循环至下一声音
+trans.sound_invalid = 无法加载切换声音，请选择不超过 16 MiB 的 PCM WAV 文件。
+trans.sound_stale = 文稿或当前页已变更，请重新选择声音。
 trans.group.style = 切换样式
 trans.group.timing = 计时
 trans.preview = 预览
