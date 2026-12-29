@@ -285,9 +285,10 @@ fn embedded_video_inspect_play_seek_and_composite() {
         Ok(v) => v,
         #[cfg(not(windows))]
         Err(e)
-            if e.contains("requires ffmpeg")
-                || e.contains("requires ffprobe")
-                || e.contains("missing adapter") =>
+            if std::env::var_os("JOYDECK_REQUIRE_MEDIA").is_none()
+                && (e.contains("requires ffmpeg")
+                    || e.contains("requires ffprobe")
+                    || e.contains("missing adapter")) =>
         {
             // Skip cleanly on environments without a built native helper or ffmpeg/ffprobe installed.
             return;
@@ -302,6 +303,8 @@ fn embedded_video_inspect_play_seek_and_composite() {
     assert_eq!(info["backend"], "Windows WPF MediaPlayer");
     #[cfg(target_os = "macos")]
     assert_eq!(info["backend"], "macOS AVFoundation");
+    #[cfg(target_os = "linux")]
+    assert_eq!(info["backend"], "Linux FFmpeg");
 
     let bytes = std::fs::read(&mp4_path).unwrap();
     let mut player = MediaPlayer::new(&bytes, "mp4").unwrap();

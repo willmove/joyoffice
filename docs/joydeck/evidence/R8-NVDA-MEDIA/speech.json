@@ -1,0 +1,96 @@
+{
+  "reader": "NVDA 2026.1 AMD64",
+  "language": "zh_CN",
+  "synth": "eSpeak NG",
+  "speechLogLevel": 12,
+  "viewport": [
+    930,
+    760
+  ],
+  "theme": "dark",
+  "baseline": "68330b42",
+  "binary": "03ee134a2b048182140a17727d69f99096bc05db53cd328ca32fb94b4b2dd96b",
+  "steps": [
+    {
+      "action": "notes",
+      "speech": [
+        "演讲备注",
+        "编辑框"
+      ]
+    },
+    {
+      "action": "open",
+      "speech": [
+        "图表数据 · 3 系列 / 4 分类",
+        "对话框"
+      ]
+    },
+    {
+      "action": "first",
+      "speech": [
+        "系列 1",
+        "编辑框",
+        "系列 1"
+      ]
+    },
+    {
+      "action": "click",
+      "speech": [
+        "类别 2，系列 1",
+        "编辑框",
+        "9"
+      ]
+    },
+    {
+      "action": "tab",
+      "speech": [
+        "类别 2，系列 2",
+        "编辑框",
+        "4.1"
+      ]
+    },
+    {
+      "action": "shift-tab",
+      "speech": [
+        "类别 2，系列 1",
+        "编辑框",
+        "9"
+      ]
+    },
+    {
+      "action": "escape",
+      "speech": [
+        "编辑数据",
+        "按钮"
+      ]
+    },
+    {
+      "action": "reopen",
+      "speech": [
+        "图表数据 · 3 系列 / 4 分类",
+        "对话框"
+      ]
+    },
+    {
+      "action": "first-again",
+      "speech": [
+        "系列 1",
+        "编辑框",
+        "系列 1"
+      ]
+    },
+    {
+      "action": "apply",
+      "speech": [
+        "应用"
+      ]
+    },
+    {
+      "action": "return",
+      "speech": [
+        "编辑数据",
+        "按钮"
+      ]
+    }
+  ]
+}
