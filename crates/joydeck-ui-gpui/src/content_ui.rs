@@ -615,6 +615,14 @@ impl Viewer {
         let revision = e.session.revision();
         let error = cx.new(|_| String::new());
         let form_height = (f32::from(w.viewport_size().height) - 240.).max(160.);
+        // Kit buttons deliberately keep the previous focus on pointer presses. Give
+        // the dialog its actual return target before it snapshots that focus.
+        if matches!(form, Form::ChartValue) {
+            self.chart_data_focus.focus(w, cx);
+        }
+        let first_cell = grid
+            .and_then(|_| inputs.first())
+            .map(|i| i.read(cx).focus_handle(cx));
         w.open_dialog(cx, move |d, _, cx| {
             let mut content = div()
                 .id("content-form-fields")
@@ -697,6 +705,10 @@ impl Viewer {
                         }),
                 )
         });
+        // Avoid a frame of focus on the dialog container before automatic traversal.
+        if let Some(cell) = first_cell {
+            cell.focus(w, cx);
+        }
     }
     pub(super) fn insert_media(
         &mut self,

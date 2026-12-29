@@ -2717,7 +2717,7 @@
       "source_path": "crates/ui-egui/src/theme.rs",
       "source_sha256": "d8d6f55195ac5b0c22d49ec313b716fcfab6cb2c08b3c15445b1ed1fcbe97c6a",
       "target_path": "crates/joydeck-ui-gpui/src/chrome.rs",
-      "adapted_sha256": "18d4253ce219e3cbe3470429ff27329416e1e03480a55e6aa8165d8395007d39",
+      "adapted_sha256": "5c8752ccf3399004808e510040350f16363c1af4424438f7eca0cf2439fbfcb5",
       "changes": [
         "R8: adapt typed media references / object ID and resource remapping / layout and theme tokens to pure engine or GPUI Kit; no egui dependency",
         "rustfmt; bounded transactions, errors and clipboard serialization; original MIT attribution retained",
@@ -2747,7 +2747,7 @@
       "source_path": "crates/ui-egui/src/ribbon.rs",
       "source_sha256": "036692f8a885af7b61dfcd7e065f371f46c7db67854c0df9d205c91f35d9049a",
       "target_path": "crates/joydeck-ui-gpui/src/chrome.rs",
-      "adapted_sha256": "18d4253ce219e3cbe3470429ff27329416e1e03480a55e6aa8165d8395007d39",
+      "adapted_sha256": "5c8752ccf3399004808e510040350f16363c1af4424438f7eca0cf2439fbfcb5",
       "changes": [
         "R8: adapt typed media references / object ID and resource remapping / layout and theme tokens to pure engine or GPUI Kit; no egui dependency",
         "rustfmt; bounded transactions, errors and clipboard serialization; original MIT attribution retained",
@@ -2777,7 +2777,7 @@
       "source_path": "crates/ui-egui/src/widgets.rs",
       "source_sha256": "d62cc3cce0436f1118c6486f52c5d90175aeaa79751602a89dbf01aa8d233bf9",
       "target_path": "crates/joydeck-ui-gpui/src/chrome.rs",
-      "adapted_sha256": "18d4253ce219e3cbe3470429ff27329416e1e03480a55e6aa8165d8395007d39",
+      "adapted_sha256": "5c8752ccf3399004808e510040350f16363c1af4424438f7eca0cf2439fbfcb5",
       "changes": [
         "R8: adapt typed media references / object ID and resource remapping / layout and theme tokens to pure engine or GPUI Kit; no egui dependency",
         "rustfmt; bounded transactions, errors and clipboard serialization; original MIT attribution retained",
