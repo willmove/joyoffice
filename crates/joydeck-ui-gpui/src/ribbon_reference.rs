@@ -460,6 +460,10 @@ impl Viewer {
                 .on_click(cx.listener(|s, _, _, cx| s.start_show(false, false, cx))),
             ))
             .child(group(
+                t(locale, "trans.sound"),
+                self.transition_sound_controls(disabled, cx),
+            ))
+            .child(group(
                 t(locale, "trans.group.style"),
                 row().child(tiles).child(more_btn).child(options_btn),
             ))

@@ -53,6 +53,7 @@ struct Audience {
     raster_cache: Arc<Mutex<RasterCache>>,
     task: Option<Task<()>>,
     clock: Option<Task<()>>,
+    soundtrack: Option<Task<()>>,
     bounds_observer: Option<Subscription>,
     #[cfg(target_os = "windows")]
     viewport: frames::Viewport,
@@ -1100,6 +1101,7 @@ pub(super) fn open(
                     raster_cache: Arc::new(Mutex::new(RasterCache::for_audience())),
                     task: None,
                     clock: None,
+                    soundtrack: None,
                     bounds_observer: None,
                     #[cfg(target_os = "windows")]
                     viewport: frames::Viewport::default(),
@@ -1151,6 +1153,47 @@ fn start_audience(handle: AnyWindowHandle, view: &Entity<Audience>, cx: &mut App
         })
     });
     view.update(cx, |s, cx| {
+        if s.shared.lock().is_ok_and(|r| {
+            r.player
+                .model
+                .slides
+                .iter()
+                .any(|slide| slide.transition.as_ref().is_some_and(|t| t.sound.is_some()))
+        }) {
+            let cancellation = s.cancel.clone();
+            s.soundtrack = Some(cx.spawn(async move |view, cx| {
+                let mut track = joydeck_shell::show_sound::Soundtrack::default();
+                loop {
+                    let Ok(Some((model, muted))) = view.update(cx, |s, _| {
+                        let r = s.shared.lock().ok()?;
+                        (!r.closed).then(|| (r.player.clone(), r.media.muted))
+                    }) else {
+                        break;
+                    };
+                    let cancel = cancellation.clone();
+                    let (next, result) = cx
+                        .background_executor()
+                        .spawn(async move {
+                            let result = track.update(&model, muted, &cancel);
+                            (track, result)
+                        })
+                        .await;
+                    track = next;
+                    if cancellation.check().is_err() {
+                        break;
+                    }
+                    if let Err(error) = result {
+                        let _ = view.update(cx, |s, cx| {
+                            s.message = error;
+                            cx.notify()
+                        });
+                    }
+                    cx.background_executor()
+                        .timer(Duration::from_millis(70))
+                        .await;
+                }
+            }));
+        }
         s.clock = Some(cx.spawn(async move |view, cx| {
             let mut last = Instant::now();
             let mut fonts = joydeck_fonts::FontDb::global().environment_revision();

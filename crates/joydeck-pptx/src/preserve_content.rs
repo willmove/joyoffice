@@ -340,12 +340,17 @@ fn shareable_media(mime: &str) -> bool {
 pub(super) struct Pictures<'a> {
     source: &'a opc::Package,
     fingerprint: RandomState,
-    parts: Option<HashMap<(String, u64), Vec<String>>>,
+    sounds: std::collections::BTreeSet<String>,
+    parts: Option<HashMap<(String, u64, bool), Vec<String>>>,
 }
 
 impl<'a> Pictures<'a> {
-    pub(super) fn new(source: &'a opc::Package) -> Self {
+    pub(super) fn new(
+        source: &'a opc::Package,
+        sounds: std::collections::BTreeSet<String>,
+    ) -> Self {
         Self {
+            sounds,
             source,
             fingerprint: RandomState::new(),
             parts: None,
@@ -358,6 +363,7 @@ impl<'a> Pictures<'a> {
         source: &str,
         parts: &mut PartEdits<'_>,
         ct: &mut El,
+        transition_sound: bool,
     ) -> Result<String, PptxError> {
         let Some((kind, bytes)) = generated.content_type(source).zip(generated.get(source)) else {
             return Err(error(
@@ -381,14 +387,18 @@ impl<'a> Pictures<'a> {
                     && shareable_media(&kind)
                     && self.source.get(&opc::rels_path(path)).is_none()
                 {
-                    let key = (kind, self.fingerprint.hash_one(data));
+                    let key = (
+                        kind,
+                        self.fingerprint.hash_one(data),
+                        self.sounds.contains(&opc::norm(path)),
+                    );
                     index.entry(key).or_default().push(path.to_owned());
                 }
             }
             index
         });
         let candidates = index
-            .entry((kind, self.fingerprint.hash_one(bytes)))
+            .entry((kind, self.fingerprint.hash_one(bytes), transition_sound))
             .or_default();
         if let Some(path) = candidates
             .iter()

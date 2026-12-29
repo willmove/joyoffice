@@ -101,13 +101,33 @@ impl Out {
 
 impl Exp<'_> {
     pub fn media_rel(&mut self, owner: &mut Out, id: MediaId, kind: &str) -> Option<String> {
-        self.media
-            .relationship(self.p, &mut self.pkg, owner, id, kind, true)
+        self.media.relationship(
+            self.p,
+            &mut self.pkg,
+            owner,
+            id,
+            crate::media_part::Role::Legacy(kind),
+        )
     }
 
     pub fn media_rel_new(&mut self, owner: &mut Out, id: MediaId, kind: &str) -> Option<String> {
-        self.media
-            .relationship(self.p, &mut self.pkg, owner, id, kind, false)
+        self.media.relationship(
+            self.p,
+            &mut self.pkg,
+            owner,
+            id,
+            crate::media_part::Role::Embedded(kind),
+        )
+    }
+
+    pub(super) fn transition_sound_rel(&mut self, owner: &mut Out, id: MediaId) -> Option<String> {
+        self.media.relationship(
+            self.p,
+            &mut self.pkg,
+            owner,
+            id,
+            crate::media_part::Role::Sound,
+        )
     }
 
     pub fn placeholder_rel(&mut self, owner: &mut Out) -> String {

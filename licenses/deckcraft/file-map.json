@@ -2248,7 +2248,7 @@
       "source_path": "crates/pptx/src/write.rs",
       "source_sha256": "ca721cabd36b0853a69a1f2e69cf02211100fe1b4f499ced1c066a3321a92e65",
       "target_path": "crates/joydeck-pptx/src/write.rs",
-      "adapted_sha256": "240e21ecd65fc87552dd8ecaf028f7d478b71aac9c6b702475339791690ddb7f",
+      "adapted_sha256": "f34fc39f8b94edcb53f443a75cbbbb8de0d40862d0a5b55dad5fed4785bb2a6d",
       "changes": [
         "namespace and dependency alignment",
         "test assertion scope",
@@ -2265,7 +2265,8 @@
         "JD-701: keep motion preset direction and bound expanded paragraph effects",
         "JD-305: retain the suppressed title-slide footer policy in new PPTX output."
       ],
-      "dynamic_text_fields": "Support atomic dynamic text fields, native authoring, and separate rendered/source offsets."
+      "dynamic_text_fields": "Support atomic dynamic text fields, native authoring, and separate rendered/source offsets.",
+      "daily_editing_20261229": "Write separate clip and transition-sound package parts for identical WAV data."
     },
     {
       "source_path": "crates/pptx/src/xml.rs",

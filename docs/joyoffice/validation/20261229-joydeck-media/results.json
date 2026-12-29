@@ -1,0 +1,409 @@
+{
+  "cli": "4e1ecb4bf11011590bc4e4a24795481a61954349ff2d12485c96ef09b7686bb8",
+  "checks": [
+    {
+      "document": "MS-all",
+      "reader": "MS",
+      "build": "20625",
+      "media": [],
+      "styles": [],
+      "sound": [
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "loopPages": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "sha256": "81ea50c6b72c9312f65c42b5279e2150c600d479a621136d39a90496c6772ddf"
+    },
+    {
+      "document": "MS-clear",
+      "reader": "MS",
+      "build": "20625",
+      "media": [
+        2,
+        3
+      ],
+      "styles": [
+        42
+      ],
+      "sound": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "loopPages": [],
+      "sha256": "278b7b02daeca2390bbd423fac4c846c73959791da8774cad37d304f067d21b2"
+    },
+    {
+      "document": "MS-clips",
+      "reader": "MS",
+      "build": "20625",
+      "media": [
+        2,
+        3
+      ],
+      "styles": [],
+      "sound": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "loopPages": [],
+      "sha256": "f838581c6cd887fade7130822937c8f3c8efcff7da89ac40486f337b4e533609"
+    },
+    {
+      "document": "MS-once",
+      "reader": "MS",
+      "build": "20625",
+      "media": [],
+      "styles": [],
+      "sound": [
+        0,
+        0,
+        2,
+        1,
+        0
+      ],
+      "loopPages": [],
+      "sha256": "0bcda982cd233079e7bc6888f204d0c1f264a9abd7cc844f8eab976f252b2b08"
+    },
+    {
+      "document": "MS-sound",
+      "reader": "MS",
+      "build": "20625",
+      "media": [
+        2,
+        3
+      ],
+      "styles": [
+        42
+      ],
+      "sound": [
+        0,
+        0,
+        2,
+        1,
+        0
+      ],
+      "loopPages": [
+        3
+      ],
+      "sha256": "6be89c3c8b2170b1f8c85faaff12c7ab428733922bff5286dd9ccdd96e03593b"
+    },
+    {
+      "document": "WPS-all",
+      "reader": "MS",
+      "build": "20625",
+      "media": [],
+      "styles": [],
+      "sound": [
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "loopPages": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "sha256": "b6322194809a754b18bf600e1add0cf786a1b3072e191aec1c642ac365118243"
+    },
+    {
+      "document": "WPS-clear",
+      "reader": "MS",
+      "build": "20625",
+      "media": [
+        2,
+        3
+      ],
+      "styles": [
+        42
+      ],
+      "sound": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "loopPages": [],
+      "sha256": "07c87483c7c024852ebd3eaf7947a23b53dd4bf54cc2f64f9db51258f451d338"
+    },
+    {
+      "document": "WPS-clips",
+      "reader": "MS",
+      "build": "20625",
+      "media": [
+        2,
+        3
+      ],
+      "styles": [],
+      "sound": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "loopPages": [],
+      "sha256": "6ac689c47010ea63d76d22a9a1d0db82da218b9f7250105f704fb8413cd1739c"
+    },
+    {
+      "document": "WPS-once",
+      "reader": "MS",
+      "build": "20625",
+      "media": [],
+      "styles": [],
+      "sound": [
+        0,
+        0,
+        2,
+        1,
+        0
+      ],
+      "loopPages": [],
+      "sha256": "858bdb71d952fb864b57b7bcfe8409a7b7f33c16e9dfccee62e180e2841ea710"
+    },
+    {
+      "document": "WPS-sound",
+      "reader": "MS",
+      "build": "20625",
+      "media": [
+        2,
+        3
+      ],
+      "styles": [
+        42
+      ],
+      "sound": [
+        0,
+        0,
+        2,
+        1,
+        0
+      ],
+      "loopPages": [
+        3
+      ],
+      "sha256": "e73c0b6928295417ea7d47021a65e09c379ac058e0b3cfb1c382fbff3bfcfd47"
+    },
+    {
+      "document": "MS-all",
+      "reader": "WPS",
+      "build": "12.1.0.30323",
+      "media": [],
+      "styles": [],
+      "sound": [
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "loopPages": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "sha256": "b9091b6eb869b6d9bc0efe6046350ac8499774ab0ace34d5bd77e18fd6b0e807"
+    },
+    {
+      "document": "MS-clear",
+      "reader": "WPS",
+      "build": "12.1.0.30323",
+      "media": [
+        2,
+        3
+      ],
+      "styles": [
+        42
+      ],
+      "sound": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "loopPages": [],
+      "sha256": "cc11c67d5c130a6828c3121115922d293715ddd9a7f4b2f9ad343e347fcb7df7"
+    },
+    {
+      "document": "MS-clips",
+      "reader": "WPS",
+      "build": "12.1.0.30323",
+      "media": [
+        2,
+        3
+      ],
+      "styles": [],
+      "sound": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "loopPages": [],
+      "sha256": "8ac6c5db98c52c67dee2f67add50933ff1be9755f0b8899a4df6eeb194b279fd"
+    },
+    {
+      "document": "MS-once",
+      "reader": "WPS",
+      "build": "12.1.0.30323",
+      "media": [],
+      "styles": [],
+      "sound": [
+        0,
+        0,
+        2,
+        1,
+        0
+      ],
+      "loopPages": [],
+      "sha256": "b7c15030370f4403eb72c810bcf70ea9e3c129582b8624fb443789abbddc0740"
+    },
+    {
+      "document": "MS-sound",
+      "reader": "WPS",
+      "build": "12.1.0.30323",
+      "media": [
+        2,
+        3
+      ],
+      "styles": [
+        42
+      ],
+      "sound": [
+        0,
+        0,
+        2,
+        1,
+        0
+      ],
+      "loopPages": [
+        3
+      ],
+      "sha256": "d864965f44b0eb114f76db3b768d9e2363f118f8931527c6fcff335562575e31"
+    },
+    {
+      "document": "WPS-all",
+      "reader": "WPS",
+      "build": "12.1.0.30323",
+      "media": [],
+      "styles": [],
+      "sound": [
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "loopPages": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "sha256": "510bc714d6af80848e479631ca5f6edd576ff6f83fb81c7e130dcbc19dc35c03"
+    },
+    {
+      "document": "WPS-clear",
+      "reader": "WPS",
+      "build": "12.1.0.30323",
+      "media": [
+        2,
+        3
+      ],
+      "styles": [
+        42
+      ],
+      "sound": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "loopPages": [],
+      "sha256": "9b15acc497482b4e958e5f70af3d062f6eaa91f7cf2cc10ad1d8b5a1c619fb15"
+    },
+    {
+      "document": "WPS-clips",
+      "reader": "WPS",
+      "build": "12.1.0.30323",
+      "media": [
+        2,
+        3
+      ],
+      "styles": [],
+      "sound": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "loopPages": [],
+      "sha256": "5e612ac6cbad054b47f0e16b8a0a9c764b167c25bc65ae0a1cd962e0edfeccf2"
+    },
+    {
+      "document": "WPS-once",
+      "reader": "WPS",
+      "build": "12.1.0.30323",
+      "media": [],
+      "styles": [],
+      "sound": [
+        0,
+        0,
+        2,
+        1,
+        0
+      ],
+      "loopPages": [],
+      "sha256": "c4a0fb2d4516c3c8e53ee005ecb672d6c257f81db9c362c8cd65ed06021f3f25"
+    },
+    {
+      "document": "WPS-sound",
+      "reader": "WPS",
+      "build": "12.1.0.30323",
+      "media": [
+        2,
+        3
+      ],
+      "styles": [
+        42
+      ],
+      "sound": [
+        0,
+        0,
+        2,
+        1,
+        0
+      ],
+      "loopPages": [
+        3
+      ],
+      "sha256": "ed570e77800bd93375e38a7199a2f6aa8f4cd0e6338188a742e64c438304fc7f"
+    }
+  ]
+}

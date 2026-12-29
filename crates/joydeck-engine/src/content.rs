@@ -128,6 +128,19 @@ pub enum ContentAction {
         advance_on_click: bool,
         advance_after_ms: Option<u32>,
     },
+    /// Embed a local PCM clip. Scripts carry bytes, never a path to fetch.
+    TransitionSound {
+        name: String,
+        wav: Vec<u8>,
+        #[serde(default)]
+        loop_play: bool,
+    },
+    TransitionSoundLoop {
+        enabled: bool,
+    },
+    ClearTransitionSound {
+        stop_previous: bool,
+    },
     ApplyTransitionAll,
     CalloutPoint {
         vertex: u8,
@@ -845,6 +858,55 @@ fn edit(st: &mut EditorSnapshot, action: &ContentAction) -> Result<(), String> {
                     stop_sound,
                     raw: None,
                 });
+            }
+        }
+        ContentAction::TransitionSound {
+            name,
+            wav,
+            loop_play,
+        } => {
+            if name.len() > 255
+                || name.len() <= 4
+                || name.contains(['/', '\\', ':'])
+                || name.chars().any(char::is_control)
+                || !name.to_ascii_lowercase().ends_with(".wav")
+                || wav.len() > 16 << 20
+            {
+                return Err("expected a local PCM WAV up to 16 MiB".into());
+            }
+            crate::validate_pcm_wav(wav)?;
+            let id = p
+                .add_media(name, "audio/wav", wav.clone())
+                .ok_or("media id exhausted")?;
+            crate::insert_media::check_media_budget(p)?;
+            let tr = Arc::make_mut(&mut p.slides[page])
+                .transition
+                .get_or_insert_default();
+            tr.sound = Some(id);
+            tr.sound_loop = *loop_play;
+            tr.stop_sound = false;
+        }
+        ContentAction::TransitionSoundLoop { enabled } => {
+            let tr = Arc::make_mut(&mut p.slides[page])
+                .transition
+                .as_mut()
+                .filter(|t| t.sound.is_some() && !t.stop_sound)
+                .ok_or("choose a transition sound first")?;
+            tr.sound_loop = *enabled;
+        }
+        ContentAction::ClearTransitionSound { stop_previous } => {
+            let slide = Arc::make_mut(&mut p.slides[page]);
+            let tr = slide.transition.get_or_insert_default();
+            tr.sound = None;
+            tr.sound_loop = false;
+            tr.stop_sound = *stop_previous;
+            if !*stop_previous
+                && tr.kind == "none"
+                && tr.advance_on_click
+                && tr.advance_after_ms.is_none()
+                && tr.raw.is_none()
+            {
+                slide.transition = None;
             }
         }
         ContentAction::ApplyTransitionAll => {

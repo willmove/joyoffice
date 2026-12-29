@@ -19,6 +19,8 @@ mod fields;
 mod links;
 #[path = "preserve_placeholders.rs"]
 mod placeholders;
+#[path = "preserve_transition.rs"]
+mod sound;
 #[path = "preserve_table.rs"]
 mod tables;
 pub struct SlideBinding {
@@ -578,7 +580,8 @@ pub fn export_preserving(
         .ok_or_else(|| error("slide ID space exhausted"))?;
     let mut destinations = BTreeMap::new();
     let mut generated_slides = BTreeMap::new();
-    let mut assets = assets::Assets::new(&pkg);
+    let sound_parts = sound::original_parts(&pkg, &ordered, base);
+    let mut assets = assets::Assets::new(&pkg, sound_parts);
     for (index, slide) in current.slides.iter().enumerate() {
         let binding = bindings
             .iter()
@@ -777,34 +780,6 @@ pub fn export_preserving(
                 root.children.insert(at, Node::El(timing.clone()));
             }
         }
-        if slide.transition != source_slide.transition {
-            let new_sound = slide.transition.as_ref().and_then(|t| t.sound);
-            let old_sound = source_slide.transition.as_ref().and_then(|t| t.sound);
-            if new_sound != old_sound && new_sound.is_some() {
-                return Err(error("edited transition sound requires .joydeck Save As"));
-            }
-            root.children.retain(|node| {
-                !matches!(node, Node::El(e) if e.is("transition") || (e.is("AlternateContent") && e.find("transition").is_some()))
-            });
-            if slide.transition.is_some()
-                && let Some(trans) = generated_root
-                    .elements()
-                    .find(|e| {
-                        e.is("transition")
-                            || (e.is("AlternateContent") && e.find("transition").is_some())
-                    })
-                    .cloned()
-            {
-                let insert_at = root
-                    .children
-                    .iter()
-                    .position(
-                        |node| matches!(node, Node::El(e) if e.is("timing") || e.is("extLst")),
-                    )
-                    .unwrap_or(root.children.len());
-                root.children.insert(insert_at, Node::El(trans));
-            }
-        }
         let mut added_rels = vec![];
         let mut field_ids = fields::Ids::new(root, part);
         let source_relationships = pkg.rels(source_part);
@@ -817,6 +792,25 @@ pub fn export_preserving(
                     .filter_map(|e| e.attr("Id").map(str::to_owned))
                     .collect()
             });
+        if slide.transition != source_slide.transition {
+            let mut transition = generated_root
+                .elements()
+                .find(|e| sound::transition(e))
+                .cloned();
+            if let Some(node) = &mut transition {
+                let mut links = links::Relationships {
+                    source: &source_relationships,
+                    generated: &generated_relationships,
+                    generated_slides: &generated_slides,
+                    occupied: &occupied,
+                    part,
+                    destinations: &destinations,
+                    added: &mut added_rels,
+                };
+                assets.rebind(node, &gen_pkg, &mut links, &mut parts, &mut ct)?;
+            }
+            sound::patch(root, source_slide, slide, transition)?;
+        }
         // Any unbound drawing on a touched page is refused rather than silently removed.
         for e in old_tree
             .elements()

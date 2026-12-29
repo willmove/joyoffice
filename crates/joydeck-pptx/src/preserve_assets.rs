@@ -7,9 +7,9 @@ pub(super) struct Assets<'a> {
 }
 
 impl<'a> Assets<'a> {
-    pub fn new(original: &'a opc::Package) -> Self {
+    pub fn new(original: &'a opc::Package, sounds: std::collections::BTreeSet<String>) -> Self {
         Self {
-            pictures: content::Pictures::new(original),
+            pictures: content::Pictures::new(original, sounds),
         }
     }
 
@@ -20,7 +20,7 @@ impl<'a> Assets<'a> {
         parts: &mut PartEdits<'_>,
         types: &mut El,
     ) -> Result<String, PptxError> {
-        self.pictures.target(generated, path, parts, types)
+        self.pictures.target(generated, path, parts, types, false)
     }
 
     pub fn rebind(
@@ -43,12 +43,13 @@ impl<'a> Assets<'a> {
                 .filter(|edge| edge.kind == kind)
                 .ok_or_else(|| error("missing generated drawing resource relationship"))?;
             let target = if edge.external {
-                if !matches!(kind, "audio" | "video") {
+                if node.is("snd") || !matches!(kind, "audio" | "video") {
                     return Err(error("edited linked resources need .joydeck Save As"));
                 }
                 edge.target.clone()
             } else {
-                self.picture(generated, &edge.target, parts, types)?
+                self.pictures
+                    .target(generated, &edge.target, parts, types, node.is("snd"))?
             };
             node.set_attr(
                 attribute,
@@ -154,6 +155,7 @@ fn role(node: &El) -> Option<(&'static str, &'static str)> {
         "a:blip" => Some(("r:embed", "image")),
         "a:videoFile" => Some(("r:link", "video")),
         "a:audioFile" => Some(("r:link", "audio")),
+        "p:snd" => Some(("r:embed", "audio")),
         "p14:media" => Some(("r:embed", "media")),
         _ => None,
     }

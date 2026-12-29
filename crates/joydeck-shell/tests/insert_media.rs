@@ -73,6 +73,46 @@ fn click(show: &mut Player, shape: &Shape) {
     assert!(!show.state.ended);
 }
 
+// A single model MediaId can represent both roles. PowerPoint requires distinct
+// physical parts for an audio object and a transition, even across different slides.
+#[test]
+fn isolate_transition_wav_from_media_clip_in_either_insertion_order() {
+    for clip_first in [true, false] {
+        let root = Scratch::new().unwrap();
+        let wav = sample("original-tone.wav");
+        let clip = command(&wav, Kind::Audio).unwrap();
+        let sound = joydeck_shell::platform::transition_sound_command(&wav).unwrap();
+        let (first, last) = if clip_first {
+            (clip, sound)
+        } else {
+            (sound, clip)
+        };
+        let mut initial = Editor::new(root.0.join("recovery")).unwrap();
+        initial.session.execute(first).unwrap();
+        let source = root.0.join("first.pptx");
+        initial.save_job(source.clone()).unwrap().run().unwrap();
+        let reopened = Editor::open(&source, root.0.join("source")).unwrap();
+        for (variant, mut e) in [("new", initial), ("preserved", reopened)] {
+            e.session.execute(last.clone()).unwrap();
+            let path = root.0.join(format!("{variant}.pptx"));
+            e.save_job(path.clone()).unwrap().run().unwrap();
+            let p = Document::open(&path, &Cancellation::default())
+                .unwrap()
+                .presentation;
+            let ShapeKind::Media(media) = &clip_shapes(&p)[0].kind else {
+                unreachable!()
+            };
+            let sound = p.slides[0].transition.as_ref().unwrap().sound.unwrap();
+            assert_ne!(media.media, sound);
+            assert_eq!(
+                p.media(media.media).unwrap().data,
+                p.media(sound).unwrap().data
+            );
+            assert_eq!(p.media.len(), 3);
+        }
+    }
+}
+
 #[test]
 fn audio_insert_is_one_undo_unit_and_preserves_repeated_embeds() {
     let root = Scratch::new().unwrap();

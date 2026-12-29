@@ -52,6 +52,17 @@ pub struct ImportedClip {
     pub video_size: Option<(u32, u32)>,
 }
 
+pub(super) fn check_media_budget(p: &joydeck_model::Presentation) -> Result<(), String> {
+    if p.media
+        .iter()
+        .fold(0usize, |sum, m| sum.saturating_add(m.data.len()))
+        > 64 << 20
+    {
+        return Err("document media exceeds 64 MiB".into());
+    }
+    Ok(())
+}
+
 pub(super) fn insert(st: &mut EditorSnapshot, clip: ImportedClip) -> Result<(), String> {
     let video = clip.format == MediaFormat::Mp4;
     clip.format.validate_container(&clip.data)?;
@@ -111,13 +122,7 @@ pub(super) fn insert(st: &mut EditorSnapshot, clip: ImportedClip) -> Result<(), 
     let poster = p
         .add_media(&format!("poster{}.png", id.0), "image/png", clip.poster_png)
         .ok_or("poster ID space exhausted")?;
-    if p.media
-        .iter()
-        .fold(0usize, |sum, m| sum.saturating_add(m.data.len()))
-        > 64 << 20
-    {
-        return Err("document media exceeds 64 MiB".into());
-    }
+    check_media_budget(p)?;
 
     let slide = Arc::make_mut(&mut p.slides[page]);
     slide.shapes.push(Shape {

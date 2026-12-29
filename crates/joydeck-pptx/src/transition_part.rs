@@ -69,7 +69,9 @@ pub(super) fn write(xml: &mut W, export: &mut Exp, owner: &mut Out, transition: 
         } else {
             media.name.clone()
         };
-        export.media_rel(owner, id, "audio").map(|rid| (rid, name))
+        export
+            .transition_sound_rel(owner, id)
+            .map(|rid| (rid, name))
     });
     let spd = match transition.duration_ms {
         0..=600 => "fast",
