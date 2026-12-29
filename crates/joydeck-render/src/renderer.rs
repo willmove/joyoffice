@@ -1151,7 +1151,7 @@ impl Renderer {
                     ctx.set_paint(peniko::Color::from_rgba8(20, 20, 24, 255));
                     ctx.fill_rect(&bounds);
                 }
-                if !mc.video || mc.poster.is_none() {
+                if mc.poster.is_none() {
                     paint::media_glyph(ctx, mc.video, bounds);
                 }
             }

@@ -30,7 +30,10 @@ impl Media {
     ) -> Result<Value, String> {
         let slide = &show.model.slides[show.state.slide];
         let Some((shape, clip)) = slide.shapes.iter().find_map(|s| {
-            if let ShapeKind::Media(c) = &s.kind {
+            if let ShapeKind::Media(c) = &s.kind
+                && show.media_target.is_none_or(|id| id == s.id)
+                && (control.enabled.is_some() || c.autoplay)
+            {
                 Some((s, c))
             } else {
                 None

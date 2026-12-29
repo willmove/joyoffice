@@ -138,6 +138,48 @@ fn execute_args(args: &[String]) -> Result<(), String> {
         );
         return Ok(());
     }
+    if let [command, input, media, options @ ..] = args
+        && matches!(command.as_str(), "import-audio" | "import-video")
+    {
+        use joydeck_shell::{
+            editor::{Editor, recovery_root},
+            insert_media::{self, Kind},
+        };
+        let (page, output) = match options {
+            [flag, output] if flag == "--output" => (1, output),
+            [page_flag, page, flag, output] if page_flag == "--page" && flag == "--output" => (
+                page.parse::<usize>().map_err(|_| "invalid page number")?,
+                output,
+            ),
+            _ => return Err("expected [--page N] --output NEW.pptx|NEW.joydeck".into()),
+        };
+        if Path::new(output).try_exists().map_err(|e| e.to_string())? {
+            return Err("media import requires a new output path".into());
+        }
+        let mut editor = if input == "--new" {
+            Editor::new(recovery_root())?
+        } else {
+            Editor::open(Path::new(input), recovery_root())?
+        };
+        editor
+            .session
+            .select(page.checked_sub(1).ok_or("pages start at 1")?, vec![])?;
+        let kind = if command == "import-video" {
+            Kind::Video
+        } else {
+            Kind::Audio
+        };
+        editor
+            .session
+            .execute(insert_media::command(Path::new(media), kind)?)?;
+        editor.save_job(output.into())?.run()?;
+        let reopened = Document::open(Path::new(output), &Cancellation::default())?;
+        println!(
+            "{}",
+            serde_json::to_string_pretty(&reopened.info).map_err(|e| e.to_string())?
+        );
+        return Ok(());
+    }
     if let [command, input, picture, flag, output] = args
         && command == "import-picture"
         && flag == "--output"
@@ -310,7 +352,7 @@ fn execute_args(args: &[String]) -> Result<(), String> {
     match args {
         [] => {
             println!(
-                "JoyDeck CLI · R8\n  migrate LEGACY.joydeck --output NEW.joydeck\n  exchange INPUT --mode preserve|regenerate --output NEW.pptx|NEW.potx|NEW.ppsx\n  export INPUT --format pdf|png|jpeg|gif|mp4|outline|rtf|vtt --output NEW_PATH [--pages 1,3] [--dpi 144] [--scale 1] [--layout slides|notes|handouts-3|handouts-6] [--seconds 1] [--fps 10] [--transparent]\n  print INPUT | media-inspect LOCAL_MEDIA\n  control --root ABS_DIRECTORY | mcp --root ABS_DIRECTORY\n  inspect INPUT.pptx|INPUT.deckcraft\n  render INPUT --output NEW_DIRECTORY [--all|--page N] [--scale 1]\n  edit INPUT|--new --script JSON --output NEW.pptx|NEW.joydeck\n  content INPUT\n  import-picture INPUT IMAGE --output NEW.pptx|NEW.joydeck\n  scene-bench INPUT --page N --iterations N --output NEW_DIRECTORY\n  commands | recovery-list DIR | recover DIR SESSION --output NEW.joydeck\n  diagnostics | sample | --version"
+                "JoyDeck CLI · R8\n  migrate LEGACY.joydeck --output NEW.joydeck\n  exchange INPUT --mode preserve|regenerate --output NEW.pptx|NEW.potx|NEW.ppsx\n  export INPUT --format pdf|png|jpeg|gif|mp4|outline|rtf|vtt --output NEW_PATH [--pages 1,3] [--dpi 144] [--scale 1] [--layout slides|notes|handouts-3|handouts-6] [--seconds 1] [--fps 10] [--transparent]\n  print INPUT | media-inspect LOCAL_MEDIA\n  control --root ABS_DIRECTORY | mcp --root ABS_DIRECTORY\n  inspect INPUT.pptx|INPUT.deckcraft\n  render INPUT --output NEW_DIRECTORY [--all|--page N] [--scale 1]\n  edit INPUT|--new --script JSON --output NEW.pptx|NEW.joydeck\n  content INPUT\n  import-picture INPUT IMAGE --output NEW.pptx|NEW.joydeck\n  import-audio INPUT|--new AUDIO.wav|mp3|m4a [--page N] --output NEW.pptx|NEW.joydeck\n  import-video INPUT|--new VIDEO.mp4 [--page N] --output NEW.pptx|NEW.joydeck\n  scene-bench INPUT --page N --iterations N --output NEW_DIRECTORY\n  commands | recovery-list DIR | recover DIR SESSION --output NEW.joydeck\n  diagnostics | sample | --version"
             );
         }
         [command] if command == "--help" || command == "help" => {
