@@ -4,6 +4,7 @@
 use crate::PptxError;
 use crate::opc::{NS_C, NS_MC};
 use crate::xml::{A, El, Node, W};
+use joydeck_model::{Chart, ColorRef, SchemeSlot};
 
 const NS_C14: &str = "http://schemas.microsoft.com/office/drawing/2007/8/2/chart";
 
@@ -31,7 +32,10 @@ pub(super) fn read(root: &El) -> u32 {
 }
 
 pub(super) fn write(xml: &mut W, style: u32) {
-    let style = style.clamp(1, 48);
+    let style = match style {
+        101..=148 => style - 100, // An older .joydeck reader stored the c14 choice directly.
+        _ => style.clamp(1, 48),
+    };
     xml.open("mc:AlternateContent", A::new().a("xmlns:mc", NS_MC));
     xml.open(
         "mc:Choice",
@@ -47,6 +51,77 @@ pub(super) fn write(xml: &mut W, style: u32) {
 
 fn invalid() -> PptxError {
     PptxError::Write("ambiguous chart style markup; save .joydeck instead".into())
+}
+
+pub(super) fn wps_chart_id(extension: &El) -> bool {
+    extension
+        .attr("uri")
+        .is_some_and(|uri| uri.eq_ignore_ascii_case("{0b15fc19-7d7d-44ad-8c2d-2c3a37ce22c3}"))
+        && extension.elements().count() == 1
+        && extension.child("chartProps").is_some_and(|props| {
+            props.attr("xmlns") == Some("https://web.wps.cn/et/2018/main")
+                && props.has_attr("chartId")
+                && props.elements().next().is_none()
+        })
+}
+
+fn wps_default(root: &El, style: u32) -> Option<SchemeSlot> {
+    let list = root.path(&["chart", "extLst"])?;
+    if root.child("spPr").is_some() || !list.children_named("ext").any(wps_chart_id) {
+        return None;
+    }
+    Some(if matches!(style, 41..=48) {
+        SchemeSlot::Lt1
+    } else {
+        SchemeSlot::Tx1
+    })
+}
+
+/// WPS serializes the implicit text color in defRPr. Treat its plain theme
+/// role as automatic so a change of chart background also updates the canvas.
+pub(super) fn read_label_defaults(root: &El, chart: &mut Chart) {
+    if let Some(slot) = wps_default(root, chart.style)
+        && chart.text_color == Some(ColorRef::scheme(slot))
+    {
+        chart.text_color = None;
+    }
+}
+
+/// Only change the default run properties of known chart labels. Keep actual
+/// text runs, custom colors, transformed colors and extensions untouched.
+fn update_labels(root: &mut El, style: u32) {
+    let old = root
+        .child("style")
+        .or_else(|| root.path(&["AlternateContent", "Fallback", "style"]))
+        .and_then(|e| e.u32("val"))
+        .unwrap_or(2);
+    let (Some(from), Some(to)) = (wps_default(root, old), wps_default(root, style)) else {
+        return;
+    };
+    if from == to {
+        return;
+    }
+    fn update(node: &mut El, path: &[&str], from: &str, to: &str) {
+        if let Some((name, rest)) = path.split_first() {
+            for child in node.elements_mut().filter(|e| e.is(name)) {
+                update(child, rest, from, to);
+            }
+        } else if node.attr("val") == Some(from) && node.elements().next().is_none() {
+            node.set_attr("val", to);
+        }
+    }
+    for labels in [
+        &["txPr"][..],
+        &["chart", "title", "tx", "rich"],
+        &["chart", "title", "txPr"],
+        &["chart", "legend", "txPr"],
+        &["chart", "plotArea", "valAx", "txPr"],
+        &["chart", "plotArea", "catAx", "txPr"],
+        &["chart", "plotArea", "dateAx", "txPr"],
+    ] {
+        let path = [labels, &["p", "pPr", "defRPr", "solidFill", "schemeClr"]].concat();
+        update(root, &path, from.xml_name(), to.xml_name());
+    }
 }
 
 fn is_style(element: &El) -> bool {
@@ -84,6 +159,7 @@ pub(super) fn patch(root: &mut El, style: u32) -> Result<(), PptxError> {
     if root.elements().filter(|e| is_style(e)).take(2).count() > 1 {
         return Err(invalid());
     }
+    update_labels(root, style);
     let existing = root.elements().find(|e| is_style(e));
     if let Some(element) = existing {
         if element.is("AlternateContent") {

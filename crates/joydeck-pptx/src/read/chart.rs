@@ -111,6 +111,7 @@ fn chart_within(root: &El, budget: usize) -> Option<Chart> {
         .is_some_and(|node| node.bool("val").unwrap_or(true));
     let (val_ax, cat_ax) = axes.apply(&mut c);
     read_text_styles(&mut c, root, ch, val_ax, cat_ax);
+    crate::chart_style::read_label_defaults(root, &mut c);
     Some(c)
 }
 
