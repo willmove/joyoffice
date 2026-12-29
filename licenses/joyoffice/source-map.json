@@ -703,7 +703,7 @@
     "target_path": "crates/joydeck-ui-gpui/src/chrome.rs",
     "source_sha256": "efd229d2bca36c8887fa16026f4946bbe3240cd9ea9b1b9b65c8c83c11933438",
     "local_changes": "R8 per-tab bounded GPUI construction frames follow the old JoyDeck ribbon pattern; split Home into groups and keep intrinsic horizontal scroll width on default MSVC stack.; 2026-11-11: shared application theme catalog, persistent preset selection and palette projection; preserve document colors and original source identity Build the ribbon from typed tab and command routes, with shared GPUI controls and bounded viewport scrolling.",
-    "adapted_sha256": "6da8ac54b9486c4300909f636af4118c84ee459894bd32c9e8c097bb6b2917d6",
+    "adapted_sha256": "18d4253ce219e3cbe3470429ff27329416e1e03480a55e6aa8165d8395007d39",
     "r9_ui2_adaptation": "Selection formatting, native workspace/review/control and migration changes; source fingerprint retained.",
     "cancellable_open": "Add an explicit cancel action to the status bar while opening a document.",
     "shared_document_view": "Separate window selection and state from the shared editor session and preserve revision guards.",
@@ -722,6 +722,7 @@
     "changes": [
       "JD-305: wire format painter, slide placeholder reset and change case into the Home ribbon (2026-12-25)",
       "JD-503 / JD-508: insert editable category charts from the bilingual ribbon and open Chart Design."
-    ]
+    ],
+    "chart_styles": "Show classic chart previews and the expanded gallery in Chart Design."
   }
 ]

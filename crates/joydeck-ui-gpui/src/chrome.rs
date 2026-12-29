@@ -10,6 +10,9 @@ use joydeck_engine::{AlignEdge, Command, DistributeAxis};
 use joydeck_model::chart::ChartType;
 use joyoffice_ui::{IconName as I, Palette, UiLocale};
 
+#[path = "chart_styles.rs"]
+mod chart_styles;
+
 const CHART_CHOICES: [(&str, &str, I, ChartType); 3] = [
     (
         "chart-column",
@@ -2076,12 +2079,7 @@ impl Viewer {
             ))
             .child(group(
                 t(locale, "chart.group.styles"),
-                unavailable(
-                    locale,
-                    "chart-colors",
-                    I::Palette,
-                    t(locale, "chart.change_colors"),
-                ),
+                self.chart_style_gallery(cx),
             ))
             .child(group(t(locale, "chart.group.change_type"), kinds))
             .child(group(
