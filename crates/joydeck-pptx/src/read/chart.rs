@@ -74,10 +74,7 @@ fn chart_within(root: &El, budget: usize) -> Option<Chart> {
         gridlines: false,
         ..Default::default()
     };
-    c.style = root
-        .child_val("style")
-        .and_then(|v| v.parse().ok())
-        .unwrap_or(2);
+    c.style = crate::chart_style::read(root);
     if let Some(t) = ch.child("title") {
         c.title = Some(rich_text(t).unwrap_or_else(|| "Chart Title".into()));
     }

@@ -132,8 +132,12 @@ pub(crate) fn retained(chart: &Chart) -> Option<Vec<u8>> {
     let mut current = chart.clone();
     current.raw = None;
     current.kept = Default::default();
+    current.style = original.style;
     if original != current {
         return None;
+    }
+    if chart.style != original.style {
+        crate::chart_style::patch(&mut doc.root, chart.style).ok()?;
     }
     crate::chart_sidecars::drop_missing_refs(&mut doc.root, chart);
     let mut output = W::new();
@@ -155,7 +159,7 @@ pub(crate) fn build(c: &Chart, workbook: Option<(&ChartWorkbook<'_>, &str)>) -> 
         w.val("c:lang", language);
     }
     w.val("c:roundedCorners", 0);
-    w.val("c:style", c.style.clamp(1, 48));
+    crate::chart_style::write(&mut w, c.style);
     w.open0("c:chart");
     match &c.title {
         Some(t) => {

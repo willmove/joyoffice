@@ -61,6 +61,7 @@ use vello_common::filter_effects::{EdgeMode, Filter, FilterPrimitive};
 use vello_cpu::{RenderContext, Resources, peniko};
 
 pub use canvas_bounds::{Region, TILE, layout_extent, pasteboard_region, slide_extent};
+pub use chart::ClassicChartStyle;
 pub use images::{decode as decode_image, gif_frame};
 pub use joydeck_anim::{transition_frame, transition_layers, uses_slide_parts};
 pub use outline_morph::PathMorph;

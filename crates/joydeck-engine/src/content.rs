@@ -175,6 +175,10 @@ pub enum ContentAction {
     ChartTitle {
         title: String,
     },
+    /// Built-in DrawingML chart style (1–48). Leaves direct formatting and data intact.
+    ChartStyle {
+        style: u32,
+    },
     ChartType {
         chart_type: chart::ChartType,
     },
@@ -248,6 +252,14 @@ fn insertable(kind: chart::ChartType) -> bool {
 }
 
 impl ContentAction {
+    /// Modern chart style parts have their own identifiers and take precedence over c:style.
+    pub fn chart_style_editable(c: &Chart) -> bool {
+        category_chart(c).is_ok()
+            && !c.kept.rels.iter().any(|rel| {
+                rel.rel_type.ends_with("/chartStyle") || rel.rel_type.ends_with("/chartColorStyle")
+            })
+    }
+
     /// Sparse, date and large category ranges keep the individual value editor.
     pub fn chart_grid_editable(c: &Chart) -> bool {
         insertable(c.kind)
@@ -1080,6 +1092,15 @@ fn edit(st: &mut EditorSnapshot, action: &ContentAction) -> Result<(), String> {
                         Some(title.clone())
                     };
                 }
+                ContentAction::ChartStyle { style } => {
+                    let ShapeKind::Chart(chart) = &mut s.kind else {
+                        return Err("select a chart".into());
+                    };
+                    if !ContentAction::chart_style_editable(chart) || !(1..=48).contains(style) {
+                        return Err("choose style 1–48 for a classic category chart".into());
+                    }
+                    chart.style = *style;
+                }
                 ContentAction::ChartType { chart_type } => {
                     if !supported_chart(*chart_type) {
                         return Err("advanced chart conversion needs a later slice".into());
@@ -1591,6 +1612,55 @@ mod tests {
                 }
             })?);
         }
+        Ok(())
+    }
+    #[test]
+    fn chart_style_is_one_bounded_transaction() -> Result<(), String> {
+        let mut s = session();
+        let choose = |style| Command::Content {
+            action: ContentAction::ChartStyle { style },
+        };
+        assert!(s.execute(choose(42)).is_err());
+        assert!(s.execute(Command::Content {
+            action: ContentAction::InsertChart {
+                chart_type: chart::ChartType::Column,
+                title: None,
+                series_names: vec![],
+            },
+        })?);
+        let before = s.snapshot();
+        for style in [0, 49, 142, u32::MAX] {
+            assert!(s.validate(choose(style)).is_err());
+            assert!(s.execute(choose(style)).is_err());
+        }
+        for style in [1, 42, 48] {
+            assert!(s.validate(choose(style))?);
+        }
+        assert!(Arc::ptr_eq(&before.model, &s.snapshot().model));
+        assert!(s.execute(choose(42))?);
+        let after = s.snapshot();
+        assert_eq!(before.selection, after.selection);
+        let mut expected = (*before.model).clone();
+        let slide = Arc::make_mut(&mut expected.slides[0]);
+        let ShapeKind::Chart(chart) = &mut slide.shapes.last_mut().ok_or("chart")?.kind else {
+            return Err("missing chart".into());
+        };
+        chart.style = 42;
+        let mut linked = chart.clone();
+        assert_eq!(expected, *after.model);
+        assert!(!s.execute(choose(42))?);
+        assert!(s.execute(Command::Undo)?);
+        assert!(Arc::ptr_eq(&before.model, &s.snapshot().model));
+        assert!(s.execute(Command::Redo)?);
+        assert!(Arc::ptr_eq(&after.model, &s.snapshot().model));
+        linked.kept.rels.push(chart::ChartRel {
+            rel_type: "http://schemas.microsoft.com/office/2011/relationships/chartStyle".into(),
+            id: "rId2".into(),
+            target: "style1.xml".into(),
+            part: "ppt/charts/style1.xml".into(),
+            external: false,
+        });
+        assert!(!ContentAction::chart_style_editable(&linked));
         Ok(())
     }
     #[test]
