@@ -748,9 +748,11 @@ pub fn export_preserving(
                 if slide.show_master_shapes { "1" } else { "0" }.into(),
             );
         }
-        if !existing
-            || slide.animations != source_slide.animations
-            || paragraph_targets_changed(slide, source_slide)
+        let retargeted = paragraph_targets_changed(slide, source_slide);
+        let append_only = existing
+            && !retargeted
+            && assets::append_clip_timing(root, &generated_root, source_slide, slide)?;
+        if !append_only && (!existing || slide.animations != source_slide.animations || retargeted)
         {
             // Do not flatten imported effects, media or extensions that our model cannot represent.
             if existing

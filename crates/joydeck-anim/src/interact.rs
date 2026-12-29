@@ -137,6 +137,8 @@ pub enum Click {
     Animated,
     /// Navigation inside the show (already applied to the state).
     Show(ShowAction),
+    /// The selected clip is played by the host media adapter.
+    Media(ShapeId),
     /// Open this URL outside the show.
     Open(String),
     /// End the show.
@@ -349,6 +351,7 @@ impl ShowState {
                 .activate(t.shape, tl);
         }
         match t.link {
+            Some(Action::PlayMedia) => Click::Media(t.shape),
             // The link is followed at once, whatever the animation still has to play.
             Some(a) => self.follow(pres, &a, last_viewed).into(),
             None if animated => Click::Animated,

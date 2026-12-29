@@ -1,0 +1,66 @@
+[
+  {
+    "file": "ms-av.pptx",
+    "sha256": "97e804ed2f8fba2fef283a94fa9bab1987a412242bc46e9b53f71e6c84f6c07b",
+    "clips": [
+      {
+        "page": 1,
+        "role": "audio",
+        "shape": "26",
+        "part": "ppt/media/joydeck-1-media1.wav",
+        "command": "playFrom(0.0)",
+        "poster": [
+          192,
+          192
+        ],
+        "bytes": 240044,
+        "sha256": "78dffb5a391cf32fa888354f2037a4204a723bdd03294c59147e9ae05dc64d45"
+      },
+      {
+        "page": 2,
+        "role": "video",
+        "shape": "45",
+        "part": "ppt/media/joydeck-1-media2.mp4",
+        "command": "togglePause",
+        "poster": [
+          640,
+          360
+        ],
+        "bytes": 517341,
+        "sha256": "98b4d61d13c8b87604f9b328c9cdfa4c9b69e9b5e5daf721e26130cbf28ec017"
+      }
+    ]
+  },
+  {
+    "file": "wps-av.pptx",
+    "sha256": "00be9a5b95302d84f7a60fe20f33c2e4709acfeb973d831385c1687269d4b941",
+    "clips": [
+      {
+        "page": 1,
+        "role": "audio",
+        "shape": "35",
+        "part": "ppt/media/joydeck-1-media1.wav",
+        "command": "playFrom(0.0)",
+        "poster": [
+          192,
+          192
+        ],
+        "bytes": 240044,
+        "sha256": "78dffb5a391cf32fa888354f2037a4204a723bdd03294c59147e9ae05dc64d45"
+      },
+      {
+        "page": 2,
+        "role": "video",
+        "shape": "54",
+        "part": "ppt/media/joydeck-1-media2.mp4",
+        "command": "togglePause",
+        "poster": [
+          640,
+          360
+        ],
+        "bytes": 517341,
+        "sha256": "98b4d61d13c8b87604f9b328c9cdfa4c9b69e9b5e5daf721e26130cbf28ec017"
+      }
+    ]
+  }
+]

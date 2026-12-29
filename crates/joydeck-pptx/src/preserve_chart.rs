@@ -48,6 +48,8 @@ pub(super) fn apply(
     relationships: &mut links::Relationships<'_>,
 ) -> Result<bool, PptxError> {
     let mut comparable = after.clone();
+    comparable.style = before.style;
+    let style_only = &comparable == before && after.style != before.style;
     comparable.title.clone_from(&before.title);
     if comparable.series.len() != before.series.len() {
         return Ok(false);
@@ -106,8 +108,21 @@ pub(super) fn apply(
     }
     let mut edits = Vec::new();
     for (kind, reference) in references {
-        let mut doc = crate::read::load(package, &reference.target)
+        // Work on the original tree. Resolving MC here would throw away fallback
+        // styles and unrelated compatibility branches during a data edit.
+        let mut doc = package
+            .xml(&reference.target)
             .ok_or_else(|| error("original chart part missing"))?;
+        if before.style != after.style {
+            if kind != "chart" {
+                return Err(error("extended chart style is not editable"));
+            }
+            crate::chart_style::patch(&mut doc.root, after.style)?;
+        }
+        if style_only {
+            edits.push((reference, doc, Changes::default()));
+            continue;
+        }
         if !known_extensions(&doc.root) {
             return Err(error(
                 "edited chart has unsupported extensions; save .joydeck to preserve them",
@@ -356,17 +371,18 @@ fn known_extensions(root: &El) -> bool {
     root.find_all("extLst", &mut lists);
     lists.into_iter().all(|list| {
         list.elements().all(|extension| {
-            matches!(
-                extension
-                    .attr("uri")
-                    .map(str::to_ascii_uppercase)
-                    .as_deref(),
-                Some(
-                    "{CE6537A1-D6FC-4F65-9D91-7224C49458BB}"
-                        | "{6F2FDCE9-48DA-4B69-8628-5D25D57E5C99}"
-                        | "{C3380CC4-5D6E-409C-BE32-E72D297353CC}"
+            crate::chart_style::wps_chart_id(extension)
+                || matches!(
+                    extension
+                        .attr("uri")
+                        .map(str::to_ascii_uppercase)
+                        .as_deref(),
+                    Some(
+                        "{CE6537A1-D6FC-4F65-9D91-7224C49458BB}"
+                            | "{6F2FDCE9-48DA-4B69-8628-5D25D57E5C99}"
+                            | "{C3380CC4-5D6E-409C-BE32-E72D297353CC}"
+                    )
                 )
-            )
         })
     })
 }

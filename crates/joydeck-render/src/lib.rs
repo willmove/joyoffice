@@ -61,6 +61,7 @@ use vello_common::filter_effects::{EdgeMode, Filter, FilterPrimitive};
 use vello_cpu::{RenderContext, Resources, peniko};
 
 pub use canvas_bounds::{Region, TILE, layout_extent, pasteboard_region, slide_extent};
+pub use chart::ClassicChartStyle;
 pub use images::{decode as decode_image, gif_frame};
 pub use joydeck_anim::{transition_frame, transition_layers, uses_slide_parts};
 pub use outline_morph::PathMorph;
@@ -103,6 +104,14 @@ pub use pixel_output::{Image, MAX_SIDE, dpi_for_scale, image_dpi};
 #[cfg(test)]
 use renderer::RENDERER;
 pub use renderer::Renderer;
+
+/// A real picture part for PresentationML audio objects, using the same speaker
+/// glyph as the canvas fallback. Its transparent background works on any slide.
+pub fn audio_poster() -> Image {
+    let mut context = RenderContext::new_with(192, 192, Default::default());
+    paint::media_glyph(&mut context, false, Rect::new(0., 0., 192., 192.));
+    Renderer::default().finish(context, 192, 192)
+}
 pub use slide::{
     SlidePart, needs_filters, panics_caught, render_blend, render_layout, render_shape,
     render_shapes, render_slide, render_slide_drawn, render_slide_part,

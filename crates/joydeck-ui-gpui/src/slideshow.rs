@@ -367,12 +367,22 @@ impl Render for Audience {
                     } else if !s.laser {
                         let opened = s.shared.lock().ok().and_then(|mut r| {
                             let old = r.player.state.slide;
-                            let result = r.player.click(
-                                f64::from(f32::from(e.position.x - s.origin.x) / s.scale),
-                                f64::from(f32::from(e.position.y - s.origin.y) / s.scale),
-                            );
+                            let previous = r.player.media_target;
+                            let (url, poster) = r
+                                .player
+                                .click_with_media(
+                                    f64::from(f32::from(e.position.x - s.origin.x) / s.scale),
+                                    f64::from(f32::from(e.position.y - s.origin.y) / s.scale),
+                                )
+                                .ok()?;
                             r.changed_page(old);
-                            result.ok().flatten()
+                            if poster {
+                                let same = previous == r.player.media_target;
+                                r.media.enabled = Some(!same || !r.media_enabled());
+                                r.media.seek = None;
+                                r.status = serde_json::Value::Null;
+                            }
+                            url
                         });
                         if let Some(url) = opened {
                             cx.open_url(&url);

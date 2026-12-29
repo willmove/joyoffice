@@ -558,7 +558,7 @@
     "target_path": "crates/joydeck-ui-gpui/src/slideshow.rs",
     "source_sha256": "ba57a296c7911ccd7767e4b655906fb1cc9b479ccc0f4e442f00e878acb1e17c",
     "local_changes": "Audience/presenter ownership, separate clocks/windows and media worker adapted to new immutable model; new GPUI controls, frame guards and CPU rendering.; 2026-11-13: device-pixel slideshow targets, single-flight resolution-aware invalidation and bounded static media raster reuse; retain animation, transition and media sampling",
-    "adapted_sha256": "8bade99c52de1663f69c08d303d6649ff17c4e7bdcb8a5c45142459c8ca9aa88",
+    "adapted_sha256": "7fc923f3bbf545810b5aeb2652a909af28fbd9a6614abc0425007caae07ba9f5",
     "font_environment": "Refresh font selection, editor geometry and rendering caches when installed font files change.",
     "text_hyperlinks": "Dispatch a validated URL returned by the slide show click player.",
     "product_branding": "Group audience and presenter windows with the JoyDeck desktop launcher.",
@@ -595,7 +595,7 @@
     "target_path": "crates/joydeck-shell/src/show_media.rs",
     "source_sha256": "bfb3f6a0d1e81134b43c828480ee869442f19f89343befc8c4e266a65cb82824",
     "local_changes": "Media clip/clock/control adapter redesigned for new model and Windows BGRA frames; one top-level embedded clip per page.",
-    "adapted_sha256": "4173150d2a634cd3df93f6d60e4311d81e15c6d9fcfeddc9c011bfbf12a7dd29",
+    "adapted_sha256": "f241dda5422e37a1c7d4c86c9bb8d2c2dacef99cfcd8070316dab3688e2db485",
     "macos_media_playback": "Enable slideshow media audio by default (unmuted) while preserving mute toggle control."
   },
   {
@@ -705,7 +705,7 @@
     "grid_focus": "Identify the Edit Data button when focus returns from the chart grid.",
     "source_sha256": "efd229d2bca36c8887fa16026f4946bbe3240cd9ea9b1b9b65c8c83c11933438",
     "local_changes": "R8 per-tab bounded GPUI construction frames follow the old JoyDeck ribbon pattern; split Home into groups and keep intrinsic horizontal scroll width on default MSVC stack.; 2026-11-11: shared application theme catalog, persistent preset selection and palette projection; preserve document colors and original source identity Build the ribbon from typed tab and command routes, with shared GPUI controls and bounded viewport scrolling.",
-    "adapted_sha256": "dfda414fafd30a7229c8681e406ecffe259fbf058f51f11336f75638abe50a69",
+    "adapted_sha256": "5c8752ccf3399004808e510040350f16363c1af4424438f7eca0cf2439fbfcb5",
     "r9_ui2_adaptation": "Selection formatting, native workspace/review/control and migration changes; source fingerprint retained.",
     "cancellable_open": "Add an explicit cancel action to the status bar while opening a document.",
     "shared_document_view": "Separate window selection and state from the shared editor session and preserve revision guards.",
@@ -724,6 +724,7 @@
     "changes": [
       "JD-305: wire format painter, slide placeholder reset and change case into the Home ribbon (2026-12-25)",
       "JD-503 / JD-508: insert editable category charts from the bilingual ribbon and open Chart Design."
-    ]
+    ],
+    "chart_styles": "Show classic chart previews and the expanded gallery in Chart Design."
   }
 ]
