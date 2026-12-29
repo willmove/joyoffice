@@ -2039,7 +2039,7 @@
       "source_path": "crates/pptx/src/read/chart.rs",
       "source_sha256": "5b8801d22c205a63cf49ad9e87896eb7156f6a4beff7a0dada409b10694f5e3e",
       "target_path": "crates/joydeck-pptx/src/read/chart.rs",
-      "adapted_sha256": "a9ee9bf197c26a818e334896189954a036ffa407e478f1c9754549345000da6f",
+      "adapted_sha256": "7c8ab28ec27ca758bf46c943728359890b59a40506d4b782fc368e0fae64a987",
       "changes": [
         "namespace and dependency alignment",
         "test assertion scope",
@@ -2047,7 +2047,8 @@
         "R1: JoyOffice pinned APIs; scoped test/style lint adaptation; rustfmt/LF; see R1 evidence for renderer budgets, font asset replacement and deferred engine integration tests",
         "Use the first-party sparse point reader and chart sidecar relationship inventory.",
         "Use the independent series and axis codecs for plot groups, display order and value-axis bindings.",
-        "Read classic chart style numbers and preserve the matching Office 2010 choice and DrawingML fallback."
+        "Read classic chart style numbers and preserve the matching Office 2010 choice and DrawingML fallback.",
+        "Recognize the automatic label colors written by WPS for classic chart styles."
       ]
     },
     {

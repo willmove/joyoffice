@@ -117,6 +117,35 @@ fn classic_style_edits_preserve_aliases_and_reject_ambiguous_markup() -> Result<
 }
 
 #[test]
+fn wps_automatic_chart_text_changes_with_the_background_only() -> Result<(), crate::PptxError> {
+    let base = Chart::sample(ChartType::Column);
+    let xml = String::from_utf8(crate::write::chart::build(&base, None)).expect("chart XML");
+    let wps = r#"<c:extLst><c:ext uri="{0b15fc19-7d7d-44ad-8c2d-2c3a37ce22c3}"><chartProps xmlns="https://web.wps.cn/et/2018/main" chartId="test"/></c:ext></c:extLst>"#;
+    let auto = r#"<a:pPr><a:defRPr><a:solidFill><a:schemeClr val="tx1"/></a:solidFill></a:defRPr></a:pPr>"#;
+    let run = r#"<a:rPr><a:solidFill><a:schemeClr val="tx1"/></a:solidFill></a:rPr>"#;
+    let custom = r#"<a:schemeClr val="tx1"><a:tint val="90000"/></a:schemeClr>"#;
+    let xml = xml.replace("</c:chart>", &format!("{wps}</c:chart>"))
+        .replace("<a:p><a:r>", &format!("<a:p>{auto}<a:r>{run}"))
+        .replace("</c:valAx>", &format!("<c:txPr><a:p>{auto}</a:p></c:txPr></c:valAx>"))
+        .replace("</c:catAx>", &format!("<c:txPr><a:p><a:pPr><a:defRPr><a:solidFill>{custom}</a:solidFill></a:defRPr></a:pPr></a:p></c:txPr></c:catAx>"));
+    let imported = crate::read::chart::read_chart_xml(xml.as_bytes()).expect("WPS chart");
+    assert_eq!(imported.text_color, None);
+    let mut root = crate::xml::parse(xml.as_bytes())?.root;
+    crate::chart_style::patch(&mut root, 42)?;
+    let output = root.to_xml();
+    assert_eq!(output.matches(r#"<a:schemeClr val="lt1"/>"#).count(), 2);
+    assert!(output.contains(run));
+    assert!(output.contains(custom));
+    assert!(output.contains(wps));
+    let reopened = crate::read::chart::read_chart_xml(output.as_bytes()).expect("styled chart");
+    assert_eq!(reopened.text_color, None);
+    assert_eq!(reopened.style, 42);
+    crate::chart_style::patch(&mut root, 3)?;
+    assert_eq!(root.to_xml().matches(auto).count(), 2);
+    Ok(())
+}
+
+#[test]
 fn preserving_extended_value_keeps_chart_sidecars_and_workbook_ranges()
 -> Result<(), crate::PptxError> {
     let mut chart = Chart::sample(ChartType::Treemap);
