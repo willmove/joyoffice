@@ -115,7 +115,7 @@ impl Viewer {
         if self.composing() {
             return Some(self.t("edit.err_ime").into());
         }
-        if self.drag.is_some() {
+        if self.drag.is_some() || self.motion_draft.is_some() {
             return Some(self.t("edit.err_gesture").into());
         }
         let Some(editor) = &self.editor else {
@@ -156,7 +156,7 @@ impl Viewer {
             Some(self.t("save.err_in_progress"))
         } else if self.composing() {
             Some(self.t("save.err_ime"))
-        } else if self.drag.is_some() {
+        } else if self.drag.is_some() || self.motion_draft.is_some() {
             Some(self.t("edit.err_gesture"))
         } else if self.editor.is_none() {
             Some(self.t("edit.err_no_doc"))

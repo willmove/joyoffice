@@ -187,6 +187,9 @@ impl DeckTabs {
                 s.commit_notes(w, cx);
                 s.end_inline(cx);
                 s.drag = None;
+                if s.motion_draft.is_some() {
+                    s.cancel_motion(cx);
+                }
             });
         }
     }
@@ -196,7 +199,7 @@ impl DeckTabs {
             view.update(cx, |s, cx| {
                 s.commit_notes(w, cx);
                 s.end_inline(cx);
-                if s.drag.take().is_some() {
+                if s.drag.take().is_some() || s.motion_draft.take().is_some() {
                     s.message = s.t("msg.gesture_cancelled_blur").into();
                     cx.notify();
                 }

@@ -2120,7 +2120,7 @@
       "source_path": "crates/pptx/src/read/timing.rs",
       "source_sha256": "6435746216469ece643c6295fbb2721893a869f7f4107e00361624b716444b80",
       "target_path": "crates/joydeck-pptx/src/read/timing.rs",
-      "adapted_sha256": "779dd661733ad8c2a10f39e5d3d2b584a45cee5e26951ed4b127777e1b3bb3a4",
+      "adapted_sha256": "5c23b2aabfb97511cbeaa685d32cee0c5df65d6c5f5fec6c7a4a93b3c3e4acd3",
       "changes": [
         "namespace and dependency alignment",
         "test assertion scope",
@@ -2128,7 +2128,8 @@
         "R1: JoyOffice pinned APIs; scoped test/style lint adaptation; rustfmt/LF; see R1 evidence for renderer budgets, font asset replacement and deferred engine integration tests",
         "Read transition parts separately and walk effect nodes with an explicit bounded traversal.",
         "Route object effects and their timing nodes through the PresentationML sequence codec.",
-        "JD-701: keep motion preset direction and bound expanded paragraph effects"
+        "JD-701: keep motion preset direction and bound expanded paragraph effects",
+        "Recognize explicit zero-ID custom motion effects emitted as entrance behaviors by PowerPoint and WPS."
       ]
     },
     {

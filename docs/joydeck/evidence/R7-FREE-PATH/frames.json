@@ -1,0 +1,132 @@
+[
+  {
+    "application": "MS",
+    "t": 0,
+    "bounds": [
+      119,
+      139,
+      250,
+      214
+    ],
+    "rgbSHA256": "6889cf4173bdc3818637139b98df5f7ce8df3027a19c13189b9eeebf6ddb4477",
+    "matchesAddedPPTX": true,
+    "matchesAddedJoyDeck": true
+  },
+  {
+    "application": "MS",
+    "t": 0.5,
+    "bounds": [
+      213,
+      111,
+      344,
+      186
+    ],
+    "rgbSHA256": "c4f040bbd78b6a90201d4084f39c7324b433d81459eddc32540df99484004503",
+    "matchesAddedPPTX": true,
+    "matchesAddedJoyDeck": true
+  },
+  {
+    "application": "MS",
+    "t": 1,
+    "bounds": [
+      377,
+      147,
+      508,
+      222
+    ],
+    "rgbSHA256": "78bbd32d667d54f54e735a2d37a713f89babc168ef20cb0d02e10e0123032693",
+    "matchesAddedPPTX": true,
+    "matchesAddedJoyDeck": true
+  },
+  {
+    "application": "MS",
+    "t": 1.5,
+    "bounds": [
+      513,
+      186,
+      644,
+      261
+    ],
+    "rgbSHA256": "c90769872c951dc308f333a6afd91d7bfb63ca395c9e9448d1e2c5df72d290ec",
+    "matchesAddedPPTX": true,
+    "matchesAddedJoyDeck": true
+  },
+  {
+    "application": "MS",
+    "t": 2.1,
+    "bounds": [
+      580,
+      139,
+      711,
+      214
+    ],
+    "rgbSHA256": "1e30249a2cdd3a4872512eb97bf5e4b88164c6419da8d38f4ad160846125429e",
+    "matchesAddedPPTX": true,
+    "matchesAddedJoyDeck": true
+  },
+  {
+    "application": "WPS",
+    "t": 0,
+    "bounds": [
+      119,
+      139,
+      250,
+      214
+    ],
+    "rgbSHA256": "c3a7ff542fc02546b9a80da44498a6b3b28fbbe75d7f87a6cccb4fda24545bf6",
+    "matchesAddedPPTX": true,
+    "matchesAddedJoyDeck": true
+  },
+  {
+    "application": "WPS",
+    "t": 0.5,
+    "bounds": [
+      213,
+      111,
+      344,
+      186
+    ],
+    "rgbSHA256": "50061a9d065aa5b5c2f380f632b8611bbdaaa2fcafec2f64abd6c915ec0aea1c",
+    "matchesAddedPPTX": true,
+    "matchesAddedJoyDeck": true
+  },
+  {
+    "application": "WPS",
+    "t": 1,
+    "bounds": [
+      377,
+      148,
+      508,
+      222
+    ],
+    "rgbSHA256": "59e05e0d5ac53b98c23b29b47ec2677720724be35fa6935e5ed91a436c425142",
+    "matchesAddedPPTX": true,
+    "matchesAddedJoyDeck": true
+  },
+  {
+    "application": "WPS",
+    "t": 1.5,
+    "bounds": [
+      514,
+      186,
+      644,
+      260
+    ],
+    "rgbSHA256": "f3e5ebffadb2c1ab63d84bf360802626fd72527ef45311011ece7d8992d1570f",
+    "matchesAddedPPTX": true,
+    "matchesAddedJoyDeck": true
+  },
+  {
+    "application": "WPS",
+    "t": 2.1,
+    "bounds": [
+      580,
+      139,
+      710,
+      214
+    ],
+    "rgbSHA256": "87706bcad4412fbc053eeefb5d2a015d89e35fa7a8bd4c220cc79e14b506d592",
+    "matchesAddedPPTX": true,
+    "matchesAddedJoyDeck": true
+  }
+]
