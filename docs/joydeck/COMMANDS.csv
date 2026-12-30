@@ -1,10 +1,10 @@
 command_id,kind,upstream_label,source_file,source_line,suggested_stage,ui_migration_status,headless_validation_status,gpui_surface,evidence
-animation.add,action,Add Animation,crates/engine/src/cmd/animation.rs,24,R7,UI 已接入对象、段落和三种预设路径,两种保存格式和原生时序读回。旧协议待验,动画 / 效果图库,docs/joyoffice/validation/20261229-joydeck/README.md
+animation.add,action,Add Animation,crates/engine/src/cmd/animation.rs,24,R7,UI 已接入对象、段落、预设和自定义折线,两种保存格式、交叉另存和原生放映通过。旧协议待验,动画 / 自定义路径与效果图库,docs/joyoffice/validation/20261229-joydeck-layout/README.md
 animation.clear,action,Remove All Animations,crates/engine/src/cmd/animation.rs,53,R7,待分类,待验证,,
 animation.get,query,Animations on Slide,crates/engine/src/cmd/animation.rs,65,R7,UI 可查看当前页动画列表,实窗读取对象、开始方式、时长和顺序。旧查询协议待验,动画 / 动画窗格,docs/joyoffice/validation/20261229-joydeck/README.md
 animation.list,query,Animation Gallery,crates/engine/src/cmd/animation.rs,64,R7,UI 已接入 12 种效果,核对工具栏和引擎。旧查询协议待验,动画 / 效果图库,docs/joyoffice/validation/20261229-joydeck/README.md
 animation.move,action,Reorder Animation,crates/engine/src/cmd/animation.rs,34,R7,UI 支持同触发序列移序,往返顺序和跨序列拒绝回归通过,动画 / 动画窗格 / 上移、下移,docs/joyoffice/validation/20261229-joydeck/README.md
-animation.options,action,Effect Options,crates/engine/src/cmd/animation.rs,44,R7,UI 已接入分段与路径方向,逐段淡入和 12 种路径方向经两个原生程序另存读回,动画 / 动画窗格,docs/joyoffice/validation/20261229-joydeck/README.md
+animation.options,action,Effect Options,crates/engine/src/cmd/animation.rs,44,R7,UI 已接入分段、路径方向和重绘,两个原生程序另存后 8 份文稿均可重绘,动画 / 动画窗格 / 重绘路径,docs/joyoffice/validation/20261229-joydeck-layout/README.md
 animation.painter,noundo,Animation Painter,crates/engine/src/cmd/animation.rs,54,R7,待分类,待验证,,
 animation.painterApply,action,Apply Animation,crates/engine/src/cmd/animation.rs,63,R7,待分类,待验证,,
 animation.remove,action,Remove Animation,crates/engine/src/cmd/animation.rs,33,R7,UI 支持删除单个效果,删除、撤销、重做和重开回归通过,动画 / 动画窗格 / 删除,docs/joyoffice/validation/20261229-joydeck/README.md
@@ -25,8 +25,8 @@ arrange.rotateRight,action,Rotate Right 90°,crates/engine/src/cmd/arrange.rs,63
 arrange.sendBackward,action,Send Backward,crates/engine/src/cmd/arrange.rs,29,R2/R5,待分类,待验证,,
 arrange.sendToBack,action,Send to Back,crates/engine/src/cmd/arrange.rs,30,R2/R5,待分类,待验证,,
 arrange.ungroup,action,Ungroup,crates/engine/src/cmd/arrange.rs,41,R2/R5,待分类,待验证,,
-chart.data,action,Edit Data,crates/engine/src/cmd/insert.rs,125,R5,UI 已接入小型分类图表网格和单值编辑。退出回焦,网格与工作簿交叉读回。Windows UIA 八步通过,图表设计 / 编辑数据,docs/joyoffice/validation/20261229-joydeck-media/README.md
-chart.options,action,Chart Elements,crates/engine/src/cmd/insert.rs,134,R5,图表标题子集。经典样式为独立图库,标题子集与独立 chart-style 操作已验证,图表标题及另列的全部样式,docs/joyoffice/validation/20261229-joydeck-media/README.md
+chart.data,action,Edit Data,crates/engine/src/cmd/insert.rs,125,R5,UI 已接入小型分类图表网格与退出回焦,工作簿交叉读回、Windows UIA 和中文 NVDA 核验通过,图表设计 / 编辑数据,docs/joyoffice/validation/20261229-joydeck-layout/README.md
+chart.options,action,Chart Elements,crates/engine/src/cmd/insert.rs,134,R5,UI 支持标题和 23 项快速布局。另有经典及现代样式图库,46 份组合稿及两款原生软件另存的 92 份副本通过,图表设计 / 图表标题、快速布局及全部样式,docs/joyoffice/validation/20261229-joydeck-layout/README.md
 chart.type,action,Change Chart Type,crates/engine/src/cmd/insert.rs,124,R5,部分实现，本轮子集已验证,CLI/公开格式独立读取通过；桌面子集见记录；完整命令待覆盖,图表类型（柱形/折线/饼图）,evidence/R4-R5/README.md
 commands.list,query,List Commands,crates/engine/src/cmd/inspect.rs,17,R5,待分类,待验证,,
 comment.add,action,New Comment,crates/engine/src/cmd/review.rs,15,R5,待分类,待验证,,
@@ -167,7 +167,7 @@ media.gifPlay,noundo,Play/Pause GIF,crates/engine/src/cmd/media.rs,36,R7,待分�
 media.info,query,Media Info,crates/engine/src/cmd/media.rs,18,R7,待分类,待验证,,
 media.options,action,Playback,crates/engine/src/cmd/shape.rs,186,R7,待分类,待验证,,
 media.pause,noundo,Pause,crates/engine/src/cmd/media.rs,14,R7,待分类,待验证,,
-media.play,noundo,Play,crates/engine/src/cmd/media.rs,13,R7,UI 已接入海报切换目标,适配器静音测试及原生读回通过,放映 M/V/J/K 和点按海报。每页一个活动目标,docs/joyoffice/validation/20261229-joydeck-media/README.md
+media.play,noundo,Play,crates/engine/src/cmd/media.rs,13,R7,UI 已接入海报切换目标,保存重开后解码、时钟、视频合成帧差及原生读回,放映 M/V/J/K 和点按海报。每页一个活动目标,docs/joyoffice/validation/20261229-joydeck-layout/README.md
 media.posterFrame,action,Poster Frame,crates/engine/src/cmd/media.rs,27,R7,待分类,待验证,,
 media.seek,noundo,Seek,crates/engine/src/cmd/media.rs,17,R7,待分类,待验证,,
 media.stop,noundo,Stop,crates/engine/src/cmd/media.rs,16,R7,待分类,待验证,,
@@ -321,7 +321,7 @@ transition.applyAll,action,Apply To All,crates/engine/src/cmd/transition.rs,42,R
 transition.list,query,Transition Gallery,crates/engine/src/cmd/transition.rs,43,R7,效果图库已接入,图库来源已核对。旧查询协议待验,切换 / 更多,docs/joyoffice/validation/20261226-061/README.md
 transition.options,action,Effect Options,crates/engine/src/cmd/transition.rs,23,R7,效果选项已接入,推进方向参数通过,切换 / 效果选项,docs/joyoffice/validation/20261226-061/README.md
 transition.set,action,Transition,crates/engine/src/cmd/transition.rs,14,R7,效果选择已接入,设置推进效果通过,切换 / 切换效果,docs/joyoffice/validation/20261226-061/README.md
-transition.sound,action,Sound,crates/engine/src/cmd/transition.rs,33,R7,UI 已接入 PCM WAV、循环、停止和清除,切换声五页文稿交叉另存通过,切换 / 声音,docs/joyoffice/validation/20261229-joydeck-media/README.md
+transition.sound,action,Sound,crates/engine/src/cmd/transition.rs,33,R7,UI 已接入 PCM WAV、循环、停止和清除,切换声交叉另存、Windows 端点电平及原生后端回归,切换 / 声音,docs/joyoffice/validation/20261229-joydeck-layout/README.md
 transition.timing,action,Timing,crates/engine/src/cmd/transition.rs,24,R7,持续时间及换片条件已接入,定时换片和跨页累计时间通过,切换 / 计时,docs/joyoffice/validation/20261226-061/README.md
 view.closeMaster,noundo,Close Master View,crates/engine/src/cmd/design.rs,125,R5,待分类,待验证,,
 view.handoutMaster,action,Handout Master,crates/engine/src/cmd/design.rs,89,R5,待分类,待验证,,

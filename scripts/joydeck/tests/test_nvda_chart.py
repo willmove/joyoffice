@@ -22,10 +22,14 @@ class ReaderTrace(unittest.TestCase):
         result = probe.verify(["Speaking ['other content']", *self.lines])
         self.assertEqual(json.loads(json.dumps(result)), self.steps)
 
+    def test_duplicate_pointer_label_is_rejected(self):
+        with self.assertRaisesRegex(ValueError, "Duplicate"):
+            probe.verify(self.lines[:1] + ["Speaking ['编辑数据 编辑数据']"] + self.lines[1:])
+
     def test_stale_notes_and_wrong_values_are_rejected(self):
-        for mutation in [self.lines[0], self.lines[4].replace("4.1", "4.2"), "Speaking ['4.1']"]:
+        for mutation in [self.lines[0], self.lines[5].replace("4.1", "4.2"), "Speaking ['4.1']"]:
             with self.subTest(mutation=mutation), self.assertRaises(ValueError):
-                probe.verify(self.lines[:4] + [mutation] + self.lines[5:])
+                probe.verify(self.lines[:5] + [mutation] + self.lines[6:])
 
     def test_both_return_paths_are_required(self):
         with self.assertRaises(ValueError):

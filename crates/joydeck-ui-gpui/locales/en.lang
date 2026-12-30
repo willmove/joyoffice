@@ -782,6 +782,7 @@ chart.style_accent = Accent {num}
 chart.style_unavailable = Select one unlocked category chart. Custom or unrecognized styles are preserved and cannot be changed.
 chart.select_data = Select\nData
 chart.edit_data = Edit\nData
+chart.edit_hint = Change series names, categories and values.
 chart.refresh_data = Refresh\nData
 chart.area = Chart Area
 

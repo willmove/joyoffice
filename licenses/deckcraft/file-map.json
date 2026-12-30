@@ -2731,7 +2731,7 @@
       "source_path": "crates/ui-egui/src/theme.rs",
       "source_sha256": "d8d6f55195ac5b0c22d49ec313b716fcfab6cb2c08b3c15445b1ed1fcbe97c6a",
       "target_path": "crates/joydeck-ui-gpui/src/chrome.rs",
-      "adapted_sha256": "59ed7ed83dfe5b80a66aa1fede0504985c8ca121a1f307e2325c1ced899ac9bd",
+      "adapted_sha256": "560ea618d12c0d6b3c1e38a1d2e7660017b8cafbcd000b66dc2f0efb6b3f2381",
       "changes": [
         "R8: adapt typed media references / object ID and resource remapping / layout and theme tokens to pure engine or GPUI Kit; no egui dependency",
         "rustfmt; bounded transactions, errors and clipboard serialization; original MIT attribution retained",
@@ -2743,7 +2743,8 @@
         "JD-305: wire format painter, slide placeholder reset and change case into the Home ribbon (2026-12-25)",
         "JD-503 / JD-508: insert editable category charts from the bilingual ribbon and open Chart Design.",
         "Share built-in chart style previews with rendering and connect the chart design gallery to the editor.",
-        "Expose the localized chart quick layout gallery on Chart Design."
+        "Expose the localized chart quick layout gallery on Chart Design.",
+        "Use a distinct editing hint for the chart data button to prevent duplicate speech."
       ],
       "r9_ui2_adaptation": "Selection formatting, native workspace/review/control and migration changes; source fingerprint retained.",
       "text_box_layout": "Expose native text-box layout controls on the contextual formatting ribbon.",
@@ -2762,7 +2763,7 @@
       "source_path": "crates/ui-egui/src/ribbon.rs",
       "source_sha256": "036692f8a885af7b61dfcd7e065f371f46c7db67854c0df9d205c91f35d9049a",
       "target_path": "crates/joydeck-ui-gpui/src/chrome.rs",
-      "adapted_sha256": "59ed7ed83dfe5b80a66aa1fede0504985c8ca121a1f307e2325c1ced899ac9bd",
+      "adapted_sha256": "560ea618d12c0d6b3c1e38a1d2e7660017b8cafbcd000b66dc2f0efb6b3f2381",
       "changes": [
         "R8: adapt typed media references / object ID and resource remapping / layout and theme tokens to pure engine or GPUI Kit; no egui dependency",
         "rustfmt; bounded transactions, errors and clipboard serialization; original MIT attribution retained",
@@ -2774,7 +2775,8 @@
         "JD-305: wire format painter, slide placeholder reset and change case into the Home ribbon (2026-12-25)",
         "JD-503 / JD-508: insert editable category charts from the bilingual ribbon and open Chart Design.",
         "Share built-in chart style previews with rendering and connect the chart design gallery to the editor.",
-        "Expose the localized chart quick layout gallery on Chart Design."
+        "Expose the localized chart quick layout gallery on Chart Design.",
+        "Use a distinct editing hint for the chart data button to prevent duplicate speech."
       ],
       "r9_ui2_adaptation": "Selection formatting, native workspace/review/control and migration changes; source fingerprint retained.",
       "text_box_layout": "Expose native text-box layout controls on the contextual formatting ribbon.",
@@ -2793,7 +2795,7 @@
       "source_path": "crates/ui-egui/src/widgets.rs",
       "source_sha256": "d62cc3cce0436f1118c6486f52c5d90175aeaa79751602a89dbf01aa8d233bf9",
       "target_path": "crates/joydeck-ui-gpui/src/chrome.rs",
-      "adapted_sha256": "59ed7ed83dfe5b80a66aa1fede0504985c8ca121a1f307e2325c1ced899ac9bd",
+      "adapted_sha256": "560ea618d12c0d6b3c1e38a1d2e7660017b8cafbcd000b66dc2f0efb6b3f2381",
       "changes": [
         "R8: adapt typed media references / object ID and resource remapping / layout and theme tokens to pure engine or GPUI Kit; no egui dependency",
         "rustfmt; bounded transactions, errors and clipboard serialization; original MIT attribution retained",
@@ -2805,7 +2807,8 @@
         "JD-305: wire format painter, slide placeholder reset and change case into the Home ribbon (2026-12-25)",
         "JD-503 / JD-508: insert editable category charts from the bilingual ribbon and open Chart Design.",
         "Share built-in chart style previews with rendering and connect the chart design gallery to the editor.",
-        "Expose the localized chart quick layout gallery on Chart Design."
+        "Expose the localized chart quick layout gallery on Chart Design.",
+        "Use a distinct editing hint for the chart data button to prevent duplicate speech."
       ],
       "r9_ui2_adaptation": "Selection formatting, native workspace/review/control and migration changes; source fingerprint retained.",
       "text_box_layout": "Expose native text-box layout controls on the contextual formatting ribbon.",

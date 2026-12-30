@@ -782,6 +782,7 @@ chart.style_accent = 强调色 {num}
 chart.style_unavailable = 请选择单个未锁定的分类图表。自定义或未识别的样式将保留原样，无法切换。
 chart.select_data = 选择\n数据
 chart.edit_data = 编辑\n数据
+chart.edit_hint = 修改系列名、类别和数值。
 chart.refresh_data = 刷新\n数据
 chart.area = 图表区域
 
