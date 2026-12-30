@@ -136,6 +136,7 @@ pub(super) fn try_retained(chart: &Chart) -> Result<Option<Vec<u8>>, crate::Pptx
         return Ok(None);
     };
     let mut resolved = doc.root.clone();
+    crate::modern_chart::normalize_original(&mut resolved, chart)?;
     crate::read::resolve_mc(&mut resolved, 0);
     let Some(original) = crate::read::chart_from_el(&resolved) else {
         return Ok(None);
@@ -144,6 +145,7 @@ pub(super) fn try_retained(chart: &Chart) -> Result<Option<Vec<u8>>, crate::Pptx
     current.raw = None;
     current.kept = Default::default();
     current.style = original.style;
+    current.design = original.design;
     let layout = crate::chart_layout::normalize(&mut current, &original);
     if original != current {
         return Ok(None);
@@ -153,6 +155,9 @@ pub(super) fn try_retained(chart: &Chart) -> Result<Option<Vec<u8>>, crate::Pptx
     }
     if layout {
         crate::chart_layout::patch(&mut doc.root, chart)?;
+        if !crate::modern_chart::Change::new(chart)?.changed() {
+            crate::modern_chart::complete_defaults(&mut doc.root, chart)?;
+        }
     }
     crate::chart_sidecars::drop_missing_refs(&mut doc.root, chart);
     let mut output = W::new();

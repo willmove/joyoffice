@@ -156,6 +156,110 @@ fn inserted_charts_survive_native_and_public_round_trips_and_remain_editable() {
     }
 }
 #[test]
+fn modern_styles_are_copy_on_write_and_unknown_parts_are_read_only()
+-> Result<(), Box<dyn std::error::Error>> {
+    use joydeck_engine::ContentAction;
+    use joydeck_model::{ShapeKind, chart::ChartType};
+    let root = work();
+    let mut initial = Editor::new(root.join("recovery"))?;
+    let edit = |action| Command::Content { action };
+    let design = |style, color| edit(ContentAction::ModernChartStyle { style, color });
+    initial.session.execute(edit(ContentAction::InsertChart {
+        chart_type: ChartType::Column,
+        title: Some("Sales".into()),
+        series_names: vec!["North".into(), "South".into(), "West".into()],
+    }))?;
+    let id = initial.session.selection().shapes[0];
+    let input = root.join("original.pptx");
+    initial.save_job(input.clone())?.run()?;
+    let mut first = Editor::open(&input, root.join("first"))?;
+    first.session.select(0, vec![id])?;
+    assert!(first.session.execute(design(201, 13))?);
+    let styled = root.join("styled.pptx");
+    first.save_job(styled.clone())?.run()?;
+    let original = parts(&std::fs::read(&input)?);
+    let fresh = parts(&std::fs::read(&styled)?);
+    for (path, bytes) in &original {
+        if path.starts_with("ppt/charts/") || path.ends_with(".xlsx") {
+            assert_eq!(fresh[path], *bytes);
+        }
+    }
+    let mut second = Editor::open(&styled, root.join("second"))?;
+    second.session.select(0, vec![id])?;
+    let current = second.session.snapshot();
+    let ShapeKind::Chart(before) = &current.model.slides[0].shape(id).ok_or("frame")?.kind else {
+        return Err("chart missing".into());
+    };
+    let workbook = before
+        .kept
+        .parts
+        .iter()
+        .find(|p| p.name.ends_with(".xlsx"))
+        .ok_or("workbook")?;
+    let old = before.design.modern().ok_or("modern style")?;
+    assert_eq!((old.style, old.color), (201, 13));
+    assert!(second.session.execute(design(202, 11))?);
+    for extension in ["joydeck", "pptx"] {
+        let output = root.join(format!("edited.{extension}"));
+        second.save_job(output.clone())?.run()?;
+        let mut third = Editor::open(&output, root.join(extension))?;
+        let snapshot = third.session.snapshot();
+        let ShapeKind::Chart(chart) = &snapshot.model.slides[0].shape(id).ok_or("frame")?.kind
+        else {
+            return Err("chart missing".into());
+        };
+        let new = chart.design.modern().ok_or("reopened style")?;
+        assert_eq!((new.style, new.color), (202, 11));
+        assert_eq!(chart.series, before.series);
+        assert!(chart.kept.parts.iter().any(|p| p.bytes == workbook.bytes));
+        third.session.select(0, vec![id])?;
+        assert!(
+            third
+                .session
+                .execute(edit(ContentAction::ChartStyle { style: 42 }))?
+        );
+        let classic = root.join(format!("classic-{extension}.pptx"));
+        third.save_job(classic.clone())?.run()?;
+        let doc = Document::open(&classic, &Cancellation::default())?;
+        let ShapeKind::Chart(back) = &doc.presentation.slides[0].shape(id).ok_or("frame")?.kind
+        else {
+            return Err("chart missing".into());
+        };
+        assert_eq!(back.style, 42);
+        assert!(!back.has_style_parts());
+        assert_eq!(back.series, before.series);
+        assert!(back.kept.parts.iter().any(|p| p.bytes == workbook.bytes));
+    }
+    let mut custom = fresh;
+    let source = before
+        .kept
+        .parts
+        .iter()
+        .find(|p| p.content_type.ends_with("chartstyle+xml"))
+        .ok_or("style part")?;
+    let data = custom.get_mut(&source.name).ok_or("style bytes")?;
+    *data = std::str::from_utf8(data)?
+        .replace("</cs:chartStyle>", "<cs:extLst/></cs:chartStyle>")
+        .into_bytes();
+    let unknown = root.join("unknown.pptx");
+    std::fs::write(&unknown, zip(custom.clone()))?;
+    let mut protected = Editor::open(&unknown, root.join("protected"))?;
+    protected.session.select(0, vec![id])?;
+    assert!(protected.session.execute(design(202, 11)).is_err());
+    assert!(
+        protected
+            .session
+            .execute(edit(ContentAction::ChartStyle { style: 42 }))
+            .is_err()
+    );
+    let copy = root.join("unknown-copy.pptx");
+    protected.save_job(copy.clone())?.run()?;
+    let preserved = parts(&std::fs::read(copy)?);
+    assert_eq!(preserved[&source.name], custom[&source.name]);
+    Ok(())
+}
+
+#[test]
 fn style_only_preserves_imported_workbook_and_unrelated_markup() {
     use joydeck_engine::ContentAction;
     use joydeck_model::ShapeKind;

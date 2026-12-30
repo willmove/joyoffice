@@ -1,6 +1,7 @@
-//! A short list on the ribbon and the full 6 × 8 classic style gallery.
+//! A short list on the ribbon and the full classic and modern galleries.
 use super::*;
 use joydeck_engine::ContentAction;
+use joydeck_model::chart::ModernChartStyle;
 use joydeck_model::{ColorScheme, Rgba as ChartColor, ShapeKind, resolve::Ctx};
 use joydeck_render::ClassicChartStyle;
 
@@ -8,6 +9,8 @@ struct Gallery {
     locale: UiLocale,
     scheme: ColorScheme,
     current: u32,
+    modern: Option<ModernChartStyle>,
+    styles: &'static [u32],
     disabled: bool,
 }
 
@@ -45,6 +48,41 @@ fn swatch(c: ChartColor) -> gpui::Rgba {
 }
 
 impl Gallery {
+    fn modern_tile(&self, design: ModernChartStyle) -> Button {
+        let number = design.style.to_string();
+        let palette = design.color.to_string();
+        let label = tf(
+            self.locale,
+            "chart.modern_description",
+            &[("num", &number), ("palette", &palette)],
+        );
+        let id = format!("chart-modern-{}-{}", design.style, design.color);
+        let mut bars = row().items_end().justify_center().gap(px(3.)).h(px(21.));
+        for (i, h) in [12., 19., 9.].into_iter().enumerate() {
+            let color = design.series(i).resolve(&self.scheme, None);
+            bars = bars.child(div().w(px(9.)).h(px(h)).bg(swatch(color)));
+        }
+        Button::new(SharedString::from(id.clone()))
+            .ghost()
+            .w(px(73.))
+            .h(px(52.))
+            .p_0()
+            .selected(self.modern == Some(design))
+            .disabled(self.disabled)
+            .accessibility_id(id)
+            .accessibility_label(label.clone())
+            .tooltip(label)
+            .child(
+                col().gap(px(2.)).items_center().child(bars).child(
+                    div()
+                        .text_size(px(11.))
+                        .line_height(px(14.))
+                        .when(design.style == 202, |d| d.font_weight(FontWeight::BOLD))
+                        .child(format!("{number} · {palette}")),
+                ),
+            )
+    }
+
     fn tile(&self, number: u32, expanded: bool) -> Button {
         let style = ClassicChartStyle::new(number);
         let label = label(self.locale, number);
@@ -132,11 +170,17 @@ impl Viewer {
                 return None;
             };
             Some((
-                chart.style,
+                if chart.design.modern().is_some() {
+                    0
+                } else {
+                    chart.style
+                },
+                chart.design.modern(),
+                ContentAction::modern_chart_styles(chart),
                 !shape.locked && ContentAction::chart_style_editable(chart),
             ))
         });
-        let (current, editable) = selected.unwrap_or((0, false));
+        let (current, modern, styles, editable) = selected.unwrap_or((0, None, &[], false));
         let scheme = self
             .editor
             .as_ref()
@@ -148,6 +192,8 @@ impl Viewer {
         let gallery = Gallery {
             scheme,
             current,
+            modern,
+            styles,
             locale: self.locale,
             disabled: !editable || self.loading || self.composing(),
         };
@@ -180,6 +226,50 @@ impl Viewer {
             .content(move |_, _, cx| {
                 let popup = cx.entity().downgrade();
                 let mut grid = col().gap_1();
+                if !gallery.styles.is_empty() {
+                    let mut modern = row().gap_1();
+                    for &style in gallery.styles {
+                        for color in ModernChartStyle::PALETTES {
+                            let design = ModernChartStyle {
+                                style,
+                                color,
+                                compact: gallery.modern.is_some_and(|s| s.compact),
+                            };
+                            let popup = popup.clone();
+                            let view = view.clone();
+                            modern = modern.child(gallery.modern_tile(design).on_click(
+                                move |_, w, cx| {
+                                    let _ = popup.update(cx, |p, cx| p.dismiss(w, cx));
+                                    let _ = view.update(cx, |s, cx| {
+                                        s.dispatch(
+                                            Command::Content {
+                                                action: ContentAction::ModernChartStyle {
+                                                    style,
+                                                    color,
+                                                },
+                                            },
+                                            w,
+                                            cx,
+                                        );
+                                        s.focus.focus(w, cx);
+                                    });
+                                },
+                            ));
+                        }
+                    }
+                    grid = grid
+                        .child(
+                            div()
+                                .text_size(px(12.))
+                                .child(t(gallery.locale, "chart.modern")),
+                        )
+                        .child(modern)
+                        .child(
+                            div()
+                                .text_size(px(12.))
+                                .child(t(gallery.locale, "chart.classic")),
+                        );
+                }
                 for row_index in 0..6 {
                     let mut line = row().gap_1();
                     for column in 1..=8 {

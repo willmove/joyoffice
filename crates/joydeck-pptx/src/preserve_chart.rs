@@ -3,6 +3,8 @@
 use std::collections::{BTreeMap, BTreeSet};
 
 use joydeck_model::Chart;
+#[path = "preserve_chart_design.rs"]
+mod design;
 
 use super::{
     El, Node, PartEdits, PptxError, add_override, child_mut, content, error, find_mut, links, opc,
@@ -49,8 +51,15 @@ pub(super) fn apply(
 ) -> Result<bool, PptxError> {
     let mut comparable = after.clone();
     comparable.style = before.style;
+    comparable.design = before.design;
+    let style_changed = after.style != before.style || after.design != before.design;
     let layout = crate::chart_layout::normalize(&mut comparable, before);
-    let appearance_only = &comparable == before && (layout || after.style != before.style);
+    let appearance_only = &comparable == before && (layout || style_changed);
+    let design_change = if before.design != after.design {
+        crate::modern_chart::Change::new(after)?
+    } else {
+        Default::default()
+    };
     comparable.title.clone_from(&before.title);
     if comparable.series.len() != before.series.len() {
         return Ok(false);
@@ -114,17 +123,19 @@ pub(super) fn apply(
         let mut doc = package
             .xml(&reference.target)
             .ok_or_else(|| error("original chart part missing"))?;
-        if before.style != after.style {
+        if style_changed {
             if kind != "chart" {
                 return Err(error("extended chart style is not editable"));
             }
             crate::chart_style::patch(&mut doc.root, after.style)?;
+            design_change.apply(&mut doc.root, after)?;
         }
         if layout {
             if kind != "chart" {
                 return Err(error("extended chart layout is not editable"));
             }
             crate::chart_layout::patch(&mut doc.root, after)?;
+            crate::modern_chart::complete_defaults(&mut doc.root, after)?;
         }
         if appearance_only {
             edits.push((reference, doc, Changes::default()));
@@ -151,7 +162,7 @@ pub(super) fn apply(
             .content_type(&reference.target)
             .ok_or_else(|| error("original chart content type missing"))?;
         let rels_path = opc::rels_path(&reference.target);
-        if let Some(bytes) = package.get(&rels_path) {
+        let mut edited_rels = if let Some(bytes) = package.get(&rels_path) {
             let bytes = if changes.0.is_empty() {
                 bytes.to_vec()
             } else {
@@ -165,9 +176,24 @@ pub(super) fn apply(
                     types,
                 )?
             };
-            parts.insert(opc::rels_path(&destination), bytes);
+            Some(bytes)
         } else if !changes.0.is_empty() {
             return Err(error("referenced chart workbook part missing"));
+        } else {
+            None
+        };
+        if design_change.changed() {
+            edited_rels = Some(design::rewrite(
+                design_change,
+                before,
+                edited_rels.as_deref(),
+                &destination,
+                parts,
+                types,
+            )?);
+        }
+        if let Some(bytes) = edited_rels {
+            parts.insert(opc::rels_path(&destination), bytes);
         }
         parts.insert(destination.clone(), doc.into_xml());
         add_override(types, &destination, &chart_type);
