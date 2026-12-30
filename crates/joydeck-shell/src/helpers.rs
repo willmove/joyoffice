@@ -26,6 +26,50 @@ impl Adapter {
     }
 }
 
+// xtask builds the Swift binaries next to the product. Cargo may place
+// tests in deps/ or in build/joydeck-shell/<unit hash>/out/. Only accept
+// those layouts; never walk arbitrary executable ancestors for a helper.
+#[cfg(any(not(windows), test))]
+fn cargo_test_profile(parent: &std::path::Path) -> Option<&std::path::Path> {
+    use std::ffi::OsStr;
+    match parent.file_name()?.to_str()? {
+        "deps" => parent.parent(),
+        "out" => {
+            let unit = parent.parent()?;
+            let hash = unit.file_name()?.to_str()?;
+            let package = unit.parent()?;
+            let build = package.parent()?;
+            if hash.len() != 16
+                || !hash.bytes().all(|c| c.is_ascii_hexdigit())
+                || package.file_name()? != OsStr::new("joydeck-shell")
+                || build.file_name()? != OsStr::new("build")
+            {
+                return None;
+            }
+            build.parent()
+        }
+        _ => None,
+    }
+}
+
+#[test]
+fn macos_helper_profile_matches_only_known_cargo_test_layouts() {
+    use std::path::Path;
+    let profile = Path::new("target/aarch64-apple-darwin/debug");
+    for subdir in ["deps", "build/joydeck-shell/b97b4c3f9849c49c/out"] {
+        assert_eq!(cargo_test_profile(&profile.join(subdir)), Some(profile));
+    }
+    for subdir in [
+        "JoyDeck.app/Contents/MacOS",
+        "out",
+        "build/joydeck-shell/invalid/out",
+        "build/unrelated/b97b4c3f9849c49c/out",
+        "other/joydeck-shell/b97b4c3f9849c49c/out",
+    ] {
+        assert_eq!(cargo_test_profile(&profile.join(subdir)), None);
+    }
+}
+
 #[cfg(not(windows))]
 fn find_macos_adapter(adapter: Adapter) -> Result<PathBuf, String> {
     let kind = adapter.name();
@@ -39,9 +83,7 @@ fn find_macos_adapter(adapter: Adapter) -> Result<PathBuf, String> {
     if path.is_file() {
         return Ok(path);
     }
-    if parent.file_name() == Some(std::ffi::OsStr::new("deps"))
-        && let Some(profile_dir) = parent.parent()
-    {
+    if let Some(profile_dir) = cargo_test_profile(parent) {
         let sibling = profile_dir.join(&name);
         if sibling.is_file() {
             return Ok(sibling);

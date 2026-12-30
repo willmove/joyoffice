@@ -256,9 +256,10 @@ fn video_poster_targets_the_second_clip_and_plays_after_reopening() {
     let add = match command(&sample(video), Kind::Video) {
         #[cfg(not(windows))]
         Err(e)
-            if e.contains("requires ffmpeg")
-                || e.contains("requires ffprobe")
-                || e.contains("missing adapter") =>
+            if std::env::var_os("JOYDECK_REQUIRE_MEDIA").is_none()
+                && (e.contains("requires ffmpeg")
+                    || e.contains("requires ffprobe")
+                    || e.contains("missing adapter")) =>
         {
             return;
         }
@@ -297,7 +298,21 @@ fn video_poster_targets_the_second_clip_and_plays_after_reopening() {
             };
             let mut media = Media::default();
             let mut raster = show.frame(0.5, &Cancellation::default()).unwrap();
-            let status = media.composite(&show, &control, &mut raster).unwrap();
+            let before = raster.pixels.clone();
+            let deadline = std::time::Instant::now() + std::time::Duration::from_secs(5);
+            let status = loop {
+                let status = media.composite(&show, &control, &mut raster).unwrap();
+                if status["frame_seconds"].as_f64().is_some_and(|t| t >= 0.1)
+                    && raster.pixels != before
+                {
+                    break status;
+                }
+                assert!(
+                    std::time::Instant::now() < deadline,
+                    "no new decoded pixels: {status}"
+                );
+                std::thread::sleep(std::time::Duration::from_millis(50));
+            };
             assert_eq!(status["metadata"]["video"], true);
             assert_eq!(status["metadata"]["audio"], true);
         }
