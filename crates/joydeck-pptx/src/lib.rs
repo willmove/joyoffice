@@ -22,6 +22,7 @@ mod chart_cache;
 #[cfg(test)]
 #[allow(clippy::expect_used, clippy::panic, reason = "Test assertions")]
 mod chart_exchange_tests;
+mod chart_layout;
 mod chart_series;
 mod chart_sidecars;
 mod chart_style;

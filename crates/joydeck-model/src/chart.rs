@@ -5,7 +5,9 @@ use serde::{Deserialize, Serialize};
 use crate::style::{ColorRef, Fill, Line};
 
 mod histogram;
+mod quick_layout;
 pub use histogram::{Bin, MAX_BINS};
+pub use quick_layout::QuickLayout;
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -473,6 +475,15 @@ pub struct Chart {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub title_size: Option<f64>,
     pub data_labels: bool,
+    /// Category names in pie labels (DrawingML showCatName).
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub category_labels: bool,
+    /// Unsupported imported layout, e.g. 3D groups or per-point labels.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub quick_layout_locked: bool,
+    /// Embedded chart data table beneath the category axis (DrawingML dTable).
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub data_table: bool,
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub data_label_percent: bool,
     pub gridlines: bool,
@@ -610,6 +621,9 @@ impl Default for Chart {
             text_size: None,
             title_size: None,
             data_labels: false,
+            category_labels: false,
+            quick_layout_locked: false,
+            data_table: false,
             data_label_percent: false,
             gridlines: true,
             minor_gridlines: false,

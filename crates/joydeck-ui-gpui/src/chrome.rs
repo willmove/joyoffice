@@ -10,6 +10,8 @@ use joydeck_engine::{AlignEdge, Command, DistributeAxis};
 use joydeck_model::chart::ChartType;
 use joyoffice_ui::{IconName as I, Palette, UiLocale};
 
+#[path = "chart_layouts.rs"]
+mod chart_layouts;
 #[path = "chart_styles.rs"]
 mod chart_styles;
 
@@ -2070,12 +2072,7 @@ impl Viewer {
                                 s.content_form(content_ui::Form::ChartTitle, w, cx)
                             })),
                     )
-                    .child(unavailable(
-                        locale,
-                        "chart-layout",
-                        I::PanelsTopLeft,
-                        t(locale, "chart.quick_layout"),
-                    )),
+                    .child(self.chart_layout_gallery(cx)),
             ))
             .child(group(
                 t(locale, "chart.group.styles"),

@@ -203,7 +203,13 @@ impl Exp<'_> {
     pub fn chart_rel(&mut self, owner: &mut Out, model: &joydeck_model::Chart) -> String {
         self.n_chart += 1;
         let name = format!("ppt/charts/chart{}.xml", self.n_chart);
-        let original = chart::retained(model);
+        let original = match chart::try_retained(model) {
+            Ok(kept) => kept,
+            Err(error) => {
+                self.error = Some(error);
+                return String::new();
+            }
+        };
         let mut relationships = crate::chart_sidecars::write(
             &mut self.pkg,
             &name,
