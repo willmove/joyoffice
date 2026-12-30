@@ -51,6 +51,8 @@ jobs:
         run: python scripts/joydeck/verify-r1-registry.py --cli target/debug/joydeck-cli
   desktop:
     name: JoyDeck desktop (${{ matrix.os }})
+    env:
+      JOYDECK_REQUIRE_MEDIA: '1'
     strategy:
       fail-fast: false
       matrix:
@@ -66,7 +68,7 @@ jobs:
         if: runner.os == 'Linux'
         run: |
           sudo apt-get update
-          sudo apt-get install -y clang cmake pkg-config libfontconfig1-dev libfreetype6-dev libxkbcommon-dev libxkbcommon-x11-dev libwayland-dev libxcb1-dev libxcb-shape0-dev libxcb-xfixes0-dev libxcb-randr0-dev libxcb-xinput-dev libxcb-xkb-dev libx11-xcb-dev libvulkan-dev libssl-dev libasound2-dev fonts-noto-cjk
+          sudo apt-get install -y clang cmake pkg-config libfontconfig1-dev libfreetype6-dev libxkbcommon-dev libxkbcommon-x11-dev libwayland-dev libxcb1-dev libxcb-shape0-dev libxcb-xfixes0-dev libxcb-randr0-dev libxcb-xinput-dev libxcb-xkb-dev libx11-xcb-dev libvulkan-dev libssl-dev libasound2-dev fonts-noto-cjk ffmpeg
       - name: macOS Metal toolchain
         if: runner.os == 'macOS'
         run: |
