@@ -55,6 +55,14 @@ pub enum ContentAction {
         index: usize,
         enabled: bool,
     },
+    /// A bounded polyline. Each pair is an offset in slide fractions, beginning at [0, 0].
+    AddMotionPath {
+        points: Vec<[f64; 2]>,
+    },
+    RedrawMotionPath {
+        index: usize,
+        points: Vec<[f64; 2]>,
+    },
     MotionDirection {
         index: usize,
         direction: String,
@@ -390,9 +398,10 @@ fn animate(st: &mut EditorSnapshot, action: &ContentAction) -> Result<(), String
     let page = st.selection.page;
     let slide = &st.model.slides[page];
     let shape = match action {
-        ContentAction::AddAnimation { .. } => selected(st)?,
+        ContentAction::AddAnimation { .. } | ContentAction::AddMotionPath { .. } => selected(st)?,
         ContentAction::AnimationByParagraph { index, .. }
         | ContentAction::MotionDirection { index, .. }
+        | ContentAction::RedrawMotionPath { index, .. }
         | ContentAction::AnimationTiming { index, .. }
         | ContentAction::RemoveAnimation { index }
         | ContentAction::MoveAnimation { index, .. } => {
@@ -448,6 +457,29 @@ fn animate(st: &mut EditorSnapshot, action: &ContentAction) -> Result<(), String
                 animation.smooth_end = 0.5;
             }
             append_effect(&mut s.animations, animation);
+        }
+        ContentAction::AddMotionPath { points } => {
+            if s.animations.len() >= 1024 {
+                return Err("too many effects on this slide".into());
+            }
+            let animation = Animation {
+                shape,
+                class: AnimClass::Path,
+                effect: "customPath".into(),
+                path: Some(motion::custom_path(points)?),
+                duration_ms: 2000,
+                preset_id: Some(0),
+                preset_subtype: Some(0),
+                ..Default::default()
+            };
+            append_effect(&mut s.animations, animation);
+        }
+        ContentAction::RedrawMotionPath { index, points } => {
+            let a = &mut s.animations[*index];
+            if a.class != AnimClass::Path || a.effect != "customPath" || a.preset_id != Some(0) {
+                return Err("redraw requires a custom motion path".into());
+            }
+            a.path = Some(motion::custom_path(points)?);
         }
         ContentAction::AnimationByParagraph { index, enabled } => {
             let a = &mut s.animations[*index];
@@ -634,6 +666,8 @@ fn edit(st: &mut EditorSnapshot, action: &ContentAction) -> Result<(), String> {
         ContentAction::AddAnimation { .. }
         | ContentAction::AnimationByParagraph { .. }
         | ContentAction::MotionDirection { .. }
+        | ContentAction::AddMotionPath { .. }
+        | ContentAction::RedrawMotionPath { .. }
         | ContentAction::AnimationTiming { .. }
         | ContentAction::MoveAnimation { .. }
         | ContentAction::RemoveAnimation { .. } => return animate(st, action),

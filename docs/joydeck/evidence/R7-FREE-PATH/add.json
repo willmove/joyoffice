@@ -1,0 +1,4 @@
+[
+  {"command":"select","page":1,"shapes":[2]},
+  {"command":"content","action":{"kind":"add-motion-path","points":[[0,0],[0.19,-0.1],[0.36,0.15],[0.48,0]]}}
+]

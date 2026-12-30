@@ -43,6 +43,12 @@ python scripts/joydeck/check_sources.py
 cargo deny --locked --all-features check
 ```
 
+### 2026-12-30 Linux 桌面依赖修复
+
+[依赖检查](https://github.com/willmove/joyoffice/actions/runs/52658243966/job/162959826001)在三款产品共用的锁文件中检出 [RUSTSEC-2026-0740](https://github.com/RustSec/advisory-db/blob/main/crates/zbus/RUSTSEC-2026-0740.md) 和 [RUSTSEC-2026-0741](https://github.com/RustSec/advisory-db/blob/main/crates/zvariant/RUSTSEC-2026-0741.md)。AccessKit 和 AT-SPI 等依赖的 `zbus` 5 更新至 5.19.2，`zvariant` 更新至 5.15.2。`ashpd` 0.14 和 `oo7` 依赖的 `zbus` 6 选用 6.11.0，以便与 `zruntime` 和 `zoter` 共用同一版 `zocket`。工作区把 `libc` 精确固定到 `zruntime` 所需的最低版本 0.2.191。旧的 `xattr` 0.2.3 已退出依赖树。
+
+两条依赖链也都满足 [RUSTSEC-2026-0724](https://rustsec.org/advisories/RUSTSEC-2026-0724.html) 的修复要求，已移除该公告的豁免。上面的 `cargo deny` 命令复验通过，未新增豁免。此前两条撤回警告仍在。
+
 ## 验证范围
 
 在 Windows x64、PowerShell 7、Rust 1.100.1 MSVC 上使用原生调试构建。以下步骤均使用仓库锁文件，原生操作针对临时副本和独立配置目录。

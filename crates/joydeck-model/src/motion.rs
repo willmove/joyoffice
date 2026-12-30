@@ -18,6 +18,34 @@ pub const PRESETS: &[(&str, &str, u32)] = &[
     ("turns", "up", 43),
 ];
 
+/// Authored paths share the imported Animation::path and the presentation player's sampler.
+/// Bound the editable polyline separately from the more permissive import parser.
+pub const MAX_CUSTOM_POINTS: usize = 512;
+
+/// Slide-relative offsets from the object's centre, never absolute canvas pixels. Quantize
+/// on export to avoid serializing insignificant pointer noise or scientific notation.
+pub fn custom_path(points: &[[f64; 2]]) -> Result<String, &'static str> {
+    use std::fmt::Write as _;
+    if !(2..=MAX_CUSTOM_POINTS).contains(&points.len()) || points[0] != [0., 0.] {
+        return Err("a custom path must start at the origin and contain 2 to 512 points");
+    }
+    let mut path = String::from("M 0 0");
+    let mut previous = [0., 0.];
+    for point in &points[1..] {
+        if !point.iter().all(|v| (-2.0..=2.0).contains(v)) {
+            return Err("custom path coordinate outside two slide lengths");
+        }
+        let next = point.map(|v| (v * 1_000_000.).round() / 1_000_000. + 0.);
+        if next == previous {
+            return Err("empty segment in custom path");
+        }
+        write!(path, " L {} {}", next[0], next[1]).map_err(|_| "cannot format motion path")?;
+        previous = next;
+    }
+    path.push_str(" E");
+    Ok(path)
+}
+
 pub fn preset(id: u32) -> Option<(&'static str, &'static str)> {
     PRESETS.iter().find(|p| p.2 == id).map(|p| (p.0, p.1))
 }

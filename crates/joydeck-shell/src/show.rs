@@ -1,5 +1,6 @@
 //! Immutable-document presentation runtime; the UI and headless control sample the same state.
 use crate::Cancellation;
+pub use joydeck_anim::MotionPath;
 use joydeck_anim::{ShowAction, ShowState, Timeline};
 use joydeck_model::{Presentation, ShapeId};
 use serde_json::{Value, json};

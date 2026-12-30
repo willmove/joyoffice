@@ -115,6 +115,37 @@ pub(crate) fn inspect(clock: &El) -> Behaviors<'_> {
     behavior
 }
 
+/// PowerPoint's custom-effect API and WPS can put a path under an unnumbered
+/// entrance effect with a visibility setter. Do not reclassify real entrance
+/// presets which also use motion internally.
+pub(crate) fn custom_motion(clock: &El) -> Option<&El> {
+    if clock.u32("presetID") != Some(0)
+        || !matches!(clock.attr("presetClass"), Some("entr" | "path"))
+    {
+        return None;
+    }
+    let children = clock.child("childTnLst")?;
+    let mut motions = children.children_named("animMotion");
+    let node = motions.next()?;
+    let target = node.path(&["cBhvr", "tgtEl", "spTgt"])?.u32("spid")?;
+    if motions.next().is_some()
+        || node.attr("path").is_none_or(|s| s.trim().is_empty())
+        || !matches!(node.attr("origin"), None | Some("layout"))
+        || !matches!(node.attr("pathEditMode"), None | Some("relative"))
+        || !children.elements().all(|e| {
+            e.is("animMotion")
+                || (e.is("set")
+                    && e.path(&["cBhvr", "tgtEl", "spTgt"])
+                        .and_then(|t| t.u32("spid"))
+                        == Some(target)
+                    && e.path(&["to", "strVal"]).and_then(|v| v.attr("val")) == Some("visible"))
+        })
+    {
+        return None;
+    }
+    Some(node)
+}
+
 pub(crate) fn media(timing: &El) -> impl Iterator<Item = (&El, &El)> {
     let mut videos = Vec::new();
     let mut audio = Vec::new();

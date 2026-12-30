@@ -21,10 +21,11 @@ const EFFECTS: &[(&str, I, &str)] = &[
     ("lines", I::MoveRight, "anim.lines"),
     ("arcs", I::Spline, "anim.arcs"),
     ("turns", I::CornerDownRight, "anim.turns"),
+    ("customPath", I::Pencil, "anim.custom"),
 ];
 
 impl Viewer {
-    fn single_target(&self) -> Option<ShapeId> {
+    pub(super) fn single_target(&self) -> Option<ShapeId> {
         let [id] = self.editor.as_ref()?.session.selection().shapes.as_slice() else {
             return None;
         };
@@ -36,6 +37,9 @@ impl Viewer {
     }
 
     pub(super) fn ribbon_animations(&self, cx: &mut Context<Self>) -> Div {
+        if self.motion_draft.is_some() {
+            return self.motion_ribbon(cx);
+        }
         let locale = self.locale;
         let slide = self.current_slide();
         let disabled = self
@@ -78,6 +82,10 @@ impl Viewer {
                                 .child(div().text_size(px(10.)).child(label)),
                         )
                         .on_click(cx.listener(move |s, _, w, cx| {
+                            if effect == "customPath" {
+                                s.begin_motion(None, w, cx);
+                                return;
+                            }
                             s.inspector = true;
                             s.dispatch(
                                 Command::Content {
@@ -179,6 +187,18 @@ impl Viewer {
                         .selected((a.text_build == TextBuild::ByParagraph) == enabled),
                     );
                 }
+            }
+            if a.class == AnimClass::Path && a.effect == "customPath" && a.preset_id == Some(0) {
+                options = options.child(
+                    Button::new(("motion-redraw", index))
+                        .ghost()
+                        .xsmall()
+                        .label(t(locale, "anim.redraw"))
+                        .disabled(disabled || selected != Some(a.shape))
+                        .on_click(
+                            cx.listener(move |s, _, w, cx| s.begin_motion(Some(index), w, cx)),
+                        ),
+                );
             }
             if a.class == AnimClass::Path {
                 for &(_, direction, _) in joydeck_model::motion::PRESETS
