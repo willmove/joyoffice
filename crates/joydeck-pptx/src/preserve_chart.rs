@@ -53,7 +53,8 @@ pub(super) fn apply(
     comparable.style = before.style;
     comparable.design = before.design;
     let style_changed = after.style != before.style || after.design != before.design;
-    let style_only = &comparable == before && style_changed;
+    let layout = crate::chart_layout::normalize(&mut comparable, before);
+    let appearance_only = &comparable == before && (layout || style_changed);
     let design_change = if before.design != after.design {
         crate::modern_chart::Change::new(after)?
     } else {
@@ -129,7 +130,14 @@ pub(super) fn apply(
             crate::chart_style::patch(&mut doc.root, after.style)?;
             design_change.apply(&mut doc.root, after)?;
         }
-        if style_only {
+        if layout {
+            if kind != "chart" {
+                return Err(error("extended chart layout is not editable"));
+            }
+            crate::chart_layout::patch(&mut doc.root, after)?;
+            crate::modern_chart::complete_defaults(&mut doc.root, after)?;
+        }
+        if appearance_only {
             edits.push((reference, doc, Changes::default()));
             continue;
         }
@@ -141,7 +149,7 @@ pub(super) fn apply(
         let changes = if kind == "chartEx" {
             edit_extended(&mut doc.root, before, after)?
         } else {
-            edit_classic(&mut doc.root, before, after)?
+            edit_classic(&mut doc.root, before, after, layout)?
         };
         let Some(changes) = changes else {
             return Ok(false);
@@ -220,9 +228,10 @@ fn edit_classic(
     root: &mut El,
     before: &Chart,
     after: &Chart,
+    layout: bool,
 ) -> Result<Option<Changes>, PptxError> {
     let chart = child_mut(root, "chart").ok_or_else(|| error("chart element missing"))?;
-    if before.title != after.title {
+    if before.title != after.title && (!layout || before.title.is_some() == after.title.is_some()) {
         if let (None, Some(text)) = (&before.title, &after.title)
             && chart.child("title").is_none()
         {

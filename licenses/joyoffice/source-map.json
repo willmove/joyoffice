@@ -175,7 +175,7 @@
     "source_sha256": "249104bdece51947664a50fe4b8166f358662e78d0000ed7d0024b10fade5584",
     "grid_focus": "Expose the viewer focus handle as a named accessibility group for editor focus restoration.",
     "tab_stops_20261227": "Register the paragraph tab stop dialog.",
-    "adapted_sha256": "f0e87c1d06ff3827423895113b685af719652ec722695ccbd40af1b5f9b936ad",
+    "adapted_sha256": "26bf118b00681669f8eab01d6566f25f8bef8941bcc68b7e723bb26a0f61c2bd",
     "notes_pane_resize": "2026-12-24: notes pane height state, divider drag gesture registration and fit/canvas height offsets follow the draggable divider.",
     "local_changes": "Reuse asynchronous read-only viewer, generation guards, cancellation, virtual thumbnail rail and bounded cache; adapt to DeckCraft model and shared CPU renderer; R1 branding and aspect fit; upstream validation modules deferred; R1 rustfmt and bounded reader/CPU-renderer/palette/notes adapters as applicable; R2 editable viewer adapter, background save/recovery, command-driven gestures, coordinate anchoring and close guard; rustfmt; R4/R5 scene/content workspace adaptation; R6/R7 adapter additions and repository rustfmt/LF normalization.; R8 native editor, clipboard or product package version adaptation; R9-UI1 native formatting controls and schema-2 validation/history compatibility (see slice evidence); 2026-11-11: shared application theme catalog, persistent preset selection and palette projection; preserve document colors and original source identity Store the selected JoyDeck ribbon tab by command identity.",
     "r9_ui2_adaptation": "Formatting, desktop control and reviewed preservation validation; LF source representation.",
@@ -203,7 +203,8 @@
       "JD-305: wire format painter, slide placeholder reset and change case into the Home ribbon (2026-12-25)"
     ],
     "home_editing_review": "2026-12-26: Cancel the armed format painter before closing inline editing.",
-    "daily_editing_20261229": "Register slide transition sound controls."
+    "daily_editing_20261229": "Register slide transition sound controls.",
+    "free_motion_path": "Add a transient slide-relative motion path editor, cancellable input capture and a selected-path overlay."
   },
   {
     "source_commit": "a973f75d7d58ab8dd5f05b0e3db5f0c53137d57d",
@@ -577,9 +578,9 @@
     "target_path": "crates/joydeck-shell/src/helpers.rs",
     "source_sha256": "bfdaa2a67622fde5309842ae12d7a7be1cb6ef3dabd9efd5e7e45d9ed918e5e5",
     "local_changes": "Owned helper lookup, isolated scratch and kill-on-drop approach adapted to Windows and canonical native paths.; R9: cfg-scoped Windows command mutability",
-    "adapted_sha256": "60c962c36b57eff7f665a3caac99ed001a120183cb2848c37ffe19cc1915b744",
+    "adapted_sha256": "23b971b72de2325840f01def50d0e657f261b3e897c61c75f5e0dd3b640a795d",
     "macos_static_video": "Discover the bundled macOS video helper while preserving Windows adapter lookup.",
-    "macos_media_playback": "Discover the bundled macOS AVFoundation media helper alongside the executable and Cargo integration test profile directory.",
+    "macos_media_playback": "Discover the bundled macOS AVFoundation media helper beside the executable and in the Cargo profile for both deps and nested joydeck-shell unit output directories.",
     "windows_embedded_adapters": "Materialize the Cargo-embedded Windows playback, print and video export adapters in each operation's owned scratch directory."
   },
   {
@@ -708,7 +709,7 @@
     "grid_focus": "Identify the Edit Data button when focus returns from the chart grid.",
     "source_sha256": "efd229d2bca36c8887fa16026f4946bbe3240cd9ea9b1b9b65c8c83c11933438",
     "local_changes": "R8 per-tab bounded GPUI construction frames follow the old JoyDeck ribbon pattern; split Home into groups and keep intrinsic horizontal scroll width on default MSVC stack.; 2026-11-11: shared application theme catalog, persistent preset selection and palette projection; preserve document colors and original source identity Build the ribbon from typed tab and command routes, with shared GPUI controls and bounded viewport scrolling.",
-    "adapted_sha256": "5c8752ccf3399004808e510040350f16363c1af4424438f7eca0cf2439fbfcb5",
+    "adapted_sha256": "59ed7ed83dfe5b80a66aa1fede0504985c8ca121a1f307e2325c1ced899ac9bd",
     "r9_ui2_adaptation": "Selection formatting, native workspace/review/control and migration changes; source fingerprint retained.",
     "cancellable_open": "Add an explicit cancel action to the status bar while opening a document.",
     "shared_document_view": "Separate window selection and state from the shared editor session and preserve revision guards.",
@@ -726,7 +727,8 @@
     "document_tabs": "2026-12-25: omit the macOS window-control inset in the title bar when the tab bar supplies it.",
     "changes": [
       "JD-305: wire format painter, slide placeholder reset and change case into the Home ribbon (2026-12-25)",
-      "JD-503 / JD-508: insert editable category charts from the bilingual ribbon and open Chart Design."
+      "JD-503 / JD-508: insert editable category charts from the bilingual ribbon and open Chart Design.",
+      "Expose the localized chart quick layout gallery on Chart Design."
     ],
     "chart_styles": "Show classic chart previews and the expanded gallery in Chart Design."
   }

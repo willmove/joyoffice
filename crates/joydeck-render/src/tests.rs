@@ -560,6 +560,45 @@ fn trendlines_draw_through_the_points_with_a_label() {
 }
 
 #[test]
+fn quick_layouts_draw_table_line_values_and_pie_categories() {
+    let draw = |chart| {
+        let shape = Shape {
+            id: ShapeId(624),
+            xfrm: Some(Xfrm::new(0., 0., 480., 320.)),
+            kind: ShapeKind::Chart(Box::new(chart)),
+            ..Default::default()
+        };
+        render_slide(
+            &deck_with(vec![shape]),
+            0,
+            &RenderOpts {
+                scale: 1.,
+                ..Default::default()
+            },
+        )
+        .pixels
+    };
+    for kind in [ChartType::Column, ChartType::Line, ChartType::Pie] {
+        let mut c = Chart::sample(kind);
+        let before = draw(c.clone());
+        match kind {
+            ChartType::Column => c.data_table = true,
+            ChartType::Line => c.data_labels = true,
+            _ => c.category_labels = true,
+        }
+        let after = draw(c.clone());
+        assert!(
+            before.iter().zip(&after).filter(|(a, b)| a != b).count() > 100,
+            "{kind:?}"
+        );
+        if c.data_table {
+            c.series[0].name = "Income".into();
+            assert!(after != draw(c));
+        }
+    }
+}
+
+#[test]
 fn chart_axis_titles_are_drawn() {
     let draw = |titles: (Option<String>, Option<String>)| {
         let mut c = Chart::sample(ChartType::Column);

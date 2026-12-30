@@ -48,6 +48,73 @@ fn sheet(archive: &Package, owner: &str) -> Doc {
 }
 
 #[test]
+fn quick_layout_preserves_workbook_and_accepts_a_combined_style_and_value_edit()
+-> Result<(), Box<dyn std::error::Error>> {
+    for kind in [ChartType::Column, ChartType::Line, ChartType::Pie] {
+        let source = crate::export(&chart_document(Chart::sample(kind)))?;
+        let base = crate::import(&source)?;
+        let slide = &base.slides[0];
+        let bindings = [crate::SlideBinding {
+            slide: slide.id,
+            source: slide.id,
+            shapes: slide.shapes.iter().map(|s| (s.id, s.id)).collect(),
+        }];
+        let mut changed = base.clone();
+        let chart = only_chart(&mut changed);
+        let workbook = chart
+            .kept
+            .parts
+            .iter()
+            .find(|p| p.name.ends_with(".xlsx"))
+            .ok_or("workbook")?
+            .bytes
+            .clone();
+        let expected = if kind == ChartType::Pie { 1 } else { 5 };
+        chart.legend = None;
+        if kind == ChartType::Pie {
+            chart.category_labels = true;
+            chart.data_label_percent = true;
+        } else {
+            chart.data_table = true;
+            chart.axis_titles.1 = Some("销售额".into());
+        }
+        let current = |chart: &Chart| {
+            chart
+                .quick_layouts()
+                .find(|l| l.matches(chart))
+                .map(|l| l.number)
+        };
+        assert_eq!(current(chart), Some(expected));
+        let xml = crate::write::chart::retained(chart).ok_or("retain layout")?;
+        let read = crate::read::chart::read_chart_xml(&xml).ok_or("retained chart")?;
+        assert_eq!(current(&read), Some(expected));
+        let output = crate::export_preserving(&source, &base, &changed, &bindings)?;
+        let mut reopened = crate::import(&output)?;
+        let imported = only_chart(&mut reopened);
+        assert_eq!(current(imported), Some(expected));
+        assert!(
+            imported
+                .kept
+                .parts
+                .iter()
+                .any(|part| part.bytes == workbook)
+        );
+        let chart = only_chart(&mut changed);
+        chart.series[0].values[0] = Some(71.);
+        chart.style = 42;
+        chart.title = Some("季度对比".into());
+        let output = crate::export_preserving(&source, &base, &changed, &bindings)?;
+        let mut reopened = crate::import(&output)?;
+        let imported = only_chart(&mut reopened);
+        assert_eq!(current(imported), Some(expected));
+        assert_eq!(imported.series[0].values[0], Some(71.));
+        assert_eq!(imported.title.as_deref(), Some("季度对比"));
+        assert_eq!(imported.style, 42);
+    }
+    Ok(())
+}
+
+#[test]
 fn matching_ids_do_not_authorize_custom_or_ambiguous_styles()
 -> Result<(), Box<dyn std::error::Error>> {
     use joydeck_model::chart::{ChartDesign, ModernChartStyle};
@@ -170,6 +237,36 @@ fn modern_chart_parts_render_all_roles_and_survive_relocation()
             }
         }
     }
+    Ok(())
+}
+
+#[test]
+fn quick_layout_keeps_foreign_markup_and_refuses_per_point_overrides()
+-> Result<(), Box<dyn std::error::Error>> {
+    let base = Chart::sample(ChartType::Column);
+    let xml = String::from_utf8(crate::write::chart::build(&base, None))?;
+    let extension =
+        r#"<c:extLst><c:ext uri="urn:future"><z:x xmlns:z="urn:test"/></c:ext></c:extLst>"#;
+    let xml = xml.replace("</c:chart>", &format!("{extension}</c:chart>"));
+    let mut root = crate::xml::parse(xml.as_bytes())?.root;
+    let mut model = base;
+    model.legend = Some("t".into());
+    model.data_labels = true;
+    model.y_hidden = true;
+    model.gridlines = false;
+    crate::chart_layout::patch(&mut root, &model)?;
+    assert!(root.to_xml().contains(extension));
+    let custom = root
+        .to_xml()
+        .replace("<c:dLbls>", r#"<c:dLbls><c:dLbl><c:idx val="0"/></c:dLbl>"#);
+    let read = crate::read::chart::read_chart_xml(custom.as_bytes()).ok_or("custom chart")?;
+    assert_eq!(read.quick_layouts().count(), 0);
+    let mut custom = crate::xml::parse(custom.as_bytes())?.root;
+    assert!(crate::chart_layout::patch(&mut custom, &model).is_err());
+    let hidden = xml.replace("</c:legend>", &format!("{extension}</c:legend>"));
+    let mut hidden = crate::xml::parse(hidden.as_bytes())?.root;
+    model.legend = None;
+    assert!(crate::chart_layout::patch(&mut hidden, &model).is_err());
     Ok(())
 }
 

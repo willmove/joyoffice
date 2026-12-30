@@ -1381,6 +1381,9 @@ fn animation_paragraphs_survive_reopen_and_rebuild_after_text_edits() {
     }
 }
 
+#[path = "editing/free_path.rs"]
+mod free_path;
+
 #[test]
 fn animation_motion_directions_preserve_native_ids_geometry_and_timeline() {
     use joydeck_engine::ContentAction::*;

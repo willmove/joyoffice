@@ -241,7 +241,7 @@ hmac = "=0.12.1"
 hmac-sha1 = { package = "hmac", version = "=0.13.0" }
 zeroize = "=1.9.1"
 regex-automata = { version = "=0.4.18", default-features = false, features = ["std", "syntax", "meta", "nfa-pikevm", "unicode"] }
-libc = "=0.2.186"
+libc = "=0.2.191"
 joyword-geom = { version = "=0.6.1", path = "crates/joyword-geom" }
 joyword-metafile = { version = "=0.6.1", path = "crates/joyword-metafile" }
 proptest = "=1.12.0"

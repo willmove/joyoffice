@@ -123,28 +123,46 @@ pub(crate) fn title(w: &mut W, text: &str, c: &Chart) {
     w.close("c:title");
 }
 
+#[cfg(test)]
 pub(crate) fn retained(chart: &Chart) -> Option<Vec<u8>> {
-    let raw = chart.raw.as_ref()?;
-    let mut doc = crate::xml::parse(raw.as_bytes()).ok()?;
+    try_retained(chart).ok().flatten()
+}
+
+pub(super) fn try_retained(chart: &Chart) -> Result<Option<Vec<u8>>, crate::PptxError> {
+    let Some(raw) = chart.raw.as_ref() else {
+        return Ok(None);
+    };
+    let Ok(mut doc) = crate::xml::parse(raw.as_bytes()) else {
+        return Ok(None);
+    };
     let mut resolved = doc.root.clone();
-    crate::modern_chart::normalize_original(&mut resolved, chart).ok()?;
+    crate::modern_chart::normalize_original(&mut resolved, chart)?;
     crate::read::resolve_mc(&mut resolved, 0);
-    let original = crate::read::chart_from_el(&resolved)?;
+    let Some(original) = crate::read::chart_from_el(&resolved) else {
+        return Ok(None);
+    };
     let mut current = chart.clone();
     current.raw = None;
     current.kept = Default::default();
     current.style = original.style;
     current.design = original.design;
+    let layout = crate::chart_layout::normalize(&mut current, &original);
     if original != current {
-        return None;
+        return Ok(None);
     }
     if chart.style != original.style {
-        crate::chart_style::patch(&mut doc.root, chart.style).ok()?;
+        crate::chart_style::patch(&mut doc.root, chart.style)?;
+    }
+    if layout {
+        crate::chart_layout::patch(&mut doc.root, chart)?;
+        if !crate::modern_chart::Change::new(chart)?.changed() {
+            crate::modern_chart::complete_defaults(&mut doc.root, chart)?;
+        }
     }
     crate::chart_sidecars::drop_missing_refs(&mut doc.root, chart);
     let mut output = W::new();
     output.raw(&doc.root.to_xml());
-    Some(output.finish())
+    Ok(Some(output.finish()))
 }
 
 pub(crate) fn build(c: &Chart, workbook: Option<(&ChartWorkbook<'_>, &str)>) -> Vec<u8> {
@@ -173,6 +191,9 @@ pub(crate) fn build(c: &Chart, workbook: Option<(&ChartWorkbook<'_>, &str)>) -> 
     w.open0("c:plotArea");
     w.empty0("c:layout");
     crate::chart_series::write_plot(&mut w, c, workbook.map(|(sheet, _)| sheet));
+    if c.data_table {
+        crate::chart_layout::write_table(&mut w);
+    }
     if let Some(f) = &c.plot_fill {
         sp_pr(&mut w, Some(f), None);
     }
